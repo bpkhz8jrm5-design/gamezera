@@ -234,7 +234,7 @@ function frame(ts) {
   const me = M.ps[0]; $('#dcd').style.transform = `scaleY(${me.z > .02 ? 1 : 0})`;
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', 'Kırmızının üstünden zıpla, maviden kaç!', 1 - (M.ct % 1));
   if (M.state === 'play' && M.t < .8) banner('BAŞLA!', '', M.t / .8);
-  if (M.state === 'end') banner(M.win ? (M.win.bot ? M.win.name : 'KAZANDIN!') : 'BERABERE', M.win ? (M.win.bot ? 'son kalan oldu' : 'Son kalan sensin! 🏆') : '', 1 - M.et / 2.6);
+  if (M.state === 'end') { if (M.fx) M.fx = M.fx.filter(f => !f.txt); banner(M.win ? (M.win.bot ? M.win.name : 'KAZANDIN!') : 'BERABERE', M.win ? (M.win.bot ? 'son kalan oldu' : 'Son kalan sensin! 🏆') : '', 1 - M.et / 2.6); }
 }
 
 /* ===== minimal GLB loader + CPU skinning ===== */
