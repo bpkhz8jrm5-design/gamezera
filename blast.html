@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><style id="gzm-css">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -396,11 +396,11 @@ function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1); SPC.clear(); floorKey = ''; W = innerWidth; H = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const land = W > H; document.body.classList.toggle('land', land);
-  const top = land ? Math.min(14, H * .04) : Math.min(100, H * .12), bottom = land ? 2 : Math.min(150, H * .2), avail = H - top - bottom, side = land ? Math.min(96, W * .07 + 30) : 0;
+  const top = land ? Math.min(44, H * .1) : Math.min(100, H * .12), bottom = land ? 2 : Math.min(150, H * .2), avail = H - top - bottom, side = land ? Math.min(96, W * .07 + 30) : 0;
   // whole board always on screen: the near (widest) row fits the width, the tilted board fits the height
   const sA = v => 1 + AP * (v - ROWS / 2) / ROWS, f = v => v + AP * (v * v / 2 - ROWS * v / 2) / ROWS;
   const nearW = (COLS - 2 + 2 * FW) * sA(ROWS - 1 + FW) + .1, F = f(ROWS - 1 + FW) - f(1 - FWT), head = 1.1 * sA(1);
-  T = Math.max(14, Math.floor(Math.min((W - 4 - 2 * side) / nearW, avail / (KV * F * (land ? .8 : 1) + head), 84)));   // use spare height: a steeper, less squashed board
+  T = Math.max(14, Math.floor(Math.min((W - 4 - 2 * side) / nearW, avail / (KV * F + head), 84)));   // use spare height: a steeper, less squashed board
   VIEW = {top, bottom, avail};
   camX = camY = null; placeCam(1);
 }

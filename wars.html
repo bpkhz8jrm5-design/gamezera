@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.__GZ_LAND=1</script><style id="gzm-css">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.__GZ_LAND=1</script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#5a2a0e,#1a0d05 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -451,6 +451,15 @@ function results(res) {
   show('res');
 }
 const w0 = () => WEAP[G.weapon];
+// fist position in each character's aim frame (fraction of frame w/h): the held item is drawn there, behind the sprite, so the fist grips it
+const FIST = {bassbot: [.82, .22], blaze: [.88, .515], echo: [.88, .5], fabim: [.88, .518], kira: [.8, .55], mango: [.76, .5], nova: [.88, .434], pixie: [.88, .529], rocco: [.88, .545], roxy: [.88, .466], volty: [.88, .555]};
+function holdItem(u, fx, fy) { const wd = w0(), k = wd.pr || 'p_rocket', im = IM[k]; if (!im || !im.naturalWidth) return;
+  const a = G.aim * Math.PI / 180, la = Math.atan2(Math.sin(a), Math.abs(Math.cos(a)));   // aim angle in the sprite's facing-right space
+  ctx.save(); ctx.translate(fx, fy); const sk = SKINS[skin]; if (sk && sk.f) ctx.filter = sk.f;
+  if (wd.type === 'shot') { ctx.rotate(la); ctx.drawImage(IM.w3, -12, -20, 40, 40) }
+  else if (k === 'p_rocket') { const L = 50, h = L * A[k].h / A[k].w; ctx.rotate(la); ctx.drawImage(im, -L * .45, -h / 2, L, h) }
+  else { const L = k === 'p_mic' ? 30 : 28, h = L * A[k].h / A[k].w; ctx.rotate(-.25 + la * .3); ctx.drawImage(im, -L * .38, -h * .55, L, h) }   // throwables sit in the palm, fist overlaps them
+  ctx.restore() }
 function drawImg(k, x, y, w, rot, flip, alpha) { const im = IM[k]; if (!im || !im.naturalWidth) return; const h = w * A[k].h / A[k].w; ctx.save(); { const sk = SKINS[skin]; if (sk && sk.f && /^(p_|fx)/.test(k)) ctx.filter = sk.f } ctx.translate(x, y); if (rot) ctx.rotate(rot); if (flip) ctx.scale(-1, 1); if (alpha != null) ctx.globalAlpha = alpha; ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore() }
 function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -482,13 +491,13 @@ function draw() {
           weapon: aiming ? () => { const k = wd.pr || 'p_rocket', im = IM[k]; if (!im || !im.naturalWidth) return; const Lw = wd.type === 'shot' ? 40 : k === 'p_rocket' ? 46 : 20, hh = Lw * A[k].h / A[k].w; if (wd.type === 'shot') ctx.drawImage(IM.w3, -6, -16, 32, 32); else if (k === 'p_rocket') ctx.drawImage(im, -Lw * .4, -hh / 2, Lw, hh); else ctx.drawImage(im, -2, -hh / 2, Lw, hh) } : null});
         u.rigged = 1 } else
       { u.rigged = 0; const fr = SPI[u.id] ? (u.hurtT > 0 && !air ? 5 : air && u.air === 1 ? 6 : air ? 3 : won || u.cheerT > 0 ? 7 : u.fearT > 0 ? 5 : wk ? 1 + ((ph / Math.PI | 0) % 2) : hop > .3 && !isCur ? 3 : aiming || fireK > 0 ? 4 : 0) : -1;
-      if (fr >= 0 && SPI[u.id][fr].naturalWidth) { const f = SP[u.id][fr], k = 86 / SP[u.id][0].h, ww = f.w * k, hh = f.h * k; if (fr >= 3 && fr !== 4) ctx.rotate(-tilt * .7); const hb = {x: -ww / 2 + ww * .12, y: -hh, w: ww * .76, h: hh * .48}, bb = {x: -ww / 2, y: -hh * .65, w: ww, h: hh * .65}; if (u.me) GZA(ctx, hb, bb, true); ctx.drawImage(SPI[u.id][fr], -ww / 2, -hh, ww, hh); if (u.me) GZA(ctx, hb, bb, false); if (u.hurtT > 0 && (u.hurtT * 20 | 0) % 2) { ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = .45; ctx.fillStyle = '#fff'; ctx.fillRect(-ww / 2, -hh, ww, hh) } }
+      if (fr >= 0 && SPI[u.id][fr].naturalWidth) { const f = SP[u.id][fr], k = 86 / SP[u.id][0].h, ww = f.w * k, hh = f.h * k; if (fr >= 3 && fr !== 4) ctx.rotate(-tilt * .7); if (fr === 4 && aiming) holdItem(u, -ww / 2 + ww * (FIST[u.id] || FIST.blaze)[0], -hh + hh * (FIST[u.id] || FIST.blaze)[1]); const hb = {x: -ww / 2 + ww * .12, y: -hh, w: ww * .76, h: hh * .48}, bb = {x: -ww / 2, y: -hh * .65, w: ww, h: hh * .65}; if (u.me) GZA(ctx, hb, bb, true); ctx.drawImage(SPI[u.id][fr], -ww / 2, -hh, ww, hh); if (u.me) GZA(ctx, hb, bb, false); if (u.hurtT > 0 && (u.hurtT * 20 | 0) % 2) { ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = .45; ctx.fillStyle = '#fff'; ctx.fillRect(-ww / 2, -hh, ww, hh) } }
       else if (u.art && u.art.naturalWidth) { const h = 86, ww = h * u.art.naturalWidth / u.art.naturalHeight; ctx.drawImage(u.art, -ww / 2, -h, ww, h); if (u.hurtT > 0 && (u.hurtT * 20 | 0) % 2) { ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = .5; ctx.fillStyle = '#fff'; ctx.fillRect(-ww / 2, -h, ww, h) } }
       else { ctx.fillStyle = TCOL[u.team]; ctx.beginPath(); ctx.arc(0, -24, 18, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(7, -28, 4, 0, 7); ctx.fill() }
       }
       ctx.restore();
       if (!air && tcv) { const sx = (u.x - 26) * RES, sy = (gy - 10) * RES; ctx.drawImage(tcv, sx, sy, 52 * RES, 13 * RES, u.x - 26, gy - 10, 52, 13) }
-      if (aiming && !u.rigged) { const wd = w0(), a = G.aim * Math.PI / 180, hx = u.x + u.face * 14 + Math.cos(a) * 12, hy = gy - 38 - lift + Math.sin(a) * 6 + Math.sin(a) * 16, flip = Math.cos(a) < 0;
+      if (aiming && !u.rigged && !SPI[u.id]) { const wd = w0(), a = G.aim * Math.PI / 180, hx = u.x + u.face * 14 + Math.cos(a) * 12, hy = gy - 38 - lift + Math.sin(a) * 6 + Math.sin(a) * 16, flip = Math.cos(a) < 0;
         ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); if (flip) ctx.scale(1, -1); const k = wd.pr || 'p_rocket', im = IM[k]; if (im && im.naturalWidth) { const L = wd.type === 'shot' ? 46 : k === 'p_rocket' ? 52 : 24, hh = L * A[k].h / A[k].w; if (k === 'p_rocket') { ctx.drawImage(im, -L * .35, -hh / 2, L, hh) } else if (wd.type === 'shot') { ctx.drawImage(IM.w3, -10, -22, 44, 44) } else ctx.drawImage(im, -4, -hh / 2, L, hh) } ctx.restore() } }
     ctx.font = '800 15px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,2,25,.9)'; let ty = u.y - 98 - (G.over && G.won === u.team ? Math.abs(Math.sin(G.wave * 8 + u.bob)) * 22 : 0); ty -= 30 * G.units.filter((v, j) => j < G.units.indexOf(u) && v.alive && Math.abs(v.x - u.x) < 70 && Math.abs(v.y - u.y) < 50).length; ctx.strokeText(u.nm, u.x, ty - 15); ctx.fillStyle = TCOL[u.team]; ctx.fillText(u.nm, u.x, ty - 15);
     ctx.fillStyle = 'rgba(10,2,25,.85)'; ctx.fillRect(u.x - 22, ty - 8, 44, 10); ctx.fillStyle = TCOL[u.team]; ctx.fillRect(u.x - 21, ty - 7, 42 * Math.max(0, u.hp) / 100, 8); ctx.font = '900 11px system-ui'; ctx.fillStyle = '#fff'; ctx.fillText(Math.max(0, u.hp), u.x, ty + 1);
