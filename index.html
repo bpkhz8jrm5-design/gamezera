@@ -1678,7 +1678,8 @@ window.GZI=icon;
 const ii=(n,p,cls)=>`<img class="emj gzi${cls?' '+cls:''}" alt="" src="${icon(n,p)}">`;window.GZII=ii;
 // 1) bottom-bar + every mapped emoji now uses the same icon family
 const setU=(k,n,p)=>{U2[k]=Object.assign({},U2[k]||{},{src:icon(n,p),w:96,h:96})};
-setU('n_home','home','white');setU('n_games','games','white');setU('n_comm','community','white');setU('n_miss','missions','white');setU('n_shop','shop','white');setU('n_prof','profile','white');
+// bottom-bar icons: ChatGPT art (glossy carnival set)
+U2['n_home']={src:'a/3bc4943bd6fd.webp',w:192,h:192};U2['n_games']={src:'a/78bc62b3d64b.webp',w:192,h:192};U2['n_comm']={src:'a/902393c87f8f.webp',w:192,h:192};U2['n_miss']={src:'a/38d1d0043406.webp',w:192,h:192};U2['n_shop']={src:'a/7a49ea30d9a8.webp',w:192,h:192};U2['n_prof']={src:'a/6db23dad7e77.webp',w:192,h:192};
 setU('x_flame','flame','red');setU('x_stairs','floor','purple');setU('x_mount','mountain','cyan');setU('x_sword','sword','red');setU('x_note','note','pink');setU('x_bolt','bolt','gold');setU('x_trophy','trophy','gold');setU('x_watch','history','cyan');setU('x_floor','floor','purple');setU('x_lock','lock','gray');setU('x_snd','speaker','gold');setU('x_gift','gift','pink');
 Object.assign(EMJ,{'🎁':'x_gift','🔥':'x_flame','🪜':'x_stairs','🏔':'x_mount','⛰':'x_mount','⚔️':'x_sword','⚔':'x_sword','🎵':'x_note','⚡':'x_bolt','🏆':'x_trophy','⏱':'x_watch','🗼':'x_floor','🔒':'x_lock','🔊':'x_snd'});
 // 2) emojis that were never mapped (settings, community, profile, shop): replaced after every render
