@@ -30,7 +30,10 @@ addEventListener('DOMContentLoaded',()=>{if(window.__GZ_LAND){document.documentE
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;color:#fff}
 #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-#stage{position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;box-shadow:0 0 40px color-mix(in srgb,var(--pink) 33%,transparent)}
+#stage{position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));}
+@media (max-aspect-ratio:9/16){#stage{height:min(100dvh,calc(100vw*2.2))}}
+body:has(#panel.hide) #gzfs{display:none!important}
+#stage{overflow:hidden;box-shadow:0 0 40px color-mix(in srgb,var(--pink) 33%,transparent)}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 #ctl{position:absolute;left:0;right:0;bottom:calc(var(--u)*14);display:flex;justify-content:space-between;padding:0 calc(var(--u)*14);z-index:2}
 .mv{display:flex;gap:calc(var(--u)*10)}
@@ -528,7 +531,7 @@ function addXP(n){E.xp+=n;let up=0;while(E.xp>=need(E.lv)){E.xp-=need(E.lv);E.lv
 const skinHueFor=id=>(SK.find(k=>k.id===(E.skin[id]||'red'))||SK[0]).h,skinHue=()=>skinHueFor(prof?prof.ch:'fabim'),cosEq=()=>null,phf=()=>cosEq()?0:skinHue();
 const fullSet=()=>{const c=cosEq(),ch=prof?prof.ch:'fabim';return c&&A.CSP[ch]&&A.CSP[ch][c]||null};
 function tint(sp){return tintH(sp,skinHue())}
-function tintH(sp,h){if(!h)return sp.im;sp.tc=sp.tc||{};if(!sp.tc[h]){const c=document.createElement('canvas');c.width=sp.im.naturalWidth;c.height=sp.im.naturalHeight;const x=c.getContext('2d');x.drawImage(sp.im,0,0);const d=x.getImageData(0,0,c.width||1,c.height||1),a=d.data,r=h*Math.PI/180,co=Math.cos(r),si=Math.sin(r);
+function tintH(sp,h){if(!h||!sp.im.complete||!sp.im.naturalWidth)return sp.im;sp.tc=sp.tc||{};if(!sp.tc[h]){const c=document.createElement('canvas');c.width=sp.im.naturalWidth;c.height=sp.im.naturalHeight;const x=c.getContext('2d');x.drawImage(sp.im,0,0);const d=x.getImageData(0,0,c.width||1,c.height||1),a=d.data,r=h*Math.PI/180,co=Math.cos(r),si=Math.sin(r);
  const m=[.213+.787*co-.213*si,.715-.715*co-.715*si,.072-.072*co+.928*si,.213-.213*co+.143*si,.715+.285*co+.14*si,.072-.072*co-.283*si,.213-.213*co-.787*si,.715-.715*co+.715*si,.072+.928*co+.072*si];
  for(let i=0;i<a.length;i+=4){const R=a[i],G=a[i+1],B=a[i+2];a[i]=Math.max(0,Math.min(255,R*m[0]+G*m[1]+B*m[2]));a[i+1]=Math.max(0,Math.min(255,R*m[3]+G*m[4]+B*m[5]));a[i+2]=Math.max(0,Math.min(255,R*m[6]+G*m[7]+B*m[8]))}x.putImageData(d,0,0);sp.tc[h]=c}return sp.tc[h]}
 let shopTab='chars';
@@ -1411,6 +1414,7 @@ function avBody(X, tone) {
 const DRC = new WeakMap();
 function dressed(sp, im, cid, tone) {
   const SD = sgData(sp); if (!SD) return null;
+  if (im && im.tagName === 'IMG' && (!im.complete || !im.naturalWidth)) return null;   /* not downloaded yet: don't cache an empty body */
   const P = cid && A.COS[cid] ? A.COS[cid] : null;
   let m = DRC.get(im); if (!m) DRC.set(im, m = {});
   const key = (P ? cid : '-') + '|' + (tone ? tone.join(',') : '-'); if (m[key]) return m[key];

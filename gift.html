@@ -23,7 +23,7 @@ addEventListener('DOMContentLoaded',()=>{if(window.__GZ_LAND){document.documentE
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#061428;overflow:hidden;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;color:#fff;touch-action:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}body{background:#0a0f3a var(--bgi) center/cover no-repeat}
-.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));z-index:6;background:linear-gradient(rgba(6,20,60,.15),rgba(6,20,60,.75)),var(--bgi) center/cover no-repeat}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));z-index:6;background:linear-gradient(rgba(6,20,60,.15),rgba(6,20,60,.75)),var(--bgi) center/cover no-repeat}
 .scr.on{display:flex}
 #back{position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));background:rgba(20,40,80,.75);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:14px;padding:5px 12px;font:800 14px system-ui}
 .logo{font:900 min(13vw,64px)/1 system-ui;letter-spacing:1px;text-align:center;background:linear-gradient(#fff,#9fe8ff 55%,#4fb4ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0b3a7a) drop-shadow(0 0 18px #6fd3ff88);animation:lg 2s ease-in-out infinite alternate}
@@ -63,7 +63,7 @@ body{background:#cfe6ff var(--bgi) center/cover no-repeat}
 #rot{display:none;position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 40%,#1d3a78,#0a1530);color:#fff;font:800 22px system-ui;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #rot .ph{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:rt 1.8s ease-in-out infinite}
 @keyframes rt{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){#rot{display:flex}}</style></head><body><div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">Bu oyun yatay oynanır</div></div>
+@media (orientation:portrait){#rot{display:flex}}.gzrb{margin-top:10px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:8px 16px;font:800 15px system-ui;cursor:pointer}</style><style>html.gznotouch #joy,html.gznotouch #dash,html.gznotouch #bombBtn{display:none!important}</style><script>/*gz-notouch: keyboard computers get no on-screen sticks*/try{if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!navigator.maxTouchPoints){document.documentElement.classList.add("gznotouch");addEventListener("touchstart",function(){document.documentElement.classList.remove("gznotouch")},{once:true,capture:true})}}catch(e){}</script></head><body><div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">Bu oyun yatay oynanır</div><button class="gzrb" onclick="try{parent.ZG.close()}catch(e){}">‹ GAMEZERA</button></div>
 <canvas id="cv"></canvas>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>

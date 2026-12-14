@@ -14,7 +14,7 @@ const chk=()=>{const b=vis(document.getElementById('rot'))||vis(document.getElem
 addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,350));
 document.addEventListener('visibilitychange',()=>{const h=document.hidden;for(const c of L){try{if(h&&c.state==='running'){c.__gzS=1;c.suspend()}else if(!h&&c.__gzS){c.__gzS=0;c.resume()}}catch(e){}}});
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
-addEventListener('DOMContentLoaded',()=>{if(window.__GZ_LAND){document.documentElement.classList.add('gzland');const d=document.createElement('div');d.id='gzrot';d.innerHTML='<i></i><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">Bu oyun yatay oynanır</div>';document.body.appendChild(d)}chk()});
+addEventListener('DOMContentLoaded',()=>{if(window.__GZ_LAND){document.documentElement.classList.add('gzland');const d=document.createElement('div');d.id='gzrot';d.innerHTML='<i></i><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">Bu oyun yatay oynanır</div><button class="gzrb" onclick="try{parent.ZG.close()}catch(e){}">‹ GAMEZERA</button>';document.body.appendChild(d)}chk()});
 }catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
@@ -23,7 +23,7 @@ addEventListener('DOMContentLoaded',()=>{if(window.__GZ_LAND){document.documentE
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;color:#fff;touch-action:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
-.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow-y:auto;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));z-index:6;background:linear-gradient(180deg,rgba(26,13,5,.25),rgba(26,13,5,.85)),var(--bg) center/cover no-repeat}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;overflow-y:auto;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));z-index:6;background:linear-gradient(180deg,rgba(26,13,5,.25),rgba(26,13,5,.85)),var(--bg) center/cover no-repeat}
 .scr.on{display:flex}
 #back{position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));background:rgba(70,34,12,.75);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:14px;padding:5px 12px;font:800 14px system-ui}
 .logo{width:min(46vw,300px,44vh);filter:drop-shadow(0 6px 18px #ff8a2a88);animation:lg 2s ease-in-out infinite alternate}
@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 .stat{width:min(90vw,380px);background:rgba(52,26,10,.85);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:8px 14px;font-weight:800}
 .stat div{display:flex;justify-content:space-between;padding:2px 0;font-size:15px}
 .stat .gold{color:#ffd23f;font-size:17px}
-</style><style>body:has(#pause.on) #tut{display:none}</style></head><body>
+</style><style>body:has(#pause.on) #tut{display:none}</style><style>.gzrb{margin-top:18px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:8px 16px;font:800 15px system-ui;cursor:pointer}</style><style>@media (max-height:430px){.logo{width:min(30vw,190px,30vh)}}</style></head><body>
 <canvas id="cv"></canvas>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>

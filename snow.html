@@ -23,7 +23,7 @@ addEventListener('DOMContentLoaded',()=>{if(window.__GZ_LAND){document.documentE
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#061428;overflow:hidden;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;color:#fff;touch-action:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}body{background:#0a0f3a var(--bgi) center/cover no-repeat}
-.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));z-index:6;background:linear-gradient(rgba(6,20,60,.15),rgba(6,20,60,.75)),var(--bgi) center/cover no-repeat}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));z-index:6;background:linear-gradient(rgba(6,20,60,.15),rgba(6,20,60,.75)),var(--bgi) center/cover no-repeat}
 .scr.on{display:flex}
 #back{position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));background:rgba(20,40,80,.75);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:14px;padding:5px 12px;font:800 14px system-ui}
 .logo{font:900 min(13vw,64px)/1 system-ui;letter-spacing:1px;text-align:center;background:linear-gradient(#fff,#9fe8ff 55%,#4fb4ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0b3a7a) drop-shadow(0 0 18px #6fd3ff88);animation:lg 2s ease-in-out infinite alternate}
@@ -57,7 +57,7 @@ html,body{margin:0;height:100%;background:#061428;overflow:hidden;font-family:"B
 .pod img{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--c);background:var(--c)}
 .pod span{margin-top:4px;background:var(--c);border-radius:10px;padding:1px 10px;color:#06203f}
 .gold{color:#ffd23f;font:900 18px system-ui}
-</style></head><body>
+</style><style>html.gznotouch #joy,html.gznotouch #dash,html.gznotouch #bombBtn{display:none!important}</style><script>/*gz-notouch: keyboard computers get no on-screen sticks*/try{if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!navigator.maxTouchPoints){document.documentElement.classList.add("gznotouch");addEventListener("touchstart",function(){document.documentElement.classList.remove("gznotouch")},{once:true,capture:true})}}catch(e){}</script></head><body>
 <canvas id="cv"></canvas>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>

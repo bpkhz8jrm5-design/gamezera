@@ -126,10 +126,10 @@ canvas#gl3{position:fixed;inset:0}
 #rot{display:none;position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0620);color:#fff;font:800 22px system-ui;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #rot .ph{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:rt 1.8s ease-in-out infinite}
 @keyframes rt{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){#rot{display:flex}}
+@media (orientation:portrait){#rot{display:flex}}.gzrb{margin-top:10px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:8px 16px;font:800 15px system-ui;cursor:pointer}
 @media (max-height:420px){#hud .pl .n{display:none}.pl .av{width:28px;height:28px}#roll{width:96px;height:96px}}
 </style></head><body class="hidec">
-<div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">PARTY yatay oynanır</div></div>
+<div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">PARTY yatay oynanır</div><button class="gzrb" onclick="try{parent.ZG.close()}catch(e){}">‹ GAMEZERA</button></div>
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="round"></div><button id="quit">✕</button>
 <div id="items"></div><button id="roll"><span>🎲</span>ZAR AT</button><div id="msg"></div><div id="banner"></div>
