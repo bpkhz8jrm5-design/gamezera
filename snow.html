@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><style id="gzm-css">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -122,7 +122,7 @@ function newMatch() {
 function newRound() {
   M.round++; const ps = M.ps;
   // island made of hex-ish cells that crumble from the edge
-  const cells = []; const CS = 1.2; { const a = Math.random() * 6.2832; M.co = R0 * (.35 + Math.random() * .2); M.cx = Math.cos(a) * M.co; M.cy = Math.sin(a) * M.co } for (let y = -R0; y <= R0; y += CS) for (let x = -R0; x <= R0; x += CS) { const d0 = Math.hypot(x, y), d = Math.hypot(x - M.cx, y - M.cy); if (d0 > R0 + .2) continue; cells.push({x, y, d: d + Math.random() * 1.2, z: 0, vz: 0, st: 0}) }
+  const cells = []; const CS = 1.2; { M.co = 0; M.cx = M.cy = 0 }   // pieces break off at random spots (outer ring a little sooner), not from one side for (let y = -R0; y <= R0; y += CS) for (let x = -R0; x <= R0; x += CS) { const d0 = Math.hypot(x, y), d = Math.hypot(x - M.cx, y - M.cy); if (d0 > R0 + .2) continue; cells.push({x, y, d: d0 * .75 + Math.random() * R0 * .9, z: 0, vz: 0, st: 0}) }
   cells.sort((a, b) => b.d - a.d);
   M.cells = cells; M.cs = CS; M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
   ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0}, face: 1, spin: 0, fallT: 0, lastHit: null}) });
@@ -273,7 +273,7 @@ function frame(ts) {
   const up = M.ps.filter(p => p.alive && p.z >= -.05).concat(fallen.filter(p => p.y >= 0)).sort((a, b) => a.y - b.y); for (const p of up) drawBall(p, t) }
   drawFX(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSnow(t, dt);
   $('#dcd').style.transform = `scaleY(${Math.max(0, M.ps[0].dcd / 2.2)})`;
-  if (M.state === 'count' && IM.t_tur.naturalWidth) { const w = Math.min(W * .26, 170), h = w * A.t_tur.h / A.t_tur.w; ctx.drawImage(IM.t_tur, W / 2 - w * .75, H * .11 - h / 2, w, h); ctx.save(); ctx.font = `900 ${h * .8}px system-ui`; ctx.textAlign = 'left'; ctx.lineWidth = 8; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(M.round, W / 2 + w * .3, H * .11 + h * .3); ctx.fillStyle = '#fff'; ctx.fillText(M.round, W / 2 + w * .3, H * .11 + h * .3); ctx.restore() }
+  if (M.state === 'count' && IM.t_tur.naturalWidth) { const w = Math.min(W * .22, 150), h = w * A.t_tur.h / A.t_tur.w, BY = H * .42 + Math.min(W * .16, 90) * .3 + h * .62; ctx.drawImage(IM.t_tur, W / 2 - w * .75, BY - h / 2, w, h); ctx.save(); ctx.font = `900 ${h * .8}px system-ui`; ctx.textAlign = 'left'; ctx.lineWidth = 8; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(M.round, W / 2 + w * .3, BY + h * .3); ctx.fillStyle = '#fff'; ctx.fillText(M.round, W / 2 + w * .3, BY + h * .3); ctx.restore() }
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', '', 1 - (M.ct % 1));
   if (M.state === 'play' && M.t < .8) banner('BAŞLA!', '', M.t / .8);
   if (M.state === 'end') banner(M.win ? (M.win.bot ? M.win.name : 'TUR SENİN!') : 'BERABERE', M.win ? (M.win.bot ? 'turu kazandı' : '⭐ +1') : '', 1 - M.et / 2.6);
@@ -375,6 +375,7 @@ const GLBM = (() => {
 const USE3D = (SET().gfx || 'hi') !== 'lo';
 const SNM = {"p_sball": "@@GZA:ef96e0276c87@@", "p_iplat": "@@GZA:2388448bfb69@@", "p_iisle": "@@GZA:7d22c3b356da@@", "p_icrys": "@@GZA:36206e264379@@", "p_igloo": "@@GZA:a1cec5368264@@", "p_iwave": "@@GZA:3016854d2d6a@@", "fabim": "@@GZA:f9b66329cbfe@@", "pixie": "@@GZA:fc90e9e181e7@@", "blaze": "@@GZA:1177f29e127d@@", "volty": "@@GZA:620fd5dcf8ac@@", "roxy": "@@GZA:ce6509ba4cba@@", "echo": "@@GZA:f66c26c32011@@", "rocco": "@@GZA:699a54792887@@", "nova": "@@GZA:050d09a04661@@", "kira": "@@GZA:bd78bd8f0092@@", "mango": "@@GZA:9ab4c57a09ed@@", "bassbot": "@@GZA:0ef930cc1dfc@@"};
 /* ===== ZERA SNOW 3D (WebGL) ===== */
+const CAMFIT = {rot: 0, el: [1.0, 1.08], ty: -.8, top: 58, bot: [6, 190], pts: Array.from({length: 16}, (_, i) => [Math.cos(i / 16 * 6.283) * (R0 + 1.2), 0, Math.sin(i / 16 * 6.283) * (R0 + 1.2)]).concat([[0, 2, -R0]])};
 const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: false}); if (!gl) return null;
@@ -389,10 +390,14 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
   const L = {}; for (const k of ['uVP', 'uM', 'uT', 'uMode', 'uC', 'uCam', 'uSun', 'uClip', 'uClipC']) L[k] = gl.getUniformLocation(pr, k); for (const k of ['aP', 'aN', 'aU']) L[k] = gl.getAttribLocation(pr, k);
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  const tex = (src, rep) => { const t = gl.createTexture(), up = im => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); const pot = (im.width & (im.width - 1)) === 0 && (im.height & (im.height - 1)) === 0; if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); const w = rep && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); t.ok = 1 };
+  const tex = (src, rep) => { const t = gl.createTexture(), up = im => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); const pot = (im.width & (im.width - 1)) === 0 && (im.height & (im.height - 1)) === 0; if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const AX = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic'); if (AX) gl.texParameterf(gl.TEXTURE_2D, AX.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(AX.MAX_TEXTURE_MAX_ANISOTROPY_EXT))) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); const w = rep && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); t.ok = 1 };
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([230, 240, 255, 255]));
-    if (src instanceof HTMLCanvasElement) up(src); else { const im = new Image(); im.onload = () => { let s = im; if (rep) { const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(im, 0, 0, 512, 512); s = c } up(s) }; im.src = src } return t };
+    if (src instanceof HTMLCanvasElement) up(src); else { const im = new Image(); im.onload = () => { let s = im; if (rep) { const c = document.createElement("canvas"), n = Math.min(1024, 1 << Math.ceil(Math.log2(Math.max(im.width, im.height, 2)))); c.width = c.height = n; c.getContext("2d").drawImage(im, 0, 0, n, n); s = c } up(s) }; im.src = src } return t };
   const T = {floor: tex(A.tex_floor.src, 1), cliff: tex(A.tex_cliff.src, 0), ball: tex(A.tex_ball.src, 1)};
+  // crisp packed-snow ball (replaces the lumpy scanned model): soft blue shading, packed clumps, sparkles
+  { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); const R = (i => () => ((i = (i * 16807) % 2147483647) / 2147483647))(3); x.fillStyle = '#f4f8ff'; x.fillRect(0, 0, 1024, 512);
+    for (let k = 0; k < 420; k++) { const px = R() * 1024, py = R() * 512, r = 10 + R() * 34, g = x.createRadialGradient(px - r * .3, py - r * .3, r * .1, px, py, r); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.7, 'rgba(225,236,252,.5)'); g.addColorStop(1, 'rgba(170,195,230,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill() }
+    for (let k = 0; k < 1600; k++) { x.fillStyle = R() < .5 ? 'rgba(150,180,225,.35)' : 'rgba(255,255,255,.95)'; x.fillRect(R() * 1024, R() * 512, 1 + R() * 2, 1 + R() * 2) } T.ball = tex(c, 1) }
   { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); T.blob = tex(c) }
   { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 4, 4); T.white = tex(c) }
   const CT = {}; const charTex = im => { if (!im || !im.naturalWidth) return null; if (!CT[im.src]) CT[im.src] = tex(im.src); return CT[im.src] };
@@ -415,8 +420,17 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
   const qmat = (q, s, t) => { const [x, y, z, w] = q; return [(1 - 2 * y * y - 2 * z * z) * s, (2 * x * y + 2 * z * w) * s, (2 * x * z - 2 * y * w) * s, 0, (2 * x * y - 2 * z * w) * s, (1 - 2 * x * x - 2 * z * z) * s, (2 * y * z + 2 * x * w) * s, 0, (2 * x * z + 2 * y * w) * s, (2 * y * z - 2 * x * w) * s, (1 - 2 * x * x - 2 * y * y) * s, 0, t[0], t[1], t[2], 1] };
   let VP = null, CAM = null, Vw = 0, Vh = 0, CAMX = null, CAMY = null;
-  function setCam(W, H) { const a = W / H, fov = a > 1.3 ? .62 : .95, dist = a > 1.3 ? 27 : 33, el = a > 1.3 ? 1.0 : 1.08, sh = M && M.shake ? (Math.random() - .5) * M.shake * .5 : 0;
-    const tgt = [0 + sh, -.8, 1.1], eye = [tgt[0], tgt[1] + Math.sin(el) * dist, tgt[2] + Math.cos(el) * dist]; const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(fov, a, .5, 120), lk.m); CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H }
+  function setCam(W, H) { const a = W / H, land = a > 1.3, ROT = CAMFIT.rot && a < .8, fov = land ? .62 : .95, el = CAMFIT.el[land ? 0 : 1], sh = M && M.shake ? (Math.random() - .5) * M.shake * .5 : 0;
+    setCam.rot = ROT; if (setCam.k !== W + 'x' + H) { setCam.k = W + 'x' + H; [setCam.d, setCam.tz] = fitCam(W, H, a, fov, el, ROT) }
+    // tall screens can turn the camera 90° so the long side of the arena runs up the screen (the joystick is remapped in step)
+    const dist = setCam.d, tgt = ROT ? [setCam.tz, CAMFIT.ty, sh] : [sh, CAMFIT.ty, setCam.tz], eye = ROT ? [tgt[0] + Math.cos(el) * dist, tgt[1] + Math.sin(el) * dist, tgt[2]] : [tgt[0], tgt[1] + Math.sin(el) * dist, tgt[2] + Math.cos(el) * dist]; const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(fov, a, .5, 120), lk.m); CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H }
+  // closest camera that keeps the whole arena on screen, clear of the HUD on top and the thumb controls below
+  function fitCam(W, H, a, fov, el, rot) { const land = a > 1.3, top = CAMFIT.top, bot = land ? CAMFIT.bot[0] : Math.min(CAMFIT.bot[1], H * .22), side = 4, pr = persp(fov, a, .5, 120), pts = CAMFIT.pts.map(([x, y, z]) => rot ? [-z, y, x] : [x, y, z]);
+    const fits = (d, tz) => { const t = [0, CAMFIT.ty, tz], e = [0, CAMFIT.ty + Math.sin(el) * d, tz + Math.cos(el) * d], m = mul(pr, look(e, t, [0, 1, 0]).m); let y0 = 1e9, y1 = -1e9;
+      for (const [x, y, z] of pts) { const w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= .1) return null; const sx = W * (.5 + (m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5), sy = H * (.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5); if (sx < side || sx > W - side) return null; y0 = Math.min(y0, sy); y1 = Math.max(y1, sy) }
+      return y0 >= top && y1 <= H - bot ? (y0 - top) - (H - bot - y1) : null };
+    let first = null; for (let d = 6; d < 90; d += .25) { let bt = null, bf = 1e9; for (let tz = -10; tz <= 10; tz += .1) { const f = fits(d, tz); if (f !== null && Math.abs(f) < Math.abs(bf)) { bf = f; bt = tz } } if (bt !== null && !first) first = [d, bt]; if (bt !== null && (Math.abs(bf) < 24 || d > first[0] * 1.1)) return Math.abs(bf) < 24 ? [d, bt] : first }
+    return [land ? 22 : 30, .5] }
   function proj(x, y, z) { const wx = x, wy = z, wz = y, m = VP, cx = m[0] * wx + m[4] * wy + m[8] * wz + m[12], cy = m[1] * wx + m[5] * wy + m[9] * wz + m[13], w = m[3] * wx + m[7] * wy + m[11] * wz + m[15]; const pxu = Vh * .5 * m[5] / w * 0 + (Vh * .5) * (1 / Math.tan((Vw / Vh > 1.3 ? .62 : .95) / 2)) / w; return [Vw * (.5 + cx / w * .5), Vh * (.5 - cy / w * .5), pxu] }
 
   // ===== 3D Tripo characters =====
@@ -535,7 +549,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     // balls
     gl.bindBuffer(gl.ARRAY_BUFFER, sph.p); gl.enableVertexAttribArray(L.aP); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0); bind(sph.n, L.aN, 3); bind(sph.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sph.i); gl.bindTexture(gl.TEXTURE_2D, T.ball); gl.uniform1i(L.uMode, 0);
     for (const p of M.ps) { if (!p.alive) continue; if (!p.q) p.q = [0, 0, 0, 1]; const hc = parseInt(p.col.slice(1), 16), dk = Math.max(0, Math.min(1, 1 + (p.z + .3) / 6)), tint = [(.86 + .14 * ((hc >> 16) / 255)) * dk, (.86 + .14 * ((hc >> 8 & 255) / 255)) * dk, (.9 + .1 * ((hc & 255) / 255)) * dk, 1]; gl.uniform4fv(L.uC, tint);
-      if (MD.p_sball && MD.p_sball.tex) { const md = MD.p_sball, cx = (md.mn[0] + md.mx[0]) / 2, cy = (md.mn[1] + md.mx[1]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, k = 2.1 / Math.max(md.mx[0] - md.mn[0], md.mx[1] - md.mn[1], md.mx[2] - md.mn[2]); propMat('p_sball', mul(qmat(p.q, p.r, [p.x, p.z + p.r, p.y]), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, -cx * k, -cy * k, -cz * k, 1]), tint); gl.bindBuffer(gl.ARRAY_BUFFER, sph.p); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0); bind(sph.n, L.aN, 3); bind(sph.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sph.i); gl.bindTexture(gl.TEXTURE_2D, T.ball); continue }
+      if (false && MD.p_sball && MD.p_sball.tex) { const md = MD.p_sball, cx = (md.mn[0] + md.mx[0]) / 2, cy = (md.mn[1] + md.mx[1]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, k = 2.1 / Math.max(md.mx[0] - md.mn[0], md.mx[1] - md.mn[1], md.mx[2] - md.mn[2]); propMat('p_sball', mul(qmat(p.q, p.r, [p.x, p.z + p.r, p.y]), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, -cx * k, -cy * k, -cz * k, 1]), tint); gl.bindBuffer(gl.ARRAY_BUFFER, sph.p); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0); bind(sph.n, L.aN, 3); bind(sph.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sph.i); gl.bindTexture(gl.TEXTURE_2D, T.ball); continue }
       gl.uniformMatrix4fv(L.uM, false, new Float32Array(qmat(p.q, p.r, [p.x, p.z + p.r, p.y]))); gl.drawElements(gl.TRIANGLES, sph.c, gl.UNSIGNED_SHORT, 0) }
     // colour rings around balls (flat glowing)
     const rg = {P: [], N: [], U: []}; for (const p of M.ps) { if (!p.alive || p.z < -.2) continue; const s = p.r * 1.16; quad(rg, [p.x - s, .04, p.y - s], [p.x + s, .04, p.y - s], [p.x + s, .04, p.y + s], [p.x - s, .04, p.y + s], [0, 1, 0], [0, 0, 1, 1]); p._ring = rg.P.length }
@@ -547,7 +561,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
       quad(o, pt(0, 1), pt(1, 1), pt(1, 0), pt(0, 0), [-CAMX[2], .3, CAMX[0]], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, tx, 1) }
     ENV.drawSnow(t);
   }
-  return {render, proj, gc, addModel};
+  return {render, proj, gc, addModel, get rot() { return !!setCam.rot }};
 })();
 if (G3 && USE3D) for (const k in SNM) { try { G3.addModel(k, GLBM.fromB64(SNM[k])) } catch (e) { console.warn('model', k, e) } }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><style id="gzm-css">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -190,7 +190,7 @@ function step(dt) {
   for (const p of M.ps) {
     if (!p.alive) continue; if (p.inv > 0) p.inv -= dt; if (p.hit > 0) p.hit -= dt; if (p.stun > 0) p.stun -= dt;
     let ax = 0, ay = 0;
-    if (p.stun <= 0) { if (p.bot) [ax, ay] = botThink(p, dt); else { ax = J.x + ((K.ArrowRight || K.KeyD) ? 1 : 0) - ((K.ArrowLeft || K.KeyA) ? 1 : 0); ay = J.y + ((K.ArrowDown || K.KeyS) ? 1 : 0) - ((K.ArrowUp || K.KeyW) ? 1 : 0); const l = Math.hypot(ax, ay); if (l > 1) { ax /= l; ay /= l } } }
+    if (p.stun <= 0) { if (p.bot) [ax, ay] = botThink(p, dt); else { ax = J.x + ((K.ArrowRight || K.KeyD) ? 1 : 0) - ((K.ArrowLeft || K.KeyA) ? 1 : 0); ay = J.y + ((K.ArrowDown || K.KeyS) ? 1 : 0) - ((K.ArrowUp || K.KeyW) ? 1 : 0); if (G3 && G3.rot) [ax, ay] = [ay, -ax]; const l = Math.hypot(ax, ay); if (l > 1) { ax /= l; ay /= l } } }
     const top = 5; p.vx += (ax * top - p.vx) * Math.min(1, dt * (p.z > .05 ? 4 : 12)); p.vy += (ay * top - p.vy) * Math.min(1, dt * (p.z > .05 ? 4 : 12));
     p.x = Math.max(-AW + p.r, Math.min(AW - p.r, p.x + p.vx * dt)); p.y = Math.max(-AH + p.r, Math.min(AH - p.r, p.y + p.vy * dt));
     if (p.z > 0 || p.vz > 0) { p.vz -= GRAV * dt; p.z += p.vz * dt; if (p.z <= 0) { p.z = 0; p.vz = 0 } }
@@ -346,9 +346,9 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
   const L = {}; for (const k of ['uVP', 'uM', 'uT', 'uMode', 'uC', 'uCam', 'uSun']) L[k] = gl.getUniformLocation(pr, k); for (const k of ['aP', 'aN', 'aU']) L[k] = gl.getAttribLocation(pr, k);
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  const tex = (src, rep) => { const t = gl.createTexture(), up = im => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); const pot = (im.width & (im.width - 1)) === 0 && (im.height & (im.height - 1)) === 0; if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); const w = rep && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); t.ok = 1 };
+  const tex = (src, rep) => { const t = gl.createTexture(), up = im => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); const pot = (im.width & (im.width - 1)) === 0 && (im.height & (im.height - 1)) === 0; if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const AX = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic'); if (AX) gl.texParameterf(gl.TEXTURE_2D, AX.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(AX.MAX_TEXTURE_MAX_ANISOTROPY_EXT))) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); const w = rep && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); t.ok = 1 };
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([230, 240, 255, 255]));
-    if (src instanceof HTMLCanvasElement) up(src); else { const im = new Image(); im.onload = () => { let s = im; if (rep) { const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(im, 0, 0, 512, 512); s = c } up(s) }; im.src = src } return t };
+    if (src instanceof HTMLCanvasElement) up(src); else { const im = new Image(); im.onload = () => { let s = im; if (rep) { const c = document.createElement("canvas"), n = Math.min(1024, 1 << Math.ceil(Math.log2(Math.max(im.width, im.height, 2)))); c.width = c.height = n; c.getContext("2d").drawImage(im, 0, 0, n, n); s = c } up(s) }; im.src = src } return t };
   const T = {floor: tex(A.tex_floor.src, 1), cliff: tex(A.tex_cliff.src, 0), ball: tex(A.tex_ball.src, 1)};
   { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); T.blob = tex(c) }
   { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 4, 4); T.white = tex(c) }
@@ -372,8 +372,19 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
   const qmat = (q, s, t) => { const [x, y, z, w] = q; return [(1 - 2 * y * y - 2 * z * z) * s, (2 * x * y + 2 * z * w) * s, (2 * x * z - 2 * y * w) * s, 0, (2 * x * y - 2 * z * w) * s, (1 - 2 * x * x - 2 * z * z) * s, (2 * y * z + 2 * x * w) * s, 0, (2 * x * z + 2 * y * w) * s, (2 * y * z - 2 * x * w) * s, (1 - 2 * x * x - 2 * y * y) * s, 0, t[0], t[1], t[2], 1] };
   let VP = null, CAM = null, Vw = 0, Vh = 0, CAMX = null, CAMY = null;
-  function setCam(W, H) { const a = W / H, fov = a > 1.3 ? .62 : .95, dist = window.__LD || Math.max(a > 1.3 ? 19.5 : 30, 11.4 / (a * Math.tan(fov / 2))), el = window.__LE || (a > 1.3 ? .86 : 1.12), sh = M && M.shake ? (Math.random() - .5) * M.shake * .4 : 0;
-    const tgt = [sh, 0, .5], eye = [tgt[0], tgt[1] + Math.sin(el) * dist, tgt[2] + Math.cos(el) * dist]; const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(fov, a, .5, 140), lk.m); CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H }
+  function setCam(W, H) { const a = W / H, land = a > 1.3, ROT = a < .8, fov = land ? .62 : .95, el = window.__LE || (land ? .86 : .9), sh = M && M.shake ? (Math.random() - .5) * M.shake * .4 : 0;
+    setCam.rot = ROT; if (setCam.k !== W + 'x' + H) { setCam.k = W + 'x' + H; [setCam.d, setCam.tz] = fitCam(W, H, a, fov, el, ROT) }
+    // tall screens: turn the camera 90° so the long side of the arena runs up the screen (joystick is remapped in step)
+    const dist = window.__LD || setCam.d, tgt = ROT ? [setCam.tz, 0, sh] : [sh, 0, setCam.tz], eye = ROT ? [tgt[0] + Math.cos(el) * dist, Math.sin(el) * dist, tgt[2]] : [tgt[0], tgt[1] + Math.sin(el) * dist, tgt[2] + Math.cos(el) * dist]; const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(fov, a, .5, 140), lk.m); CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H }
+  // closest camera that keeps the whole arena (rim + hull + heads on the far row) inside the screen, clear of the HUD and the thumb controls
+  function fitCam(W, H, a, fov, el, rot) { const land = a > 1.3, OX = (rot ? AH : AW) + 1.75, OZ = (rot ? AW : AH) + 1.75, HW = rot ? AH : AW, HH = rot ? AW : AH, top = land ? 50 : 66, bot = land ? 6 : Math.min(190, H * .2), side = 6;
+    const pts = [[-OX, .32, OZ], [OX, .32, OZ], [-OX, .32, -OZ], [OX, .32, -OZ], [-OX + .5, -3.6, OZ - .5], [OX - .5, -3.6, OZ - .5], [0, -5, (rot ? AW : AH) * .45], [-HW, 2.3, -HH], [HW, 2.3, -HH]], pr = persp(fov, a, .5, 140);
+    const fits = (d, tz) => { const t = [0, 0, tz], e = [0, Math.sin(el) * d, tz + Math.cos(el) * d], m = mul(pr, look(e, t, [0, 1, 0]).m); let y0 = 1e9, y1 = -1e9;
+      for (const [x, y, z] of pts) { const w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= .1) return null; const sx = W * (.5 + (m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5), sy = H * (.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5); if (sx < side || sx > W - side) return null; y0 = Math.min(y0, sy); y1 = Math.max(y1, sy) }
+      return y0 >= top && y1 <= H - bot ? (y0 - top) - (H - bot - y1) : (y1 - y0 <= H - top - bot ? 1e6 * Math.sign((y0 - top) - (H - bot - y1)) : null) };
+    let best = [land ? 19.5 : 30, .5];
+    let first = null; for (let d = 8; d < 80; d += .25) { let bt = null, bf = 1e9; for (let tz = -10; tz <= 10; tz += .1) { const f = fits(d, tz); if (f !== null && Math.abs(f) < Math.abs(bf)) { bf = f; bt = tz } } if (bt !== null && Math.abs(bf) < 1e5) { if (!first) first = [d, bt]; if (Math.abs(bf) < 24 || d > first[0] * 1.1) { best = Math.abs(bf) < 24 ? [d, bt] : first; break } } }
+    return best }
   function proj(x, y, z) { const wx = x, wy = z, wz = y, m = VP, cx = m[0] * wx + m[4] * wy + m[8] * wz + m[12], cy = m[1] * wx + m[5] * wy + m[9] * wz + m[13], w = m[3] * wx + m[7] * wy + m[11] * wz + m[15]; const pxu = Vh * .5 * m[5] / w * 0 + (Vh * .5) * (1 / Math.tan((Vw / Vh > 1.3 ? .62 : .95) / 2)) / w; return [Vw * (.5 + cx / w * .5), Vh * (.5 - cy / w * .5), pxu] }
 
   // ===== 3D Tripo characters =====
@@ -462,24 +473,41 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   const MUZ = {h: 1.23, f: .99}, turY = (L) => { const base = L.kind === 'low' ? LOWZ * .55 - MUZ.h : 0, r = Math.min(1, L.t / .35); return base - (1 - r * r * (3 - 2 * r)) * 1.6 };
   const SCIP = 'data:image/webp;base64,@@GZA:7d87178ec6ae@@';
   function rimMesh() { if (rimMesh.m) return rimMesh.m; const o = {P: [], N: [], U: []}, gl2 = {P: [], N: [], U: []}, hz = {P: [], N: [], U: []}, X = AW + .9, Z = AH + .9, w = .85, h = .32;
-    const sd = {P: [], N: [], U: []}; const slab = (x0, z0, x1, z1) => { const y1 = h, y0 = -2.6; quad(o, [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], [0, 0, (x1 - x0) / 2, (z1 - z0) / 2]); quad(sd, [x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1], [0, 0, 1], [0, 0, (x1 - x0) / 2, .8]); quad(sd, [x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0], [0, 0, -1], [0, 0, (x1 - x0) / 2, .8]); quad(sd, [x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0], [-1, 0, 0], [0, 0, (z1 - z0) / 2, .8]); quad(sd, [x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1], [1, 0, 0], [0, 0, (z1 - z0) / 2, .8]) };
+    const sd = {P: [], N: [], U: []}; const slab = (x0, z0, x1, z1) => { const y1 = h, y0 = -.4; quad(o, [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], [0, 0, (x1 - x0) / 2, (z1 - z0) / 2]); quad(sd, [x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1], [0, 0, 1], [0, 0, (x1 - x0) / 2, .8]); quad(sd, [x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0], [0, 0, -1], [0, 0, (x1 - x0) / 2, .8]); quad(sd, [x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0], [-1, 0, 0], [0, 0, (z1 - z0) / 2, .8]); quad(sd, [x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1], [1, 0, 0], [0, 0, (z1 - z0) / 2, .8]) };
     slab(-X - w, -Z - w, X + w, -Z); slab(-X - w, Z, X + w, Z + w); slab(-X - w, -Z, -X, Z); slab(X, -Z, X + w, Z);
     const st = (x0, z0, x1, z1, o2, y) => quad(o2, [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [0, 1, 0], [0, 0, 1, 1]), m = w / 2 - .06;
     st(-X - w + m, -Z - w + m, X + w - m, -Z - w + m + .12, gl2, h + .01); st(-X - w + m, Z + w - m - .12, X + w - m, Z + w - m, gl2, h + .01); st(-X - w + m, -Z - w + m, -X - w + m + .12, Z + w - m, gl2, h + .01); st(X + w - m - .12, -Z - w + m, X + w - m, Z + w - m, gl2, h + .01);
     for (const [x0, z0, x1, z1, nx, nz] of [[-X, -Z, X, -Z, 0, 1], [X, Z, -X, Z, 0, -1], [-X, Z, -X, -Z, 1, 0], [X, -Z, X, Z, -1, 0]]) quad(hz, [x0, h, z0], [x1, h, z1], [x1, 0, z1], [x0, 0, z0], [nx, 0, nz], [0, 0, Math.hypot(x1 - x0, z1 - z0) / 1.2, 1]);
-    return (rimMesh.m = {o, gl2, hz, sd}) }
+    // layered substructure: the deck floats on a stepped hull (panel band, glow seam, machinery tier with lamps, ribbed lower tier, tapered keel)
+    const sub = {P: [], N: [], U: []}, keel = {P: [], N: [], U: []}, seam = {P: [], N: [], U: []}, lamp = {P: [], N: [], U: []}, OX = X + w, OZ = Z + w;
+    const ring = (o2, ax, az, ay, bx, bz, by, vr) => { for (const s of [1, -1]) { const tz = (az - bz) / Math.max(.01, ay - by), tx = (ax - bx) / Math.max(.01, ay - by); quad(o2, [-ax, ay, s * az], [ax, ay, s * az], [bx, by, s * bz], [-bx, by, s * bz], [0, -tz * .7, s], [0, 0, ax * .8, vr]); quad(o2, [s * ax, ay, az], [s * ax, ay, -az], [s * bx, by, -bz], [s * bx, by, bz], [s, -tx * .7, 0], [0, 0, az * .8, vr]) } };
+    const lid = (o2, ax, az, y) => quad(o2, [-ax, y, az], [ax, y, az], [ax, y, -az], [-ax, y, -az], [0, -1, 0], [0, 0, ax, az]);
+    const T1 = .22, T2 = .5, Y1 = -.5, Y2 = -1.9, Y3 = -3.6, Y4 = -5;
+    lid(sub, OX, OZ, -.4); ring(seam, OX - T1, OZ - T1, -.4, OX - T1, OZ - T1, Y1, .1);                       // recessed light seam
+    ring(sub, OX - T1, OZ - T1, Y1, OX - T1, OZ - T1, Y2, 1);                                                   // machinery tier
+    lid(sub, OX - T1, OZ - T1, Y2); ring(seam, OX - T2, OZ - T2, Y2, OX - T2, OZ - T2, Y2 - .2, .1);
+    ring(keel, OX - T2, OZ - T2, Y2 - .2, OX - T2, OZ - T2, Y3, 1.2);                                         // lower tier
+    ring(keel, OX - T2, OZ - T2, Y3, X * .45, Z * .45, Y4, 1);                                                  // tapered keel
+    lid(keel, X * .45, Z * .45, Y4);
+    const ribs = (n, len, along) => { for (let i = 0; i <= n; i++) { const u = -len + 2 * len * i / n; for (const s of [1, -1]) { const e = s * ((along ? OZ : OX) - T2 + .08); if (along) quad(sub, [u - .1, Y2 - .2, e], [u + .1, Y2 - .2, e], [u + .1, Y3, e], [u - .1, Y3, e], [0, 0, s], [0, 0, .1, 1]); else quad(sub, [e, Y2 - .2, u - .1], [e, Y2 - .2, u + .1], [e, Y3, u + .1], [e, Y3, u - .1], [s, 0, 0], [0, 0, .1, 1]) } } };
+    ribs(10, OX - T2 - .2, 1); ribs(6, OZ - T2 - .2, 0);
+    const lampAt = (x, z, nx, nz) => { const ux = -nz * .34, uz = nx * .34, y0 = (Y1 + Y2) / 2 + .12, y1 = y0 - .24; quad(lamp, [x - ux, y0, z - uz], [x + ux, y0, z + uz], [x + ux, y1, z + uz], [x - ux, y1, z - uz], [nx, 0, nz], [0, 0, 1, 1]) };
+    for (let i = 0; i < 9; i++) { const x = -OX + 1 + i * (2 * OX - 2) / 8; lampAt(x, OZ - T1 + .02, 0, 1); lampAt(x, -OZ + T1 - .02, 0, -1) }
+    for (let i = 0; i < 6; i++) { const z = -OZ + 1 + i * (2 * OZ - 2) / 5; lampAt(OX - T1 + .02, z, 1, 0); lampAt(-OX + T1 - .02, z, -1, 0) }
+    quad(lamp, [-1.6, Y4 - .01, -1.6], [1.6, Y4 - .01, -1.6], [1.6, Y4 - .01, 1.6], [-1.6, Y4 - .01, 1.6], [0, -1, 0], [0, 0, 1, 1]);
+    return (rimMesh.m = {o, gl2, hz, sd, sub, keel, seam, lamp}) }
   function render(t, W, H, DPR) {
     const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); setCam(W, H);
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, new Float32Array(VP)); gl.uniform3fv(L.uCam, CAM); const sn = [-.45, .8, .35], sl = Math.hypot(...sn); gl.uniform3fv(L.uSun, sn.map(v => v / sl));
     
     if (false && MD.p_lzplat && MD.p_lzplat.tex) { const X = AW + .9, Z = AH + .9, D = 1.05, XX = X + .85, n = Math.round(2 * XX / 1.55), m = Math.round(2 * Z / 1.55), sx = 2 * XX / n, sz = 2 * Z / m; for (let i = 0; i < n; i++) { const x = -XX + sx * (i + .5); drawProp('p_lzplat', x, -.62, Z + .35, .7, Math.PI, null, [sx * 1.01, D]); drawProp('p_lzplat', x, -.62, -Z - .35, .7, 0, null, [sx * 1.01, D]) } for (let i = 0; i < m; i++) { const z = -Z + sz * (i + .5); drawProp('p_lzplat', X + .35, -.62, z, .7, -Math.PI / 2, null, [sz * 1.01, D]); drawProp('p_lzplat', -X - .35, -.62, z, .7, Math.PI / 2, null, [sz * 1.01, D]) } }
-    if (MD.p_pillar && MD.p_pillar.tex) { for (const sx of [-1, 1]) for (const sz of [-1, 1]) drawProp('p_pillar', sx * (AW + 2.05), -.35, sz * (AH + 1.75), 3.1, sz > 0 ? 0 : Math.PI, null);
+    if (MD.p_pillar && MD.p_pillar.tex) {
       if (MD.p_station && !A.tex_deck) drawProp('p_station', 12.5, 3.2 + Math.sin(t * .6) * .3, -10, 2.6, t * .15, null);
       if (MD.p_asteroid && !A.tex_deck) for (const [x, y, z, h, sp] of [[-14, 1.2, -6, 1.6, .3], [15, -.5, 4, 1.2, -.4], [-13, -1, 7, 1, .5], [-6, 2.5, -12, 1.3, -.25], [8, 1.5, 11, .9, .35]]) drawProp('p_asteroid', x, y + Math.sin(t * .8 + x) * .35, z, h, t * sp, null) }
     { if (!T.deckB) { T.deckB = tex(A.tex_deck ? A.tex_deck.src : DECK.b, 0); T.deckG = tex(DECK.g, 0); T.hz = mkc(128, 32, (x) => { x.fillStyle = '#1b1838'; x.fillRect(0, 0, 128, 32); x.fillStyle = '#f5c518'; for (let q = -32; q < 128; q += 32) { x.beginPath(); x.moveTo(q, 32); x.lineTo(q + 16, 32); x.lineTo(q + 32, 0); x.lineTo(q + 16, 0); x.fill() } }, 1) }
       const X = DECK.X, Z = DECK.Z, fq = {P: [], N: [], U: []}, fq2 = {P: [], N: [], U: []}; quad(fq, [-X, 0, -Z], [X, 0, -Z], [X, 0, Z], [-X, 0, Z], [0, 1, 0], [0, 0, 1, 1]); drawTris(fq.P, fq.N, fq.U, T.deckB, 0, A.tex_deck ? [.66, .68, .74, 1] : undefined);
       gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); quad(fq2, [-X, .01, -Z], [X, .01, -Z], [X, .01, Z], [-X, .01, Z], [0, 1, 0], [0, 0, 1, 1]); drawTris(fq2.P, fq2.N, fq2.U, T.deckG, 1, [1, 1, 1, A.tex_deck ? .1 : .75 + .25 * Math.sin(t * 2.2)]); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true);
-      const rm = rimMesh(); drawTris(rm.o.P, rm.o.N, rm.o.U, T.metal || T.deck, 0, [.85, .86, .9, 1]); drawTris(rm.hz.P, rm.hz.N, rm.hz.U, T.hz, 0); if (!T.sci) T.sci = tex(SCIP, 1); drawTris(rm.sd.P, rm.sd.N, rm.sd.U, T.sci, 0, [.62, .64, .72, 1]); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); drawTris(rm.gl2.P, rm.gl2.N, rm.gl2.U, T.white, 1, [.35, .9, 1, .9]); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true) }
+      const rm = rimMesh(); drawTris(rm.o.P, rm.o.N, rm.o.U, T.metal || T.deck, 0, [.85, .86, .9, 1]); drawTris(rm.hz.P, rm.hz.N, rm.hz.U, T.hz, 0); if (!T.sci) T.sci = tex(SCIP, 1); drawTris(rm.sd.P, rm.sd.N, rm.sd.U, T.sci, 0, [.62, .64, .72, 1]); drawTris(rm.sub.P, rm.sub.N, rm.sub.U, T.sci, 0, [.78, .8, .9, 1]); drawTris(rm.keel.P, rm.keel.N, rm.keel.U, T.sci, 0, [.56, .58, .7, 1]); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); drawTris(rm.seam.P, rm.seam.N, rm.seam.U, T.white, 1, [1, .55, .15, .85]); drawTris(rm.lamp.P, rm.lamp.N, rm.lamp.U, T.white, 1, [.35, .9, 1, .7 + .25 * Math.sin(t * 3)]); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); drawTris(rm.gl2.P, rm.gl2.N, rm.gl2.U, T.white, 1, [.35, .9, 1, .9]); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true) }
     // warnings on the floor + turrets
     gl.depthMask(false); const wr = {P: [], N: [], U: []}, tur = {P: [], N: [], U: []};
     for (const L of M.lasers) { if (MD.p_lzturret && MD.p_lzturret.tex) { drawProp('p_lzturret', L.ox - Math.cos(L.a) * .0, turY(L), L.oy, 1.5, Math.PI / 2 - L.a, null); continue } box(tur, L.ox, .35, L.oy, .32, .35, .32, L.a, [0, 0, 1, 1]); continue; const k = L.t / L.warn, on = Math.sin(L.t * (10 + k * 30)) > 0; if (!on) continue; const a = L.sweep ? L.a : L.a, n = [-Math.sin(a), Math.cos(a)], w = L.kind === 'wall' ? .16 : .07, ex = L.ox + Math.cos(a) * 30, ez = L.oy + Math.sin(a) * 30;
@@ -516,7 +544,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
         drawTris(fx.P, fx.N, fx.U, T.glow, 1, [...col.map(v => v * .5 + .5), fade]) } }
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true);
   }
-  return {render, proj, gc, addModel};
+  return {render, proj, gc, addModel, get rot() { return !!setCam.rot }};
 })();
 if (G3 && USE3D) for (const k in GFM) { try { G3.addModel(k, GLBM.fromB64(GFM[k])) } catch (e) { console.warn('model', k, e) } }
 
