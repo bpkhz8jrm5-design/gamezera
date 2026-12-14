@@ -30,6 +30,8 @@ for ln, line in enumerate(open(os.path.join(here, 'images.tsv'), encoding='utf-8
         sys.exit(f'images.tsv:{ln}: need 6 columns')
     if f not in srcs:
         srcs[f] = open(os.path.join(here, '..', f + '.html'), encoding='utf-8').read()
+        # base64 payloads live in ../as/<hash>.txt; put them back to find the image
+        srcs[f] = re.sub(r'@@GZA:([0-9a-f]+)@@', lambda m: open(os.path.join(here, '..', 'as', m.group(1) + '.txt')).read(), srcs[f])
     m = re.search(r'"%s": *\{[^{}]*?"src": *"(data:image/[a-z]+;base64,[A-Za-z0-9+/=]+)"' % re.escape(key), srcs[f])
     if not m:
         sys.exit(f'images.tsv:{ln}: asset {key} not found in {f}.html')
