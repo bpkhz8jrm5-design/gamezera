@@ -68,3 +68,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 .gold{color:#ffd23f;font:900 18px system-ui;text-shadow:0 1px 3px #000;text-align:center}
 #flash{position:fixed;inset:0;z-index:12;pointer-events:none;background:#fff;opacity:0;transition:opacity .25s}
 @media (max-height:430px){#menu .mlogo{width:min(40vw,46vh)}.help{font-size:12px;padding:6px 10px}.go{min-height:44px;padding:6px 30px;font-size:19px}}
+.chc{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 5px}
+.chc img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#2a1458}
+.hue{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.35);padding:0}
+.hue.on{border-color:#fff;box-shadow:0 0 0 3px #ffd23f}
