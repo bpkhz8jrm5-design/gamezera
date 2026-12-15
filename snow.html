@@ -122,7 +122,8 @@ function newMatch() {
 function newRound() {
   M.round++; const ps = M.ps;
   // island made of hex-ish cells that crumble from the edge
-  const cells = []; const CS = 1.2; { M.co = 0; M.cx = M.cy = 0 }   // pieces break off at random spots (outer ring a little sooner), not from one side for (let y = -R0; y <= R0; y += CS) for (let x = -R0; x <= R0; x += CS) { const d0 = Math.hypot(x, y), d = Math.hypot(x - M.cx, y - M.cy); if (d0 > R0 + .2) continue; cells.push({x, y, d: d0 * .75 + Math.random() * R0 * .9, z: 0, vz: 0, st: 0}) }
+  const cells = []; const CS = 1.2; { M.co = 0; M.cx = M.cy = 0 }   /* pieces break off at random spots (outer ring a little sooner), not from one side */
+  for (let y = -R0; y <= R0; y += CS) for (let x = -R0; x <= R0; x += CS) { const d0 = Math.hypot(x, y), d = Math.hypot(x - M.cx, y - M.cy); if (d0 > R0 + .2) continue; cells.push({x, y, d: d0 * .75 + Math.random() * R0 * .9, z: 0, vz: 0, st: 0}) }
   cells.sort((a, b) => b.d - a.d);
   M.cells = cells; M.cs = CS; M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
   ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0}, face: 1, spin: 0, fallT: 0, lastHit: null}) });
