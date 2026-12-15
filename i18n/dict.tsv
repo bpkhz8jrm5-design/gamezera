@@ -561,3 +561,57 @@ Dost #	Ally #	Aliado #
 1 tur kazandın	You won 1 round	Você venceu 1 rodada
 1 rakip eledin	You knocked out 1 rival	Você eliminou 1 rival
 Patlama 1 kare daha uzağa gider.	Explosions reach 1 more tile.	A explosão vai 1 casa mais longe.
+// ---------- HEX / DISCO / TICK / CROWN (shared 3D party games) ----------
+Bastığın petek çatlar ve düşer! Alt kata düşersen oyun sürer, en alttan da düşersen elenirsin. ZIPLA ile boşlukların üstünden atla. Son ayakta kalan turu alır. 3 tur, en çok puanı toplayan şampiyon!	The tile you step on cracks and falls! Drop to a lower floor and you're still in, fall off the bottom one and you're out. Use JUMP to leap over gaps. Last one standing takes the round. 3 rounds, most points wins!	O hexágono que você pisa racha e cai! Caiu para o andar de baixo, ainda está no jogo; caiu do último, está fora. Use PULAR para saltar os buracos. O último de pé vence a rodada. 3 rodadas, quem somar mais pontos é campeão!
+DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.	The DJ calls a color. Get onto a tile of that color before time runs out, every other tile drops! Use SHOVE to push rivals into the gap. Last dancer standing wins.	O DJ fala uma cor. Corra para um piso dessa cor antes do tempo acabar, os outros caem! Use EMPURRAR para jogar os rivais no buraco. O último a dançar vence.
+Bomba kimdeyse ona dokunan bombayı alır. Bomba sendeyse birine çarp ve kurtul! Süre bitince bombayı tutan elenir. ATILMA ile hızlan. Son kalan kazanır.	Touch whoever has the bomb and it's yours. Got the bomb? Bump into someone to get rid of it! When the fuse runs out, whoever holds it is out. Use DASH for a burst of speed. Last one left wins.	Quem encostar em quem está com a bomba fica com ela. Está com a bomba? Esbarre em alguém e se livre dela! Quando o pavio acaba, quem segura está fora. Use AVANÇAR para ganhar velocidade. O último que sobrar vence.
+Tacı kap ve elinde tut: taç sendeyken her saniye puan kazanırsın. Taçlıya ATILMA ile çarp ve tacı çal! ZIPLA ile saldırılardan kaç. Süre bitince en çok puanı olan kral olur.	Grab the crown and keep it: every second you wear it scores a point. DASH into the king to steal it! JUMP to dodge attacks. When time runs out, the most points makes you king.	Pegue a coroa e segure: cada segundo com ela vale um ponto. Use AVANÇAR no rei para roubá-la! PULAR para fugir dos ataques. Quando o tempo acabar, quem tiver mais pontos é o rei.
+İTTİR	SHOVE	EMPURRAR
+ATILMA	DASH	AVANÇAR
+Yüklenemedi, tekrar dene	Couldn't load, try again	Não carregou, tente de novo
+Petekler düşmeden kaç!	Run before the tiles fall!	Corra antes que o chão caia!
+DÜŞTÜN!	YOU FELL!	VOCÊ CAIU!
+# kişi kaldı	# left	restam #
++# ⭐	+# ⭐	+# ⭐
+# ⭐	# ⭐	# ⭐
+Rengi bekle!	Wait for the color!	Espere a cor!
+PEMBE	PINK	ROSA
+MAVİ	BLUE	AZUL
+SARI	YELLOW	AMARELO
+YEŞİL	GREEN	VERDE
+MOR	PURPLE	ROXO
+PEMBE!	PINK!	ROSA!
+MAVİ!	BLUE!	AZUL!
+SARI!	YELLOW!	AMARELO!
+YEŞİL!	GREEN!	VERDE!
+MOR!	PURPLE!	ROXO!
+{} düştü	{} fell	{} caiu
+DANS KRALI!	DANCE KING!	REI DA PISTA!
+# renk · en iyi #	# colors · best #	# cores · recorde #
+Bombayı kimse istemez!	Nobody wants the bomb!	Ninguém quer a bomba!
+BOMBA SENDE!	YOU HAVE THE BOMB!	A BOMBA É SUA!
+Birine çarp!	Bump into someone!	Esbarre em alguém!
+Kurtuldun!	Got rid of it!	Se livrou!
+{} bombayı aldı	{} has the bomb	{} pegou a bomba
+Bomba sende patladı	The bomb blew up on you	A bomba explodiu com você
+{} elendi	{} is out	{} foi eliminado
+Tacı kap!	Grab the crown!	Pegue a coroa!
+TACI ÇALDIN!	YOU STOLE THE CROWN!	VOCÊ ROUBOU A COROA!
+TAÇ SENDE!	YOU HAVE THE CROWN!	A COROA É SUA!
+Kaç!	Run!	Corra!
+TAÇ ÇALINDI!	CROWN STOLEN!	COROA ROUBADA!
+{} kral oldu	{} is king	{} virou rei
+KRAL SENSİN!	YOU ARE KING!	VOCÊ É O REI!
+En iyi: # puan	Best: # points	Recorde: # pontos
+▶ Devam et	▶ Resume	▶ Continuar
+↻ Yeniden başla	↻ Restart	↻ Recomeçar
+⌂ Menü	⌂ Menu	⌂ Menu
+‹ GAMEZERA	‹ GAMEZERA	‹ GAMEZERA
+Düşen Petekler	Falling Hexes	Hexágonos Caindo
+Renk Kapmaca	Color Grab	Pega a Cor
+Sıcak Bomba	Hot Bomb	Bomba Quente
+Taç Kapmaca	Crown Grab	Pega a Coroa
+Petekler düşmeden kaç, son ayakta kal!	Outrun the falling tiles, be the last one standing!	Fuja do chão que cai, seja o último de pé!
+Söylenen renge koş, diğer karolar düşer!	Run to the called color, the other tiles drop!	Corra para a cor chamada, os outros pisos caem!
+Bombayı birine çarparak devret!	Bump into someone to pass the bomb!	Esbarre em alguém para passar a bomba!
+Tacı kap ve elinde en uzun sen tut!	Grab the crown and hold it the longest!	Pegue a coroa e segure por mais tempo!
