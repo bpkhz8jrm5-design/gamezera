@@ -29,7 +29,7 @@ function css(){var s=document.createElement('style');s.id='gzfx-css';
  s.textContent='#gzfx,#gzfxv,#gzfxb{position:fixed;inset:0;pointer-events:none;z-index:'+(G==='party'?3:G==='puzzle'?1:2)+'}'+
  '#gzfx{width:100%;height:100%}'+
  '#gzfxv{background:radial-gradient(ellipse 120% 90% at 50% 45%,rgba(0,0,0,0) 55%,rgba(8,4,24,'+TH.vig+') 100%),linear-gradient(180deg,'+TH.tint+',rgba(0,0,0,0) 32%)}'+
- '#gzfxb{overflow:hidden;mix-blend-mode:screen}'+
+ '#gzfxb{overflow:hidden}'+
  '#gzfxb i{position:absolute;top:-30%;height:160%;transform-origin:50% 0;filter:blur(6px);animation:gzfxsw 9s ease-in-out infinite alternate;opacity:.0}'+
  '@keyframes gzfxsw{0%{transform:rotate(var(--a)) translateX(-4%);opacity:var(--o0)}50%{opacity:var(--o1)}100%{transform:rotate(calc(var(--a) + 7deg)) translateX(4%);opacity:var(--o0)}}'+
  '.gzfx-hide #gzfx,.gzfx-hide #gzfxb{display:none}';
