@@ -8,6 +8,8 @@
 import * as Z from './lib/zcore.js?v=165';
 const {THREE, $, rnd, clamp} = Z;
 const ART = {logo: 'a/9efddf2a6a25.webp', card: 'a/2b94447ebc99.webp', crown: 'a/dcb83e8278f2.glb', tower: 'a/ad4998aa7ed3.glb', crystal: 'a/c1a622c8ec23.glb'};
+/* streamed map decor: [src, height, placements [[x,y,z,rotY]], idle motion] */
+const PROPS = [];
 const S = Z.shell({key: 'zcr', title: 'ZERA! CROWN', logo: ART.logo, menuBg: ART.card,
   help: 'Tacı kap ve elinde tut: taç sendeyken her saniye puan kazanırsın. Taçlıya ATILMA ile çarp ve tacı çal! ZIPLA ile saldırılardan kaç. Süre bitince en çok puanı olan kral olur.',
   buttons: [{id: 'jump', icon: '⤴', label: 'ZIPLA', keys: ['KeyJ', 'KeyL']}, {id: 'dash', icon: '💨', label: 'ATILMA', big: 1, keys: ['Space', 'KeyK']}]});
@@ -16,28 +18,69 @@ Z.initInput([{id: 'jump', keys: ['KeyJ', 'KeyL']}, {id: 'dash', keys: ['Space', 
 const HS = 9, DUR = Z.PARTY ? 45 : 60;
 let W = null, M = null, crown = null, crownG = null;
 async function preload() { crownG = await Z.loadGLB(ART.crown).catch(() => null) }
-async function scenery(w) { W = w;
-  // royal courtyard: checkered marble floor with a red carpet cross
-  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d');
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = (i + j) % 2 ? '#f3e9ff' : '#d8c6f5'; x.fillRect(i * 64, j * 64, 64, 64) }
-  x.fillStyle = 'rgba(200,30,70,.92)'; x.fillRect(224, 0, 64, 512); x.fillRect(0, 224, 512, 64); x.strokeStyle = '#ffd23f'; x.lineWidth = 6; x.strokeRect(227, -10, 58, 532); x.strokeRect(-10, 227, 532, 58);
-  x.beginPath(); x.arc(256, 256, 70, 0, 7); x.fillStyle = '#c81e46'; x.fill(); x.stroke();
-  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(HS * 2, 1, HS * 2), [0, 0, 0, 0, 0, 0].map((_, k) => new THREE.MeshStandardMaterial(k === 2 ? {map: tx, roughness: .35, metalness: .05} : {color: '#8a6ad0', roughness: .7})));
+/* ---------- scenery: a chunky royal garden island, party-game style (matte paint, soft light, things that move) ---------- */
+const flat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .9, metalness: 0, flatShading: true}, o));
+function jitter(g, k) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + rnd(-k, k), p.getY(i) + rnd(-k, k) * .6, p.getZ(i) + rnd(-k, k)); g.computeVertexNormals(); return g }
+function paintFloor() { // hand-painted stone slabs with a carpet cross and a crown emblem
+  const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), T = N / 9;
+  x.fillStyle = '#8f7bb8'; x.fillRect(0, 0, N, N);
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const g = x.createLinearGradient(0, j * T, 0, (j + 1) * T), b = (i + j) % 2 ? ['#f6ecff', '#e3d3f7'] : ['#fff6e2', '#f0dfbf']; g.addColorStop(0, b[0]); g.addColorStop(1, b[1]); x.fillStyle = g;
+    const r = 18, X = i * T + 6, Y = j * T + 6, w = T - 12; x.beginPath(); x.roundRect(X, Y, w, w, r); x.fill(); x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.roundRect(X + 8, Y + 6, w - 16, 10, 5); x.fill();
+    x.strokeStyle = 'rgba(120,90,150,.18)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X + rnd(10, 40), Y + rnd(20, w - 20)); x.lineTo(X + rnd(40, 70), Y + rnd(20, w - 20)); x.stroke() }
+  const c = N / 2, cw = T * .9; x.fillStyle = '#d6335f'; x.fillRect(c - cw / 2, 0, cw, N); x.fillRect(0, c - cw / 2, N, cw);
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(c - cw / 2, 0, cw * .3, N); x.fillRect(0, c - cw / 2, N, cw * .3);
+  x.strokeStyle = '#ffc93c'; x.lineWidth = 10; x.setLineDash([26, 14]); for (const d of [-1, 1]) { x.beginPath(); x.moveTo(c + d * (cw / 2 - 12), 0); x.lineTo(c + d * (cw / 2 - 12), N); x.stroke(); x.beginPath(); x.moveTo(0, c + d * (cw / 2 - 12)); x.lineTo(N, c + d * (cw / 2 - 12)); x.stroke() } x.setLineDash([]);
+  x.beginPath(); x.arc(c, c, T * 1.25, 0, 7); x.fillStyle = '#c42350'; x.fill(); x.lineWidth = 14; x.stroke();
+  x.beginPath(); x.arc(c, c, T * .95, 0, 7); x.fillStyle = '#e8456f'; x.fill();
+  x.fillStyle = '#ffd23f'; x.beginPath(); const s = T * .55; x.moveTo(c - s, c + s * .45); x.lineTo(c - s, c - s * .35); x.lineTo(c - s * .5, c + s * .05); x.lineTo(c, c - s * .6); x.lineTo(c + s * .5, c + s * .05); x.lineTo(c + s, c - s * .35); x.lineTo(c + s, c + s * .45); x.closePath(); x.fill();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
+function tree(x, z, h, col) { const g = new THREE.Group(), trunk = new THREE.Mesh(new THREE.CylinderGeometry(.18 * h, .26 * h, h * .5, 6), flat('#9a6a46')); trunk.position.y = h * .25; g.add(trunk);
+  for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(jitter(new THREE.IcosahedronGeometry(h * (.5 - k * .1), 0), h * .05), flat(new THREE.Color(col).offsetHSL(0, 0, k * .05))); b.position.set(rnd(-.15, .15) * h, h * (.62 + k * .3), rnd(-.15, .15) * h); b.castShadow = !Z.LO(); g.add(b) }
+  g.position.set(x, -.9, z); W.scene.add(g); const ph = rnd(0, 6); W.upd.push((dt, t) => { g.rotation.z = Math.sin(t * 1.1 + ph) * .035; g.rotation.x = Math.cos(t * .9 + ph) * .025 }) }
+async function scenery(w) { W = w; const lo = Z.LO();
+  // the courtyard floor
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(HS * 2, 1, HS * 2), [0, 0, 0, 0, 0, 0].map((_, k) => new THREE.MeshStandardMaterial(k === 2 ? {map: paintFloor(), roughness: .85} : {color: '#b49ad8', roughness: .9})));
   floor.position.y = -.5; floor.receiveShadow = true; W.scene.add(floor);
-  // low walls with gold caps
-  const wm = new THREE.MeshStandardMaterial({color: '#9b7fe0', roughness: .6}), cm = new THREE.MeshStandardMaterial({color: '#ffcf3f', roughness: .3, metalness: .6});
-  for (const [px, pz, sx, sz] of [[0, -HS - .3, HS * 2 + 1.2, .6], [0, HS + .3, HS * 2 + 1.2, .6], [-HS - .3, 0, .6, HS * 2], [HS + .3, 0, .6, HS * 2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, .8, sz), wm); m.position.set(px, .4, pz); m.castShadow = m.receiveShadow = true; W.scene.add(m); const c = new THREE.Mesh(new THREE.BoxGeometry(sx + .1, .14, sz + .1), cm); c.position.set(px, .86, pz); W.scene.add(c) }
+  // chunky stone walls: rounded blocks with gold caps, little merlons
+  const wm = flat('#a58fdc', {flatShading: false}), cm = new THREE.MeshStandardMaterial({color: '#ffc83a', roughness: .6}), mm = flat('#bba6ec', {flatShading: false});
+  for (const [px, pz, sx, sz] of [[0, -HS - .35, HS * 2 + 1.4, .7], [0, HS + .35, HS * 2 + 1.4, .7], [-HS - .35, 0, .7, HS * 2], [HS + .35, 0, .7, HS * 2]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, .8, sz), wm); m.position.set(px, .4, pz); m.castShadow = m.receiveShadow = true; W.scene.add(m);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(sx + .12, .16, sz + .12), cm); c.position.set(px, .88, pz); W.scene.add(c);
+    const L = Math.max(sx, sz), n = Math.floor(L / 1.6); for (let i = 0; i < n; i++) { const k = (i + .5) / n - .5, mb = new THREE.Mesh(new THREE.BoxGeometry(.5, .32, .5), mm); mb.position.set(px + (sx > sz ? k * L : 0), 1.12, pz + (sx > sz ? 0 : k * L)); mb.castShadow = !lo; W.scene.add(mb) } }
+  // floating grass island with low-poly cliffs under it
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(26, 25, 1.2, 18), flat('#7fd35e')); top.position.y = -1.5; top.receiveShadow = true; W.scene.add(top);
+  const cliff = new THREE.Mesh(jitter(new THREE.CylinderGeometry(25, 9, 12, 18, 3), .9), flat('#c58a5c')); cliff.position.y = -8.1; W.scene.add(cliff);
+  const cliff2 = new THREE.Mesh(jitter(new THREE.CylinderGeometry(25.3, 23, 2.4, 18, 1), .4), flat('#a8714b')); cliff2.position.y = -3.2; W.scene.add(cliff2);
+  const path = new THREE.Mesh(new THREE.CircleGeometry(HS + 2.6, 32), flat('#ecd9a8', {flatShading: false})); path.rotation.x = -Math.PI / 2; path.position.y = -.88; path.receiveShadow = true; W.scene.add(path);
+  // trees, bushes and flowers around the walls
+  for (let k = 0; k < (lo ? 7 : 12); k++) { const a = k / (lo ? 7 : 12) * Math.PI * 2 + .3, r = rnd(15.5, 21); tree(Math.cos(a) * r, Math.sin(a) * r, rnd(2.4, 3.6), ['#4fbf5a', '#7ad04f', '#f28fb5', '#ffb35c'][k % 4]) }
+  const bush = new THREE.IcosahedronGeometry(1, 0), bm = flat('#4cb85a');
+  const bi = new THREE.InstancedMesh(bush, bm, 22), mx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (let i = 0; i < 22; i++) { const a = rnd(0, 6.283), r = rnd(HS + 3.2, 14.5), s = rnd(.5, .95); v.set(Math.cos(a) * r, -.9 + s * .5, Math.sin(a) * r); q.setFromEuler(new THREE.Euler(rnd(0, 3), rnd(0, 3), 0)); sc.set(s * 1.2, s, s * 1.2); mx.compose(v, q, sc); bi.setMatrixAt(i, mx); bi.setColorAt(i, new THREE.Color().setHSL(rnd(.27, .36), .55, rnd(.42, .52))) } bi.castShadow = !lo; W.scene.add(bi);
+  const fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.16, 0), new THREE.MeshStandardMaterial({roughness: .8}), 70), FC = ['#ff6fae', '#ffd23f', '#ffffff', '#8fd3ff', '#ff8a3d'];
+  for (let i = 0; i < 70; i++) { const a = rnd(0, 6.283), r = rnd(HS + 2.8, 22); v.set(Math.cos(a) * r, -.78, Math.sin(a) * r); mx.compose(v, q.identity(), sc.set(1, .7, 1)); fl.setMatrixAt(i, mx); fl.setColorAt(i, new THREE.Color(FC[i % 5])) } W.scene.add(fl);
+  // bunting between the corner towers, swaying in the wind
+  const tri = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.28, 0, 0), new THREE.Vector3(.28, 0, 0), new THREE.Vector3(0, -.55, 0)]); tri.computeVertexNormals();
+  const flags = [], BC = ['#ff4f8e', '#ffd23f', '#36c6ff', '#7ddf5a', '#b07cff'], C4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]], R0 = HS + 1.2;
+  C4.forEach(([ax, az], k) => { const [bx, bz] = C4[(k + 1) % 4], n = 12; for (let i = 1; i < n; i++) { const u = i / n, f = new THREE.Mesh(tri, new THREE.MeshStandardMaterial({color: BC[(i + k) % 5], side: THREE.DoubleSide, roughness: .9}));
+      const X = (ax + (bx - ax) * u) * R0, Z2 = (az + (bz - az) * u) * R0, Y = 6.1 - Math.sin(u * Math.PI) * 1.8; f.position.set(X, Y, Z2); f.rotation.y = Math.atan2(bx - ax, bz - az) + Math.PI / 2; W.scene.add(f); flags.push([f, rnd(0, 6)]) } });
+  W.upd.push((dt, t) => { for (const [f, ph] of flags) f.rotation.x = Math.sin(t * 2.6 + ph) * .35 });
+  // drifting clouds below and around the island
+  const cmat = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 1, flatShading: true}), clouds = [];
+  for (let k = 0; k < (lo ? 5 : 9); k++) { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(1.6, 2.8), 0), cmat); p.position.set(i * 2 - 3, rnd(-.4, .6), rnd(-1, 1)); g.add(p) }
+    const a = rnd(0, 6.283), r = rnd(34, 55); g.position.set(Math.cos(a) * r, rnd(-14, 6), Math.sin(a) * r); g.scale.setScalar(rnd(.8, 1.5)); W.scene.add(g); clouds.push([g, rnd(.4, 1)]) }
+  W.upd.push(dt => { for (const [g, s] of clouds) { g.position.x += s * dt; if (g.position.x > 60) g.position.x = -60 } });
+  // AI-made props (ChatGPT image to Tripo 3D): towers + crystals first, the rest streams in after the round can start
   const [tw, cr] = await Promise.all([Z.loadGLB(ART.tower).catch(() => null), Z.loadGLB(ART.crystal).catch(() => null)]);
-  if (tw) for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const g = Z.propFrom(tw, 7); g.position.set(px * (HS + 1.2), 0, pz * (HS + 1.2)); g.rotation.y = Math.atan2(px, pz); W.scene.add(g) }
-  if (cr) for (const [px, pz, h] of [[0, -HS - 3.5, 3], [-HS - 4, -4, 2.4], [HS + 4, 3, 2.6]]) { const g = Z.propFrom(cr, h); g.position.set(px, 0, pz); W.scene.add(g) }
-  const lawn = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshStandardMaterial({color: '#6fd36a', roughness: 1})); lawn.rotation.x = -Math.PI / 2; lawn.position.y = -.9; lawn.receiveShadow = true; W.scene.add(lawn);
-  // banners and floating sparkles
-  W.upd.push((dt, t) => { if (Math.random() < dt * 5) Z.FX.add(W, {x: rnd(-HS, HS), y: rnd(.5, 4), z: rnd(-HS, HS), c: '#ffe27a', g: -.3, s: .05, s1: .22, l: 1.6, tex: 'star', add: true}) });
-  if (crownG) { crown = Z.propFrom(crownG, .8) } else { crown = new THREE.Mesh(new THREE.CylinderGeometry(.45, .35, .5, 5, 1, true), new THREE.MeshStandardMaterial({color: '#ffd23f', metalness: .8, roughness: .2, side: THREE.DoubleSide})) }
+  if (tw) for (const [px, pz] of C4) { const g = Z.matte(Z.propFrom(tw, 7)); g.position.set(px * R0, 0, pz * R0); g.rotation.y = Math.atan2(px, pz); W.scene.add(g) }
+  if (cr) for (const [px, pz, h] of [[-HS - 4.5, -4, 2.4], [HS + 4.5, 3, 2.6], [-6, HS + 4.2, 2.2]]) { const g = Z.matte(Z.propFrom(cr, h)); g.position.set(px, -.9, pz); W.scene.add(g); const ph = rnd(0, 6); W.upd.push((dt, t) => { g.rotation.y += dt * .25; g.position.y = -.9 + Math.sin(t * 1.3 + ph) * .12 }) }
+  Z.decor(W, PROPS);
+  Z.confetti(W, {r: HS + 2, y0: 0, y1: 8, cols: ['#ff4f8e', '#ffd23f', '#36c6ff', '#7ddf5a', '#ffffff'], rate: 3});
+  W.upd.push((dt, t) => { if (Math.random() < dt * 4) Z.FX.add(W, {x: rnd(-HS, HS), y: rnd(.5, 4), z: rnd(-HS, HS), c: '#ffe27a', g: -.3, s: .05, s1: .22, l: 1.6, tex: 'star', add: true}) });
+  if (crownG) { crown = Z.propFrom(crownG, .8) } else { crown = new THREE.Mesh(new THREE.CylinderGeometry(.45, .35, .5, 5, 1, true), new THREE.MeshStandardMaterial({color: '#ffd23f', roughness: .5, side: THREE.DoubleSide})) }
   crown.traverse(o => { if (o.isMesh && o.material) { o.material.emissive = new THREE.Color('#5a3a00'); o.material.emissiveIntensity = .6 } }); W.scene.add(crown) }
 
-const C = Z.runner({world: {bg: '#8fd0ff', fog: ['#bfe4ff', 45, 130], sky: '#e8f6ff', ground: '#6a8a5a', sunI: 2.8, camOff: [0, 15, 11.5], shadowSize: 14, grad: ['#3f8cff', '#bfe6ff', '#6fd36a', '#fff4c8']},
+const C = Z.runner({world: {bg: '#8fd0ff', fog: ['#cfe6ff', 55, 150], sky: '#fff3e0', ground: '#7a6aa0', hemiI: 1.35, sunC: '#ffe9c8', sunI: 2.3, exposure: 1.0, camOff: [0, 15, 11.5], shadowSize: 15, grad: ['#5f9dff', '#ffd9ec', '#9fd0ff', '#fff1c2']},
   preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: DUR, holder: null, imm: 0, cx: 0, cz: 0, cy: 0, cvy: 0, tickAcc: 0};
