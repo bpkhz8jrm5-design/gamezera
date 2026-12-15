@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<!DOCTYPE html><html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -127,6 +127,7 @@ canvas#gl3{position:fixed;inset:0}
 #rot .ph{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:rt 1.8s ease-in-out infinite}
 @keyframes rt{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rot{display:flex}}.gzrb{margin-top:10px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:8px 16px;font:800 15px system-ui;cursor:pointer}
+@media (max-width:600px) and (orientation:portrait){#hud{top:calc(max(8px,env(safe-area-inset-top)) + 50px);padding:0 6px!important;gap:4px!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.pl{gap:4px;padding:3px 5px 3px 3px;border-radius:11px;min-width:0}.pl.on{transform:translateY(2px) scale(1.04)}.pl .av{width:26px;height:26px;border-radius:8px;flex:none}.pl>div:last-child{min-width:0}.pl .n{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl .v{font-size:11px;gap:4px}.pl .v .ci{width:11px;height:11px}.pl .rb{width:16px;height:16px;font-size:9px;line-height:16px;top:-5px;left:-5px}.pl .it{font-size:9px;min-height:0}}
 @media (max-height:420px){#hud .pl .n{display:none}.pl .av{width:28px;height:28px}#roll{width:96px;height:96px}}
 </style></head><body class="hidec">
 <div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">PARTY yatay oynanır</div><button class="gzrb" onclick="try{parent.ZG.close()}catch(e){}">‹ GAMEZERA</button></div>
@@ -154,7 +155,7 @@ const IMG = {"coin": {"src": "data:image/webp;base64,@@GZA:5541ab81ac4f@@", "w":
 const RACE = {"K": 1, "EL": 50, "S": 0.03272727272727273, "IMG": [1254, 1254], "main": [[-0.884, 0, 22.344, "snow"], [-1.047, 0, 20.208, "snow"], [0.53, 0, 19.156, "snow"], [1.803, 0, 17.729, "snow"], [1.247, 0, 16.202, "snow"], [-0.579, 0, 15.471, "snow"], [-2.715, 0, 15.179, "snow"], [-4.831, 0, 14.94, "snow"], [-6.851, 0, 14.756, "snow"], [-8.773, 0, 14.246, "snow"], [-10.431, 0, 13.466, "snow"], [-11.604, 0, 12.161, "snow"], [-11.602, 0, 10.784, "snow"], [-10.508, 0, 9.621, "snow"], [-9.12, 0, 8.938, "snow"], [-7.536, 0, 8.46, "snow"], [-5.88, 0, 8.16, "neon"], [-4.118, 0, 7.937, "neon"], [-2.382, 0, 7.624, "neon"], [-0.531, 0, 7.444, "neon"], [1.345, 0, 7.271, "neon"], [3.229, 0, 7.245, "neon"], [5.134, 0, 7.144, "neon"], [7.091, 0, 6.986, "neon"], [9.124, 0, 6.686, "neon"], [11.108, 0, 6.198, "neon"], [12.934, 0, 5.564, "neon"], [14.354, 0, 4.6, "neon"], [15.245, 0, 3.371, "neon"], [15.527, 0, 1.837, "neon"], [15.312, 0, 0.41, "neon"], [14.547, 0, -0.936, "neon"], [13.255, 0, -2.05, "jungle"], [11.685, 0, -2.599, "jungle"], [9.843, 0, -2.883, "jungle"], [8.013, 0, -2.955, "jungle"], [6.246, 0, -2.902, "jungle"], [4.426, 0, -2.805, "jungle"], [2.542, 0, -2.545, "jungle"], [1.103, 0, -1.425, "jungle"], [-0.773, 0, -0.944, "jungle"], [-2.758, 0, -0.662, "jungle"], [-4.734, 0, -0.66, "jungle"], [-6.584, 0, -0.762, "jungle"], [-8.4, 0, -1.143, "jungle"], [-10.111, 0, -1.666, "jungle"], [-11.715, 0, -2.147, "jungle"], [-13.208, 0, -2.847, "jungle"], [-14.478, 0, -3.826, "jungle"], [-14.922, 0, -5.19, "jungle"], [-14.454, 0, -6.416, "jungle"], [-13.359, 0, -7.477, "jungle"], [-11.871, 0, -8.204, "jungle"], [-10.295, 0, -8.675, "jungle"], [-8.718, 0, -9.059, "jungle"], [-7.149, 0, -9.528, "jungle"], [-5.808, 0, -10.234, "jungle"], [-4.47, 0, -10.968, "jungle"], [-2.968, 0, -11.328, "jungle"], [-1.449, 0, -11.507, "jungle"], [0.001, 0, -11.613, "jungle"], [1.481, 0, -11.741, "jungle"], [2.999, 0, -11.796, "jungle"], [4.547, 0, -11.887, "jungle"], [6.143, 0, -12.004, "jungle"], [7.712, 0, -12.194, "jungle"], [9.267, 0, -12.568, "jungle"], [7.953, 0, -13.201, "plaza"], [6.26, 0, -13.559, "plaza"], [4.512, 0, -13.788, "plaza"], [2.83, 0, -13.976, "plaza"], [1.301, 0, -14.367, "plaza"], [0.402, 0, -15.12, "plaza"], [0.535, 0, -15.973, "plaza"], [1.353, 0, -16.654, "plaza"], [2.264, 0, -17.006, "plaza"], [2.886, 0, -17.524, "plaza"], [2.815, 0, -19.097, "plaza"]], "bridge": [[1.244, 0, -3.589, "jungle"], [-0.598, 0, -4.735, "jungle"], [-1.628, 0, -5.579, "jungle"], [-2.589, 0, -6.519, "jungle"], [-3.396, 0, -7.674, "jungle"], [-4.252, 0, -9.085, "jungle"]], "fork": 38, "join": 57, "plat": {"shop": [-12.927, 0, -10.04], "shop2": [4.353, 0, 4.828], "p_snow": [-0.065, 0, 12.518], "p_snow2": [-8.411, 0, 17.644], "p_jung": [8.116, 0, -4.999], "p_plaza": [4.516, 0, -15.594]}, "col": ["x", "ye", "pu", "re", "ye", "pu", "gr", "ye", "re", "bl", "re", "ye", "bl", "re", "gr", "ye", "bl", "re", "gr", "pu", "ye", "pu", "gr", "pu", "re", "ye", "pu", "gr", "pu", "ye", "re", "bl", "ye", "re", "bl", "gr", "re", "pu", "ye", "bl", "gr", "pu", "ye", "re", "pu", "ye", "bl", "re", "pu", "ye", "re", "bl", "gr", "re", "pu", "ye", "bl", "gr", "pu", "re", "bl", "ye", "gr", "re", "bl", "ye", "pu", "ye", "pu", "bl", "re", "gr", "pu", "gr", "ye", "bl", "re", "x", "ye", "gr", "pu", "re", "ye", "re"]}, CELLS = RACE.main.concat(RACE.bridge), PATH = CELLS, PS = 40, COLS = ['#ff8a1f', '#2fe6ff', '#b26bff', '#7dff5a'];
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, DPR = 1;
-function resize() { DPR = Math.min(1.6, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR }
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR }
 addEventListener('resize', resize); resize();
 /* ===== minimal GLB loader + CPU skinning ===== */
 const GLBM = (() => {
@@ -363,6 +364,59 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   const rotXYZ = (a, b, c) => { const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c); return [cb * cc, cb * sc, -sb, sa * sb * cc - ca * sc, sa * sb * sc + ca * cc, sa * cb, ca * sb * cc + sa * sc, ca * sb * sc - sa * cc, ca * cb] };
   const EL = RACE.EL * Math.PI / 180, MS = RACE.S, MW = RACE.IMG[0], MH = RACE.IMG[1], SIN = Math.sin(EL);
   T.map = tex(IMG.map.src); const MAPQ = (() => { const o = NEW(), w = (u, v) => [(u - MW / 2) * MS, -.03, (v - MH / 2) * MS / SIN]; quad(o, w(0, 0), w(MW, 0), w(MW, MH), w(0, MH), [0, 1, 0], [0, 0, 1, 1]); return o })();
+    // ===== living board: lamp flicker, neon pulse, waterfalls, fountains, snow, fireflies, path pulse, drifting clouds =====
+  const AMB = (() => { let lo = false; try { lo = JSON.parse(localStorage.getItem('zc:gfx')) === 'lo' } catch (e) {} if (lo) return null;
+    const K = 1.254, P2W = (x, y) => [(x * K - MW / 2) * MS, (y * K - MH / 2) * MS / SIN], R = MS * K;
+    const LAMP = [[115,540],[90,590],[465,545],[440,330],[558,400],[515,425],[255,405],[242,282],[850,345],[300,140],[818,148],[395,100],[438,98],[765,100],[713,98],[330,170],[658,160],[489,145],[372,718],[708,713],[195,790],[205,812],[625,715],[612,735],[800,703],[855,700],[380,716],[795,335],[575,112],[370,868],[575,868],[100,355],[820,630],[880,380]].map(([x, y], i) => [...P2W(x, y), 1 + (i % 3) * .2, i * 1.7]);
+    const NEON = [[270,512,0],[195,585,0],[360,555,0],[440,592,0],[270,548,1],[175,528,1],[365,520,1],[735,512,0],[700,575,1],[760,580,1],[560,552,0],[522,525,1],[620,540,1],[230,630,0],[400,520,0],[660,598,1]].map(([x, y, c], i) => [...P2W(x, y), c, i * 2.3]);
+    const FALL = [[305,340,365,452],[500,540,305,398],[405,432,410,462]].map(([a, b, c, d]) => [P2W(a, c), P2W(b, d)]);
+    const MIST = [[322,452,1.1],[420,462,.9],[478,428,1.2],[352,455,.8]].map(([x, y, s]) => [...P2W(x, y), s]);
+    const FOUNT = [[440,170],[700,166]].map(([x, y]) => P2W(x, y));
+    const GLINT = [[655,820],[700,840],[740,815],[600,560],[290,440],[610,410],[285,405],[720,850]].map(([x, y], i) => [...P2W(x, y), i * 1.37]);
+    const CLOUD = [[40,520,1.3],[960,490,1.2],[40,770,1.1],[975,730,1.3],[95,925,1.2],[880,905,1.1],[140,280,1],[920,250,.9]].map(([x, y, s], i) => [...P2W(x, y), s, i]);
+    const [sx0, sz0] = P2W(90, 640), [sx1, sz1] = P2W(940, 960), [jx0, jz0] = P2W(110, 200), [jx1, jz1] = P2W(900, 480);
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const SN = Array.from({length: 70}, () => ({x: rnd(sx0, sx1), z: rnd(sz0, sz1), y: rnd(0, 5), v: rnd(.5, 1.1), p: rnd(0, 6.28), r: rnd(.05, .11)}));
+    const FF = Array.from({length: 26}, () => ({x: rnd(jx0, jx1), z: rnd(jz0, jz1), vx: 0, vz: 0, p: rnd(0, 6.28)}));
+    const DR = Array.from({length: 46}, (_, i) => ({f: i % FALL.length, u: Math.random(), k: Math.random(), v: rnd(.55, .9)}));
+    const SP = Array.from({length: 28}, (_, i) => ({f: i % 2, t: Math.random(), a: rnd(0, 6.28), s: rnd(.35, .8)}));
+    T.cloud = tex(cnv(256, 128, (x) => { for (const [a, b, r] of [[70,74,46],[122,58,58],[180,72,44],[144,86,40],[96,88,36]]) { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.6, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill() } }));
+    let lt = 0;
+    const gq = (o, x, y, z, rx, rz) => quad(o, [x - rx, y, z - rz], [x + rx, y, z - rz], [x + rx, y, z + rz], [x - rx, y, z + rz], [0, 1, 0], [0, 0, 1, 1]);
+    return (t) => { const dt = Math.min(.05, Math.max(0, t - (lt || t))); lt = t; const Y = .02;
+      gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      // drifting clouds around the island (normal blend, drawn first)
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); const cl = NEW();
+      for (const [x, z, s, i] of CLOUD) { const dx = Math.sin(t * .07 + i * 1.9) * 1.6; gq(cl, x + dx, -.01, z, 2.6 * s, 1.3 * s / SIN) }
+      drawTris(cl.P, cl.N, cl.U, T.cloud, 1, [1, 1, 1, .55]);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      // lamps: warm flicker halos
+      const lw = NEW(), lc = NEW();
+      for (const [x, z, s, ph] of LAMP) { const f = .82 + .12 * Math.sin(t * 7.3 + ph) + .08 * Math.sin(t * 13.1 + ph * 2); const r = .62 * s * f; gq(lw, x, Y, z, r, r / SIN); gq(lc, x, Y + .01, z, r * .38, r * .38 / SIN) }
+      drawTris(lw.P, lw.N, lw.U, T.glowp, 1, [1, .62, .22, .5]); drawTris(lc.P, lc.N, lc.U, T.glowp, 1, [1, .9, .6, .55]);
+      // neon: slow pulse, two colours
+      for (const c of [0, 1]) { const o = NEW(); for (const [x, z, cc, ph] of NEON) { if (cc !== c) continue; const f = .55 + .45 * Math.max(0, Math.sin(t * (c ? 2.1 : 2.8) + ph)); const r = .85 * (.7 + .5 * f); gq(o, x, Y, z, r, r / SIN) } drawTris(o.P, o.N, o.U, T.glowp, 1, c ? [.25, .95, 1, .5] : [1, .25, .85, .5]) }
+      // DJ light sweep: a fan of light rotating from the booth
+      { const o = NEW(), [x, z] = P2W(270, 540); for (const k of [0, 1]) { const a = Math.sin(t * .9 + k * 2.2) * 1.1 + (k ? .4 : -.4), ca = Math.cos(a), sa = Math.sin(a), L = 3.2, w0 = .15, w1 = .8, dir = [sa, -ca], nrm = [ca, sa], pt = (d, w) => [x + dir[0] * d + nrm[0] * w, Y, z + (dir[1] * d + nrm[1] * w) / SIN]; quad(o, pt(0, -w0), pt(0, w0), pt(L, w1), pt(L, -w1), [0, 1, 0], [.3, 0, .7, 1]) } drawTris(o.P, o.N, o.U, T.glowp, 1, [.85, .45, 1, .2]) }
+      // waterfalls: falling streaks + mist
+      const wf = NEW(); for (const d of DR) { d.k += dt * d.v; if (d.k > 1) { d.k -= 1; d.u = Math.random() } const [[ax, az], [bx, bz]] = FALL[d.f]; const x = ax + (bx - ax) * d.u, z = az + (bz - az) * d.k; gq(wf, x, Y, z, .07, .34 / SIN) }
+      drawTris(wf.P, wf.N, wf.U, T.glowp, 1, [.85, .97, 1, .45]);
+      const ms = NEW(); for (const [x, z, s] of MIST) { const f = 1 + .18 * Math.sin(t * 1.6 + x); gq(ms, x, Y, z, .9 * s * f, .55 * s * f / SIN) } drawTris(ms.P, ms.N, ms.U, T.glowp, 1, [.9, .98, 1, .32]);
+      // fountains: droplets arcing up
+      const fo = NEW(); for (const d of SP) { d.t += dt * .9; if (d.t > 1) { d.t -= 1; d.a = rnd(0, 6.28) } const [x, z] = FOUNT[d.f], k = d.t, hgt = Math.sin(k * Math.PI) * .9; gq(fo, x + Math.cos(d.a) * k * d.s, Y, z + (Math.sin(d.a) * k * d.s * .5 - hgt) / SIN, .06, .06 / SIN) } drawTris(fo.P, fo.N, fo.U, T.glowp, 1, [.8, .95, 1, .85]);
+      // ice + crystal glints
+      const gi = NEW(); for (const [x, z, ph] of GLINT) { const f = Math.max(0, Math.sin(t * 1.3 + ph * 3)); if (f < .6) continue; const r = .3 * (f - .6) / .4 + .05; gq(gi, x, Y, z, r, r / SIN) } drawTris(gi.P, gi.N, gi.U, T.glowp, 1, [1, 1, 1, .9]);
+      // fireflies in the jungle
+      const ff = NEW(); for (const f of FF) { f.p += dt; f.vx += Math.sin(f.p * 1.3) * dt * .8; f.vz += Math.cos(f.p * 1.1) * dt * .8; f.vx *= .98; f.vz *= .98; f.x += f.vx * dt; f.z += f.vz * dt; if (f.x < jx0 || f.x > jx1) f.vx *= -1; if (f.z < jz0 || f.z > jz1) f.vz *= -1; const a = Math.max(0, Math.sin(f.p * 2.4)); if (a < .05) continue; const r = .16 * a + .04; gq(ff, f.x, Y, f.z, r, r / SIN) } drawTris(ff.P, ff.N, ff.U, T.glowp, 1, [.8, 1, .35, .9]);
+      // trophy sparkle
+      { const o = NEW(), [x, z] = P2W(575, 30); for (let i = 0; i < 6; i++) { const a = t * .8 + i * 1.047, f = Math.max(0, Math.sin(t * 3 + i * 2)); const r = .12 + .22 * f; gq(o, x + Math.cos(a) * .8, Y, z + Math.sin(a) * .5 / SIN, r, r / SIN) } const g = .9 + .1 * Math.sin(t * 2); gq(o, x, Y, z, 1.4 * g, 1.4 * g / SIN); drawTris(o.P, o.N, o.U, T.glowp, 1, [1, .85, .35, .55]) }
+      // light pulse running along the path
+      { const o = NEW(), n = WP.length, NMi = RACE.main.length, head = (t * 6) % (NMi + 18); for (let i = 0; i < NMi; i++) { const d = head - i; if (d < 0 || d > 6) continue; const [x, y, z] = WP[i], f = 1 - d / 6, r = .75 * f + .1; gq(o, x, y + .09, z, r, r) } drawTris(o.P, o.N, o.U, T.glowp, 1, [1, .95, .7, .32]) }
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      // snowfall over the snow village (soft, normal blend)
+      const sn = NEW(); for (const f of SN) { f.y -= dt * f.v; f.p += dt; if (f.y < 0) { f.y = rnd(4, 5.5); f.x = rnd(sx0, sx1); f.z = rnd(sz0, sz1) } const x = f.x + Math.sin(f.p * 1.3) * .3, z = f.z - f.y / Math.tan(EL); gq(sn, x, Y + .03, z, f.r, f.r / SIN) } drawTris(sn.P, sn.N, sn.U, T.glowp, 1, [1, 1, 1, .9]);
+      gl.depthMask(true) } })();
+
   const VIEW = {hw: 10, hh: 5, mx: MW * MS / 2, mz: MH * MS / SIN / 2};
   function camSet(W, H) { const a = W / H, C = PG.cam, hh = C.d / 2, hw = hh * a; VIEW.hw = hw; VIEW.hh = hh;
     const tgt = [C.x, 0, C.z], eye = [tgt[0], Math.sin(EL) * 80, tgt[2] + Math.cos(EL) * 80], lk = look(eye, tgt, [0, 1, 0]), n = 1, f = 220;
@@ -390,7 +444,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   function render(t, W, H, DPR) { const dt = Math.min(.05, Math.max(0, t - (lastT || t))); lastT = t;
     const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); camSet(W, H);
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, new Float32Array(VP)); gl.uniform3fv(L.uCam, CAM); const sn = [-.35, .85, .4], sl = Math.hypot(...sn); gl.uniform3fv(L.uSun, sn.map(v => v / sl));
-    gl.depthMask(false); if (T.map.ok) drawTris(MAPQ.P, MAPQ.N, MAPQ.U, T.map, 1, [1, 1, 1, 1]); gl.depthMask(true);
+    gl.depthMask(false); if (T.map.ok) drawTris(MAPQ.P, MAPQ.N, MAPQ.U, T.map, 1, [1, 1, 1, 1]); gl.depthMask(true); if (T.map.ok && AMB) try { AMB(t) } catch (e) {}
     // ? buttons + active star
     if (PG.star != null) { const [x, y, z] = WP[PG.star]; drawProp('p_tstar', x, y + .02 + Math.abs(Math.sin(t * 2.2)) * .08, z, .3, t * .8, [1.15, 1.1, 1, 1], [1.75, 1.75]) }
     window.PMODE = 0;
