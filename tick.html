@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ZERA! TICK</title><link rel="stylesheet" href="lib/zcore.css"></head><body>
+<script type="module">
+/* ZERA! TICK: hot potato with a real bomb. Touch someone to pass it on, you can't take it straight back.
+   When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
+import * as Z from './lib/zcore.js';
+const {THREE, $, rnd, clamp} = Z;
+const ART = {logo: 'a/c266e858da6c.webp', card: 'a/2a6f705cee7d.webp', bomb: 'as:5a3281aeb323', tiki: 'a/33f59e49d2bd.glb', island: 'a/124eff0572f0.glb'};
+const S = Z.shell({key: 'ztk', title: 'ZERA! TICK', logo: ART.logo, menuBg: ART.card,
+  help: 'Bomba kimdeyse ona dokunan bombayı alır. Bomba sendeyse birine çarp ve kurtul! Süre bitince bombayı tutan elenir. ATILMA ile hızlan. Son kalan kazanır.',
+  buttons: [{id: 'dash', icon: '💨', label: 'ATILMA', big: 1, keys: ['Space', 'KeyK', 'KeyJ']}]});
+Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
+
+const AR = 9.5;
+let W = null, M = null, bomb = null, bombG = null, fuseSpark = null;
+
+async function preload() { bombG = await Z.loadGLB(ART.bomb).catch(() => null) }
+async function scenery(w) { W = w;
+  // sandy arena with a grass ring and a shallow lagoon around it
+  const sand = new THREE.Mesh(new THREE.CylinderGeometry(AR + .6, AR + 1.4, 1.2, 64), new THREE.MeshStandardMaterial({color: '#f4d79a', roughness: .95})); sand.position.y = -.6; sand.receiveShadow = true; W.scene.add(sand);
+  const inner = new THREE.Mesh(new THREE.CircleGeometry(AR - 1.2, 64), new THREE.MeshStandardMaterial({color: '#ffe3ab', roughness: .9})); inner.rotation.x = -Math.PI / 2; inner.position.y = .005; inner.receiveShadow = true; W.scene.add(inner);
+  // a painted target on the floor
+  const ring = (r0, r1, c) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 64), new THREE.MeshStandardMaterial({color: c, roughness: .8})); m.rotation.x = -Math.PI / 2; m.position.y = .01; m.receiveShadow = true; W.scene.add(m) };
+  ring(2.2, 2.6, '#ff8a3d'); ring(5.2, 5.5, '#ff8a3d'); ring(AR - .2, AR + .6, '#5fd16a');
+  const water = new THREE.Mesh(new THREE.CircleGeometry(90, 64), new THREE.MeshStandardMaterial({color: '#28c8d8', roughness: .12, metalness: .1, transparent: true, opacity: .92})); water.rotation.x = -Math.PI / 2; water.position.y = -.9; W.scene.add(water);
+  W.upd.push((dt, t) => { water.material.color.setHSL(.51 + Math.sin(t * .5) * .01, .7, .5) });
+  const [tk, isl] = await Promise.all([Z.loadGLB(ART.tiki).catch(() => null), Z.loadGLB(ART.island).catch(() => null)]);
+  const flames = [];
+  if (tk) for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + .2, g = Z.propFrom(tk, 2.6); g.position.set(Math.cos(a) * (AR + .4), 0, Math.sin(a) * (AR + .4)); g.rotation.y = -a + Math.PI / 2; W.scene.add(g); flames.push([g.position.x, 2.7, g.position.z]) }
+  if (isl) for (const [x, z, h, ry] of [[-30, -26, 10, .3], [34, -18, 8, 2], [-38, 14, 7, 4], [30, 30, 9, 1]]) { const g = Z.propFrom(isl, h, {shadow: false}); g.position.set(x, -3, z); g.rotation.y = ry; W.scene.add(g) }
+  W.upd.push(dt => { if (Z.LO() && Math.random() < .5) return; for (const [x, y, z] of flames) if (Math.random() < dt * 14) Z.FX.add(W, {x: x + rnd(-.1, .1), y, z: z + rnd(-.1, .1), c: Math.random() < .5 ? '#ffb02e' : '#ff5a1f', vy: rnd(1, 2), g: 0, s: .35, s1: .05, l: .5, add: true}) });
+  // the bomb
+  if (bombG) { bomb = Z.propFrom(bombG, .9, {shadow: true}) } else { bomb = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshStandardMaterial({color: '#222', roughness: .3})); b.position.y = .42; bomb.add(b) }
+  W.scene.add(bomb); bomb.visible = false;
+}
+
+const C = Z.runner({world: {bg: '#ffb27a', fog: ['#ffc59a', 40, 120], sky: '#fff0d8', ground: '#c9805a', sunC: '#ffe2b8', sunI: 2.7, camOff: [0, 15, 11], shadowSize: 13, grad: ['#4a6fe0', '#ffb07a', '#2bb8c8', '#fff1b0']},
+  preload, scenery, onStart: newMatch, step, draw});
+function newMatch(c) {
+  W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, order: [], state: 'count', ct: 3.2, t: 0, holder: null, fuse: 0, fuse0: 1, last: null, lastT: 0, rounds: 0};
+  ps.forEach((p, k) => { const a = k / 4 * Math.PI * 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * 4.5, z: Math.sin(a) * 4.5, y: 0, dcd: 0, dt: 0, stun: 0, ai: {t: 0, tx: 0, tz: 0}, held: 0}); p.yaw = Math.atan2(-p.x, -p.z) });
+  Z.hud(ps, '💣'); for (const p of ps) Z.hudSet(p, '0s'); Z.show('game');
+  Z.music({bpm: 132, root: 55, scale: 'mix', prog: [0, 6, 3, 4], drums: 'half', offhat: 1, busy: .55, seed: 37, lead: 'square', arp: 1});
+  Z.banner('HAZIR', 'Bombayı kimse istemez!', 1500) }
+function give(p, from) { M.holder = p; M.last = from; M.lastT = .7; if (from) { Z.SFX.pick(); Z.FX.burst(W, p.x, 1.5, p.z, ['#ffd23f', '#ff5a1f'], 12, 4, {add: true}); if (!p.bot) { Z.banner('BOMBA SENDE!', 'Birine çarp!', 900); Z.buzz([40, 30, 40]) } else if (from && !from.bot) Z.pop(W, p.x, 2.5, p.z, 'Kurtuldun!', '#7dff5a') } }
+function newFuse() { const al = M.ps.filter(p => p.alive); M.rounds++; M.fuse0 = M.fuse = (Z.PARTY ? rnd(8, 12) : rnd(11, 17)) * (al.length <= 2 ? .8 : 1); give(al[Math.floor(Math.random() * al.length)], null); M.state = 'play';
+  if (!M.holder.bot) Z.banner('BOMBA SENDE!', 'Birine çarp!', 1100); else Z.banner(M.holder.name + ' bombayı aldı', '', 1100) }
+
+function botThink(p, dt) {
+  const D = S.D(), a = p.ai; a.t -= dt; if (p.stun > 0) return [0, 0];
+  const h = M.holder;
+  if (a.t <= 0) { a.t = D.react * rnd(.5, 1.1);
+    if (p === h) { // chase the closest one I'm allowed to pass to
+      let best = null, bd = 1e9; for (const o of M.ps) { if (o === p || !o.alive || (o === M.last && M.lastT > 0)) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; best = o } }
+      if (best) { a.tx = best.x + best.vx * .3 * D.smart; a.tz = best.z + best.vz * .3 * D.smart; if (bd < 3 && p.dcd <= 0 && Math.random() < .3 + D.smart * .5) { p.vx = best.x - p.x; p.vz = best.z - p.z; Z.dash(p, 13, 1.4) } } }
+    else if (h) { // run away from the bomb, keep off the walls
+      const dx = p.x - h.x, dz = p.z - h.z, d = Math.hypot(dx, dz) || 1; let fx = dx / d, fz = dz / d; const r = Math.hypot(p.x, p.z); if (r > AR * .6) { fx -= p.x / r * (r / AR) * 1.6; fz -= p.z / r * (r / AR) * 1.6 } fx += rnd(-.4, .4); fz += rnd(-.4, .4);
+      a.tx = p.x + fx * 3; a.tz = p.z + fz * 3; if (d < 2.2 && p.dcd <= 0 && Math.random() < D.smart * .6) { p.vx = fx; p.vz = fz; Z.dash(p, 12, 1.6) } } }
+  let dx = a.tx - p.x, dz = a.tz - p.z; const l = Math.hypot(dx, dz); if (l < .2) return [0, 0]; return [dx / l * D.sp, dz / l * D.sp] }
+
+function step(dt) {
+  M.t += dt; if (M.lastT > 0) M.lastT -= dt;
+  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { Z.SFX.beep(1); newFuse() } }
+  else if (M.state === 'play') { const prev = M.fuse; M.fuse -= dt; const iv = M.fuse < 3 ? .25 : M.fuse < 6 ? .5 : 1; if (Math.floor(prev / iv) !== Math.floor(M.fuse / iv)) Z.SFX.tick(); if (M.holder) M.holder.held += dt; if (M.fuse <= 0) boom() }
+  else if (M.state === 'gap') { M.ct -= dt; if (M.ct <= 0) newFuse() }
+  else if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results() }
+  for (const p of M.ps) { if (!p.alive) continue; if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.stun > 0) p.stun -= dt;
+    let ax = 0, az = 0; if ((M.state === 'play' || M.state === 'gap') && p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); [ax, az] = Z.camRel(W, sx, sy); if (Z.took('dash')) Z.dash(p, 14, 1.2) } }
+    const top = p === M.holder ? 6.9 : 6.3;
+    if (p.dt <= 0 && p.stun <= 0) Z.steer(p, ax, az, dt, top, 12); else { p.vx *= Math.pow(.06, dt); p.vz *= Math.pow(.06, dt) }
+    p.x += p.vx * dt; p.z += p.vz * dt; const r = Math.hypot(p.x, p.z); if (r > AR - .5) { p.x *= (AR - .5) / r; p.z *= (AR - .5) / r; const n = (p.vx * p.x + p.vz * p.z) / (AR - .5); if (n > 0) { p.vx -= p.x / (AR - .5) * n; p.vz -= p.z / (AR - .5) * n } } }
+  const hits = Z.collide(M.ps, .95, 9);
+  for (const [a, b] of hits) { Z.SFX.bonk(); if (!a.bot || !b.bot) W.shake(.3) }
+  // pass the bomb on contact
+  const h = M.holder; if (M.state === 'play' && h && h.alive) for (const o of M.ps) { if (o === h || !o.alive || (o === M.last && M.lastT > 0)) continue; if (Math.hypot(o.x - h.x, o.z - h.z) < 1.05) { give(o, h); break } }
+}
+function boom() { const h = M.holder; M.holder = null; Z.SFX.boom(); Z.flash(.8); $('#flash').style.background = '#ffd9a0'; W.shake(1.4); Z.buzz([90, 40, 120]);
+  Z.FX.burst(W, h.x, 1.2, h.z, ['#ffd23f', '#ff7a2f', '#ff3a2f', '#fff'], 46, 9, {add: true, s: .5, l: 1.1}); Z.FX.puff(W, h.x, .5, h.z, 14, '#6a5a5a');
+  for (const o of M.ps) if (o !== h && o.alive) { const dx = o.x - h.x, dz = o.z - h.z, d = Math.hypot(dx, dz) || 1; if (d < 4) { o.vx += dx / d * (4 - d) * 4; o.vz += dz / d * (4 - d) * 4; o.stun = .3 } }
+  h.alive = false; h.av.root.visible = false; h.hideLab = true; M.order.unshift(h); Z.hudSet(h, '💥', true);
+  const al = M.ps.filter(p => p.alive);
+  if (!h.bot) Z.banner('BOOM!', 'Bomba sende patladı', 1700); else Z.banner('BOOM!', h.name + ' elendi', 1400);
+  if (al.length <= 1) { M.state = 'end'; M.ct = 2.4; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'victory'; al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } }
+  else { M.state = 'gap'; M.ct = 2.2 } }
+function results() { M.over = 1; const order = M.order; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
+  const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins);
+  Z.results({order, title: won ? 'SON KALAN SENSİN!' : order[0].name + ' kazandı!', gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => p.alive ? '👑' : '💥', wins, game: 'tick'}) }
+
+function draw(dt) { const t = W.tm; const me = M.ps[0], foc = me.alive ? me : (M.ps.find(p => p.alive) || me);
+  W.follow(foc.x * .5, foc.z * .5, dt, 2.5, 1, 0);
+  for (const p of M.ps) { if (p.alive) Z.animate(p, dt, t); Z.placeLabel(W, p); if (M.state === 'play' || M.state === 'gap') Z.hudSet(p, p.alive ? Math.floor(p.held) + 's' : '💥', !p.alive) }
+  const h = M.holder; bomb.visible = !!(h && h.alive);
+  if (bomb.visible) { const k = 1 - M.fuse / M.fuse0, pulse = 1 + Math.max(0, Math.sin(t * (6 + k * 26))) * (.08 + k * .2); bomb.position.set(h.x, 2.05 + Math.sin(t * 8) * .06, h.z); bomb.scale.setScalar(pulse); bomb.rotation.y += dt * 3;
+    if (Math.random() < dt * 30) Z.FX.add(W, {x: h.x + rnd(-.08, .08), y: 2.95 * pulse, z: h.z + rnd(-.08, .08), c: Math.random() < .6 ? '#ffd23f' : '#fff', vx: rnd(-1.5, 1.5), vz: rnd(-1.5, 1.5), vy: rnd(1, 3), g: 6, s: .14, s1: .02, l: .35, add: true});
+    h.av.halo.material.emissive.setRGB(1, .2 + .5 * Math.max(0, Math.sin(t * (6 + k * 26))), 0) }
+  for (const p of M.ps) if (p !== h) p.av.halo.material.emissive.set(p.col);
+  Z.hudTime(M.state === 'play' ? '💣' : '', M.fuse < 3);
+  Z.cooldown('dash', me.dcd / 1.2); W.render(dt) }
+</script></body></html>
