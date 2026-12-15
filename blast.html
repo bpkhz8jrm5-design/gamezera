@@ -321,6 +321,7 @@ const FACE = {}; for (const k in A.face) FACE[k] = img(A.face[k]);
 const WALK = A.run; IM.walks = {}; for (const k in WALK) IM.walks[k] = img(WALK[k].src);
 
 /* ---------- audio (synth, no files) ---------- */
+const HUBM = () => { try { return window.parent !== window && !!window.parent.ZG && !!window.parent.ZG.hubMusic && window.parent.ZG.hubMusic() } catch (e) { return false } };
 let AC = null, muted = false, musicOn = true, musicT = 0, nextBeat = 0;
 function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)() } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC }
 function tone(f, d, type = 'square', v = .12, slide = 0, when = 0) {
@@ -350,7 +351,7 @@ const SFX = {
   shield() { tone(1200, .2, 'sine', .12, .5) },
 };
 function music(dt) {   // light 124 bpm party beat
-  const a = AC; if (!a || muted || !musicOn || state !== 'play') return;
+  const a = AC; if (!a || muted || !musicOn || state !== 'play' || HUBM()) return;
   const spb = 60 / 124 / 2;
   if (nextBeat < a.currentTime) nextBeat = a.currentTime + .05;
   while (nextBeat < a.currentTime + .2) {
@@ -1418,7 +1419,7 @@ document.addEventListener('click', e => {
   if (b.id === 'how') $('#howto').classList.add('on');
   if (b.id === 'howClose') $('#howto').classList.remove('on');
   if (b.id === 'ff') { timeScale = timeScale > 1 ? 1 : 2.5; $('#ff').classList.toggle('fast', timeScale > 1) }
-  if (b.id === 'snd') { muted = !muted; b.textContent = muted ? '🔇' : '🔊' }
+  if (b.id === 'snd') { muted = !muted; try { const Z = window.parent.ZG; if (HUBM() && Z.musicOn() === muted) Z.musicToggle() } catch (e) {} b.textContent = muted ? '🔇' : '🔊' }
 });
 $('#menu').style.backgroundImage = `linear-gradient(180deg,rgba(40,18,0,.0),rgba(40,18,0,.12) 50%,rgba(40,16,0,.75)),url(${FIREBG})`;
 const setBombIc = () => { const B = BM[myCh]; const e = $('#bombIc'); if (B) { e.style.backgroundImage = `url(${B.src})`; e.style.backgroundSize = '400% auto' } else e.style.backgroundImage = `url(${A.bomb.src})` }; setBombIc();
