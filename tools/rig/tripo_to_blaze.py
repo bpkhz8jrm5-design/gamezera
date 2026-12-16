@@ -19,6 +19,10 @@ M={'Hips':None,'Spine':'Waist','Spine1':'Spine01','Spine2':'Spine02','Neck':'Nec
 for s,t in [('Left','L_'),('Right','R_')]:
     M.update({s+'UpLeg':t+'Thigh',s+'Leg':t+'Calf',s+'Foot':t+'Foot',s+'ToeBase':t+'ToeBase',
               s+'Shoulder':t+'Clavicle',s+'Arm':t+'Upperarm',s+'ForeArm':t+'Forearm',s+'Hand':t+'Hand'})
+PELVIS='Pelvis'
+# newer Tripo exports already use Mixamo names: map every bone (fingers too) one to one
+MIX=all(cj['nodes'][i].get('name','').startswith('mixamorig:') for i in csk['joints'])
+if MIX: M={n.split(':')[1]:n for n in (cj['nodes'][i]['name'] for i in csk['joints'])}; M['Hips']=None; PELVIS='mixamorig:Hips'
 bj_names=[bj['nodes'][i]['name'] for i in bsk['joints']]
 short=lambda n:n.split(':')[1]
 PB={short(bj['nodes'][i]['name']):BW[i][:3,3] for i in bsk['joints']}
@@ -30,7 +34,7 @@ for k,v in M.items():
     if v: P[k]=PC(v).copy()
 # hips: keep blaze's hips-above-thigh ratio so the clip's hip height puts feet on the ground
 thy=(P['LeftUpLeg'][1]+P['RightUpLeg'][1])/2; bthy=(PB['LeftUpLeg'][1]+PB['RightUpLeg'][1])/2
-P['Hips']=np.array([PC('Pelvis')[0], thy*PB['Hips'][1]/bthy, PC('Pelvis')[2]])
+P['Hips']=np.array([PC(PELVIS)[0], thy*PB['Hips'][1]/bthy, PC(PELVIS)[2]])
 s=PB['Hips'][1]/P['Hips'][1]
 print('scale',s)
 for k in P: P[k]=P[k]*s
@@ -70,6 +74,7 @@ cj_names=[cj['nodes'][i]['name'] for i in csk['joints']]
 inv={v:k for k,v in M.items() if v}
 inv.update({k:('LeftHand' if k.startswith('L_') else 'RightHand') for k in cj_names if any(f in k for f in ('Pinky','Ring','Mid','Index','Thumb'))})
 inv.update({'BoneRoot':'Hips','Pelvis':'Hips','Hip':'Hips','R_UpperarmTwist02':'RightArm','L_UpperarmTwist02':'LeftArm'})
+if MIX: inv={n:n.split(':')[1] for n in cj_names}
 jmap=np.array([order.index(inv[n]) for n in cj_names])
 nv=len(pos); acc=np.zeros((nv,len(order)))
 for k in range(4): np.add.at(acc,(np.arange(nv),jmap[J[:,k]]),Wt[:,k])
