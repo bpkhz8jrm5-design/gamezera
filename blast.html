@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:#12052a;color:#fff;font-family:"Arial 
 .ar{white-space:nowrap;font:inherit;font-size:12px;font-weight:800;color:#fff;background:rgba(30,8,50,.75);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:6px 10px;cursor:pointer}
 .ar.sel{border-color:var(--c);box-shadow:0 0 12px var(--c);background:rgba(60,10,80,.9)}
 .chips{display:flex;gap:6px;justify-content:center}
-#stats{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:max(84px,calc(env(safe-area-inset-top) + 80px));display:flex;gap:8px;background:rgba(30,8,50,.8);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:3px 10px;white-space:nowrap;justify-content:center}
+#stats{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:max(84px,calc(env(safe-area-inset-top) + 80px));display:flex;gap:8px;background:rgba(12,20,24,.85);border:2px solid rgba(61,165,255,.45);border-radius:16px;padding:3px 10px;white-space:nowrap;justify-content:center}
 #stats:empty{display:none}
 #stats span{display:flex;align-items:center;gap:1px;font-weight:900;font-size:13px}
 #stats img{width:24px;height:24px}
@@ -65,11 +65,11 @@ html,body{margin:0;height:100%;background:#12052a;color:#fff;font-family:"Arial 
 .help{font-size:12px;opacity:.85;text-align:center;max-width:360px;line-height:1.4}
 #hudP{position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;z-index:3;display:flex;justify-content:center;align-items:flex-start;gap:6px;padding:0 6px}
 .pb{position:relative;width:62px;text-align:center}
-.pb img{width:56px;height:56px;border-radius:50%;border:3px solid var(--c);background:radial-gradient(#4a1a6a,#200838);box-shadow:0 0 12px var(--c);display:block;margin:0 auto}
-.pb .tag{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:#fff;text-shadow:0 0 6px var(--c),0 2px 0 #000}
-.pb b{display:inline-block;margin-top:-6px;position:relative;font-size:12px;background:#2a0a3a;border:2px solid var(--c);border-radius:12px;padding:1px 8px}
+.pb img{width:56px;height:56px;border-radius:14px;border:3px solid var(--c);background:linear-gradient(160deg,var(--c),#0d1214 85%);box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 10px color-mix(in srgb,var(--c) 70%,transparent);display:block;margin:0 auto;object-fit:cover}
+.pb .tag{position:absolute;top:-7px;left:-4px;z-index:1;font-size:10px;font-weight:900;color:#fff;background:var(--c);border:2px solid #0d1214;border-radius:7px;padding:0 4px;line-height:14px;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.pb b{display:block;margin-top:-8px;position:relative;font-size:12px;color:#ffd84a;text-shadow:0 1px 0 #000;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#0d1214) 0 30%,#141b1e 30%);border:2px solid var(--c);border-radius:8px;padding:1px 6px;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
 .pb.out img{filter:grayscale(1) brightness(.5)}
-.tm{background:linear-gradient(#3a1060,#24093f);border:3px solid #b45cff;border-radius:18px;padding:2px 14px 4px;text-align:center;box-shadow:0 0 16px #a85cff;margin-top:4px}
+.tm{background:linear-gradient(#1d2a33,#0c1418);border:3px solid #3da5ff;border-radius:18px;padding:2px 14px 4px;text-align:center;box-shadow:0 0 14px rgba(61,165,255,.7),0 4px 0 rgba(0,0,0,.45);margin-top:4px}
 .tm small{display:block;font-size:10px;opacity:.85}
 .tm span{font-size:26px;font-weight:900}
 .tm.hot{border-color:#ff3f6c;box-shadow:0 0 18px #ff3f6c;animation:hot .6s infinite alternate}
@@ -110,9 +110,9 @@ body.land #hudP{inset:0;bottom:auto;height:0;display:block}
 body.land .tm{position:fixed;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:0 14px 2px}
 body.land .tm span{font-size:min(24px,6.5vh)}body.land .tm small{font-size:min(10px,3vh)}
 body.land .pb{position:fixed;width:min(84px,22vh)}
-body.land .pb img{width:min(64px,14vh);height:min(64px,14vh);border-width:2px}
-body.land .pb .tag{font-size:min(11px,3.2vh);top:-4px}
-body.land .pb b{font-size:min(12px,3.4vh);padding:0 6px;margin-top:-4px}
+body.land .pb img{width:min(64px,14vh);height:min(64px,14vh);border-width:2px;border-radius:min(14px,3vh)}
+body.land .pb .tag{font-size:min(10px,3vh);top:-4px}
+body.land .pb b{font-size:min(12px,3.4vh);padding:0 6px;margin-top:-6px}
 body.land .pb:nth-child(1),body.land .pb:nth-child(2){left:max(6px,env(safe-area-inset-left))}
 body.land .pb:nth-child(4),body.land .pb:nth-child(5){right:max(6px,env(safe-area-inset-right))}
 body.land .pb:nth-child(1),body.land .pb:nth-child(4){top:calc(max(6px,env(safe-area-inset-top)) + min(44px,12vh))}
@@ -165,7 +165,7 @@ body.land #bombBtn{width:min(104px,28vh);height:min(104px,28vh);right:max(8px,en
 <div id="menu" class="screen">
   <button id="zback" class="tb" style="display:none;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));position:fixed;font-size:14px;padding:6px 12px">‹ GAMEZERA</button>
   <div class="logo"><span class="a">ZERA!</span><span class="b">BLAST</span></div>
-  <img id="barrel" alt="" src="data:image/webp;base64,@@GZA:630ca05ec946@@" style="position:absolute;right:max(12px,env(safe-area-inset-right));top:max(56px,9vh);width:min(20vw,12vh,104px);transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))">
+  <img id="barrel" alt="" src="data:image/webp;base64,@@GZA:249fdc2e65d3@@" style="position:absolute;right:max(12px,env(safe-area-inset-right));top:max(56px,9vh);width:min(20vw,12vh,104px);transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))">
   <div id="coinBar"></div>
   <div id="pick"></div>
   <div id="arenas" style="display:none"></div>
@@ -225,7 +225,7 @@ const CH = {
   echo: {name: 'Echo', col: '#3fe0ff'},
 };
 let myChSaved = null;
-const PCOL = ['#ff3fb4', '#2fe6d6', '#ffc83d', '#a85cff'];
+const PCOL = ['#ff4848', '#3d8bff', '#3fd858', '#ffc83d'];
 const PW = [   // power-ups: icon index in A.pw
   {k: 'range', i: 0, t: 'Menzil +1'}, {k: 'bomb', i: 1, t: 'Bomba +1'}, {k: 'speed', i: 2, t: 'Hız +'},
   {k: 'kick', i: 3, t: 'Tekme!'}, {k: 'shield', i: 4, t: 'Kalkan'}, {k: 'swap', i: 5, t: 'Yer Değiştir'},
@@ -279,11 +279,15 @@ function buyCard(k) {
   $('#buy').classList.add('on');
 }
 /* ---------- arenas ---------- */
-const FIREBG = 'data:image/jpeg;base64,@@GZA:fbd2f36c4b9e@@';
-const ARENAS = {neon: {name: 'Neon Boulevard', floor: ['#2a1638', '#24112f'], line: 'rgba(255,63,180,.18)', glow: '#ff3fb4', bg: A.bg}, ...AR, fire: {name: 'Havai Fişek Fabrikası', floor: ['#4a2412', '#3c1d0e'], line: 'rgba(255,170,70,.22)', glow: '#ff8a2a', bg: FIREBG, bgsharp: 1}};
+const FIREBG = 'data:image/jpeg;base64,@@GZA:a0b095c5ed4d@@';   // mossy forest canyon at night
+/* Forest-mine look: props cut from the isometric arena sheet */
+const MINE = {bomb: {src: "data:image/webp;base64,@@GZA:249fdc2e65d3@@", w: 135, h: 140}, boom: {src: "data:image/webp;base64,@@GZA:30d6ba0c05de@@", w: 154, h: 125}, smoke: {src: "data:image/webp;base64,@@GZA:1fa259833fb8@@", w: 125, h: 90}, brazier: {src: "data:image/webp;base64,@@GZA:22be3cc5a673@@", w: 125, h: 155}, torch: {src: "data:image/webp;base64,@@GZA:4f6395fc3c1a@@", w: 75, h: 147}, cry_b: {src: "data:image/webp;base64,@@GZA:38224f2abf51@@", w: 102, h: 110}, cry_g: {src: "data:image/webp;base64,@@GZA:9c14204bd592@@", w: 100, h: 109}, cry_p: {src: "data:image/webp;base64,@@GZA:4c4b627720f9@@", w: 100, h: 110}, cart: {src: "data:image/webp;base64,@@GZA:a38d9905e623@@", w: 127, h: 95}, rails: {src: "data:image/webp;base64,@@GZA:f40cc65bdaf3@@", w: 146, h: 102}, wheel: {src: "data:image/webp;base64,@@GZA:bde7f3840062@@", w: 145, h: 140}, mine: {src: "data:image/webp;base64,@@GZA:6d3ec5e18f9e@@", w: 165, h: 146}, ban_r: {src: "data:image/webp;base64,@@GZA:0797fe82c333@@", w: 98, h: 133}, ban_b: {src: "data:image/webp;base64,@@GZA:44187873cae9@@", w: 95, h: 129}, mush_b: {src: "data:image/webp;base64,@@GZA:0814a422fa01@@", w: 83, h: 92}, mush_r: {src: "data:image/webp;base64,@@GZA:c02c3c7c96cc@@", w: 83, h: 81}, grass: {src: "data:image/webp;base64,@@GZA:a97e322ec528@@", w: 99, h: 100}, bush: {src: "data:image/webp;base64,@@GZA:16ce707a076c@@", w: 108, h: 90}, rock: {src: "data:image/webp;base64,@@GZA:e765db479580@@", w: 134, h: 110}, tile_star: {src: "data:image/webp;base64,@@GZA:d745480c10be@@", w: 154, h: 125}, barrel: {src: "data:image/webp;base64,@@GZA:84f3de154623@@", w: 93, h: 124}};
+for (const k in MINE) { const i = new Image(); i.onload = () => { if (k === 'tile_star') floorKey = '' }; i.src = MINE[k].src; MINE[k].im = i }
+
+const ARENAS = {neon: {name: 'Neon Boulevard', floor: ['#2a1638', '#24112f'], line: 'rgba(255,63,180,.18)', glow: '#ff3fb4', bg: A.bg}, ...AR, fire: {name: 'Orman Madeni', floor: ['#4a5250', '#3e4644'], line: 'rgba(140,255,120,.18)', glow: '#9dff6a', bg: FIREBG, bgsharp: 1}};
 const AKEYS = ['neon', 'vinyl', 'star', 'drum', 'fire'];
 let arenaPick = LS.get('arena2', 'fire'), arena = 'fire';
-const WALLT = {}; const WFX = 'sepia(.85) saturate(1.5) hue-rotate(-12deg) brightness(1.12)', PFX = 'sepia(.9) saturate(1.6) hue-rotate(-8deg) brightness(1.55) contrast(.95)';
+const WALLT = {}; const WFX = 'grayscale(.75) brightness(.9)', PFX = 'grayscale(.8) brightness(1.05)';
 function wallFor(k) {   // outer speaker wall recoloured to the arena's colour
   if (k === 'neon' || !IM.wall.complete) return IM.wall; if (WALLT[k]) return WALLT[k];
   const c = document.createElement('canvas'); c.width = IM.wall.naturalWidth; c.height = IM.wall.naturalHeight; const x = c.getContext('2d');
@@ -308,6 +312,7 @@ function img(src) { const i = new Image(); i.src = src; return i }
 const BOMBC = {pixie: [255, 70, 190], blaze: [255, 185, 40], roxy: [170, 90, 255], volty: [255, 220, 60], nova: [255, 120, 230], rocco: [170, 80, 255], kira: [220, 90, 255], bassbot: [255, 190, 50], mango: [255, 140, 40], echo: [70, 225, 255]};
 IM.bombs = {}; for (const k in BM) IM.bombs[k] = img(BM[k].src);
 function drawBombSprite(ch, i, cx, by, scale) {   // body bottom at by, body ~0.86 tile wide
+  { const q = MINE.bomb; if (q.im.naturalWidth) { const h = T * 1.08 * scale, w = h * q.w / q.h; ctx.drawImage(q.im, cx - w / 2 + w * .04, by + T * .04 - h, w, h); if (i >= 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (i === 3 ? .5 : .25) * (.6 + .4 * Math.sin(performance.now() / 50)); ctx.fillStyle = '#ff2a10'; ctx.beginPath(); ctx.arc(cx, by - h * .36, w * .36, 0, 7); ctx.fill(); ctx.restore() } return } }
   { const q = NB[['bomb0', 'bomb1', 'bomb2', 'bomb2'][i] || 'bomb0']; if (q && q.im.naturalWidth) { const h = T * 1.02 * scale, w = h * q.w / q.h; ctx.drawImage(q.im, cx - w / 2, by + T * .06 - h, w, h); return } }
   const B = BM[ch]; if (!B) { frameDraw(IM.bomb, A.bomb.fw, i, cx, by + T * .05, T * 1.05 * scale); return }
   const s = T * .86 * scale / B.bw; frameDraw(IM.bombs[ch], B.fw, i, cx, by + B.foot * s, B.h * s);
@@ -548,7 +553,7 @@ function explode(b) {
     else if (items[y][x]) { items[y][x] = null; burst(x + .5, y + .5, 6, ['#ffd23f', '#fff']) }
     const o = bombAt(x, y); if (o && o !== b) o.t = Math.min(o.t, .08);
   }
-  SFX.boom(); shake = Math.max(shake, .25); rings.push({x: b.x, y: b.y, t: 0, r: b.range}); fx3(b.x, b.y); flash = Math.max(flash, .12); if (!b.owner.bot) buzz(25);
+  SFX.boom(); shake = Math.max(shake, .25); rings.push({x: b.x, y: b.y, t: 0, r: b.range}); booms.push({x: b.x, y: b.y, t0: performance.now()}); fx3(b.x, b.y); flash = Math.max(flash, .12); if (!b.owner.bot) buzz(25);
   burst(b.x, b.y, 18, ['#fff', '#ff3fb4', '#ffd23f']);
 }
 function hurt(p, by, rev) {
@@ -839,7 +844,7 @@ function poly(pts, fill) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo
 function vgrad(a, b, c0, c1) { const g = ctx.createLinearGradient(0, a, 0, b); g.addColorStop(0, c0); g.addColorStop(1, c1); return g }
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, m = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${m(r)},${m(g)},${m(b)})` }
 const PILLAR = {
-  fire: {top: '#c8743a', top2: '#9a4f22', face: '#5a2a10', acc: '#ffd23f', mark: 'spk'},
+  fire: {top: '#8d9692', top2: '#6c7572', face: '#3c4442', acc: '#7dff5a', mark: 'spk'},
   neon: {top: '#5b3a80', top2: '#3d2160', face: '#2a1440', acc: '#ff3fd0', mark: 'spk'},
   vinyl: {top: '#c9c5da', top2: '#9590ab', face: '#4d4766', acc: '#ff4fd8', mark: 'rec'},
   star: {top: '#f6d061', top2: '#d9a531', face: '#8e5a10', acc: '#fff6c8', mark: 'star'},
@@ -1054,7 +1059,7 @@ function buildFloor() {
   floorCv = floorCv || document.createElement('canvas'); floorCv.width = Math.ceil(FW * DPR); floorCv.height = Math.ceil(FH * DPR);
   const real = ctx, AZ = ARENAS[arena], sx = OX, sy = OY; const f = floorCv.getContext('2d'); f.setTransform(DPR, 0, 0, DPR, 0, 0); f.clearRect(0, 0, FW, FH);
   ctx = f; OX = T; OY = T;
-  ctx.save(); ctx.shadowColor = AZ.glow; ctx.shadowBlur = T * .8; ctx.fillStyle = '#1a0c24'; ctx.fillRect(PX(0) + T * .3, PY(0) + T * .3, T * (COLS - .6), T * (ROWS - .6)); ctx.restore();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = T * .8; ctx.fillStyle = '#18221d'; ctx.fillRect(PX(0) + T * .3, PY(0) + T * .3, T * (COLS - .6), T * (ROWS - .6)); ctx.restore();
   const tx = GLON && NFL.naturalWidth ? NFL : AIM[arena] && AIM[arena].tex;
   if (tx && tx.naturalWidth) { const pc = document.createElement('canvas'); pc.width = pc.height = Math.round(T * 4 * DPR); const q = pc.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(stepDown(tx, pc.width, pc.height), 0, 0, pc.width, pc.height); const pat = ctx.createPattern(pc, 'repeat'); pat.setTransform(new DOMMatrix([1 / DPR, 0, 0, 1 / DPR, PX(1), PY(1)])); ctx.fillStyle = pat; ctx.fillRect(PX(1), PY(1), T * (COLS - 2), T * (ROWS - 2)); ctx.fillStyle = 'rgba(14,2,30,.12)'; ctx.fillRect(PX(1), PY(1), T * (COLS - 2), T * (ROWS - 2)) }
   else for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) { ctx.fillStyle = AZ.floor[(x + y) % 2]; ctx.fillRect(PX(x), PY(y), T, T) }
@@ -1065,9 +1070,9 @@ function buildFloor() {
   }
   if (!(GLON && NFL.naturalWidth)) { ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.fillStyle = 'rgba(40,110,150,.62)'; ctx.fillRect(PX(1), PY(1), T * (COLS - 2), T * (ROWS - 2)); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(60,90,120,.22)'; ctx.fillRect(PX(1), PY(1), T * (COLS - 2), T * (ROWS - 2)); ctx.restore() }
   SPAWN.forEach(([x, y], i) => {
-    ctx.save(); ctx.shadowColor = PCOL[i]; ctx.shadowBlur = T * .4; ctx.strokeStyle = PCOL[i]; ctx.lineWidth = Math.max(2, T * .07);
-    const m = T * .14; ctx.beginPath(); ctx.roundRect(PX(x) + m, PY(y) + m, T - 2 * m, T - 2 * m, T * .15); ctx.stroke();
-    ctx.fillStyle = PCOL[i]; ctx.font = `900 ${T * .45}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('♪', PX(x) + T / 2, PY(y) + T / 2 + T * .03); ctx.restore();
+    const st = MINE.tile_star; if (st.im.naturalWidth) { const w = T * 1.02, h = w * st.h / st.w; ctx.save(); ctx.drawImage(st.im, PX(x) + (T - w) / 2, PY(y) + (T - h) / 2 + T * .04, w, h); ctx.restore() }
+    ctx.save(); ctx.shadowColor = PCOL[i]; ctx.shadowBlur = T * .4; ctx.strokeStyle = PCOL[i]; ctx.lineWidth = Math.max(2, T * .06);
+    const m = T * .08; ctx.beginPath(); ctx.roundRect(PX(x) + m, PY(y) + m, T - 2 * m, T - 2 * m, T * .18); ctx.stroke(); ctx.restore();
   });
   const bi = AIM.star && AIM.star.belt;
   if (arena === 'star' && bi && bi.naturalWidth) for (const b of BELTS) for (let x = 1; x < COLS - 1; x++) { const w = T * 1.06, h = w * bi.naturalHeight / bi.naturalWidth; ctx.save(); ctx.translate(PX(x) + T / 2, PY(b.y) + T / 2); if (b.d < 0) ctx.scale(-1, 1); ctx.drawImage(bi, -w / 2, -h / 2, w, h); ctx.restore() }
@@ -1075,7 +1080,7 @@ function buildFloor() {
   ctx = real; OX = sx; OY = sy;
 }
 /* ---- ZERA 3D: WebGL blocks + lights, projected with the same P3 camera as the 2D sprites ---- */
-const TEX3 = {"atlas": "data:image/webp;base64,@@GZA:3c433207693c@@", "floor": "data:image/webp;base64,@@GZA:fcd86b78f8ed@@"};
+const TEX3 = {"atlas": "data:image/webp;base64,@@GZA:650e70215b25@@", "floor": "data:image/webp;base64,@@GZA:5a994061c143@@"};   // mossy stone + wooden crates
 const NFL = new Image(); NFL.src = TEX3.floor;
 let GL = null, glc = null, GLON = false, GLD = {}, glFK = '';
 const H3 = {2: .62, 1: .62, 3: .56};
@@ -1092,7 +1097,7 @@ vec3 L=uAmb*face+vec3(.30,.26,.38)*max(0.0,dot(n,normalize(vec3(-0.35,0.55,1.0))
 for(int i=0;i<20;i++){if(i>=uN)break;vec3 d=uL[i].xyz-vW;float dist=max(length(d),0.001);float a=max(0.0,1.0-dist/uL[i].w);a*=a;float lam=max(0.0,dot(n,d/dist))*0.65+0.35;L+=uLC[i].rgb*uLC[i].a*a*lam;}
 float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float em=smoothstep(.55,.95,mx)*smoothstep(.3,.65,(mx-mn)/(mx+.001));
 if(vT>0.5){vec2 p=vW.xy;float sh=(texture2D(uOc,(p-vec2(.28,.38))/uGS).r+texture2D(uOc,(p-vec2(.5,.66))/uGS).r+texture2D(uOc,(p-vec2(.72,.9))/uGS).r)/3.0;float ao=(texture2D(uOc,(p+vec2(.45,0.))/uGS).r+texture2D(uOc,(p-vec2(.45,0.))/uGS).r+texture2D(uOc,(p+vec2(0.,.45))/uGS).r+texture2D(uOc,(p-vec2(0.,.45))/uGS).r)*.25;L*=1.0-.62*sh-.3*ao;}else if(n.z<0.5){L*=.5+.5*smoothstep(0.0,.42,vW.z);}
-vec3 col=c.rgb*L+c.rgb*em*.75;float fog=clamp(1.0-(vW.y+1.5)/(uR+1.5),0.0,1.0);col=mix(col,vec3(.04,.02,.08),fog*fog*.45);gl_FragColor=vec4(col,c.a);}`;
+vec3 col=c.rgb*L+c.rgb*em*.75;float fog=clamp(1.0-(vW.y+1.5)/(uR+1.5),0.0,1.0);col=mix(col,vec3(.02,.05,.06),fog*fog*.45);gl_FragColor=vec4(col,c.a);}`;
     const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, vs)); g.attachShader(p, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw 'link';
     g.useProgram(p); GLD.p = p; GLD.vb = g.createBuffer(); GLD.ib = g.createBuffer();
     const idx = new Uint16Array(6 * 6000); for (let q = 0, v = 0; q < 6000; q++, v += 4) idx.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, GLD.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, idx, g.STATIC_DRAW);
@@ -1137,6 +1142,7 @@ function glDraw() {
   let fc = 0; for (const f of flames) { if (fc >= 12) break; if (f.n === 'c' || fc < 6) { add(f.x + .5, f.y + .5, .4, 2.1, '#ffa030', 1.5 * Math.max(0, 1 - f.t / FLAME_T)); fc++ } }
   for (const r of rings) add(r.x, r.y, 1.2, 3.2 + r.r * .6, '#ffd070', 2.6 * Math.max(0, 1 - r.t / .45));
   for (const p of players) if (p.alive && L.length < 80) add(p.x, p.y, .9, 2.1, p.col || '#ffffff', .55);
+  for (const d of TORCHES) add(d.x, d.y, 1.3, 3.4, '#ff9a3a', .95 + .18 * Math.sin(now / 90 + d.x * 3) + .1 * Math.sin(now / 37 + d.y));
   const nL = L.length / 4;
   g.viewport(0, 0, cw, ch); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
   g.useProgram(GLD.p); g.bindBuffer(g.ARRAY_BUFFER, GLD.vb); g.bufferData(g.ARRAY_BUFFER, a.subarray(0, n), g.DYNAMIC_DRAW);
@@ -1144,7 +1150,7 @@ function glDraw() {
   at(GLD.aP, 3, 0); at(GLD.aU, 2, 12); at(GLD.aN, 3, 20); at(GLD.aT, 1, 32); at(GLD.aC, 3, 36);
   g.uniform4f(GLD.uA, T, KV, AP, ROWS); g.uniform4f(GLD.uB, COLS, CX + SHX, CY0 + SHY, 0); g.uniform2f(GLD.uV, W, H);
   const LL = new Float32Array(80), LLC = new Float32Array(80); LL.set(L); LLC.set(LC); g.uniform4fv(GLD.uL, LL); g.uniform4fv(GLD.uLC, LLC); g.uniform1i(GLD.uN, nL);
-  g.uniform3f(GLD.uAmb, .44, .4, .62); g.uniform1f(GLD.uR, ROWS);
+  g.uniform3f(GLD.uAmb, .54, .57, .62); g.uniform1f(GLD.uR, ROWS);
   g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, GLD.ta); g.uniform1i(GLD.uAt, 0); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, GLD.tf); g.uniform1i(GLD.uFl, 1);
   { const oc = new Uint8Array(COLS * ROWS); for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const m = map[y][x]; oc[y * COLS + x] = m === 2 || m === 1 ? 255 : m === 3 ? 230 : 0 } g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, GLD.to); g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.texImage2D(g.TEXTURE_2D, 0, g.LUMINANCE, COLS, ROWS, 0, g.LUMINANCE, g.UNSIGNED_BYTE, oc); g.uniform1i(GLD.uOc, 2); g.uniform2f(GLD.uGS, COLS, ROWS) }
   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, GLD.ib); g.drawElements(g.TRIANGLES, q * 6, g.UNSIGNED_SHORT, 0);
@@ -1295,6 +1301,36 @@ function drawPlayer0(p, now) {
     ctx.restore();
   }
 }
+/* ---- forest-mine props round the arena (world coords, same camera as the board) ---- */
+const DECOR = [
+  {k: 'mine', x: -1.25, y: 1.9, h: 1.9}, {k: 'rails', x: -1.15, y: 3.6, h: 1.0}, {k: 'cart', x: -1.2, y: 5.0, h: 1.05}, {k: 'cry_b', x: -1.0, y: 7.1, h: 1.0}, {k: 'mush_r', x: -1.55, y: 8.3, h: .75}, {k: 'grass', x: -.95, y: 9.5, h: .8}, {k: 'rock', x: -1.5, y: 10.6, h: .95},
+  {k: 'wheel', x: COLS + 1.2, y: 1.9, h: 1.7}, {k: 'ban_r', x: COLS + .75, y: 3.9, h: 1.45}, {k: 'barrel', x: COLS + 1.55, y: 4.9, h: .95}, {k: 'ban_b', x: COLS + .75, y: 6.3, h: 1.45}, {k: 'cry_g', x: COLS + 1.0, y: 7.9, h: 1.0}, {k: 'cry_p', x: COLS + 1.75, y: 8.6, h: .9}, {k: 'mush_b', x: COLS + .95, y: 9.7, h: .8}, {k: 'bush', x: COLS + 1.6, y: 10.7, h: .8},
+  {k: 'bush', x: 2.2, y: -.25, h: .75}, {k: 'grass', x: 6.1, y: -.3, h: .7}, {k: 'rock', x: 9.3, y: -.25, h: .75}, {k: 'bush', x: 12.8, y: -.25, h: .75},
+  {k: 'grass', x: 1.4, y: ROWS + .55, h: .65}, {k: 'mush_r', x: 4.6, y: ROWS + .5, h: .55}, {k: 'grass', x: 10.4, y: ROWS + .55, h: .65}, {k: 'mush_b', x: 13.6, y: ROWS + .5, h: .55},
+  // braziers on the four corner posts, torches on the back wall
+  {k: 'brazier', x: .5, y: .5, z: .62, h: 1.05, fire: 1}, {k: 'brazier', x: COLS - .5, y: .5, z: .62, h: 1.05, fire: 1}, {k: 'brazier', x: .5, y: ROWS - .5, z: .62, h: 1.05, fire: 1}, {k: 'brazier', x: COLS - .5, y: ROWS - .5, z: .62, h: 1.05, fire: 1},
+  {k: 'torch', x: 4.5, y: .5, z: .62, h: 1.0, fire: 1}, {k: 'torch', x: COLS - 4.5, y: .5, z: .62, h: 1.0, fire: 1},
+];
+const TORCHES = DECOR.filter(d => d.fire).map(d => ({x: d.x, y: d.y + .3}));
+function drawDecor(y0, y1) {
+  if (arena !== 'fire') return; const now = performance.now();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (const d of DECOR) { if (d.y < y0 || d.y >= y1) continue; const q = MINE[d.k]; if (!q || !q.im.naturalWidth) continue;
+    const p = P3(d.x, d.y, d.z || 0), s = sAt(d.y), h = T * d.h * s, w = h * q.w / q.h;
+    if (!d.z) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] - h * .04, w * .42, w * .12, 0, 0, 7); ctx.fill() }
+    const c = scaled('dec:' + d.k, w, h, g => { const t_ = g.getTransform(); g.drawImage(stepDown(q.im, w * t_.a, h * t_.d), 0, 0, w, h) });
+    ctx.drawImage(c, p[0] - w / 2, p[1] - h + h * .03, w, h);
+    if (d.fire) { const f = .75 + .25 * Math.sin(now / 80 + d.x * 5) * Math.sin(now / 53 + d.y), fy = p[1] - h * (d.k === 'torch' ? .78 : .74), r = T * s * (.75 + .1 * f);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(p[0], fy, 0, p[0], fy, r); gr.addColorStop(0, `rgba(255,170,60,${.42 * f})`); gr.addColorStop(1, 'rgba(255,120,30,0)'); ctx.fillStyle = gr; ctx.fillRect(p[0] - r, fy - r, r * 2, r * 2); ctx.restore() }
+  }
+}
+let booms = [];
+function drawBooms(now) {   // cartoon blast puff + smoke where each bomb went off
+  booms = booms.filter(b => now - b.t0 < 900); if (!booms.length) return; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (const b of booms) { const k = (now - b.t0) / 900, s = sAt(b.y), p = P3(b.x, b.y + .2, .3);
+    const sm = MINE.smoke; if (sm.im.naturalWidth && k > .15) { const w = T * s * (1.1 + k * 1.1), h = w * sm.h / sm.w; ctx.save(); ctx.globalAlpha = .75 * Math.min(1, (k - .15) * 4) * (1 - k); ctx.drawImage(sm.im, p[0] - w / 2, p[1] - h * .6 - k * T * s * .9, w, h); ctx.restore() }
+    const q = MINE.boom; if (q.im.naturalWidth && k < .5) { const kk = k / .5, w = T * s * (1.0 + kk * 1.2), h = w * q.h / q.w; ctx.save(); ctx.globalAlpha = 1 - kk * kk; ctx.drawImage(q.im, p[0] - w / 2, p[1] - h / 2, w, h); ctx.restore() } }
+}
 function draw() {
   const now = performance.now();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -1306,6 +1342,7 @@ function draw() {
   for (const f of flames) { flat(f.y + .5); drawFlame(f) }
   for (const r of rings) { flat(r.y); const k = r.t / .45; ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff'; ctx.lineWidth = T * .12 * (1 - k); ctx.beginPath(); ctx.arc(PX(r.x), PY(r.y), T * (.3 + k * (1.2 + r.r * .3)), 0, 7); ctx.stroke(); ctx.restore() }
   wallShadow();
+  drawDecor(-99, 0);
   ctx.save();
   // pass by row: items, bombs, blocks, players
   for (let y = 0; y < ROWS; y++) {
@@ -1328,7 +1365,10 @@ function draw() {
     }
     if (NB.box0.im.naturalWidth) { for (const b of breaks) if (b.y === y) giftBreak(b) } else for (const b of breaks) if (b.y === y) if ((bb(b.y + 1.04), AIM[arena])) { const k = b.t / .4; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.translate(PX(b.x + .5), PY(b.y + .5)); ctx.scale(1 + k * .4, 1 - k * .5); ctx.translate(-PX(b.x + .5), -PY(b.y + .5)); drawBlock(NB.box0.im.naturalWidth ? (k < .4 ? NB.box1.im : NB.box2.im) : AIM[arena].crack && AIM[arena].crack.naturalWidth ? AIM[arena].crack : AIM[arena].crate, b.x, b.y, .98); ctx.restore() } else frameDraw(IM.crate, A.crate.fw, 1 + Math.min(2, Math.floor(b.t / .4 * 3)), PX(b.x) + T / 2, PY(b.y) + T * 1.04, T * 1.08, false, 1 - b.t / .5);
     for (const p of players) if (Math.floor(p.y - .001) === y || (y === ROWS - 1 && p.y >= ROWS)) { bb(p.y + .42); drawPlayer(p, now) }
+    drawDecor(y, y + 1);
   }
+  drawDecor(ROWS, 99);
+  drawBooms(now);
   drawPRT();
   for (const p of players) if (!p.alive && p.rider) {   // rider cart on the wall
     const R = p.rider, rx = R.x, ry = R.y; bb(ry); const cx = PX(rx), cy = PY(ry) - T * .55, s = T * .92, im = FACE[p.ch]; ctx.save();
@@ -1421,7 +1461,7 @@ document.addEventListener('click', e => {
   if (b.id === 'ff') { timeScale = timeScale > 1 ? 1 : 2.5; $('#ff').classList.toggle('fast', timeScale > 1) }
   if (b.id === 'snd') { muted = !muted; try { const Z = window.parent.ZG; if (HUBM() && Z.musicOn() === muted) Z.musicToggle() } catch (e) {} b.textContent = muted ? '🔇' : '🔊' }
 });
-$('#menu').style.backgroundImage = `linear-gradient(180deg,rgba(40,18,0,.0),rgba(40,18,0,.12) 50%,rgba(40,16,0,.75)),url(${FIREBG})`;
+$('#menu').style.backgroundImage = `linear-gradient(180deg,rgba(4,14,12,.0),rgba(4,14,12,.15) 50%,rgba(4,12,10,.8)),url(${FIREBG})`;
 const setBombIc = () => { const B = BM[myCh]; const e = $('#bombIc'); if (B) { e.style.backgroundImage = `url(${B.src})`; e.style.backgroundSize = '400% auto' } else e.style.backgroundImage = `url(${A.bomb.src})` }; setBombIc();
 { const st = document.createElement('style'), q = k => `url(${NB[k].src})`; st.textContent = `#joy{background:${q('c_base')} center/contain no-repeat!important;border:none!important;box-shadow:none!important;border-radius:0!important}#joy:before{display:none!important}#knob{background:none!important;box-shadow:none!important;border-radius:0!important;left:50%!important;top:49%!important;width:40%!important;height:auto!important;aspect-ratio:154/200;margin:0!important;translate:-50% -100%;transform:none!important}#kst,#kbl{position:absolute;left:0;width:100%;background-image:${q('c_knob')};background-repeat:no-repeat;background-size:100% auto;transition:transform .06s linear}#kst{bottom:0;height:36%;background-position:50% 100%;transform-origin:50% 100%}#kbl{top:0;height:70%;background-position:50% 0;transform-origin:50% 80%;z-index:1;filter:drop-shadow(0 5px 4px rgba(0,0,0,.45))}#joy{overflow:visible!important}#bombBtn{background:${q('c_bomb')} center/contain no-repeat!important;border:none!important;box-shadow:none!important;border-radius:0!important}#bombIc{display:none!important}#emoBtn{position:fixed;z-index:4;right:30px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 136px);width:56px;height:56px;background:${q('c_emo')} center/contain no-repeat;cursor:pointer;touch-action:none}body.land #emoBtn{right:max(14px,env(safe-area-inset-right));bottom:calc(max(6px,env(safe-area-inset-bottom)) + min(104px,28vh) + 6px);width:min(48px,12vh);height:min(48px,12vh)}#emoBar{position:fixed;z-index:5;right:96px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 136px);display:none;gap:6px;background:rgba(30,8,60,.88);padding:6px 8px;border-radius:40px;border:2px solid #ff3fd0;box-shadow:0 0 14px #ff3fd088}body.land #emoBar{right:calc(max(14px,env(safe-area-inset-right)) + min(54px,13vh));bottom:calc(max(6px,env(safe-area-inset-bottom)) + min(104px,28vh) + 4px)}#emoBar.on{display:flex}#emoBar img{width:min(44px,11vh);height:min(44px,11vh);cursor:pointer}.emB{position:absolute;left:50%;top:-30px;width:46px;z-index:6;pointer-events:none;animation:emoP 2.2s forwards}@keyframes emoP{0%{transform:translateX(-50%) scale(.2);opacity:0}12%{transform:translateX(-50%) scale(1.15);opacity:1}20%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-12px)}}`; document.head.appendChild(st);
 window.setKnob = (jx, jy) => { const k = $('#knob'), H = k.offsetHeight || 70, L = H * .3, R = (k.parentNode.offsetWidth || 120) / 2, dx = jx * R * .34, dy = jy * R * .34, ay = L - dy * (jy > 0 ? 1.15 : 1), len = Math.max(H * .02, Math.hypot(dx, ay)), ang = Math.atan2(dx, ay) * 180 / Math.PI;
