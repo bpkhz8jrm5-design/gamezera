@@ -252,7 +252,7 @@ const GLBM = (() => {
 })();
 
 
-const USE3D = true; const GFM = {"blaze": "@@GZA:1177f29e127d@@", "p_bomb": "@@GZA:5a3281aeb323@@", "p_crate": "@@GZA:f31023c22ff4@@", "p_trophy": "@@GZA:3b6697568697@@", "p_podium": "@@GZA:63ad7c14e8b6@@"};
+const USE3D = true; const GFM = {"blaze": "@@GZA:1480fc349372@@", "p_bomb": "@@GZA:5a3281aeb323@@", "p_crate": "@@GZA:f31023c22ff4@@", "p_trophy": "@@GZA:3b6697568697@@", "p_podium": "@@GZA:63ad7c14e8b6@@"};
 const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: false}); if (!gl) return null;
@@ -662,7 +662,7 @@ function hook(src) { return src.replace('try { ZG && ZG.addGold && ZG.addGold(go
 function openGame(g) { // returns controller
   const C = {loaded: false, done: null}; let doneRes; C.end = new Promise(r => doneRes = r);
   const fin = r => { if (C.fin) return; C.fin = 1; try { $('#wipet').innerHTML = '<span style="font-size:.6em;letter-spacing:6px">ZERA!</span><br>PARTY'; $('#wipe').classList.add('on'); f.style.transition = 'opacity .15s'; f.style.opacity = 0 } catch (e) {} doneRes(r) };
-  const base = PZG || {gold: () => 0, owned: () => ['blaze'], save: () => {}, ch: () => 'blaze', setCh: () => {}, addGold: () => {}, por: () => '', chars: () => ['blaze'], art: () => '', chname: () => 'Blaze', acc: () => null, mission: () => {}, settings: () => ({})};
+  const base = PZG || {gold: () => 0, owned: () => ['blaze'], save: () => {}, ch: () => 'blaze', setCh: () => {}, addGold: () => {}, por: () => '', chars: () => ['blaze'], art: () => '', chname: () => 'Zera', acc: () => null, mission: () => {}, settings: () => ({})};
   window.ZG = Object.assign({}, base, {ch: () => 'blaze', owned: () => ['blaze'], setCh: () => {}, close: () => fin({quit: 1}),
     prank: arr => fin({order: arr}), pres: res => fin({res}),
     addGold: n => { try { base.addGold(n) } catch (e) {} setTimeout(() => fin({}), 2500) },
