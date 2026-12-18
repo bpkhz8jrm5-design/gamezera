@@ -110,7 +110,7 @@ function startMusic() { if (!AC || SET().music === false) return; stopMusic(); c
 function stopMusic() { if (MUS) { clearInterval(MUS.iv); try { MUS.g.disconnect() } catch (e) {} MUS = null } }
 
 /* ---------- world ---------- */
-const PFLOOR = 'data:image/webp;base64,@@GZA:1d72c2c153b5@@';
+const PFLOOR = 'data:image/webp;base64,@@GZA:db6fb6029fcd@@';
 const GW = 28, GH = 16, CS = .8, AW = GW * CS / 2, AH = GH * CS / 2;
 let M = null, paused = false;
 function charInfo() { return {ids: ['blaze'], mine: 'blaze'} }
