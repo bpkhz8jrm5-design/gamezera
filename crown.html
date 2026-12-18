@@ -7,41 +7,44 @@
    Dash into the king to steal it, jump to dodge a dash. Most points when time runs out wins. */
 import * as Z from './lib/zcore.js?v=166';
 const {THREE, $, rnd, clamp} = Z;
-const ART = {logo: 'a/9efddf2a6a25.webp', card: 'a/2b94447ebc99.webp', crown: 'a/dcb83e8278f2.glb', tower: 'a/ad4998aa7ed3.glb', crystal: 'a/c1a622c8ec23.glb'};
+const ART = {logo: 'a/9efddf2a6a25.webp', card: 'a/2b94447ebc99.webp', crown: 'a/dcb83e8278f2.glb'};
+// Istanbul blue-hour street art (ChatGPT CROWN_Istanbul pack)
+const IST = {"floor": "a/ed1cdf00bf07.webp", "back": "a/696f1631f891.webp", "tramvay": "a/efa33daeaa2b.webp", "minibus": "a/5acc6674e6d5.webp", "simit": "a/0c655a85d80a.webp", "fici": "a/df2c17578b9c.webp", "kasa": "a/16edf66248f8.webp", "koni": "a/5b622505553f.webp", "bariyer": "a/f36a0b53e620.webp", "fener": "a/46adb60d12d4.webp", "cicek": "a/ff55642773f8.webp", "saksi": "a/a7707f3c8528.webp", "masa": "a/c6fd87aff1bb.webp", "tabure": "a/8d0a9598a10c.webp", "tac": "a/01c24604f4c4.webp", "iskele": "a/39e29f2fc9c7.webp", "teras": "a/d23400634def.webp", "tente": "a/f3026db950da.webp", "fx_iz": "a/9d926d1169be.webp", "fx_toz": "a/2530b1334ca3.webp", "fx_yildiz": "a/d9a8bf2e63fd.webp"};
 const S = Z.shell({key: 'zcr', title: 'ZERA! CROWN', logo: ART.logo, menuBg: ART.card,
-  help: 'Tacı kap ve elinde tut: taç sendeyken her saniye puan kazanırsın. Taçlıya ATILMA ile çarp ve tacı çal! ZIPLA ile saldırılardan kaç. Süre bitince en çok puanı olan kral olur.',
+  help: 'Tacı kap ve elinde tut: taç sendeyken her saniye puan kazanırsın. Taçlıya ATILMA ile çarp ve tacı çal! ZIPLA ile saldırılardan kaç. Zil çalınca raylardan çekil, tramvay çarparsa taç düşer! Süre bitince en çok puanı olan kral olur.',
   buttons: [{id: 'jump', icon: '⤴', label: 'ZIPLA', keys: ['KeyJ', 'KeyL']}, {id: 'dash', icon: '💨', label: 'ATILMA', big: 1, keys: ['Space', 'KeyK']}]});
 Z.initInput([{id: 'jump', keys: ['KeyJ', 'KeyL']}, {id: 'dash', keys: ['Space', 'KeyK']}]);
 
-const HS = 9, DUR = Z.PARTY ? 45 : 60;
+const HX = 11, HZ = 5.8, TRAM_Z = -1.6, DUR = Z.PARTY ? 45 : 60;
 let W = null, M = null, crown = null, crownG = null;
 async function preload() { crownG = await Z.loadGLB(ART.crown).catch(() => null) }
 async function scenery(w) { W = w;
-  // royal courtyard: checkered marble floor with a red carpet cross
-  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d');
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = (i + j) % 2 ? '#f3e9ff' : '#d8c6f5'; x.fillRect(i * 64, j * 64, 64, 64) }
-  x.fillStyle = 'rgba(200,30,70,.92)'; x.fillRect(224, 0, 64, 512); x.fillRect(0, 224, 512, 64); x.strokeStyle = '#ffd23f'; x.lineWidth = 6; x.strokeRect(227, -10, 58, 532); x.strokeRect(-10, 227, 532, 58);
-  x.beginPath(); x.arc(256, 256, 70, 0, 7); x.fillStyle = '#c81e46'; x.fill(); x.stroke();
-  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(HS * 2, 1, HS * 2), [0, 0, 0, 0, 0, 0].map((_, k) => new THREE.MeshStandardMaterial(k === 2 ? {map: tx, roughness: .35, metalness: .05} : {color: '#8a6ad0', roughness: .7})));
-  floor.position.y = -.5; floor.receiveShadow = true; W.scene.add(floor);
-  // low walls with gold caps
-  const wm = new THREE.MeshStandardMaterial({color: '#9b7fe0', roughness: .6}), cm = new THREE.MeshStandardMaterial({color: '#ffcf3f', roughness: .3, metalness: .6});
-  for (const [px, pz, sx, sz] of [[0, -HS - .3, HS * 2 + 1.2, .6], [0, HS + .3, HS * 2 + 1.2, .6], [-HS - .3, 0, .6, HS * 2], [HS + .3, 0, .6, HS * 2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, .8, sz), wm); m.position.set(px, .4, pz); m.castShadow = m.receiveShadow = true; W.scene.add(m); const c = new THREE.Mesh(new THREE.BoxGeometry(sx + .1, .14, sz + .1), cm); c.position.set(px, .86, pz); W.scene.add(c) }
-  const [tw, cr] = await Promise.all([Z.loadGLB(ART.tower).catch(() => null), Z.loadGLB(ART.crystal).catch(() => null)]);
-  if (tw) for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const g = Z.propFrom(tw, 7); g.position.set(px * (HS + 1.2), 0, pz * (HS + 1.2)); g.rotation.y = Math.atan2(px, pz); W.scene.add(g) }
-  if (cr) for (const [px, pz, h] of [[0, -HS - 3.5, 3], [-HS - 4, -4, 2.4], [HS + 4, 3, 2.6]]) { const g = Z.propFrom(cr, h); g.position.set(px, 0, pz); W.scene.add(g) }
-  const lawn = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshStandardMaterial({color: '#6fd36a', roughness: 1})); lawn.rotation.x = -Math.PI / 2; lawn.position.y = -.9; lawn.receiveShadow = true; W.scene.add(lawn);
-  // banners and floating sparkles
-  W.upd.push((dt, t) => { if (Math.random() < dt * 5) Z.FX.add(W, {x: rnd(-HS, HS), y: rnd(.5, 4), z: rnd(-HS, HS), c: '#ffe27a', g: -.3, s: .05, s1: .22, l: 1.6, tex: 'star', add: true}) });
+  const TL = new THREE.TextureLoader(), ld = k => new Promise(r => TL.load(IST[k], t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; r(t) }, undefined, () => r(null)));
+  const keys = Object.keys(IST), texs = await Promise.all(keys.map(ld)); const TX = {}; keys.forEach((k, i) => TX[k] = texs[i]);
+  // wet cobblestone street with tram rails (the arena floor)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2 + 2, HZ * 2 + 1.2), new THREE.MeshStandardMaterial({map: TX.floor, roughness: .45, metalness: .1}));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; W.scene.add(floor);
+  const under = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshStandardMaterial({color: '#2e2638', roughness: 1})); under.rotation.x = -Math.PI / 2; under.position.y = -.02; W.scene.add(under);
+  // shop fronts standing along the back of the street
+  if (TX.back) { const bw = 36, bh = bw / 4; const b = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({map: TX.back})); b.position.set(0, bh / 2 - .35, -HZ - 1.1); W.scene.add(b) }
+  // street props as camera-facing cut-outs
+  const spr = (k, h, x, z) => { const t = TX[k]; if (!t) return null; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, alphaTest: .05})); const a = t.image.width / t.image.height; m.scale.set(h * a, h, 1); m.center.set(.5, 0); m.position.set(x, 0, z); W.scene.add(m); return m };
+  for (const [k, h, x, z] of [['fener', 2.2, -9.5, -HZ - .5], ['cicek', 1.1, -5, -HZ - .4], ['saksi', 1.3, 2.5, -HZ - .4], ['simit', 2, 7, -HZ - .5], ['fener', 2.2, 10.5, -HZ - .5],
+    ['minibus', 2.6, -HX - 3.4, 1.5], ['iskele', 2.6, -HX - 3.2, -3.2], ['bariyer', 1.5, -HX - 1.6, 4.4], ['teras', 2.8, HX + 3.6, 2.2], ['koni', 1.1, HX + 1.4, -3.4], ['koni', 1, HX + 2.2, -2.4], ['bariyer', 1.5, HX + 2, -4.6],
+    ['masa', 1.3, -7.5, HZ + 1.5], ['tabure', .8, -6.4, HZ + 1.7], ['fici', 1.2, 3.5, HZ + 1.6], ['kasa', 1, 4.7, HZ + 1.8], ['koni', 1, 9, HZ + 1.5]]) spr(k, h, x, z);
+  // the tram: crosses the street on its rails every few seconds
+  W.tram = spr('tramvay', 3.3, 99, TRAM_Z); W.trailTex = TX.fx_iz; W.dustTex = TX.fx_toz;
+  // warm lamp light and fireflies
+  W.upd.push((dt, t) => { if (Math.random() < dt * 4) Z.FX.add(W, {x: rnd(-HX, HX), y: rnd(.5, 4), z: rnd(-HZ, HZ), c: '#ffc46a', g: -.3, s: .05, s1: .2, l: 1.6, tex: 'star', add: true}) });
+  if (TX.tac) { crown = new THREE.Sprite(new THREE.SpriteMaterial({map: TX.tac, transparent: true, alphaTest: .05})); crown.scale.set(.85 * TX.tac.image.width / TX.tac.image.height, .85, 1); crown.center.set(.5, .2); W.scene.add(crown); return }
   if (crownG) { crown = Z.propFrom(crownG, .8) } else { crown = new THREE.Mesh(new THREE.CylinderGeometry(.45, .35, .5, 5, 1, true), new THREE.MeshStandardMaterial({color: '#ffd23f', metalness: .8, roughness: .2, side: THREE.DoubleSide})) }
   crown.traverse(o => { if (o.isMesh && o.material) { o.material.emissive = new THREE.Color('#5a3a00'); o.material.emissiveIntensity = .6 } }); W.scene.add(crown) }
 
-const C = Z.runner({world: {bg: '#8fd0ff', fog: ['#bfe4ff', 45, 130], sky: '#e8f6ff', ground: '#6a8a5a', sunI: 2.8, camOff: [0, 15, 11.5], shadowSize: 14, grad: ['#3f8cff', '#bfe6ff', '#6fd36a', '#fff4c8']},
+const C = Z.runner({world: {bg: '#1c2346', fog: ['#2a2c55', 40, 120], sky: '#9db4ff', ground: '#6a3a3a', hemiI: 1.3, sunC: '#ffc890', sunI: 2.2, sunPos: [-10, 24, 14], camOff: [0, 15, 12], shadowSize: 16, grad: ['#141a3c', '#3b3f7a', '#e0866a', '#ffb070']},
   preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
-  W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: DUR, holder: null, imm: 0, cx: 0, cz: 0, cy: 0, cvy: 0, tickAcc: 0};
-  const sp = [[-5, -5], [5, -5], [-5, 5], [5, 5]];
+  W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: DUR, holder: null, imm: 0, cx: 0, cz: 0, cy: 0, cvy: 0, tickAcc: 0, tram: {x: 99, v: 0, wait: 9, warn: 0}};
+  const sp = [[-6, -3.2], [6, -3.2], [-6, 3.2], [6, 3.2]];
   ps.forEach((p, k) => { Object.assign(p, {x: sp[k][0], z: sp[k][1], y: 0, vy: 0, ground: true, dcd: 0, dt: 0, stun: 0, jcd: 0, pts: 0, ai: {t: 0, tx: 0, tz: 0}}); p.yaw = Math.atan2(-p.x, -p.z) });
   Z.hud(ps, DUR + ''); for (const p of ps) Z.hudSet(p, '0'); Z.show('game');
   Z.music({bpm: 118, root: 58, scale: 'maj', prog: [0, 3, 4, 0], drums: 'four', stabs: 1, busy: .45, seed: 51, lead: 'tri', arp: 1});
@@ -55,7 +58,7 @@ function botThink(p, dt) {
   if (a.t <= 0) { a.t = D.react * rnd(.5, 1.1);
     if (!h) { a.tx = M.cx; a.tz = M.cz }
     else if (h === p) { let fx = 0, fz = 0; for (const o of M.ps) { if (o === p) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 1; fx += dx / d / d * 6; fz += dz / d / d * 6; if (o.dt > 0 && d < 3 && Math.random() < D.smart) jump(p) }
-      fx -= p.x / HS * 1.4; fz -= p.z / HS * 1.4; fx += rnd(-.5, .5); fz += rnd(-.5, .5); a.tx = p.x + fx * 2; a.tz = p.z + fz * 2 }
+      fx -= p.x / HX * 1.4; fz -= p.z / HZ * 1.4; if (M.tram.warn > 0 || M.tram.v) fz += (p.z > TRAM_Z ? 1 : -1) / Math.max(.4, Math.abs(p.z - TRAM_Z)) * 3; fx += rnd(-.5, .5); fz += rnd(-.5, .5); a.tx = p.x + fx * 2; a.tz = p.z + fz * 2 }
     else { a.tx = h.x + h.vx * .35 * D.smart; a.tz = h.z + h.vz * .35 * D.smart; const d = Math.hypot(h.x - p.x, h.z - p.z); if (d < 3.2 && p.dcd <= 0 && M.imm <= 0 && Math.random() < .35 + D.smart * .5) { p.vx = h.x - p.x; p.vz = h.z - p.z; Z.dash(p, 15, 1.5) } } }
   let dx = a.tx - p.x, dz = a.tz - p.z; const l = Math.hypot(dx, dz); if (l < .2) return [0, 0]; return [dx / l * D.sp, dz / l * D.sp] }
 
@@ -65,6 +68,11 @@ function step(dt) {
   if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results(); return }
   const pt = Math.ceil(M.t); M.t -= dt; if (Math.ceil(M.t) !== pt) { Z.hudTime(Math.max(0, Math.ceil(M.t)), M.t < 10); if (M.t < 5.5) Z.SFX.tick() }
   if (M.t <= 0) { M.state = 'end'; M.ct = 2.2; const w = [...M.ps].sort((a, b) => b.pts - a.pts)[0]; w.state = 'victory'; w.vx = w.vz = 0; Z.FX.confetti(W, w.x, 2, w.z, 80); Z.banner('SÜRE BİTTİ!', w.bot ? w.name + ' kral oldu' : 'KRAL SENSİN!', 2000); return }
+  // tram hazard: bell, then it rolls along the rails and knocks everyone in its way
+  { const R = M.tram; if (!R.v) { R.wait -= dt; if (R.wait <= 0 && !R.warn) { R.warn = 1.6; R.dir = Math.random() < .5 ? 1 : -1; Z.banner('🚋 TRAMVAY!', 'Raylardan çekil', 900); Z.SFX.beep(1) } if (R.warn > 0) { R.warn -= dt; if (R.warn <= 0) { R.v = 11 * R.dir; R.x = -R.dir * (HX + 8) } } }
+    else { R.x += R.v * dt; if (Math.abs(R.x) > HX + 9) { R.v = 0; R.x = 99; R.wait = rnd(9, 14) }
+      for (const p of M.ps) if (p.stun <= 0 && p.y < 1.4 && Math.abs(p.x - R.x) < 2.3 && Math.abs(p.z - TRAM_Z) < .95) { p.stun = 1.1; p.vz = (p.z >= TRAM_Z ? 1 : -1) * 9; p.vx = R.v * .5; Z.SFX.bonk(); Z.FX.burst(W, p.x, 1.2, p.z, ['#fff', '#ffd23f'], 12, 5, {add: true}); if (!p.bot) { W.shake(.6); Z.buzz([40, 30, 40]) }
+        if (M.holder === p && M.imm <= 0) { M.holder = null; M.cx = clamp(p.x, -HX + 1, HX - 1); M.cz = clamp(p.z + (p.vz > 0 ? 2.2 : -2.2), -HZ + .6, HZ - .6); M.cy = 2.4; M.cvy = 4; M.imm = .6 } } } }
   // the crown drops from the sky at the start
   if (!M.holder) { M.cvy -= 18 * dt; M.cy = Math.max(0, M.cy + M.cvy * dt); if (M.cy === 0) M.cvy = 0 }
   else { M.tickAcc += dt * (M.holder.stun > 0 ? .5 : 1); while (M.tickAcc >= 1) { M.tickAcc -= 1; M.holder.pts++; Z.hudSet(M.holder, M.holder.pts); Z.hudLead(M.ps, 'pts'); if (!M.holder.bot) { Z.SFX.pick(); Z.pop(W, M.holder.x, 2.8, M.holder.z, '+1') } } }
@@ -72,7 +80,7 @@ function step(dt) {
     let ax = 0, az = 0; if (p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); [ax, az] = Z.camRel(W, sx, sy); if (Z.took('dash')) Z.dash(p, 15, 1.2); if (Z.took('jump')) jump(p) } }
     const top = p === M.holder ? 5.9 : 6.4;
     if (p.dt <= 0 && p.stun <= 0) Z.steer(p, ax, az, dt, top, p.ground ? 12 : 5); else { p.vx *= Math.pow(.06, dt); p.vz *= Math.pow(.06, dt) }
-    p.x = clamp(p.x + p.vx * dt, -HS + .5, HS - .5); p.z = clamp(p.z + p.vz * dt, -HS + .5, HS - .5);
+    p.x = clamp(p.x + p.vx * dt, -HX + .5, HX - .5); p.z = clamp(p.z + p.vz * dt, -HZ + .4, HZ - .4);
     if (!p.ground) { p.vy -= 24 * dt; p.y += p.vy * dt; if (p.y <= 0) { p.y = 0; p.vy = 0; p.ground = true; Z.FX.puff(W, p.x, 0, p.z, 4) } } }
   if (!M.holder && M.cy < 1.2) for (const p of M.ps) if (Math.hypot(p.x - M.cx, p.z - M.cz) < .9) { take(p, null); break }
   for (const [a, b] of Z.collide(M.ps, .95, 11)) { Z.SFX.bonk(); Z.FX.burst(W, b.x, b.y + 1.2, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(25) }
@@ -85,8 +93,9 @@ function results() { M.over = 1; const order = [...M.ps].sort((a, b) => b.pts - 
 function draw(dt) { const t = W.tm; const me = M.ps[0];
   W.follow(me.x * .55, me.z * .55, dt, 2.6, 1, 0);
   for (const p of M.ps) { Z.animate(p, dt, t); Z.placeLabel(W, p) }
-  const h = M.holder; if (h) { crown.position.set(h.x, h.y + 2.1 + Math.sin(t * 4) * .05, h.z); crown.rotation.y += dt * 2; if (Math.random() < dt * 12) Z.FX.add(W, {x: h.x + rnd(-.4, .4), y: h.y + 2.4, z: h.z + rnd(-.4, .4), c: '#ffe27a', g: -1, s: .2, s1: .02, l: .6, tex: 'star', add: true}) }
-  else { crown.position.set(M.cx, M.cy + .2 + Math.sin(t * 3) * .12, M.cz); crown.rotation.y += dt * 1.4 }
+  if (W.tram) { W.tram.position.x = M.tram.x; W.tram.visible = !!M.tram.v }
+  const h = M.holder; if (h) { crown.position.set(h.x, h.y + 2.1 + Math.sin(t * 4) * .05, h.z); if (!crown.isSprite) crown.rotation.y += dt * 2; if (Math.random() < dt * 12) Z.FX.add(W, {x: h.x + rnd(-.4, .4), y: h.y + 2.4, z: h.z + rnd(-.4, .4), c: '#ffe27a', g: -1, s: .2, s1: .02, l: .6, tex: 'star', add: true}) }
+  else { crown.position.set(M.cx, M.cy + .2 + Math.sin(t * 3) * .12, M.cz); if (!crown.isSprite) crown.rotation.y += dt * 1.4 }
   crown.visible = M.state !== 'count';
   Z.cooldown('dash', me.dcd / 1.2); Z.cooldown('jump', me.jcd / .5); W.render(dt) }
 </script></body></html>
