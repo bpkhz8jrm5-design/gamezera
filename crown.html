@@ -8,39 +8,42 @@
 import * as Z from './lib/zcore.js?v=166';
 const {THREE, $, rnd, clamp} = Z;
 const ART = {logo: 'a/9efddf2a6a25.webp', card: 'a/2b94447ebc99.webp', crown: 'a/dcb83e8278f2.glb', tram: 'a/949c9e51edaf.glb'};
-// Istanbul blue-hour street art (ChatGPT CROWN_Istanbul pack)
-const IST = {"floor": "a/ed1cdf00bf07.webp", "back": "a/696f1631f891.webp", "tramvay": "a/efa33daeaa2b.webp", "minibus": "a/5acc6674e6d5.webp", "simit": "a/0c655a85d80a.webp", "fici": "a/df2c17578b9c.webp", "kasa": "a/16edf66248f8.webp", "koni": "a/5b622505553f.webp", "bariyer": "a/f36a0b53e620.webp", "fener": "a/46adb60d12d4.webp", "cicek": "a/ff55642773f8.webp", "saksi": "a/a7707f3c8528.webp", "masa": "a/c6fd87aff1bb.webp", "tabure": "a/8d0a9598a10c.webp", "tac": "a/01c24604f4c4.webp", "iskele": "a/39e29f2fc9c7.webp", "teras": "a/d23400634def.webp", "tente": "a/f3026db950da.webp", "fx_iz": "a/9d926d1169be.webp", "fx_toz": "a/2530b1334ca3.webp", "fx_yildiz": "a/d9a8bf2e63fd.webp"};
+// Sunny Istanbul square, toy party style (ChatGPT CROWN_PARTI pack) + Tripo 3D props modelled from it
+const IST = {"floor": "a/e5c8047ce33b.webp", "back": "a/b2479d61831d.webp", "bank": "a/1dcd07cc13ca.webp", "cicek": "a/4e379bfc2b6f.webp", "kedi": "a/c26d227af811.webp", "marti": "a/7b1d81d6de1b.webp", "tac": "a/05d96bfbf057.webp", "tramvay": "a/118748e507f9.webp", "simit": "a/37673d455001.webp", "kafe": "a/f03e1e29b3a8.webp", "fener": "a/16d2ac2fe83c.webp"};
+const T3 = {simit: 'a/25ccce24637e.glb', kafe: 'a/5f01930cce04.glb', fener: 'a/f17f9318e864.glb'}, TG = {};
 const S = Z.shell({key: 'zcr', title: 'ZERA! CROWN', logo: ART.logo, menuBg: ART.card,
   help: 'Tacı kap ve elinde tut: taç sendeyken her saniye puan kazanırsın. Taçlıya ATILMA ile çarp ve tacı çal! ZIPLA ile saldırılardan kaç. Zil çalınca raylardan çekil, tramvay çarparsa taç düşer! Süre bitince en çok puanı olan kral olur.',
   buttons: [{id: 'jump', icon: '⤴', label: 'ZIPLA', keys: ['KeyJ', 'KeyL']}, {id: 'dash', icon: '💨', label: 'ATILMA', big: 1, keys: ['Space', 'KeyK']}]});
 Z.initInput([{id: 'jump', keys: ['KeyJ', 'KeyL']}, {id: 'dash', keys: ['Space', 'KeyK']}]);
 
-const HX = 11, HZ = 5.8, TRAM_Z = -1.6, DUR = Z.PARTY ? 45 : 60;
+const HX = 11, HZ = 5.8, TRAM_Z = 0, DUR = Z.PARTY ? 45 : 60;
 let W = null, M = null, crown = null, crownG = null, tramG = null;
-async function preload() { [crownG, tramG] = await Promise.all([Z.loadGLB(ART.crown).catch(() => null), Z.loadGLB(ART.tram).catch(() => null)]) }
+async function preload() { const ks = Object.keys(T3); const r = await Promise.all([Z.loadGLB(ART.crown).catch(() => null), Z.loadGLB(ART.tram).catch(() => null), ...ks.map(k => Z.loadGLB(T3[k]).catch(() => null))]); [crownG, tramG] = r; ks.forEach((k, i) => TG[k] = r[i + 2]) }
 async function scenery(w) { W = w;
   const TL = new THREE.TextureLoader(), ld = k => new Promise(r => TL.load(IST[k], t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; r(t) }, undefined, () => r(null)));
   const keys = Object.keys(IST), texs = await Promise.all(keys.map(ld)); const TX = {}; keys.forEach((k, i) => TX[k] = texs[i]);
-  // wet cobblestone street with tram rails (the arena floor)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2 + 2, HZ * 2 + 1.2), new THREE.MeshStandardMaterial({map: TX.floor, roughness: .45, metalness: .1}));
+  // sunny stone-paved square with the tram rails across the middle (the arena floor)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2 + 2, HZ * 2 + 1.2), new THREE.MeshStandardMaterial({map: TX.floor, roughness: .85}));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; W.scene.add(floor);
-  const under = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshStandardMaterial({color: '#2e2638', roughness: 1})); under.rotation.x = -Math.PI / 2; under.position.y = -.02; W.scene.add(under);
-  // shop fronts standing along the back of the street
-  if (TX.back) { const bw = 36, bh = bw / 4; const b = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({map: TX.back})); b.position.set(0, bh / 2 - .35, -HZ - 1.1); W.scene.add(b) }
-  // street props as camera-facing cut-outs
+  const under = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshStandardMaterial({color: '#d9ac78', roughness: 1})); under.rotation.x = -Math.PI / 2; under.position.y = -.02; under.receiveShadow = true; W.scene.add(under);
+  // colourful shop fronts along the back of the square
+  if (TX.back) { const bw = 40, bh = bw / 4; const b = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({map: TX.back})); b.position.set(0, bh / 2 - .2, -HZ - 1.6); W.scene.add(b) }
   const spr = (k, h, x, z) => { const t = TX[k]; if (!t) return null; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, alphaTest: .05})); const a = t.image.width / t.image.height; m.scale.set(h * a, h, 1); m.center.set(.5, 0); m.position.set(x, 0, z); W.scene.add(m); return m };
-  for (const [k, h, x, z] of [['fener', 2.2, -9.5, -HZ - .5], ['cicek', 1.1, -5, -HZ - .4], ['saksi', 1.3, 2.5, -HZ - .4], ['simit', 2, 7, -HZ - .5], ['fener', 2.2, 10.5, -HZ - .5],
-    ['minibus', 2.6, -HX - 3.4, 1.5], ['iskele', 2.6, -HX - 3.2, -3.2], ['bariyer', 1.5, -HX - 1.6, 4.4], ['teras', 2.8, HX + 3.6, 2.2], ['koni', 1.1, HX + 1.4, -3.4], ['koni', 1, HX + 2.2, -2.4], ['bariyer', 1.5, HX + 2, -4.6],
-    ['masa', 1.3, -7.5, HZ + 1.5], ['tabure', .8, -6.4, HZ + 1.7], ['fici', 1.2, 3.5, HZ + 1.6], ['kasa', 1, 4.7, HZ + 1.8], ['koni', 1, 9, HZ + 1.5]]) spr(k, h, x, z);
+  // chunky 3D props (Tripo) facing the arena, sprite fallback
+  const p3 = (k, h, x, z, face) => { if (!TG[k]) return spr(k, h, x, z); const m = Z.propFrom(TG[k], h); m.position.set(x, 0, z); const [dx, dz] = face || [-x, -z]; m.rotation.y = Math.atan2(-dz, dx); W.scene.add(m); return m };
+  for (const [x, z] of [[-HX - .9, -HZ - .6], [HX + .9, -HZ - .6], [-HX - .9, HZ + .9], [HX + .9, HZ + .9], [-4, HZ + 1.3], [4, HZ + 1.3]]) p3('fener', 3, x, z, [0, 1]);
+  p3('simit', 2, -HX - 2.6, 3.2, [1, 0]); p3('kafe', 2.1, HX + 2.8, -2.4, [-1, 0]); p3('kafe', 2, -HX - 2.8, -2.6, [1, 0]); p3('simit', 1.9, HX + 2.6, 3.4, [-1, 0]);
+  for (const [k, h, x, z] of [['cicek', 1, -7, -HZ - .7], ['cicek', 1, 7, -HZ - .7], ['bank', 1, -1.6, HZ + 1.4], ['cicek', .9, 1.4, HZ + 1.5], ['kedi', .8, -6.5, HZ + 1.4], ['bank', 1, 8, HZ + 1.4], ['marti', .6, 9.6, HZ + 1.6], ['marti', .55, -HX - 1.6, .6], ['cicek', .9, HX + 1.6, .8]]) spr(k, h, x, z);
+  // seagulls gliding over the square
+  if (TX.marti) for (let k = 0; k < 3; k++) { const g = new THREE.Sprite(new THREE.SpriteMaterial({map: TX.marti, transparent: true, alphaTest: .05})); g.scale.set(.9, .85, 1); W.scene.add(g); const ph = k * 2.1, r = 9 + k * 2;
+    W.upd.push((dt, t) => { const a = t * .25 + ph; g.position.set(Math.cos(a) * r, 6.5 + k + Math.sin(t * 2 + ph) * .3, Math.sin(a) * r * .45 - 2); g.material.rotation = Math.sin(t * 3 + ph) * .1 }) }
   // the tram: crosses the street on its rails every few seconds
   if (tramG) { W.tram = Z.propFrom(tramG, 2.5); W.tram.position.set(99, 0, TRAM_Z); W.scene.add(W.tram) } else W.tram = spr('tramvay', 3.3, 99, TRAM_Z); W.trailTex = TX.fx_iz; W.dustTex = TX.fx_toz;
-  // warm lamp light and fireflies
-  W.upd.push((dt, t) => { if (Math.random() < dt * 4) Z.FX.add(W, {x: rnd(-HX, HX), y: rnd(.5, 4), z: rnd(-HZ, HZ), c: '#ffc46a', g: -.3, s: .05, s1: .2, l: 1.6, tex: 'star', add: true}) });
   if (TX.tac) { crown = new THREE.Sprite(new THREE.SpriteMaterial({map: TX.tac, transparent: true, alphaTest: .05})); crown.scale.set(.85 * TX.tac.image.width / TX.tac.image.height, .85, 1); crown.center.set(.5, .2); W.scene.add(crown); return }
   if (crownG) { crown = Z.propFrom(crownG, .8) } else { crown = new THREE.Mesh(new THREE.CylinderGeometry(.45, .35, .5, 5, 1, true), new THREE.MeshStandardMaterial({color: '#ffd23f', metalness: .8, roughness: .2, side: THREE.DoubleSide})) }
   crown.traverse(o => { if (o.isMesh && o.material) { o.material.emissive = new THREE.Color('#5a3a00'); o.material.emissiveIntensity = .6 } }); W.scene.add(crown) }
 
-const C = Z.runner({world: {bg: '#1c2346', fog: ['#2a2c55', 40, 120], sky: '#9db4ff', ground: '#6a3a3a', hemiI: 1.3, sunC: '#ffc890', sunI: 2.2, sunPos: [-10, 24, 14], camOff: [0, 15, 12], shadowSize: 16, grad: ['#141a3c', '#3b3f7a', '#e0866a', '#ffb070']},
+const C = Z.runner({world: {bg: '#9fdcff', fog: ['#cfeeff', 45, 130], sky: '#dff3ff', ground: '#e8c9a0', hemiI: 1.05, sunC: '#fff0d0', sunI: 2.1, sunPos: [-10, 24, 14], camOff: [0, 15, 12], shadowSize: 16, grad: ['#5cc3ff', '#9fdcff', '#d8f1ff', '#fff4e0']},
   preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: DUR, holder: null, imm: 0, cx: 0, cz: 0, cy: 0, cvy: 0, tickAcc: 0, tram: {x: 99, v: 0, wait: 9, warn: 0}};
