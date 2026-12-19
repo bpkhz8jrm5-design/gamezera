@@ -488,7 +488,6 @@ const GAMES = [
   {id: 'blast', n: 'BLAST', e: '💣', s: 'blastsrc', d: 'Bombalardan kaç, son ayakta kalan ol!', g: 'linear-gradient(150deg,#ff9a3f,#c2271f)'},
   {id: 'wars', n: 'WARS', e: '⚔️', s: 'warssrc', d: 'Sırayla atış yap, rakip takımı yık!', g: 'linear-gradient(150deg,#9a7bff,#3a1fa8)'},
   {id: 'puzzle', n: 'PUZZLE', e: '🧩', s: 'puzzsrc', d: 'Bulmacayı herkesten hızlı çöz!', g: 'linear-gradient(150deg,#5fff9a,#1f9a5a)'},
-  {id: 'hex', n: 'HEX', e: '⬢', s: 'hexsrc', d: 'Petekler düşmeden kaç, son ayakta kal!', g: 'linear-gradient(150deg,#ff8fc8,#7a5ad0)'},
   {id: 'disco', n: 'DISCO', e: '🪩', s: 'discosrc', d: 'Söylenen renge koş, diğer karolar düşer!', g: 'linear-gradient(150deg,#c46bff,#2a0f6a)'},
   {id: 'tick', n: 'TICK', e: '💣', s: 'ticksrc', d: 'Bombayı birine çarparak devret!', g: 'linear-gradient(150deg,#ffb04a,#d02f5a)'},
   {id: 'crown', n: 'CROWN', e: '👑', s: 'crownsrc', d: 'Tacı kap ve elinde en uzun sen tut!', g: 'linear-gradient(150deg,#ffe066,#c07a10)'}];
@@ -497,7 +496,7 @@ const GAMES = [
 const NM = RACE.main.length, NB = RACE.bridge.length, FORK = RACE.fork, JOIN = RACE.join, END = NM - 1, N = NM + NB;
 const WP = G3.WP, sleep = ms => new Promise(r => setTimeout(r, ms)), rnd = n => Math.floor(Math.random() * n);
 const ZONE = CELLS.map((c, i) => i >= RACE.fork && i < RACE.main.length && c[3] === 'neon' ? 'jungle' : c[3]);
-const ZGAMES = {snow: ['gift', 'snow', 'hex'], neon: ['laser', 'blast', 'disco'], jungle: ['bridge', 'puzzle', 'tick'], plaza: ['paint', 'wars', 'crown']};
+const ZGAMES = {snow: ['gift', 'snow'], neon: ['laser', 'blast', 'disco'], jungle: ['bridge', 'puzzle', 'tick'], plaza: ['paint', 'wars', 'crown']};
 const ZNAME = {snow: '❄️ KARLI KÖY', neon: '🎧 NEON ŞEHİR', jungle: '🌴 ORMAN TAPINAĞI', plaza: '🏰 ALTIN MEYDAN'};
 const ITEMS = {
   dice2: {n: 'Çift Zar', e: '🎲', p: 8, d: 'İki zar atarsın'},
