@@ -279,7 +279,7 @@ function buyCard(k) {
   $('#buy').classList.add('on');
 }
 /* ---------- arenas ---------- */
-const FIREBG = 'data:image/jpeg;base64,@@GZA:a0b095c5ed4d@@';   // mossy forest canyon at night
+const FIREBG = 'data:image/jpeg;base64,@@GZA:e514e517368b@@';   // sunny jungle temple courtyard (ChatGPT BLAST_PARTI pack)
 /* Forest-mine look: props cut from the isometric arena sheet */
 const MINE = {bomb: {src: "data:image/webp;base64,@@GZA:989f3b4b09cc@@", w: 220, h: 269}, boom: {src: "data:image/webp;base64,@@GZA:30d6ba0c05de@@", w: 154, h: 125}, smoke: {src: "data:image/webp;base64,@@GZA:1fa259833fb8@@", w: 125, h: 90}, brazier: {src: "data:image/webp;base64,@@GZA:22be3cc5a673@@", w: 125, h: 155}, torch: {src: "data:image/webp;base64,@@GZA:4f6395fc3c1a@@", w: 75, h: 147}, cry_b: {src: "data:image/webp;base64,@@GZA:38224f2abf51@@", w: 102, h: 110}, cry_g: {src: "data:image/webp;base64,@@GZA:9c14204bd592@@", w: 100, h: 109}, cry_p: {src: "data:image/webp;base64,@@GZA:4c4b627720f9@@", w: 100, h: 110}, cart: {src: "data:image/webp;base64,@@GZA:a38d9905e623@@", w: 127, h: 95}, rails: {src: "data:image/webp;base64,@@GZA:f40cc65bdaf3@@", w: 146, h: 102}, wheel: {src: "data:image/webp;base64,@@GZA:bde7f3840062@@", w: 145, h: 140}, mine: {src: "data:image/webp;base64,@@GZA:6d3ec5e18f9e@@", w: 165, h: 146}, ban_r: {src: "data:image/webp;base64,@@GZA:0797fe82c333@@", w: 98, h: 133}, ban_b: {src: "data:image/webp;base64,@@GZA:44187873cae9@@", w: 95, h: 129}, mush_b: {src: "data:image/webp;base64,@@GZA:0814a422fa01@@", w: 83, h: 92}, mush_r: {src: "data:image/webp;base64,@@GZA:c02c3c7c96cc@@", w: 83, h: 81}, grass: {src: "data:image/webp;base64,@@GZA:a97e322ec528@@", w: 99, h: 100}, bush: {src: "data:image/webp;base64,@@GZA:16ce707a076c@@", w: 108, h: 90}, rock: {src: "data:image/webp;base64,@@GZA:e765db479580@@", w: 134, h: 110}, tile_star: {src: "data:image/webp;base64,@@GZA:d745480c10be@@", w: 154, h: 125}, barrel: {src: "data:image/webp;base64,@@GZA:84f3de154623@@", w: 93, h: 124}};
 for (const k in MINE) { const i = new Image(); i.onload = () => { if (k === 'tile_star') floorKey = '' }; i.src = MINE[k].src; MINE[k].im = i }
@@ -1080,7 +1080,7 @@ function buildFloor() {
   ctx = real; OX = sx; OY = sy;
 }
 /* ---- ZERA 3D: WebGL blocks + lights, projected with the same P3 camera as the 2D sprites ---- */
-const TEX3 = {"atlas": "data:image/webp;base64,@@GZA:650e70215b25@@", "floor": "data:image/webp;base64,@@GZA:5a994061c143@@"};   // mossy stone + wooden crates
+const TEX3 = {"atlas": "data:image/webp;base64,@@GZA:650e70215b25@@", "floor": "data:image/webp;base64,@@GZA:2b6d64747f61@@"};   // sunny sand-stone tiles + wooden crates
 const NFL = new Image(); NFL.src = TEX3.floor;
 let GL = null, glc = null, GLON = false, GLD = {}, glFK = '';
 const H3 = {2: .62, 1: .62, 3: .56};
