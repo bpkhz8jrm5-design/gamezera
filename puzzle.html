@@ -134,7 +134,7 @@ function charInfo() { return {ids: ['blaze'], mine: 'blaze'} }
 function artSrc(id) { try { if (ZG && ZG.art) return ZG.art('blaze') } catch (e) {} return null }
 function nm(id, i) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot'; try { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot' } catch (e) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] } }
 const loadImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src });
-const PZI = ["data:image/webp;base64,@@GZA:637addaf701b@@", "data:image/webp;base64,@@GZA:41c7c77b4545@@", "data:image/webp;base64,@@GZA:8042257533f2@@", "data:image/webp;base64,@@GZA:badeb29626bc@@"];
+const PZI = ["data:image/webp;base64,@@GZA:637addaf701b@@", "data:image/webp;base64,@@GZA:41c7c77b4545@@", "data:image/webp;base64,@@GZA:8042257533f2@@", "data:image/webp;base64,@@GZA:badeb29626bc@@", "data:image/webp;base64,@@GZA:ace290fbb1c7@@", "data:image/webp;base64,@@GZA:cc69fc5be5ec@@", "data:image/webp;base64,@@GZA:562ced6d2761@@", "data:image/webp;base64,@@GZA:3c241235cb3f@@", "data:image/webp;base64,@@GZA:1c382a4cdb3a@@", "data:image/webp;base64,@@GZA:f69cc1ac4251@@", "data:image/webp;base64,@@GZA:16f952f95b02@@", "data:image/webp;base64,@@GZA:8eaf3f71095e@@", "data:image/webp;base64,@@GZA:9121aa4f6f08@@", "data:image/webp;base64,@@GZA:709de6d9d8f6@@"];
 async function makePicture(id, k) {
   const c = document.createElement('canvas'), S = 512; c.width = c.height = S; const x = c.getContext('2d'), [c0, c1] = BGC[k % BGC.length];
   const g = x.createRadialGradient(S / 2, S * .4, 30, S / 2, S / 2, S * .75); g.addColorStop(0, c0); g.addColorStop(1, c1); x.fillStyle = g; x.fillRect(0, 0, S, S);
