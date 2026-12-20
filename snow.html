@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;background:#061428;overflow:hidden;font-family:"B
   <div class="row" id="diffs"></div>
   <button class="go" id="start">▶ OYNA</button>
   <img id="obsv" alt="" src="data:image/webp;base64,@@GZA:5ec010d7b319@@" style="position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));width:min(20vw,150px,30vh);pointer-events:none;filter:drop-shadow(0 6px 14px #0008)"><img id="snowman" alt="" src="data:image/webp;base64,@@GZA:6ed99d1d1d1e@@" style="position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:min(22vw,24vh,150px);pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));animation:lg 2.4s ease-in-out infinite alternate">
-  <div class="help">Kar topunu yuvarla, büyüdükçe ağırlaşır! Rakiplere çarp, onları adadan aşağı it. Kenarlar zamanla kırılır. Son kalan kazanır. 3 tur, en çok tur kazanan şampiyon!<br>🕹 Sürmek için joystick · 💨 ATILMA ile hızlı çarp</div>
+  <div class="help">Kar topunu yuvarla, büyüdükçe ağırlaşır! Rakiplere çarp, onları adadan aşağı it. Buz platformu rastgele yerlerden parça parça kırılır. Son kalan kazanır. 3 tur, en çok tur kazanan şampiyon!<br>🕹 Sürmek için joystick · 💨 ATILMA ile hızlı çarp</div>
 </div>
 <div id="ui"><button id="q">✕</button><div id="hud"></div><div id="joy"><div id="knob"></div></div><div id="dash"><i id="dcd"></i><b>💨 ATIL</b></div></div>
 <div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo">▶ Devam et</button><button class="btn2" id="pmenu">⌂ Menü</button></div></div>
@@ -130,16 +130,26 @@ function newMatch() {
 }
 function newRound() {
   M.round++; const ps = M.ps;
-  // island made of hex-ish cells that crumble from the edge
-  const cells = []; const CS = 1.2; { M.co = 0; M.cx = M.cy = 0 }   /* pieces break off at random spots (outer ring a little sooner), not from one side */
-  for (let y = -R0; y <= R0; y += CS) for (let x = -R0; x <= R0; x += CS) { const d0 = Math.hypot(x, y), d = Math.hypot(x - M.cx, y - M.cy); if (d0 > R0 + .2) continue; cells.push({x, y, d: d0 * .75 + Math.random() * R0 * .9, z: 0, vz: 0, st: 0}) }
-  cells.sort((a, b) => b.d - a.d);
-  M.cells = cells; M.cs = CS; M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
+  M.co = 0; M.cx = M.cy = 0; M.drop = []; M.pcs = makePieces(); M.brkT = 0;   /* the ice platform is cut into random pieces; random ones crack and drop */
+  M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
   ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0}, face: 1, spin: 0, fallT: 0, lastHit: null}) });
   updHud();
 }
 function updHud() { for (const p of M.ps) { const e = $('#hp' + p.i); if (!e) continue; e.querySelector('span').textContent = '★'.repeat(p.wins) || '0'; e.classList.toggle('out', !p.alive && M.state !== 'count') } }
-function onIsland(x, y) { const cs = M.cs; for (const c of M.cells) if (!c.st && Math.abs(c.x - x) <= cs * .62 && Math.abs(c.y - y) <= cs * .62) return true; return false }
+/* ---------- ice platform pieces ----------
+   The platform is cut into random Voronoi pieces every round. A ball only falls when its centre leaves the ice:
+   past the platform's rim, or over a piece that has broken off. Nothing else makes it fall. */
+const RP = R0 + .5, RE = RP * .96;   // platform rim radius / playable edge (world units)
+function clipHalf(poly, nx, ny, d) { const o = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], da = a[0] * nx + a[1] * ny - d, db = b[0] * nx + b[1] * ny - d; if (da <= 0) o.push(a); if ((da < 0) !== (db < 0) && da !== db) { const f = da / (da - db); o.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]) } } return o }
+function makePieces() { const cap = (G3 && G3.vcap) || 40, S = [], MIN = 2.2;
+  for (let k = 0; k < 4000 && S.length < cap; k++) { const a = Math.random() * 6.2832, r = Math.sqrt(Math.random()) * (RE - .5), x = Math.cos(a) * r, y = Math.sin(a) * r; if (S.every(q => (q.x - x) ** 2 + (q.y - y) ** 2 > MIN * MIN)) S.push({x, y}) }
+  const NS = 48; for (const q of S) { let poly = []; for (let i = 0; i < NS; i++) poly.push([Math.cos(-i / NS * 6.2832) * RE / Math.cos(Math.PI / NS), Math.sin(-i / NS * 6.2832) * RE / Math.cos(Math.PI / NS)]);
+    for (const o of S) if (o !== q) { const nx = o.x - q.x, ny = o.y - q.y; poly = clipHalf(poly, nx, ny, nx * (q.x + o.x) / 2 + ny * (q.y + o.y) / 2) }
+    let ax = 0, ay = 0; for (const v of poly) { ax += v[0]; ay += v[1] } Object.assign(q, {poly, cx: ax / poly.length, cy: ay / poly.length, st: 0, t: 0, z: 0, vz: 0, spin: (1 + Math.random() * 1.5) * (Math.random() < .5 ? -1 : 1), ang: Math.random() * 6.2832}) }
+  return S }
+function pieceAt(x, y) { let b = null, bd = 1e9; for (const q of M.pcs) { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; b = q } } return b }
+function onIsland(x, y) { if (x * x + y * y > RE * RE) return false; const q = pieceAt(x, y); return !!q && q.st < 2 }
+function safeAt(x, y) { if (x * x + y * y > (RE - 1) ** 2) return false; const q = pieceAt(x, y); return !!q && q.st === 0 }
 
 /* ---------- input ---------- */
 const J = {x: 0, y: 0, id: null};
@@ -158,21 +168,22 @@ function dash(p, dx, dy) { if (!p.alive || p.dcd > 0 || p.z < -.05) return; cons
 function botThink(p, dt) {
   const D = DIFF[diff], a = p.ai; a.t -= dt; const foes = M.ps.filter(q => q !== p && q.alive);
   if (a.t <= 0 || !foes.length) { a.t = .25 + Math.random() * .35; let tx = 0, ty = 0;
-    const edge = Math.hypot(p.x, p.y) / (R0 - M.crumble * .85);
     if (foes.length) { const t = foes.sort((u, v) => Math.hypot(u.x - p.x, u.y - p.y) - Math.hypot(v.x - p.x, v.y - p.y))[0], dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy);
       tx = dx + (t.x * .4); ty = dy + (t.y * .4); if (Math.random() > D.aim) { tx += (Math.random() - .5) * 6; ty += (Math.random() - .5) * 6 }
-      if (d < 3.2 && Math.random() < D.dash && Math.hypot(p.x + dx, p.y + dy) < R0) dash(p, dx, dy) }
-    if (edge > .7) { tx = -p.x * 2 + tx * .3; ty = -p.y * 2 + ty * .3 }
+      if (d < 3.2 && Math.random() < D.dash && safeAt(p.x + dx, p.y + dy)) dash(p, dx, dy) }
+    if (Math.hypot(p.x, p.y) > RE * .72) { tx = -p.x * 2 + tx * .3; ty = -p.y * 2 + ty * .3 }
+    if (!safeAt(p.x, p.y) || !safeAt(p.x + p.vx * .5, p.y + p.vy * .5)) { let b = null, bd = 1e9; for (const q of M.pcs) if (!q.st) { const dd = (q.cx - p.x) ** 2 + (q.cy - p.y) ** 2; if (dd < bd) { bd = dd; b = q } } if (b) { tx = (b.cx - p.x) * 2 + tx * .2; ty = (b.cy - p.y) * 2 + ty * .2 } }
     const l = Math.hypot(tx, ty) || 1; a.tx = tx / l; a.ty = ty / l }
   return [a.tx * D.sp, a.ty * D.sp];
 }
 function step(dt) {
   M.t += dt; for (const f of M.fx) { f.t += dt; if (f.vx != null) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 12 * dt } } M.fx = M.fx.filter(f => f.t < f.l);
-  for (const c of M.cells) if (c.st) { c.vz -= 14 * dt; c.z += c.vz * dt }
   if (M.state === 'count') { const p = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== p && M.ct > 0) SFX.beep(0); if (M.ct <= 0) { M.state = 'play'; SFX.beep(1); buzz(40) } return }
   if (M.state === 'end') { M.et -= dt; if (M.et <= 0) { if (M.ps.some(p => p.wins >= 2) || M.round >= 3) results(); else newRound() } return }
-  // crumble edges over time
-  const target = Math.max(0, (M.t - 8) * .28); if (target > M.crumble) { M.crumble = target; let n = 0; for (const c of M.cells) if (!c.st && c.d > R0 + (M.co || 0) + .6 - M.crumble) { c.st = 1; c.vz = 0; n++ } if (n) { SFX.crack(); const cc = M.cells.find(c => c.st && c.z === 0); if (cc) M.fx.push({k: 'img', im: 'fx_crack', x: cc.x, y: cc.y, t: 0, l: .6, s: 1.2}); for (const p of M.ps) if (!p.bot && p.alive) buzz(15) } }
+  // random pieces crack (1.2 s warning, shaking + glowing cracks) and then drop away
+  M.crumble = Math.max(0, M.t - 6);
+  if (M.t > 6) { M.brkT -= dt; if (M.brkT <= 0) { const solid = M.pcs.filter(q => !q.st), n = M.t > 28 && Math.random() < .5 ? 2 : 1; for (let k = 0; k < n && solid.length > 2; k++) { const q = solid.splice(Math.random() * solid.length | 0, 1)[0]; q.st = 1; q.t = 0 } SFX.crack(); M.brkT = Math.max(.8, 2.3 - (M.t - 6) * .05) * (.75 + Math.random() * .5) } }
+  for (const q of M.pcs) { if (q.st === 1) { q.t += dt; if (q.t > 1.2) { q.st = 2; q.t = 0; q.vz = 0; SFX.crack(); M.shake = Math.max(M.shake || 0, .35); M.fx.push({k: 'img', im: 'fx_crack', x: q.cx, y: q.cy, t: 0, l: .6, s: 1.2}); M.drop = (M.drop || []).concat([q]); for (const p of M.ps) if (!p.bot && p.alive) buzz(15) } } else if (q.st === 2) { q.t += dt; q.vz -= 14 * dt; q.z += q.vz * dt } }
   for (const p of M.ps) {
     if (!p.alive) continue; if (p.dcd > 0) p.dcd -= dt; if (p.dashT > 0) p.dashT -= dt; if (p.hit > 0) p.hit -= dt;
     let ax = 0, ay = 0;
@@ -224,22 +235,14 @@ function drawBG(t) {
   const m = ctx.createLinearGradient(0, H * .55, 0, H); m.addColorStop(0, 'rgba(20,60,120,0)'); m.addColorStop(1, 'rgba(120,190,255,.25)'); ctx.fillStyle = m; ctx.fillRect(0, H * .55, W, H * .45);
 }
 let FPAT = null; function floorPat() { if (!IM.tex_floor.naturalWidth) return null; if (!FPAT) FPAT = ctx.createPattern(IM.tex_floor, 'repeat'); const sc = S * 4 / IM.tex_floor.naturalWidth; FPAT.setTransform(new DOMMatrix([sc, 0, 0, sc * TILT, CX, CY])); return FPAT }
-function drawIsland(t) {
-  const cs = M.cs, h = 1.6;
-  const live = M.cells.filter(c => c.z > -12).sort((a, b) => a.y - b.y);
-  for (const c of live) { const o = c.st ? 0 : .04, x0 = c.x - cs / 2 - o, x1 = c.x + cs / 2 + o, y0 = c.y - cs / 2 - o, y1 = c.y + cs / 2 + o, z = c.z, a = c.st ? Math.max(0, 1 + c.z / 10) : 1; if (a <= 0) continue; ctx.globalAlpha = a;
-    const shake = c.st === 0 && c.d > R0 + (M.co || 0) + .6 - M.crumble - 1.4 ? (Math.random() - .5) * 1.5 : 0;
-    // front face (cliff)
-    const fl = P(x0, y1, z), fr = P(x1, y1, z), bl = P(x0, y1, z - h), br = P(x1, y1, z - h);
-    if (IM.tex_cliff.naturalWidth) { const tw = IM.tex_cliff.naturalWidth, th = IM.tex_cliff.naturalHeight, u = (((c.x + R0) / (R0 * 2)) * 3 % 1) * tw * .67; ctx.drawImage(IM.tex_cliff, u, 0, tw * .17, th, fl[0] + shake, fl[1] - 2, fr[0] - fl[0] + 1, bl[1] - fl[1] + 2) } else { const g = ctx.createLinearGradient(0, fl[1], 0, bl[1]); g.addColorStop(0, '#6fb8e8'); g.addColorStop(1, '#14305a'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(fl[0] + shake, fl[1]); ctx.lineTo(fr[0] + shake, fr[1]); ctx.lineTo(br[0], br[1]); ctx.lineTo(bl[0], bl[1]); ctx.fill() }
-    // top
-    const a1 = P(x0, y0, z), a2 = P(x1, y0, z), a3 = P(x1, y1, z), a4 = P(x0, y1, z); const lt = .95 + .05 * Math.sin(c.x * 1.3 + c.y * .9);
-    ctx.fillStyle = floorPat() || shade('#e6f4ff', lt); ctx.beginPath(); ctx.moveTo(a1[0] + shake, a1[1]); ctx.lineTo(a2[0] + shake, a2[1]); ctx.lineTo(a3[0] + shake, a3[1]); ctx.lineTo(a4[0] + shake, a4[1]); ctx.closePath(); ctx.fill();
-    if (shake) { ctx.strokeStyle = 'rgba(40,90,150,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo((a1[0] + a3[0]) / 2, a1[1]); ctx.lineTo((a1[0] + a3[0]) / 2 + 4, (a1[1] + a3[1]) / 2); ctx.lineTo((a1[0] + a3[0]) / 2 - 3, a3[1]); ctx.stroke() }
-  }
+function drawIsland(t) {   /* 2D fallback: the same Voronoi ice pieces, extruded */
+  const h = 1.2, live = M.pcs.filter(q => q.st < 2 || q.z > -12).sort((a, b) => a.cy - b.cy);
+  for (const q of live) { const z = q.st === 2 ? q.z : 0, a = q.st === 2 ? Math.max(0, 1 + q.z / 10) : 1; if (a <= 0) continue; ctx.globalAlpha = a;
+    const j = q.st === 1 ? (Math.random() - .5) * .12 : 0, pts = q.poly.map(v => P(v[0] + j, v[1], z)), bot = q.poly.map(v => P(v[0] + j, v[1], z - h));
+    ctx.fillStyle = '#3d74b0'; for (let e = 0; e < pts.length; e++) { const f = (e + 1) % pts.length; ctx.beginPath(); ctx.moveTo(pts[e][0], pts[e][1]); ctx.lineTo(pts[f][0], pts[f][1]); ctx.lineTo(bot[f][0], bot[f][1]); ctx.lineTo(bot[e][0], bot[e][1]); ctx.closePath(); ctx.fill() }
+    ctx.fillStyle = floorPat() || '#e6f4ff'; ctx.beginPath(); pts.forEach((v, k) => k ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = q.st === 1 ? `rgba(120,230,255,${.6 + .4 * Math.sin(t * 22)})` : 'rgba(40,90,150,.35)'; ctx.lineWidth = q.st === 1 ? 3 : 1; ctx.stroke() }
   ctx.globalAlpha = 1;
-  // icy sheen and center ring
-  const c0 = P(0, 0, 0); ctx.save(); ctx.globalAlpha = .18; ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(c0[0], c0[1], S * 3, S * 3 * TILT, 0, 0, 7); ctx.stroke(); ctx.restore();
 }
 function drawBall(p, t) {
   const [sx, sy, k] = P(p.x, p.y, p.z + p.r), r = p.r * S * k * .98;
@@ -385,23 +388,24 @@ const GLBM = (() => {
 })();
 
 const USE3D = (SET().gfx || 'hi') !== 'lo';
-const SNM = {"p_cam": "@@GZA:c49908bc9b82@@", "p_kayak": "@@GZA:74bb3154a6a7@@", "p_kardanadam": "@@GZA:f9b06bd20266@@", "p_kizak": "@@GZA:2f8df2c34f91@@", "p_sball": "@@GZA:ef96e0276c87@@", "p_iplat": "@@GZA:2388448bfb69@@", "p_iisle": "@@GZA:7d22c3b356da@@", "p_icrys": "@@GZA:36206e264379@@", "p_igloo": "@@GZA:a1cec5368264@@", "p_iwave": "@@GZA:3016854d2d6a@@", "fabim": "@@GZA:f9b66329cbfe@@", "pixie": "@@GZA:fc90e9e181e7@@", "blaze": "@@GZA:1480fc349372@@", "volty": "@@GZA:620fd5dcf8ac@@", "roxy": "@@GZA:ce6509ba4cba@@", "echo": "@@GZA:f66c26c32011@@", "rocco": "@@GZA:699a54792887@@", "nova": "@@GZA:050d09a04661@@", "kira": "@@GZA:bd78bd8f0092@@", "mango": "@@GZA:9ab4c57a09ed@@", "bassbot": "@@GZA:0ef930cc1dfc@@"};
+const SNM = {"p_cam": "@@GZA:c49908bc9b82@@", "p_kayak": "@@GZA:74bb3154a6a7@@", "p_kardanadam": "@@GZA:f9b06bd20266@@", "p_kizak": "@@GZA:2f8df2c34f91@@", "p_sball": "@@GZA:7a8991fa537b@@", "p_iplat": "@@GZA:0c67ccdbf229@@", "p_iisle": "@@GZA:7d22c3b356da@@", "p_icrys": "@@GZA:36206e264379@@", "p_igloo": "@@GZA:a1cec5368264@@", "p_iwave": "@@GZA:3016854d2d6a@@", "fabim": "@@GZA:f9b66329cbfe@@", "pixie": "@@GZA:fc90e9e181e7@@", "blaze": "@@GZA:1480fc349372@@", "volty": "@@GZA:620fd5dcf8ac@@", "roxy": "@@GZA:ce6509ba4cba@@", "echo": "@@GZA:f66c26c32011@@", "rocco": "@@GZA:699a54792887@@", "nova": "@@GZA:050d09a04661@@", "kira": "@@GZA:bd78bd8f0092@@", "mango": "@@GZA:9ab4c57a09ed@@", "bassbot": "@@GZA:0ef930cc1dfc@@"};
 /* ===== ZERA SNOW 3D (WebGL) ===== */
 const CAMFIT = {rot: 0, el: [.84, .98], ty: -.8, top: 84, bot: [6, 190], pts: Array.from({length: 16}, (_, i) => [Math.cos(i / 16 * 6.283) * (R0 + 1.4), .5, Math.sin(i / 16 * 6.283) * (R0 + 1.4)]).concat([[0, 2.6, -R0], [0, -1.6, R0 + 1.3]])};
 const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: false}); if (!gl) return null;
   document.body.insertBefore(gc, document.body.firstChild);
-  const vs = `attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec2 vU;varying vec3 vW;varying vec3 vL;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vL=aP;vN=mat3(uM)*aN;vU=aU;gl_Position=uVP*w;}`;
-  const fs = `precision mediump float;uniform sampler2D uT;uniform int uMode;uniform vec4 uC;uniform vec3 uCam;uniform vec3 uSun;varying vec3 vN;varying vec2 vU;varying vec3 vW;varying vec3 vL;uniform vec4 uClip;uniform vec2 uClipC;
-void main(){if(uClip.y>0.0){vec2 q=vL.xz-uClipC;float r=length(q);if(r<uClip.x||r>uClip.y)discard;if(uClip.w>0.0){float a=mod(atan(q.y,q.x)-uClip.z,6.2831853);if(a>uClip.w)discard;}}vec4 c=texture2D(uT,vU)*uC;if(c.a<0.04)discard;if(uMode==1){gl_FragColor=c;return;}if(uMode==2){gl_FragColor=vec4(0.02,0.05,0.15,c.a*0.55);return;}
+  const VN = Math.max(8, Math.min(40, (gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) || 64) - 24));   // ice pieces the shader can tell apart
+  const vs = `attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform mat4 uVP;uniform mat4 uM;uniform mat4 uRest;varying vec3 vN;varying vec2 vU;varying vec3 vW;varying vec3 vL;varying vec2 vR;void main(){vec4 w=uM*vec4(aP,1.0);vR=(uRest*vec4(aP,1.0)).xz;vW=w.xyz;vL=aP;vN=mat3(uM)*aN;vU=aU;gl_Position=uVP*w;}`;
+  const fs = `precision mediump float;uniform sampler2D uT;uniform int uMode;uniform vec4 uC;uniform vec3 uCam;uniform vec3 uSun;varying vec3 vN;varying vec2 vU;varying vec3 vW;varying vec3 vL;uniform vec4 uClip;uniform vec2 uClipC;varying vec2 vR;uniform vec3 uVor[${VN}];uniform int uVorN;uniform float uPc;
+void main(){if(uPc>-1.5){float bd=1e8,bi=-1.0,bs=0.0;for(int i=0;i<${VN};i++){if(i>=uVorN)break;vec2 d=vR-uVor[i].xy;float q=dot(d,d);if(q<bd){bd=q;bi=float(i);bs=uVor[i].z;}}if(uPc<-0.5){if(bs>0.5)discard;}else if(abs(bi-uPc)>0.5)discard;}if(uClip.y>0.0){vec2 q=vL.xz-uClipC;float r=length(q);if(r<uClip.x||r>uClip.y)discard;if(uClip.w>0.0){float a=mod(atan(q.y,q.x)-uClip.z,6.2831853);if(a>uClip.w)discard;}}vec4 c=texture2D(uT,vU)*uC;if(c.a<0.04)discard;if(uMode==1){gl_FragColor=c;return;}if(uMode==2){gl_FragColor=vec4(0.02,0.05,0.15,c.a*0.55);return;}
 vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);float d=max(dot(n,uSun),0.0);float hemi=0.5+0.5*n.y;vec3 sky=vec3(0.82,0.88,0.95),gnd=vec3(0.34,0.38,0.44);
 vec3 L=mix(gnd,sky,hemi)*0.75+vec3(0.92,0.94,1.0)*d*0.85;float rim=pow(1.0-max(dot(n,v),0.0),3.0);L+=vec3(0.70,0.80,0.95)*rim*0.22;
 float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;float fog=clamp((length(uCam-vW)-18.0)/30.0,0.0,1.0);float low=clamp(-vW.y/9.0,0.0,1.0);col=mix(col,vec3(0.60,0.66,0.74),max(fog*0.6,low*0.8));gl_FragColor=vec4(col,c.a);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
-  const L = {}; for (const k of ['uVP', 'uM', 'uT', 'uMode', 'uC', 'uCam', 'uSun', 'uClip', 'uClipC']) L[k] = gl.getUniformLocation(pr, k); for (const k of ['aP', 'aN', 'aU']) L[k] = gl.getAttribLocation(pr, k);
-  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  const L = {}; for (const k of ['uVP', 'uM', 'uT', 'uMode', 'uC', 'uCam', 'uSun', 'uClip', 'uClipC', 'uRest', 'uVor', 'uVorN', 'uPc']) L[k] = gl.getUniformLocation(pr, k); for (const k of ['aP', 'aN', 'aU']) L[k] = gl.getAttribLocation(pr, k);
+  gl.uniform1f(L.uPc, -2); gl.uniformMatrix4fv(L.uRest, false, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   const tex = (src, rep) => { const t = gl.createTexture(), up = im => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); const pot = (im.width & (im.width - 1)) === 0 && (im.height & (im.height - 1)) === 0; if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const AX = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic'); if (AX) gl.texParameterf(gl.TEXTURE_2D, AX.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(AX.MAX_TEXTURE_MAX_ANISOTROPY_EXT))) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); const w = rep && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); t.ok = 1 };
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([230, 240, 255, 255]));
     if (src instanceof HTMLCanvasElement) up(src); else { const im = new Image(); im.onload = () => { let s = im; if (rep) { const c = document.createElement("canvas"), n = Math.min(1024, 1 << Math.ceil(Math.log2(Math.max(im.width, im.height, 2)))); c.width = c.height = n; c.getContext("2d").drawImage(im, 0, 0, n, n); s = c } up(s) }; im.src = src } return t };
@@ -518,50 +522,35 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   function propMat(id, Mw, tint) { const md = MD[id]; if (!md || !md.tex) return false; if (!md.st) { for (const b of md.prs) { gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.bufferData(gl.ARRAY_BUFFER, b.oP, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.bufferData(gl.ARRAY_BUFFER, b.oN, gl.STATIC_DRAW) } md.st = 1 }
     gl.uniformMatrix4fv(L.uM, false, new Float32Array(Mw)); gl.uniform1i(L.uMode, 0); gl.uniform4fv(L.uC, tint || [1, 1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, md.tex);
     for (const b of md.prs) { bind(b.p, L.aP, 3); bind(b.n, L.aN, 3); bind(b.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.cnt, gl.UNSIGNED_SHORT, 0) } return true }
-  const ICETOP = 'data:image/webp;base64,@@GZA:41ded23d4b59@@';
-  const W0 = 2 * (R0 + .95), PH = W0 * .26;
-  function platMat() { const md = MD.p_iplat, H = md.mx[1] - md.mn[1], k = PH / H, kx = W0 / (md.mx[0] - md.mn[0]), kz = W0 / (md.mx[2] - md.mn[2]), cx = (md.mn[0] + md.mx[0]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, y = .14 - (md.mx[1] - md.mn[1]) * .795 * k;
-    return [kx, 0, 0, 0, 0, k, 0, 0, 0, 0, kz, 0, -cx * kx, y - md.mn[1] * k, -cz * kz, 1] }
   const rotM = (ax, an) => { const [x, y, z] = ax, c = Math.cos(an), s = Math.sin(an), t1 = 1 - c; return [c + x * x * t1, y * x * t1 + z * s, z * x * t1 - y * s, 0, x * y * t1 - z * s, c + y * y * t1, z * y * t1 + x * s, 0, x * z * t1 + y * s, y * z * t1 - x * s, c + z * z * t1, 0, 0, 0, 0, 1] };
-  const BRK = {r: null, pieces: [], shards: []};
-  function breakRing(r0, r1) { const n = 9 + Math.floor(Math.random() * 3), off = Math.random() * 6.28; let a = 0; const cuts = []; for (let i = 0; i < n; i++) cuts.push(.5 + Math.random()); const sum = cuts.reduce((x, y) => x + y, 0);
-    for (let i = 0; i < n; i++) { const w = cuts[i] / sum * 6.2832, a0 = off + a, am = a0 + w / 2, rm = (r0 + r1) / 2; a += w; const ax = [-Math.sin(am), 0, Math.cos(am)];
-      BRK.pieces.push({a0, w, r0, r1, cx: (M.cx || 0) + Math.cos(am) * rm, cz: (M.cy || 0) + Math.sin(am) * rm, dx: Math.cos(am), dz: Math.sin(am), ax, t: -Math.random() * .25, spin: (1.5 + Math.random() * 2) * (Math.random() < .5 ? -1 : 1), drift: .8 + Math.random() * 1.2});
-      for (let q = 0; q < 6; q++) { const aa = a0 + Math.random() * w, rr = r0 + Math.random() * (r1 - r0); BRK.shards.push({x: (M.cx || 0) + Math.cos(aa) * rr, y: .2, z: (M.cy || 0) + Math.sin(aa) * rr, vx: Math.cos(aa) * (1 + Math.random() * 3), vy: 2 + Math.random() * 4, vz: Math.sin(aa) * (1 + Math.random() * 3), t: 0, s: .08 + Math.random() * .14, c: Math.random() < .35}) } }
-    M.shake = Math.max(M.shake || 0, .6) }
-  /* procedural summit pillar from the key art: ice disc, a soft lumpy snow bank around it, snow-capped rock cliffs tapering into the clouds */
-  const PIL = (() => { let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    const snowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#f2f7ff'; x.fillRect(0, 0, 256, 256);
-      for (let k = 0; k < 160; k++) { const px = rnd() * 256, py = rnd() * 256, r = 8 + rnd() * 22; for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { const g = x.createRadialGradient(px + ox - r * .3, py + oy - r * .3, r * .1, px + ox, py + oy, r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.7, 'rgba(226,238,252,.45)'); g.addColorStop(1, 'rgba(180,205,238,0)'); x.fillStyle = g; x.beginPath(); x.arc(px + ox, py + oy, r, 0, 7); x.fill() } }
-      for (let k = 0; k < 700; k++) { x.fillStyle = rnd() < .5 ? 'rgba(160,190,230,.3)' : 'rgba(255,255,255,.95)'; x.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 1 + rnd() * 2) } return tex(c, 1) })();
-    const cliffT = tex(A.tex_cliff.src, 1), SEG = 120, ri = R0 + .05, ro = W0 / 2 + .2;
-    const nz = (a, f, ph) => Math.sin(a * f + ph) * .5 + Math.sin(a * f * 2.3 + ph * 1.7) * .3 + Math.sin(a * f * 5.1 + ph * .3) * .2;
-    // cross-section (radius, height) from the ice edge, over the snow bank, down the cliff to the tip
-    const lump = (a, ph) => Math.pow(Math.abs(Math.sin(a * 23 + ph)), .6) * .5 + Math.pow(Math.abs(Math.sin(a * 41 + ph * 2.1)), .8) * .3;
-    const prof = a => { const b = nz(a, 7, 1) * .12 + lump(a, 0) * .14, bh = .34 + nz(a, 9, 2) * .1 + lump(a, 1.3) * .3, rk = n => nz(a, 11 + n, n * 1.3) * .35;
-      return [[ri - .05, .15, 'S'], [ri + .12, .16 + bh * .45, 'S'], [ri + .4, .16 + bh * .9, 'S'], [(ri + ro) / 2 + b * .5, .16 + bh, 'S'], [ro - .3 + b, .16 + bh * .8, 'S'], [ro - .02 + b, .16 + bh * .3, 'S'], [ro + .1 + b, -.08, 'S'], [ro + .06 + b * .6, -.32, 'S'], [ro + .04 + b * .6, -.36, 'R'],
-        [ro * .99 + rk(1), -1.6, 'R'], [ro * .93 + rk(2), -3.2, 'R'], [ro * .82 + rk(3), -4.8, 'R'], [ro * .62 + rk(4), -6.6, 'R'], [ro * .34 + rk(5) * .5, -8.4, 'R'], [.4, -9.6, 'R']] };
-    const rings = []; for (let i = 0; i <= SEG; i++) rings.push(prof(i / SEG * 6.2832));
-    const S = {P: [], N: [], U: []}, R = {P: [], N: [], U: []}, R2 = {P: [], N: [], U: []}, np = rings[0].length;
-    const vtx = (i, k) => { const a = i / SEG * 6.2832, pr = rings[i % SEG === 0 ? 0 : i], [r, y] = pr[k], p0 = pr[Math.max(0, k - 1)], p1 = pr[Math.min(np - 1, k + 1)], dr = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dr, dy) || 1, ca = Math.cos(a), sa = Math.sin(a);
-      return {p: [ca * r, y, sa * r], n: [ca * -dy / l, dr / l, sa * -dy / l], s: [ca * r * .35, sa * r * .35], c: [i / SEG * 14, -y / 2.6]} };
-    for (let i = 0; i < SEG; i++) for (let k = 0; k < np - 1; k++) { const rock = rings[i][k + 1][2] === 'R' && rings[i][k][2] === 'R', q = [vtx(i, k), vtx(i + 1, k), vtx(i + 1, k + 1), vtx(i, k + 1)];
-      for (const o of rock ? (rings[i][k][1] > -1 ? [R, R2] : [R]) : [S]) for (const v of [q[0], q[1], q[2], q[0], q[2], q[3]]) { o.P.push(...v.p); o.N.push(...v.n); o.U.push(...(rock ? v.c : v.s)) } }
-    const sm = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b };
-    const mk = o => ({p: sm(o.P), n: sm(o.N), u: sm(o.U), c: o.P.length / 3}), ms = mk(S), RC = [.98, 1, 1.06, 1], SC = [.84, .89, .97, 1], FULL = [[mk(R), cliffT, RC], [ms, snowT, SC]], SLAB = [[mk(R2), cliffT, RC], [ms, snowT, SC]];
-    // the whole column shrinks with the arena (snow bank always on the edge); broken-off pieces are only the top band, so the inside never shows
-    const Rf = W0 / 2 + .4;
-    return {Rf, ri, draw: (Mw, tint, slab) => { gl.uniformMatrix4fv(L.uM, false, new Float32Array(Mw)); gl.uniform1i(L.uMode, 0); for (const [m, tx, c] of slab ? SLAB : FULL) { gl.uniform4fv(L.uC, tint ? [c[0] * tint[0], c[1] * tint[1], c[2] * tint[2], 1] : c); gl.bindTexture(gl.TEXTURE_2D, tx); bind(m.p, L.aP, 3); bind(m.n, L.aN, 3); bind(m.u, L.aU, 2); gl.drawArrays(gl.TRIANGLES, 0, m.c) } gl.uniformMatrix4fv(L.uM, false, ID) }} })();
-  const scM = k => [k, 0, 0, 0, 0, 1, 0, 0, 0, 0, k, 0, (M.cx || 0) * (1 - k), 0, (M.cy || 0) * (1 - k), 1];
-  function drawPlatform(t, dt) { const rad = Math.max(0, R0 + (M.co || 0) + .6 - M.crumble), STEP = .9;
-    if (BRK.r == null || rad > BRK.r + .01) { BRK.r = PIL.Rf; BRK.pieces.length = 0 } while (rad < BRK.r - STEP && BRK.r > .5) { const nr = Math.max(.01, BRK.r - STEP), n0 = BRK.pieces.length; breakRing(nr, BRK.r); for (let q = n0; q < BRK.pieces.length; q++) BRK.pieces[q].sc = BRK.r / PIL.Rf; BRK.r = nr }
-    BRK.sc = BRK.r / PIL.Rf; gl.uniform4fv(L.uClip, [0, 0, 0, 0]); PIL.draw(scM(BRK.sc));
-    gl.uniform2fv(L.uClipC, [M.cx || 0, M.cy || 0]);
-    for (const p of BRK.pieces) { p.t += dt; const Sm = scM(p.sc), cl = [p.r0 / p.sc, p.r1 / p.sc + 1, p.a0, p.w]; if (p.t < 0) { gl.uniform4fv(L.uClip, cl); PIL.draw(mul([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, (Math.random() - .5) * .08, 0, (Math.random() - .5) * .08, 1], Sm), [1.12, 1.05, 1.15], 1); continue }
-      const tt = p.t, fy = -4.5 * tt * tt, ox = p.dx * p.drift * tt, oz = p.dz * p.drift * tt; if (fy < -40) continue;
-      const Tm = mul([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, p.cx + ox, fy, p.cz + oz, 1], mul(rotM(p.ax, p.spin * tt * .6 + .15 * Math.sin(tt * 3)), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -p.cx, 0, -p.cz, 1]));
-      gl.uniform4fv(L.uClip, cl); PIL.draw(mul(Tm, Sm), null, 1) }
-    gl.uniform4fv(L.uClip, [0, 0, 0, 0]);
+  const BRK = {shards: []};
+  /* ===== ice platform: the Tripo model, cut in the shader into this round's random Voronoi pieces (same cells the physics uses) ===== */
+  const VOR = new Float32Array(VN * 3), PLT = {};
+  const wallT = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#f4fbff'); g.addColorStop(.1, '#bfe9ff'); g.addColorStop(.5, '#5fb0e6'); g.addColorStop(1, '#2b4f86'); x.fillStyle = g; x.fillRect(0, 0, 8, 64); return tex(c) })();
+  function platFit() { if (PLT.rest) return PLT; const md = MD.p_iplat; if (!md || !md.tex) return null;
+    const cx = (md.mn[0] + md.mx[0]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, R = Math.max(md.mx[0] - md.mn[0], md.mx[2] - md.mn[2]) / 2, k = RP / R, ys = [];
+    for (const b of md.prs) for (let i = 0; i < b.oP.length; i += 3) { const x = b.oP[i] - cx, z = b.oP[i + 2] - cz; if (x * x + z * z < R * R * .36) ys.push(b.oP[i + 1]) }
+    ys.sort((a, b) => a - b); const top = ys.length ? ys[Math.floor(ys.length * .9)] : md.mx[1];   // the ice surface sits at y = 0
+    PLT.rest = [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, -cx * k, -top * k, -cz * k, 1]; PLT.bot = (md.mn[1] - top) * k; return PLT }
+  function drawPlatform(t, dt) { const pf = platFit(), pcs = M.pcs; if (!pf) return false;
+    for (let i = 0; i < VN; i++) { const q = pcs[i]; VOR[i * 3] = q ? q.x : 1e4; VOR[i * 3 + 1] = q ? q.y : 1e4; VOR[i * 3 + 2] = q ? q.st : 2 }
+    gl.uniform3fv(L.uVor, VOR); gl.uniform1i(L.uVorN, Math.min(VN, pcs.length)); gl.uniformMatrix4fv(L.uRest, false, new Float32Array(pf.rest));
+    gl.uniform1f(L.uPc, -1); propMat('p_iplat', pf.rest);   // every piece still in place, in one draw
+    const Wl = {P: [], N: [], U: []}, CR = {P: [], N: [], U: []}, y0 = -.2, y1 = pf.bot * .9;
+    pcs.forEach((q, i) => { if (q.st === 2 && q.z < -45) return; let Tm = null;
+      if (q.st === 1) { const j = .05 + q.t * .06; Tm = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, (Math.random() - .5) * j, 0, (Math.random() - .5) * j, 1] }
+      else if (q.st === 2) { const tt = q.t, dl = Math.hypot(q.cx, q.cy) || 1, ax = [Math.cos(q.ang), 0, Math.sin(q.ang)];
+        Tm = mul([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, q.cx + q.cx / dl * tt * .9, q.z, q.cy + q.cy / dl * tt * .9, 1], mul(rotM(ax, q.spin * tt * .7), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -q.cx, 0, -q.cy, 1])) }
+      if (Tm) { gl.uniform1f(L.uPc, i); propMat('p_iplat', mul(Tm, pf.rest), q.st === 1 ? [1.1 + .15 * Math.sin(t * 30), 1.15, 1.22, 1] : null) }
+      // cut faces on the piece's inner edges: hidden inside the slab until a neighbour drops away
+      const Pp = q.poly, n = Pp.length, X = v => Tm ? [Tm[0] * v[0] + Tm[4] * v[1] + Tm[8] * v[2] + Tm[12], Tm[1] * v[0] + Tm[5] * v[1] + Tm[9] * v[2] + Tm[13], Tm[2] * v[0] + Tm[6] * v[1] + Tm[10] * v[2] + Tm[14]] : v, XN = v => Tm ? [Tm[0] * v[0] + Tm[8] * v[2], Tm[1] * v[0] + Tm[9] * v[2], Tm[2] * v[0] + Tm[10] * v[2]] : v;
+      for (let e = 0; e < n; e++) { const a = Pp[e], b = Pp[(e + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (Math.hypot(mx, my) > RE * .985) continue;   // rim arc = the model's own side
+        let nx = b[1] - a[1], ny = a[0] - b[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (nx * (mx - q.x) + ny * (my - q.y) < 0) { nx = -nx; ny = -ny }
+        quad(Wl, X([a[0], y0, a[1]]), X([b[0], y0, b[1]]), X([b[0], y1, b[1]]), X([a[0], y1, a[1]]), XN([nx, 0, ny]), [0, 0, 1, 1]);
+        if (q.st === 1) { const w = .09; quad(CR, X([a[0], .05, a[1]]), X([b[0], .05, b[1]]), X([b[0] - nx * w, .05, b[1] - ny * w]), X([a[0] - nx * w, .05, a[1] - ny * w]), [0, 1, 0], [0, 0, 1, 1]) } } });
+    gl.uniform1f(L.uPc, -2); gl.uniformMatrix4fv(L.uRest, false, ID); drawTris(Wl.P, Wl.N, Wl.U, wallT, 0);
+    if (CR.P.length) { gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); drawTris(CR.P, CR.N, CR.U, T.white, 1, [.55, .95, 1, .55 + .4 * Math.sin(t * 22)]); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true) }
+    for (const q of (M.drop || []).splice(0)) for (let k = 0; k < 16; k++) { const v = q.poly[Math.random() * q.poly.length | 0], f = Math.random(), x = q.cx + (v[0] - q.cx) * f, z = q.cy + (v[1] - q.cy) * f; BRK.shards.push({x, y: .2, z, vx: (x - q.cx) * (1 + Math.random() * 2), vy: 2 + Math.random() * 4, vz: (z - q.cy) * (1 + Math.random() * 2), t: 0, s: .08 + Math.random() * .14, c: Math.random() < .35}) }
     // shards
     const sh = {P: [], N: [], U: []}, sh2 = {P: [], N: [], U: []}; BRK.shards = BRK.shards.filter(s => (s.t += dt) < 1.6); for (const s of BRK.shards) { s.vy -= 14 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; const k = s.s * (1 - s.t / 1.6), o = s.c ? sh2 : sh, R2 = CAMX; quad(o, [s.x - R2[0] * k, s.y + k, s.z - R2[2] * k], [s.x + R2[0] * k, s.y + k, s.z + R2[2] * k], [s.x + R2[0] * k, s.y - k, s.z + R2[2] * k], [s.x - R2[0] * k, s.y - k, s.z - R2[2] * k], [0, 0, 1], [0, 0, 1, 1]) }
     if (sh.P.length || sh2.P.length) { gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); drawTris(sh.P, sh.N, sh.U, T.white, 1, [.55, .95, 1, .9]); drawTris(sh2.P, sh2.N, sh2.U, T.white, 1, [1, 1, 1, .95]); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true) }
@@ -573,27 +562,14 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, new Float32Array(VP)); gl.uniform3fv(L.uCam, CAM); const sn = [-.45, .8, .35], sl = Math.hypot(...sn); gl.uniform3fv(L.uSun, sn.map(v => v / sl));
     ENV.draw(t); drawIce(t);
     // island
-    const cs = M.cs, top = {P: [], N: [], U: []}, side = {P: [], N: [], U: []}, lip = {P: [], N: [], U: []}, ice = {P: [], N: [], U: []}, DEP = 3.2; const CK = new Set(); for (const c of M.cells) if (!c.st) CK.add(Math.round(c.x / cs * 2) + ',' + Math.round(c.y / cs * 2));
-    const PL = true, rad = Math.max(0, R0 + (M.co || 0) + .6 - M.crumble);
-    const _dt = Math.min(.05, Math.max(0, t - (BRK.lt || t))); BRK.lt = t; if (PL) { drawPlatform(t, _dt); if (!T.icetop) T.icetop = tex(ICETOP, 0); const rr = W0 / 2 * 1.04, iq = {P: [], N: [], U: []}; quad(iq, [-rr, .165, -rr], [rr, .165, -rr], [rr, .165, rr], [-rr, .165, rr], [0, 1, 0], [0, 0, 1, 1]); gl.uniform2fv(L.uClipC, [M.cx || 0, M.cy || 0]); gl.uniform4fv(L.uClip, [0, Math.min(R0 + .6, (PIL.ri + .4) * (BRK.sc || 1)), 0, 0]); drawTris(iq.P, iq.N, iq.U, T.icetop, 1, [1.04, 1.06, 1.06, 1]); gl.uniform4fv(L.uClip, [0, 0, 0, 0]) }
-    if (PL && rad > .3) { const Wd = 2 * (rad + .35);
-      const wr = {P: [], N: [], U: []}, seg = 64, pul = .5 + .5 * Math.sin(t * 9); for (let i = 0; i < seg; i++) { const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283, r0 = rad - 1.2, r1 = rad + .3, y = .17; quad(wr, [Math.cos(a0) * r0, y, Math.sin(a0) * r0], [Math.cos(a1) * r0, y, Math.sin(a1) * r0], [Math.cos(a1) * r1, y, Math.sin(a1) * r1], [Math.cos(a0) * r1, y, Math.sin(a0) * r1], [0, 1, 0], [0, 0, 1, 1]) } if (false) { gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); drawTris(wr.P, wr.N, wr.U, T.white, 1, [1, .3, .8, .18 + .22 * pul]); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true) } }
-    for (const c of M.cells) { if (c.z < -40 || PL) continue; const sx = c.st === 0 && c.d > R0 + (M.co || 0) + .6 - M.crumble - 1.4 ? (Math.random() - .5) * .08 : 0, x0 = c.x - cs / 2 + sx, x1 = c.x + cs / 2 + sx, z0 = c.y - cs / 2, z1 = c.y + cs / 2, y = c.z, yb = c.z - DEP - (Math.abs(Math.sin(c.x * 1.7 + c.y * 2.3)) * 1.4);
-      const fu = v => (v + R0) / 6, yt = y + .14, o = .06, ys = y - .16; quad(top, [x0 - o, yt, z0 - o], [x1 + o, yt, z0 - o], [x1 + o, yt, z1 + o], [x0 - o, yt, z1 + o], [0, 1, 0], [fu(x0), fu(z0), fu(x1), fu(z1)]);
-      { const su = [fu(x0), .02, fu(x1), .06]; quad(lip, [x0 - o, yt, z1 + o], [x1 + o, yt, z1 + o], [x1 + o, ys, z1 + o], [x0 - o, ys, z1 + o], [0, 0, 1], su); quad(lip, [x1 + o, yt, z0 - o], [x0 - o, yt, z0 - o], [x0 - o, ys, z0 - o], [x1 + o, ys, z0 - o], [0, 0, -1], su); quad(lip, [x0 - o, yt, z0 - o], [x0 - o, yt, z1 + o], [x0 - o, ys, z1 + o], [x0 - o, ys, z0 - o], [-1, 0, 0], su); quad(lip, [x1 + o, yt, z1 + o], [x1 + o, yt, z0 - o], [x1 + o, ys, z0 - o], [x1 + o, ys, z1 + o], [1, 0, 0], su) }
-      { const k = c.x * 7.3 + c.y * 3.1, nh = (dx, dy) => !CK.has(Math.round((c.x + dx * cs) / cs * 2) + ',' + Math.round((c.y + dy * cs) / cs * 2)); const ic = (ax, az, nx, nz) => { for (let q = 0; q < 2; q++) { const f = .25 + q * .45 + Math.sin(k + q) * .08, px = ax + (nz !== 0 ? (f - .5) * cs : 0), pz = az + (nx !== 0 ? (f - .5) * cs : 0), w = .13 + .06 * Math.abs(Math.sin(k * 3 + q)), l = .6 + .6 * Math.abs(Math.sin(k * 5 + q)); const ex = nz !== 0 ? w : 0, ez = nx !== 0 ? w : 0; quad(ice, [px - ex + nx * .07, ys, pz - ez + nz * .07], [px + ex + nx * .07, ys, pz + ez + nz * .07], [px + nx * .07, ys - l, pz + nz * .07], [px + nx * .07, ys - l, pz + nz * .07], [nx, 0, nz], [0, 0, 1, 1]) } };
-        if (!c.st) { if (nh(0, 1)) ic(c.x, z1, 0, 1); if (nh(0, -1)) ic(c.x, z0, 0, -1); if (nh(1, 0)) ic(x1, c.y, 1, 0); if (nh(-1, 0)) ic(x0, c.y, -1, 0) } }
-      const u0 = ((c.x + c.y) * .31) % 1 * .5, uv = [u0, .02, u0 + .25, .98];
-      quad(side, [x0, y, z1], [x1, y, z1], [x1, yb, z1], [x0, yb, z1], [0, 0, 1], uv); quad(side, [x1, y, z0], [x0, y, z0], [x0, yb, z0], [x1, yb, z0], [0, 0, -1], uv);
-      quad(side, [x0, y, z0], [x0, y, z1], [x0, yb, z1], [x0, yb, z0], [-1, 0, 0], uv); quad(side, [x1, y, z1], [x1, y, z0], [x1, yb, z0], [x1, yb, z1], [1, 0, 0], uv) }
-    drawTris(side.P, side.N, side.U, T.cliff, 0); drawTris(lip.P, lip.N, lip.U, T.floor, 0, [.92, .96, 1, 1]); drawTris(top.P, top.N, top.U, T.floor, 0); drawTris(ice.P, ice.N, ice.U, T.white, 1, [.75, .95, 1, .92]);
+    const _dt = Math.min(.05, Math.max(0, t - (BRK.lt || t))); BRK.lt = t; drawPlatform(t, _dt);
     // shadows
     const shd = {P: [], N: [], U: []}; for (const p of M.ps) { if (!p.alive || p.z < -.2) continue; const s = p.r * 1.25, y = .02; quad(shd, [p.x - s + .25, y, p.y - s + .2], [p.x + s + .25, y, p.y - s + .2], [p.x + s + .25, y, p.y + s + .2], [p.x - s + .25, y, p.y + s + .2], [0, 1, 0], [0, 0, 1, 1]) }
     gl.depthMask(false); drawTris(shd.P, shd.N, shd.U, T.blob, 2); gl.depthMask(true);
     // balls
     gl.bindBuffer(gl.ARRAY_BUFFER, sph.p); gl.enableVertexAttribArray(L.aP); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0); bind(sph.n, L.aN, 3); bind(sph.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sph.i); gl.bindTexture(gl.TEXTURE_2D, T.ball); gl.uniform1i(L.uMode, 0);
     for (const p of M.ps) { if (!p.alive) continue; if (!p.q) p.q = [0, 0, 0, 1]; const hc = parseInt(p.col.slice(1), 16), dk = Math.max(0, Math.min(1, 1 + (p.z + .3) / 6)), tint = [(.86 + .14 * ((hc >> 16) / 255)) * dk, (.86 + .14 * ((hc >> 8 & 255) / 255)) * dk, (.9 + .1 * ((hc & 255) / 255)) * dk, 1]; gl.uniform4fv(L.uC, tint);
-      if (false && MD.p_sball && MD.p_sball.tex) { const md = MD.p_sball, cx = (md.mn[0] + md.mx[0]) / 2, cy = (md.mn[1] + md.mx[1]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, k = 2.1 / Math.max(md.mx[0] - md.mn[0], md.mx[1] - md.mn[1], md.mx[2] - md.mn[2]); propMat('p_sball', mul(qmat(p.q, p.r, [p.x, p.z + p.r, p.y]), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, -cx * k, -cy * k, -cz * k, 1]), tint); gl.bindBuffer(gl.ARRAY_BUFFER, sph.p); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0); bind(sph.n, L.aN, 3); bind(sph.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sph.i); gl.bindTexture(gl.TEXTURE_2D, T.ball); continue }
+      if (MD.p_sball && MD.p_sball.tex) { const md = MD.p_sball, cx = (md.mn[0] + md.mx[0]) / 2, cy = (md.mn[1] + md.mx[1]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, k = 2 / Math.max(md.mx[0] - md.mn[0], md.mx[1] - md.mn[1], md.mx[2] - md.mn[2]); propMat('p_sball', mul(qmat(p.q, p.r, [p.x, p.z + p.r, p.y]), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, -cx * k, -cy * k, -cz * k, 1]), tint); gl.bindBuffer(gl.ARRAY_BUFFER, sph.p); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0); bind(sph.n, L.aN, 3); bind(sph.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sph.i); gl.bindTexture(gl.TEXTURE_2D, T.ball); continue }
       gl.uniformMatrix4fv(L.uM, false, new Float32Array(qmat(p.q, p.r, [p.x, p.z + p.r, p.y]))); gl.drawElements(gl.TRIANGLES, sph.c, gl.UNSIGNED_SHORT, 0) }
     // colour rings around balls (flat glowing)
     const rg = {P: [], N: [], U: []}; for (const p of M.ps) { if (!p.alive || p.z < -.2) continue; const s = p.r * 1.16; quad(rg, [p.x - s, .04, p.y - s], [p.x + s, .04, p.y - s], [p.x + s, .04, p.y + s], [p.x - s, .04, p.y + s], [0, 1, 0], [0, 0, 1, 1]); p._ring = rg.P.length }
@@ -605,7 +581,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
       quad(o, pt(0, 1), pt(1, 1), pt(1, 0), pt(0, 0), [-CAMX[2], .3, CAMX[0]], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, tx, 1) }
     ENV.drawSnow(t);
   }
-  return {render, proj, gc, addModel, get rot() { return !!setCam.rot }};
+  return {render, proj, gc, addModel, vcap: VN, get rot() { return !!setCam.rot }};
 })();
 if (G3 && USE3D) for (const k in SNM) { try { G3.addModel(k, GLBM.fromB64(SNM[k])) } catch (e) { console.warn('model', k, e) } }
 
