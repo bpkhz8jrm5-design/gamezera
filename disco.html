@@ -176,7 +176,7 @@ function newMatch(c) {
   const sp = [[1, 4], [4, 1], [1, 1], [4, 4]];
   ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
   for (const p of ps) { p.ai.tx = p.x; p.ai.tz = p.z }
-  Z.hud(ps); hudArt(ps); for (const p of ps) { Z.hudSet(p, '💃'); const h = document.getElementById('hp' + p.i); if (h) h.style.setProperty('--c', p.col) } Z.show('game'); $('#call').classList.remove('on');
+  Z.hud(ps); hudArt(ps); for (const p of ps) { p.score = 0; Z.hudSet(p, '0'); const h = document.getElementById('hp' + p.i); if (h) h.style.setProperty('--c', p.col) } Z.show('game'); $('#call').classList.remove('on');
   Z.music({bpm: BPM, root: 57, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', clap: 1, offhat: 1, stabs: 1, arp: 1, busy: .6, seed: 23, lead: 'sawtooth'});
   Z.banner('HAZIR', 'Rengi bekle!', 1500) }
 const callTime = () => Math.max(1.4, 4.2 * Math.pow(.9, M.calls));
@@ -193,6 +193,7 @@ function pickCracks() { const kill = M.calls < 4 ? 0 : M.calls < 9 ? 2 : 3; let 
   for (let n = 0; n < kill && live > 12; n++) { const cand = tiles.filter(t => !t.dead && !t.crack && t.st === 0 && (t.gi === 0 || t.gj === 0 || t.gi === N - 1 || t.gj === N - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const o = tiles[(t.gj + b) * N + t.gi + a]; return t.gi + a >= 0 && t.gi + a < N && t.gj + b >= 0 && t.gj + b < N && (o.dead || o.crack) })) && !M.ps.some(p => p.alive && Math.abs(p.x - t.x) < TS * .7 && Math.abs(p.z - t.z) < TS * .7));
     if (!cand.length) break; cand[Math.floor(Math.random() * cand.length)].crack = 1; live-- } }
 function restore() {
+  for (const p of M.ps) if (p.alive) { p.score++; Z.hudSet(p, String(p.score)); if (!p.bot) Z.SFX.pick() } // HUD counts the drops each dancer survived
   for (const t of tiles) if (t.crack) { t.crack = 0; t.dead = 1; if (t.st === 0) { fall(t, 1); Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#6a6876', '#ff5a3a'], 6, 2.5, {tex: 'rect', s: .14, s1: .1, l: .9, g: 16, up: .6}) } }
   Z.SFX.crack();
   paint(-1, 0);
