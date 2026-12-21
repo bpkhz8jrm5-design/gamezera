@@ -64,6 +64,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 #tm.low{border-color:#ff4a5a;animation:tmp .5s ease-in-out infinite alternate}
 @keyframes tmp{to{transform:translateX(-50%) scale(1.08)}}
 #tm svg{width:.78em;height:.78em;flex:none;filter:drop-shadow(0 2px 0 #000)}#tmv{font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
+@media (max-width:760px){#bl,#br{width:calc(var(--s)*.92)}#br{left:calc(var(--sl) + var(--s)*.92 + 6px)}#bf{width:calc(var(--s)*1.14);height:calc(var(--s)*1.14);right:calc(var(--sr) + var(--s)*1.04 + 8px)}#wbar{left:calc(var(--sl) + var(--s)*1.84 + 12px);right:calc(var(--sr) + var(--s)*2.18 + 14px)}#wbar .bar{gap:3px;padding:4px;border-width:2px}}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--s)*1.02 + 14px);font:800 13px system-ui;background:rgba(14,29,56,.78);border:1px solid rgba(240,174,46,.5);padding:4px 12px;border-radius:12px;white-space:nowrap;opacity:.92}
 .ov{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(20,10,3,.78)}
 .ov.on{display:flex}
@@ -326,7 +327,7 @@ function buildBar() {
   $('#wbar').innerHTML = '<div class="bar">' + BAR.map(i => `<div class="sl" data-w="${i}"><img alt="${WEAP[i].n}" src="${A[WEAP[i].ic].src}"><i></i></div>`).join('') + '</div>';
   fitBar();
 }
-function fitBar() { const wb = $('#wbar'); if (!wb) return; const avail = wb.clientWidth - 14, s = Math.max(30, Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')) * .9 || 66, (avail - 7 * 5) / 8)); for (const el of wb.querySelectorAll('.sl')) { el.style.width = el.style.height = s + 'px' } }
+function fitBar() { const wb = $('#wbar'); if (!wb) return; const avail = wb.clientWidth - (innerWidth <= 760 ? 12 : 16), s = Math.max(30, Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')) * .9 || 66, (avail - 7 * (innerWidth <= 760 ? 3 : 5)) / 8)); for (const el of wb.querySelectorAll('.sl')) { el.style.width = el.style.height = s + 'px' } }
 addEventListener('resize', fitBar);
 function selectWeapon(i) { if (!G || !myTurn() || G.state !== 'aim' || G.robot || G.charging || G.hook) return; if (G.ammo[0][i] <= 0) { SFX.bounce(); return } if (G.cur.jetOn && i !== G.weapon) G.cur.jetOn = 0; G.weapon = i; G.myW = i; G.target = null; SFX.click(); updUI() }
 $('#wbar').addEventListener('pointerdown', e => { e.stopPropagation(); const s = e.target.closest('.sl'); if (s) selectWeapon(+s.dataset.w) });
