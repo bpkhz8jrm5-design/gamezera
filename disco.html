@@ -162,8 +162,13 @@ function fitCam() { const w = W.W, h = W.H, por = h > w, el = por ? 1.0 : .9, ca
     return y0 >= top && y1 <= h - bot ? (y0 - top) - (h - bot - y1) : null };
   for (let d = 10; d < 90; d += .25) { let bt = null, bf = 1e9; for (let tz = -6; tz <= 6; tz += .05) { const f = fits(d, tz); if (f !== null && Math.abs(f) < Math.abs(bf)) { bf = f; bt = tz } } if (bt !== null && Math.abs(bf) < 24) { camFit = {k: w + 'x' + h, d, tz: bt, el}; return } }
   camFit = {k: w + 'x' + h, d: 30, tz: 0, el} }
+const _cw = new THREE.Vector3(), _ct = new THREE.Vector3(), _ce = new THREE.Vector3();
 function placeCam(dt) { if (!camFit || camFit.k !== W.W + 'x' + W.H) fitCam(); const {d, tz, el} = camFit, cam = W.cam, t = W.tm;
-  cam.position.set(RM ? 0 : Math.sin(t * .23) * .25, Math.sin(el) * d, tz + Math.cos(el) * d); if (RM) W.shakeK = 0; if (W.shakeK > 0) { cam.position.x += rnd(-1, 1) * W.shakeK * .3; cam.position.y += rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) } cam.lookAt(0, 0, tz) }
+  cam.position.set(RM ? 0 : Math.sin(t * .23) * .25, Math.sin(el) * d, tz + Math.cos(el) * d); if (RM) W.shakeK = 0; if (W.shakeK > 0) { cam.position.x += rnd(-1, 1) * W.shakeK * .3; cam.position.y += rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) } _ct.set(0, 0, tz);
+  // the round's finale: the camera glides down to the winner's victory dance
+  const win = M && M.state === 'end' && M.order[0] && M.order[0].alive ? M.order[0] : null; M && (M.camK = clamp((M.camK || 0) + (win ? dt * .7 : -dt * 2), 0, 1));
+  if (M && M.camK > 0 && (win || M.camW)) { const p = win || M.camW; M.camW = p; const k = 1 - Math.pow(1 - M.camK, 3); _cw.set(p.x, p.y + 1.1, p.z); _ce.set(p.x, p.y + 6.2, p.z + 7.8); cam.position.lerp(_ce, k); _ct.lerp(_cw, k) }
+  cam.lookAt(_ct) }
 
 /* ---------- match ---------- */
 const C = Z.runner({world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
@@ -180,8 +185,13 @@ function newMatch(c) {
   Z.music({bpm: BPM, root: 57, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', clap: 1, offhat: 1, stabs: 1, arp: 1, busy: .6, seed: 23, lead: 'sawtooth'});
   Z.banner('HAZIR', 'Rengi bekle!', 1500) }
 const callTime = () => Math.max(1.4, 4.2 * Math.pow(.9, M.calls));
-function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); paint(M.col); M.state = 'call'; M.ct = callTime() + .35; M.ct0 = M.ct;
-  const [n, c] = PAL[M.col]; $('#call').style.setProperty('--c', c); $('#call i').style.background = DART['r' + M.col] ? `${c} center/112% url(${DART['r' + M.col]})` : c; $('#cn').textContent = n; $('#call').classList.add('on'); Z.SFX.whoosh(); if (W.H > 520) Z.banner(n + '!', '', 800); /* short phones in landscape: the pill is enough, the banner would hide the floor */ Z.flash(.22); $('#flash').style.background = c }
+function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); paint(M.col); M.state = 'call'; M.ct = callTime() + .35; M.ct0 = M.ct; M.twist = M.calls >= 6 && Math.random() < .35;
+  showCall(); Z.SFX.whoosh(); if (W.H > 520) Z.banner(PAL[M.col][0] + '!', '', 800); Z.flash(.22); $('#flash').style.background = PAL[M.col][1] }
+function showCall() {
+  const [n, c] = PAL[M.col]; $('#call').style.setProperty('--c', c); $('#call i').style.background = DART['r' + M.col] ? `${c} center/112% url(${DART['r' + M.col]})` : c; $('#cn').textContent = n; const e = $('#call'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') } // short phones in landscape skip the banner: the pill is enough, the banner would hide the floor
+/* late-game twist: halfway through a call the DJ switches to another color that is already on the floor */
+function twist() { M.twist = false; const live = tiles.filter(t => !t.dead && t.st === 0), cnt = PAL.map((_, k) => live.filter(t => t.nc === k).length), opts = PAL.map((_, k) => k).filter(k => k !== M.col && cnt[k] >= 3); if (!opts.length) return;
+  M.col = opts[Math.floor(Math.random() * opts.length)]; M.ct += 1.1; M.ct0 = M.ct; showCall(); Z.SFX.whoosh(); Z.SFX.beep(1); Z.banner('DJ fikrini değiştirdi!', PAL[M.col][0] + '!', 1100); Z.flash(.3); $('#flash').style.background = PAL[M.col][1]; W.shake(.25) }
 function fall(t, dead) { t.st = 1; t.t = -rnd(0, .14); t.dead = dead ? 1 : t.dead; const ox = t.x / HALF, oz = t.z / HALF; t.vy = rnd(.5, 2); t.vx = ox * rnd(.4, 1.2) + rnd(-.3, .3); t.vz = oz * rnd(.4, 1.2) + rnd(-.3, .3); const w = RM ? .3 : 1; t.wx = (oz || rnd(-1, 1)) * rnd(.8, 2) * w; t.wz = -(ox || rnd(-1, 1)) * rnd(.8, 2) * w }
 function drop() { M.state = 'drop'; M.ct = 1.9; Z.SFX.crack(); Z.SFX.boom(); W.shake(.45); Z.buzz(40);
   for (const t of tiles) if (t.nc !== M.col && t.st === 0) { fall(t); if (!Z.LO() || Math.random() < .4) Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#5a5866', PAL[t.c][1]], 4, 2.5, {tex: 'rect', s: .14, s1: .1, l: .8, g: 16, up: .6}) }
@@ -222,7 +232,7 @@ function step(dt) {
     if (t.st === 1) { t.t += dt; if (t.t < 0) continue; t.vy -= 30 * dt; t.y += t.vy * dt; t.x += t.vx * dt; t.z += t.vz * dt; t.rx += t.wx * dt; t.rz += t.wz * dt; if (t.y < -16) { t.st = 2; t.x = -HALF + TS * (t.gi + .5); t.z = -HALF + TS * (t.gj + .5); t.rx = t.rz = 0 } }
     else if (t.st === 3) { t.t += dt; const k = clamp(t.t / .5, 0, 1), c1 = 1.9, e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); t.y = t.t < 0 ? -5 : -5 * (1 - e); if (k >= 1) { t.st = 0; t.y = 0 } } }
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { Z.SFX.beep(1); newCall() } }
-  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0) drop() }
+  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (M.twist && M.ct < M.ct0 * .5) twist(); if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0) drop() }
   else if (M.state === 'drop') { M.ct -= dt; if (M.ct <= 0) restore() }
   else if (M.state === 'wait') { M.ct -= dt; if (M.ct <= 0) newCall() }
   else if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results() }
@@ -235,7 +245,7 @@ function step(dt) {
     if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; if (p.y < -10) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; // the pad under a dancer lights up
       const sp = Math.hypot(p.vx, p.vz); if (sp > 4 && !Z.LO() && (p.stepT = (p.stepT || 0) - dt * sp) <= 0) { p.stepT = 2.2; Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + .08, z: p.z + rnd(-.2, .2), c: PAL[t.c][1], vy: .6, g: 0, s: .25, s1: .7, l: .45, tex: 'puff', a: .55, add: true}) } } }
   for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.4}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
-  if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 2.6; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
+  if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 2.6; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].yaw = Math.atan2(-al[0].x, camFit ? camFit.tz + 20 - al[0].z : 20); /* face the camera */ al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
 }
 function out(p) { p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
   if (!p.bot) { Z.buzz([60, 40, 60]); Z.banner('DÜŞTÜN!', left + ' kişi kaldı', 1400) } else Z.pop(W, clamp(p.x, -HALF, HALF), 0, clamp(p.z, -HALF, HALF), p.name + ' düştü', p.col) }
