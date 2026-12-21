@@ -639,3 +639,38 @@ SÜPER TURBO!	SUPER TURBO!	SUPER TURBO!
 Gece İstanbul sokaklarında taç kapmaca! Tacı kap ve elinde tut: taç sendeyken her saniye 1 puan kazanırsın. Taçlıya ATILMA ile çarp ve tacı çal. ZIPLA ile kasalara, iskeleye ve minibüsün tavanına çık, terasa merdivenden koş. Zil çalınca raylardan çekil, tramvay çarparsa taç düşer!	Crown grab on the night streets of Istanbul! Grab the crown and keep it: you score 1 point for every second you wear it. DASH into the king to steal the crown. JUMP onto the crates, the scaffold and the van roof, and take the stairs up to the terrace. When the bell rings get off the rails: if the tram hits you, you drop the crown!	Pega-coroa nas ruas de Istambul à noite! Pegue a coroa e segure: você ganha 1 ponto por segundo com ela. AVANCE no rei para roubar a coroa. PULE nas caixas, no andaime e no teto da van, e suba a escada até o terraço. Quando o sino tocar, saia dos trilhos: se o bonde te pegar, você perde a coroa!
 TRAMVAY!	TRAM!	BONDE!
 Raylardan çekil	Get off the rails	Saia dos trilhos
+// ---------- wars canyon ----------
+Kanyonda merdivenlerden, madenlerden ve ip köprüden geç. Kancayla sallan, jetpack ile uç, sandıkları topla, TNT fıçılarını patlat. Suya düşen elenir, rüzgâra dikkat!	Cross the canyon by stairs, mines and the rope bridge. Swing on the hook, fly with the jetpack, grab chests, blow up TNT barrels. Fall in the water and you're out, watch the wind!	Atravesse o cânion por escadas, minas e a ponte de corda. Balance no gancho, voe de jetpack, pegue baús, exploda barris de TNT. Quem cai na água está fora, cuidado com o vento!
+Nişan için ekrana dokun · hedefe basılı tut	Tap the screen to aim · hold the target button	Toque na tela para mirar · segure o botão de mira
+◀ ▶ sallan · ⌃ ile bırak	◀ ▶ swing · ⌃ to let go	◀ ▶ balance · ⌃ para soltar
+⌃ basılı tut: uç · ◀ ▶ yön	Hold ⌃ to fly · ◀ ▶ to steer	Segure ⌃ para voar · ◀ ▶ direção
+Kalkan: sıradaki rakip turunda hasarın yarıya iner	Shield: you take half damage during the next rival turn	Escudo: você leva metade do dano no próximo turno do rival
+Nişan al ve fırlat: kancayla kayalara tutun, sallan	Aim and throw: hook onto the rocks and swing	Mire e lance: prenda o gancho nas rochas e balance
+Jetpack: tur bitmeden istediğin yere uç, sonra ateş et	Jetpack: fly anywhere before your turn ends, then fire	Jetpack: voe para onde quiser antes do turno acabar e depois atire
+HEDEF SEÇ	PICK TARGET	ESCOLHA O ALVO
+FIRLAT	THROW	LANÇAR
+BİTİR	STOP	PARAR
+TAK	EQUIP	EQUIPAR
+RÜZGÂR #	WIND #	VENTO #
+Kanca +#	Hook +#	Gancho +#
+Kalkan +#	Shield +#	Escudo +#
+Meteor +#	Meteor +#	Meteoro +#
+Jetpack +#	Jetpack +#	Jetpack +#
+◀ ▶ ile yürü, ⌃ ile zıpla. Merdivenler, madenler ve ip köprü seni her yere götürür. Sıran gelince 30 saniyen var.	Walk with ◀ ▶, jump with ⌃. Stairs, mines and the rope bridge take you everywhere. You get 30 seconds on your turn.	Ande com ◀ ▶, pule com ⌃. Escadas, minas e a ponte de corda levam você a todo lugar. Você tem 30 segundos no seu turno.
+Nişan butonuna basılı tut, güç dolsun. Bırakınca atış yapar. Noktalı çizgi topun gideceği yolu gösterir.	Hold the target button to charge power. Let go to fire. The dotted line shows where the shot will fly.	Segure o botão de mira para carregar a força. Solte para atirar. A linha pontilhada mostra o caminho do tiro.
+Alttaki çubuktan silahını seç. Kanca ile kayalara tutunup sallan, jetpack ile uç: bunlar turunu bitirmez, sonra ateş edebilirsin!	Pick your weapon from the bar below. Swing on the hook, fly with the jetpack: they don't end your turn, you can still fire after!	Escolha a arma na barra de baixo. Balance no gancho, voe de jetpack: eles não encerram seu turno, você ainda pode atirar depois!
+Sandık ve TNT	Chests and TNT	Baús e TNT
+Parlayan sandıklara yürü: can ya da ekstra silah verir. Kırmızı TNT fıçılarını vur, zincirleme patlasın! Vinçteki ipe zıplayarak tutunabilirsin.	Walk into glowing chests for health or extra weapons. Shoot the red TNT barrels for chain explosions! Jump to grab the rope on the crane.	Ande até os baús brilhantes para ganhar vida ou armas extras. Atire nos barris vermelhos de TNT para explosões em cadeia! Pule para agarrar a corda do guindaste.
+Patlamalar kanyonu parçalar. Suya düşen elenir. Son kalan takım kazanır. Bol şans! 🎉	Explosions break the canyon apart. Fall in the water and you're out. Last team standing wins. Good luck! 🎉	As explosões despedaçam o cânion. Quem cai na água está fora. A última equipe de pé vence. Boa sorte! 🎉
+Rakip: {}	Rival: {}	Rival: {}
+Kanyon Savaşı	Canyon Battle	Batalha no Cânion
+Rulolu kartınla limanı kendi rengine boya. Rakibin boyasının üstünden geçersen orası senin olur, süre bitince en çok alanı boyayan kazanır!	Paint the dock in your colour with your roller kart. Roll over rival paint and it becomes yours; when time's up, whoever painted the most area wins!	Pinte o cais com a sua cor usando seu kart de rolo. Passe por cima da tinta rival e ela vira sua; quando o tempo acabar, quem pintou mais área vence!
+🕹 Joystick ile sür · ⚡ Turbo · Hızlı çarpan rakibini döndürür	🕹 Drive with the joystick · ⚡ Turbo · Ram fast to spin rivals out	🕹 Dirija com o joystick · ⚡ Turbo · Bata rápido para girar o rival
+Bomba	Bomb	Bomba
+Dev rulo	Giant roller	Rolo gigante
+Şok	Shock	Choque
+Kalkan	Shield	Escudo
+Süper turbo	Super turbo	Super turbo
+Gitmek istediğin yöne çek	Pull toward where you want to go	Puxe para onde quer ir
+Turbo	Turbo	Turbo
+Yön tuşları / WASD ile sür · Boşluk: Turbo	Drive with arrows / WASD · Space: Turbo	Dirija com setas / WASD · Espaço: Turbo
