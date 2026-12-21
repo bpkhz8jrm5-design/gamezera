@@ -636,3 +636,28 @@ DEV RULO!	GIANT ROLLER!	ROLO GIGANTE!
 ŞOK DALGASI!	SHOCK WAVE!	ONDA DE CHOQUE!
 KALKAN!	SHIELD!	ESCUDO!
 SÜPER TURBO!	SUPER TURBO!	SUPER TURBO!
+// ---------- wars canyon ----------
+Kanyonda merdivenlerden, madenlerden ve ip köprüden geç. Kancayla sallan, jetpack ile uç, sandıkları topla, TNT fıçılarını patlat. Suya düşen elenir, rüzgâra dikkat!	Cross the canyon by stairs, mines and the rope bridge. Swing on the hook, fly with the jetpack, grab chests, blow up TNT barrels. Fall in the water and you're out, watch the wind!	Atravesse o cânion por escadas, minas e a ponte de corda. Balance no gancho, voe de jetpack, pegue baús, exploda barris de TNT. Quem cai na água está fora, cuidado com o vento!
+Nişan için ekrana dokun · hedefe basılı tut	Tap the screen to aim · hold the target button	Toque na tela para mirar · segure o botão de mira
+◀ ▶ sallan · ⌃ ile bırak	◀ ▶ swing · ⌃ to let go	◀ ▶ balance · ⌃ para soltar
+⌃ basılı tut: uç · ◀ ▶ yön	Hold ⌃ to fly · ◀ ▶ to steer	Segure ⌃ para voar · ◀ ▶ direção
+Kalkan: sıradaki rakip turunda hasarın yarıya iner	Shield: you take half damage during the next rival turn	Escudo: você leva metade do dano no próximo turno do rival
+Nişan al ve fırlat: kancayla kayalara tutun, sallan	Aim and throw: hook onto the rocks and swing	Mire e lance: prenda o gancho nas rochas e balance
+Jetpack: tur bitmeden istediğin yere uç, sonra ateş et	Jetpack: fly anywhere before your turn ends, then fire	Jetpack: voe para onde quiser antes do turno acabar e depois atire
+HEDEF SEÇ	PICK TARGET	ESCOLHA O ALVO
+FIRLAT	THROW	LANÇAR
+BİTİR	STOP	PARAR
+TAK	EQUIP	EQUIPAR
+RÜZGÂR #	WIND #	VENTO #
+Kanca +#	Hook +#	Gancho +#
+Kalkan +#	Shield +#	Escudo +#
+Meteor +#	Meteor +#	Meteoro +#
+Jetpack +#	Jetpack +#	Jetpack +#
+◀ ▶ ile yürü, ⌃ ile zıpla. Merdivenler, madenler ve ip köprü seni her yere götürür. Sıran gelince 30 saniyen var.	Walk with ◀ ▶, jump with ⌃. Stairs, mines and the rope bridge take you everywhere. You get 30 seconds on your turn.	Ande com ◀ ▶, pule com ⌃. Escadas, minas e a ponte de corda levam você a todo lugar. Você tem 30 segundos no seu turno.
+Nişan butonuna basılı tut, güç dolsun. Bırakınca atış yapar. Noktalı çizgi topun gideceği yolu gösterir.	Hold the target button to charge power. Let go to fire. The dotted line shows where the shot will fly.	Segure o botão de mira para carregar a força. Solte para atirar. A linha pontilhada mostra o caminho do tiro.
+Alttaki çubuktan silahını seç. Kanca ile kayalara tutunup sallan, jetpack ile uç: bunlar turunu bitirmez, sonra ateş edebilirsin!	Pick your weapon from the bar below. Swing on the hook, fly with the jetpack: they don't end your turn, you can still fire after!	Escolha a arma na barra de baixo. Balance no gancho, voe de jetpack: eles não encerram seu turno, você ainda pode atirar depois!
+Sandık ve TNT	Chests and TNT	Baús e TNT
+Parlayan sandıklara yürü: can ya da ekstra silah verir. Kırmızı TNT fıçılarını vur, zincirleme patlasın! Vinçteki ipe zıplayarak tutunabilirsin.	Walk into glowing chests for health or extra weapons. Shoot the red TNT barrels for chain explosions! Jump to grab the rope on the crane.	Ande até os baús brilhantes para ganhar vida ou armas extras. Atire nos barris vermelhos de TNT para explosões em cadeia! Pule para agarrar a corda do guindaste.
+Patlamalar kanyonu parçalar. Suya düşen elenir. Son kalan takım kazanır. Bol şans! 🎉	Explosions break the canyon apart. Fall in the water and you're out. Last team standing wins. Good luck! 🎉	As explosões despedaçam o cânion. Quem cai na água está fora. A última equipe de pé vence. Boa sorte! 🎉
+Rakip: {}	Rival: {}	Rival: {}
+Kanyon Savaşı	Canyon Battle	Batalha no Cânion

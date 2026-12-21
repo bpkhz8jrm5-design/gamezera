@@ -62,7 +62,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 #tm::before{right:calc(100% + 8px)}#tm::after{left:calc(100% + 8px);transform:scaleX(-1)}
 #tm.low{border-color:#ff4a5a;animation:tmp .5s ease-in-out infinite alternate}
 @keyframes tmp{to{transform:translateX(-50%) scale(1.08)}}
-#tm b{font-size:.8em}
+#tm svg{width:.78em;height:.78em;flex:none;filter:drop-shadow(0 2px 0 #000)}#tmv{font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--s)*1.02 + 14px);font:800 13px system-ui;background:rgba(14,29,56,.78);border:1px solid rgba(240,174,46,.5);padding:4px 12px;border-radius:12px;white-space:nowrap;opacity:.92}
 .ov{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(20,10,3,.78)}
 .ov.on{display:flex}
@@ -82,11 +82,11 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
   <div class="lbl">Takım</div><div class="row" id="sizes"></div>   <div class="lbl">Görünüm (Mağaza)</div><div class="row" id="skins"></div>
   <button class="go" id="start">▶ SAVAŞ!</button>
   <button class="chip" id="howto">❓ Nasıl oynanır</button>
-  <div class="help">Sıran gelince yürü (◀ ▶ ⤴), ekrana dokunarak nişan al, ATEŞ'e basılı tut ve bırak. Patlamalar adayı parçalar, suya düşen elenir. Rüzgâra dikkat!</div>
+  <div class="help">Kanyonda merdivenlerden, madenlerden ve ip köprüden geç. Kancayla sallan, jetpack ile uç, sandıkları topla, TNT fıçılarını patlat. Suya düşen elenir, rüzgâra dikkat!</div>
 </div>
 <div id="ui">
   <button id="q" aria-label="Duraklat"><i></i><i></i></button>
-  <div id="tm"><b>⏱</b><span id="tmv">30</span></div>
+  <div id="tm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="none" stroke="#ffd23f" stroke-width="2.6"/><path d="M12 13.5V9.2M9.5 2.8h5M12 2.8v2.6M18.4 6.6l1.5-1.5" stroke="#ffd23f" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg><span id="tmv">30</span></div>
   <div class="b" id="bl"></div><div class="b" id="br"></div>
   <div id="wbar"></div>
   <div class="b" id="bf"><span id="bfr"></span><span id="bfl"></span></div>
@@ -223,7 +223,7 @@ function buildTerrain(seed) {
   // sandstone stairs
   for (const s of ST) { const up = s.y1 < s.y0; for (let i = 0; i < s.n; i++) { const xa = s.x0 + (s.x1 - s.x0) * i / s.n, xb = s.x0 + (s.x1 - s.x0) * (i + 1) / s.n, y = up ? s.y0 + (s.y1 - s.y0) * (i + 1) / s.n : s.y0 + (s.y1 - s.y0) * i / s.n, l = FX(Math.min(xa, xb)), r = FX(Math.max(xa, xb)), L = Math.min(l, r) - 1, w = Math.abs(r - l) + 2;
     tctx.fillStyle = '#7a3a1c'; tctx.fillRect(L - 1, y - 1, w + 2, 22); tctx.fillStyle = '#d99a5e'; tctx.fillRect(L, y, w, 20); tctx.fillStyle = '#f6d49a'; tctx.fillRect(L, y, w, 5); tctx.fillStyle = 'rgba(110,40,14,.45)'; tctx.fillRect(L, y + 15, w, 5) } }
-  tctx.globalCompositeOperation = 'destination-out'; tctx.beginPath(); tunL(tctx); tunR(tctx); tctx.fill(); tctx.globalCompositeOperation = 'source-over';
+  tctx.globalCompositeOperation = 'destination-out'; tctx.fillStyle = '#000'; tctx.beginPath(); tunL(tctx); tunR(tctx); tctx.fill(); tctx.globalCompositeOperation = 'source-over';
   // rope bridge planks (solid, breakable)
   const B0 = 1372, B1 = 1672, BY = 521, sag = 30, by = x => BY + sag * Math.sin(Math.PI * (x - B0) / (B1 - B0));
   tctx.fillStyle = '#9a5a2a'; tctx.beginPath(); tctx.moveTo(FX(B0), by(B0)); for (let x = B0; x <= B1; x += 6) tctx.lineTo(FX(x), by(x)); for (let x = B1; x >= B0; x -= 6) tctx.lineTo(FX(x), by(x) + 11); tctx.closePath(); tctx.fill();
@@ -307,8 +307,8 @@ function nextTurn(first) {
   G.ui[G.turnTeam] = (G.ui[G.turnTeam] + (first ? 0 : 1)) % al.length; G.cur = al[G.ui[G.turnTeam] % al.length];
   G.wind = Math.round((Math.random() * 2 - 1) * 10) / 10; G.timer = 30; G.state = 'banner'; G.t = 0; G.shots = 0; G.target = null; G.robot = null; G.power = 0; G.charging = 0;
   G.aim = G.cur.face > 0 ? -40 : -140; G.turnN++;
-  if (G.turnN > 14) { G.water = Math.max(560, G.water - 22); if (G.turnN === 15) pop('t_water', 1) }
-  if (G.weapon >= 0 && G.ammo[G.turnTeam][G.weapon] <= 0) G.weapon = 0;
+  if (G.turnN > 10) { G.water = Math.max(560, G.water - 24); if (G.turnN === 11) pop('t_water', 1) }
+  G.weapon = G.turnTeam === 0 && G.myW != null && WEAP[G.myW].type !== 'jet' && WEAP[G.myW].type !== 'hook' ? G.myW : 0; if (G.ammo[G.turnTeam][G.weapon] <= 0) G.weapon = 0;
   G.cur.hopT = .45; say(G.cur, 'turn', .6); pop(G.turnTeam === 0 ? 't_you' : 't_enemy', 1); updUI();
 }
 function myTurn() { return G && G.turnTeam === 0 && (G.state === 'aim' || G.state === 'retreat') }
@@ -327,7 +327,7 @@ function buildBar() {
 }
 function fitBar() { const wb = $('#wbar'); if (!wb) return; const avail = wb.clientWidth - 14, s = Math.max(30, Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')) * .9 || 66, (avail - 7 * 5) / 8)); for (const el of wb.querySelectorAll('.sl')) { el.style.width = el.style.height = s + 'px' } }
 addEventListener('resize', fitBar);
-function selectWeapon(i) { if (!G || !myTurn() || G.state !== 'aim' || G.robot || G.charging || G.hook) return; if (G.ammo[0][i] <= 0) { SFX.bounce(); return } if (G.cur.jetOn && i !== G.weapon) G.cur.jetOn = 0; G.weapon = i; G.target = null; SFX.click(); updUI() }
+function selectWeapon(i) { if (!G || !myTurn() || G.state !== 'aim' || G.robot || G.charging || G.hook) return; if (G.ammo[0][i] <= 0) { SFX.bounce(); return } if (G.cur.jetOn && i !== G.weapon) G.cur.jetOn = 0; G.weapon = i; G.myW = i; G.target = null; SFX.click(); updUI() }
 $('#wbar').addEventListener('pointerdown', e => { e.stopPropagation(); const s = e.target.closest('.sl'); if (s) selectWeapon(+s.dataset.w) });
 
 /* ---------- tutorial ---------- */
@@ -407,7 +407,7 @@ function say(u, k, ch) { if (!u || !u.alive || (ch != null && Math.random() > ch
 function dust(x, y, n) { for (let i = 0; i < (n || 3); i++) G.fx.push({k: 'dust', x: x + (Math.random() - .5) * 16, y: y - 2, vx: (Math.random() - .5) * 40, t: Math.random() * .1}) }
 function hurt(u, d, by) { if (!u.alive || d <= 0) return; if (u.shield) d = Math.max(1, Math.round(d * .5)); u.hp -= d; u.hurtT = .55; if (d >= 8) say(u, 'ouch', .7); if (u.team !== G.turnTeam && G.units) for (const v of G.units) if (v.alive && v.team === G.turnTeam && v !== u && Math.random() < .6) { v.cheerT = 1.3; say(v, 'cheer', .45) } u.dmgShow.push({v: d, t: 0}); if (by === 0 && u.team === 1) G.stats.dmg += d; G.hitThisTurn = (G.hitThisTurn || 0) + (u.team !== G.turnTeam ? 1 : 0) }
 function explode(x, y, r, dmg, holy) {
-  carve(x, y, r); SFX.boom(r > 80); if (holy) SFX.holy(); G.shake = Math.min(1, r / 60); G.fx.push({k: holy ? 'fx3' : 'fx1', x, y, t: 0, s: r / 50}); G.fx.push({k: 'fx2', x, y: y - r * .3, t: -.15, s: r / 60});
+  carve(x, y, r); SFX.boom(r > 80); for (let i = 0; i < 6 + r / 6; i++) { const a = -Math.PI * Math.random(), sp = 160 + Math.random() * 320; G.fx.push({k: 'rock', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, t: 0, r: 3 + Math.random() * 5, c: Math.random() < .3 ? '#e8b060' : Math.random() < .5 ? '#c4503c' : '#8a2e26', sp: (Math.random() - .5) * 14}) } if (holy) SFX.holy(); G.shake = Math.min(1, r / 60); G.fx.push({k: holy ? 'fx3' : 'fx1', x, y, t: 0, s: r / 50}); G.fx.push({k: 'fx2', x, y: y - r * .3, t: -.15, s: r / 60});
   let killed = 0;
   for (const u of G.units) { if (!u.alive) continue; const cx = u.x, cy = u.y - 28, d = Math.hypot(cx - x, cy - y); if (d > r + 26) continue;
     const f = 1 - d / (r + 26), dm = Math.round(dmg * (.35 + .65 * f)); const was = u.hp > 0; hurt(u, dm, G.turnTeam); if (was && u.hp <= 0) killed++;
@@ -457,7 +457,7 @@ function fire(power, ang) {
 function simShot(u, wi, ang, power, tgt) {
   const w = WEAP[wi], a = ang * Math.PI / 180, sp = 250 + 900 * power;
   const p = {w: wi, x: u.x + Math.cos(a) * 26, y: u.y - 30 + Math.sin(a) * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: 0, age: 0, fuse: w.fuse != null ? w.fuse : null};
-  for (let i = 0; i < 900; i++) { const r = stepProj(p, DT * 2, 1); if (r === 'gone') return {d: 9999}; if (r === 'boom') break;
+  for (let i = 0; i < 1800; i++) { const r = stepProj(p, DT, 1); if (r === 'gone') return {d: 9999}; if (r === 'boom') break;
     for (const v of G.units) if (v.alive && v.team === u.team && Math.hypot(v.x - p.x, v.y - 28 - p.y) < w.r * .8 && p.age > .1) { if (w.fuse == null || r === 'boom') return {d: 9999} } }
   let self = 0; for (const v of G.units) if (v.alive && v.team === u.team && Math.hypot(v.x - p.x, v.y - 28 - p.y) < w.r + 20) self++;
   return {d: Math.hypot(tgt.x - p.x, tgt.y - 28 - p.y) + self * 400, x: p.x, y: p.y};
@@ -468,17 +468,18 @@ function botPlan() {
   if (dist < 150 && Math.abs(tgt.y - u.y) < 60) { const a = Math.atan2(tgt.y - 28 - (u.y - 30), tgt.x - u.x) * 180 / Math.PI; return {wi: 3, ang: a + (Math.random() - .5) * D.ang, pow: 1} }
   const am = G.ammo[u.team]; if (am[5] > 0 && Math.random() < .22 && diff !== 'easy') return {wi: 5, tgt};
   if (am[4] > 0 && u.hp < 45 && Math.random() < .35) return {wi: 4};
-  let best = null; const wis = Math.abs(G.wind) > .6 ? [1, 0] : [0, 1, 2];
-  for (const wi of wis) for (let ang = -175; ang <= -5; ang += 4) for (let pw = .2; pw <= 1.001; pw += .08) { const r = simShot(u, wi, ang, pw, tgt); if (!best || r.d < best.d) best = {wi, ang, pow: pw, d: r.d} }
-  if (best) { best.ang += (Math.random() - .5) * 2 * D.ang; best.pow = Math.max(.15, Math.min(1, best.pow + (Math.random() - .5) * 2 * D.pow)); best.walk = best.d > 160 }
+  let best = null; const wis = Math.abs(G.wind) > .6 ? [1, 0] : [0, 1, 2], tg = foes.slice(0, 3).map(f => ({x: f.x, y: f.y, k: 0}));
+  for (const it of G.items) if (it.k === 'tnt' && it.lit == null && foes.some(f => Math.hypot(f.x - it.x, f.y - it.y) < 70) && !G.units.some(v => v.alive && v.team === u.team && Math.hypot(v.x - it.x, v.y - it.y) < 120)) tg.push({x: it.x, y: it.y + 12, k: -20});
+  for (const T of tg) for (const wi of wis) for (let ang = -175; ang <= -5; ang += 5) for (let pw = .2; pw <= 1.001; pw += .08) { const r = simShot(u, wi, ang, pw, T); const d = r.d + T.k; if (!best || d < best.d) best = {wi, ang, pow: pw, d} }
+  if (best) { best.ang += (Math.random() - .5) * 2 * D.ang; best.pow = Math.max(.15, Math.min(1, best.pow + (Math.random() - .5) * 2 * D.pow)); best.walk = best.d > 160 && (G.bot ? (G.bot.walks || 0) < 3 : 1) }
   return best;
 }
 function botUpdate(dt) {
   const u = G.cur, b = G.bot || (G.bot = {t: 0, plan: null, phase: 'think', walk: 0});
   b.t += dt;
   if (b.phase === 'think' && b.t > DIFF[diff].think && !b.chest) { b.chest = 1; const c = G.items.find(i => i.k === 'chest' && Math.abs(i.x - u.x) < 280 && Math.abs(i.y - u.y) < 24); if (c) { b.phase = 'walk'; b.walk = Math.abs(c.x - u.x) / 72 + .15; b.dir = Math.sign(c.x - u.x) || 1 } }
-  if (b.phase === 'think' && b.t > DIFF[diff].think) { b.plan = botPlan(); if (!b.plan) { G.state = 'retreat'; G.t = 0; return } if (b.plan.walk && !b.walked) { b.phase = 'walk'; b.walk = .8 + Math.random(); b.dir = Math.sign((G.units.find(v => v.alive && v.team !== u.team) || u).x - u.x) || 1 } else { b.phase = 'aim'; b.t = 0; G.weapon = b.plan.wi } }
-  if (b.phase === 'walk') { const ah = surfaceY(u.x + b.dir * 26, u.y - 30); if (ah > u.y + 110 || ah > G.water - 30) b.walk = 0; else walk(u, b.dir, dt); if (Math.random() < .01 && surfaceY(u.x + b.dir * 60, u.y - 30) < u.y + 60) jump(u); b.walk -= dt; if (b.walk <= 0) { b.walked = 1; b.phase = 'think'; b.t = DIFF[diff].think * .6 } }
+  if (b.phase === 'think' && b.t > DIFF[diff].think) { b.plan = botPlan(); if (!b.plan) { G.state = 'retreat'; G.t = 0; return } if (b.plan.walk && (b.walks || 0) < 3 && G.timer > 8) { b.phase = 'walk'; b.walk = b.plan.d > 500 ? 2 + Math.random() * 1.5 : .8 + Math.random(); b.dir = Math.sign((G.units.find(v => v.alive && v.team !== u.team) || u).x - u.x) || 1 } else { b.phase = 'aim'; b.t = 0; G.weapon = b.plan.wi } }
+  if (b.phase === 'walk') { const ah = surfaceY(u.x + b.dir * 26, u.y - 30); if (ah > u.y + 110 || ah > G.water - 30) b.walk = 0; else walk(u, b.dir, dt); if (Math.random() < .01 && surfaceY(u.x + b.dir * 60, u.y - 30) < u.y + 60) jump(u); b.walk -= dt; if (b.walk <= 0) { b.walks = (b.walks || 0) + 1; b.phase = 'think'; b.t = DIFF[diff].think * .6 } }
   if (b.phase === 'aim') { const p = b.plan, w = WEAP[p.wi];
     if (w.type === 'air') { G.target = {x: p.tgt.x, y: p.tgt.y}; if (b.t > .8) { fire(0, 0); G.bot = null } return }
     if (w.type === 'shield') { if (b.t > .6) { fire(0, 0); G.bot = null } return }
@@ -679,6 +680,7 @@ function draw() {
     else { drawImg(k, p.x, p.y, p.w === 7 ? 46 : 36, p.rot); if (p.fuse != null) { ctx.font = '900 16px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(Math.ceil(p.fuse), p.x, p.y - 26); ctx.fillText(Math.ceil(p.fuse), p.x, p.y - 26) } } }
   for (const f of G.fx) { if (f.t < 0) continue;
     if (f.k === 'ray') { ctx.strokeStyle = `rgba(255,210,63,${1 - f.t * 4})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x2, f.y2); ctx.stroke(); continue }
+    if (f.k === 'rock') { const k = f.t / .9, px = f.x + f.vx * f.t, py = f.y + f.vy * f.t + 450 * f.t * f.t; if (py > G.water) continue; ctx.save(); ctx.globalAlpha = k > .75 ? (1 - k) * 4 : 1; ctx.translate(px, py); ctx.rotate(f.sp * f.t); ctx.fillStyle = f.c; ctx.fillRect(-f.r, -f.r * .8, f.r * 2, f.r * 1.6); ctx.fillStyle = 'rgba(255,230,180,.45)'; ctx.fillRect(-f.r, -f.r * .8, f.r * 2, f.r * .5); ctx.restore(); continue }
     if (f.k === 'flame') { const k = f.t / .45; if (k > 1) continue; ctx.fillStyle = `rgba(255,${200 - k * 150 | 0},60,${1 - k})`; ctx.beginPath(); ctx.arc(f.x + f.vx * f.t, f.y + f.t * 120, 6 * (1 - k) + 2, 0, 7); ctx.fill(); continue }
     if (f.k === 'dust') { const k = f.t / .9; ctx.fillStyle = `rgba(200,170,255,${.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(f.x + f.vx * f.t, f.y - k * 10, 3 + k * 9, 0, 7); ctx.fill(); continue }
     if (f.k === 'splash') { ctx.strokeStyle = `rgba(150,230,255,${1 - f.t})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(f.x, f.y, 20 + f.t * 60, 6 + f.t * 10, 0, 0, 7); ctx.stroke(); continue }
@@ -695,7 +697,7 @@ function draw() {
   ctx.font = '900 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,20,40,.8)'; const wt = G.wind === 0 ? 'RÜZGÂR YOK' : 'RÜZGÂR ' + Math.round(Math.abs(G.wind) * 10); ctx.strokeText(wt, W / 2, wy + wh + 11); ctx.fillStyle = '#fff'; ctx.fillText(wt, W / 2, wy + wh + 11);
   { const top = tmb.top + 4, bw = Math.min(150, W * .15); for (let t = 0; t < 2; t++) { const tot = G.units.filter(v => v.team === t).reduce((s, v) => s + Math.max(0, v.alive ? v.hp : 0), 0), max = tsize * 100, n = G.units.filter(v => v.team === t && v.alive).length, x = t ? tmb.right + 26 + Math.min(60, W * .06) : tmb.left - 26 - bw - Math.min(60, W * .06), X = t ? x : x;
       ctx.fillStyle = 'rgba(14,29,56,.85)'; ctx.beginPath(); ctx.roundRect(X, top + 14, bw, 12, 6); ctx.fill(); ctx.strokeStyle = '#f0ae2e'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = TCOL[t]; ctx.beginPath(); ctx.roundRect(X + 2, top + 16, (bw - 4) * tot / max, 8, 4); ctx.fill();
-      ctx.font = '900 12px system-ui'; ctx.textAlign = t ? 'left' : 'right'; ctx.strokeStyle = 'rgba(10,20,40,.85)'; ctx.lineWidth = 3; const lb = (t ? 'RAKİP' : 'SEN') + ' · ' + n + ' 👤'; ctx.strokeText(lb, t ? X : X + bw, top + 9); ctx.fillStyle = '#fff'; ctx.fillText(lb, t ? X : X + bw, top + 9) } ctx.textAlign = 'center' }
+      ctx.font = '900 12px system-ui'; ctx.textAlign = t ? 'left' : 'right'; ctx.strokeStyle = 'rgba(10,20,40,.85)'; ctx.lineWidth = 3; ctx.textAlign = 'left'; const lb = t ? 'RAKİP' : 'SEN', lx = X + 2; ctx.strokeText(lb, lx, top + 9); ctx.fillStyle = '#fff'; ctx.fillText(lb, lx, top + 9); const lw = ctx.measureText(lb).width, nx = lx + lw + 6; ctx.fillStyle = TCOL[t]; ctx.strokeText('×' + n, nx, top + 9); ctx.fillText('×' + n, nx, top + 9) } ctx.textAlign = 'center' }
   // pops
   for (const p of G.pops) { const a = A[p.k]; if (!a) continue; const k = p.t / 1.3, w = Math.min(W * .42, 300) * p.s * (k < .12 ? .5 + k / .12 * .6 : 1.1 - (k - .12) * .1), h = w * a.h / a.w; ctx.save(); ctx.globalAlpha = k > .75 ? 1 - (k - .75) / .25 : 1; ctx.drawImage(IM[p.k], W / 2 - w / 2, H * .3 - h / 2, w, h); ctx.restore() }
 }
