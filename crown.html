@@ -7,11 +7,16 @@
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#gzrot{display:flex}}
+#gzrb{margin-top:8px;background:linear-gradient(#5b2aa8,#3a1670);border:2px solid #ffd23f;color:#fff;border-radius:14px;padding:9px 18px;font:900 15px system-ui;box-shadow:0 4px 0 #1d0840}
 body{background:#1a1024}
 #menu .help{max-width:560px}
-.pl{text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6)}
+.pl{text-transform:uppercase;letter-spacing:.3px}
+.hp .nm,#pod .st,#rt{text-transform:uppercase}
+#cind{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:5;pointer-events:none;display:none;border-radius:50%;background:radial-gradient(circle,rgba(40,14,60,.85) 58%,rgba(40,14,60,0) 60%);border:2px solid #ffd23f;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+#cind img{position:absolute;inset:7px;width:26px;height:26px;object-fit:contain}
+#cind i{position:absolute;left:50%;top:50%;width:0;height:0;margin:-6px 0 0 -6px;border:6px solid transparent;border-left:9px solid #ffd23f;transform-origin:6px 6px}
 </style></head><body>
-<div id="gzrot"><i></i><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">Bu oyun yatay oynanır</div></div>
+<div id="cind"><img alt="" src="a/b6a6b7b5eb12.webp"><i></i></div><div id="gzrot"><i></i><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">Bu oyun yatay oynanır</div><button id="gzrb">‹ GAMEZERA</button></div>
 <script type="module">
 /* ZERA! CROWN: a night chase through an Istanbul street. Grab the crown and keep it: every second
    you wear it is a point. Dash into the king to steal it, jump onto crates, the scaffold, the van
@@ -30,6 +35,8 @@ const ART = {logo: 'a/9efddf2a6a25.webp', card: 'a/0b2aacbc726a.webp',
 const S = Z.shell({key: 'zcr', title: 'ZERA! CROWN', logo: ART.logo, menuBg: ART.card,
   help: 'Gece İstanbul sokaklarında taç kapmaca! Tacı kap ve elinde tut: taç sendeyken her saniye 1 puan kazanırsın. Taçlıya ATILMA ile çarp ve tacı çal. ZIPLA ile kasalara, iskeleye ve minibüsün tavanına çık, terasa merdivenden koş. Zil çalınca raylardan çekil, tramvay çarparsa taç düşer!',
   buttons: [{id: 'jump', icon: '⤴', label: 'ZIPLA', keys: ['KeyJ', 'KeyL']}, {id: 'dash', icon: '💨', label: 'ATILMA', big: 1, keys: ['Space', 'KeyK']}]});
+document.getElementById('gzrb').onclick = () => { try { Z.ZG && Z.ZG.close ? Z.ZG.close() : history.back() } catch (e) {} };
+const rotChk = () => { if (getComputedStyle(document.getElementById('gzrot')).display !== 'none' && window.__zpause) window.__zpause() }; addEventListener('resize', rotChk); addEventListener('orientationchange', () => setTimeout(rotChk, 350));
 Z.initInput([{id: 'jump', keys: ['KeyJ', 'KeyL']}, {id: 'dash', keys: ['Space', 'KeyK']}]);
 
 /* ---------- painting <-> world ---------- */
@@ -107,6 +114,12 @@ function suitTextures(gltf) { if (SUIT) return SUIT; let mesh = null; gltf.scene
 function dressRunner(av, k) { if (!SUIT) return; av.model.traverse(o => { if (o.isMesh && o.material && o.material.map && o.material.map.image === IMG0) { o.material.map = SUIT[k]; o.material.needsUpdate = true } }) }
 
 // a flat team-colored silhouette drawn only where the runner is behind the van, the terrace, the tram...
+/* The lean is for looks only: pull each vertex toward the camera along the view ray (no change on
+   screen) so depth tests treat the runner as standing upright and the body doesn't sink into a crate
+   or the scaffold right behind it. */
+function leanDepth(av) { const U = []; av.model.traverse(o => { if (!o.isMesh || !o.material) return; const m = o.material, u = {value: 0}; U.push(u);
+    m.onBeforeCompile = sh => { sh.uniforms.uFeetY = u; sh.vertexShader = 'uniform float uFeetY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 lwp = modelMatrix * vec4(transformed, 1.0); mvPosition.z += max(0.0, lwp.y - uFeetY) * .45; gl_Position = projectionMatrix * mvPosition; }') };
+    m.customProgramCacheKey = () => 'crlean'; m.needsUpdate = true }); return U }
 const XR = {}; function xray(av, col) { const mat = XR[col] = new THREE.MeshBasicMaterial({color: new THREE.Color(col).multiplyScalar(.8), depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false}); const add = [];
   av.model.traverse(o => { if (o.isSkinnedMesh) add.push(o) }); for (const o of add) { const x = o.clone(); x.material = mat; x.renderOrder = -4; x.frustumCulled = false; o.parent.add(x) } }
 
@@ -154,11 +167,13 @@ async function scenery(w, ctx) { W = w; GLR = ctx.GL;
   // the crown, its golden trail
   const sp = (t, w, h) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthWrite: false})); m.scale.set(w, h, 1); W.scene.add(m); return m };
   if (TX.tac) { crown = sp(TX.tac, 1.02, 1.02 * 231 / 313); crown.center.set(.5, .15) } else { crown = new THREE.Mesh(new THREE.CylinderGeometry(.4, .32, .45, 5, 1, true), new THREE.MeshStandardMaterial({color: '#ffd23f', metalness: .8, roughness: .2})); W.scene.add(crown) }
+  { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(255,226,122,.95)'); g.addColorStop(.35, 'rgba(255,190,60,.4)'); g.addColorStop(1, 'rgba(255,160,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const gt = new THREE.CanvasTexture(c); gt.colorSpace = THREE.SRGBColorSpace;
+    glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: gt, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); glow.rotation.x = -Math.PI / 2; glow.renderOrder = 2; W.scene.add(glow) }
   crown.renderOrder = 30; if (crown.material) { crown.material.depthTest = false } if (TX.iz) { trail = sp(TX.iz, 1.9, 1.9 * 171 / 417); trail.material.blending = THREE.AdditiveBlending; trail.material.depthTest = false; trail.renderOrder = 29 }
   W.scene.traverse(o => { if (o.isLight) o.layers.enable(1) }); suitTextures(GLR) }
 
 /* ---------- the wet road mirrors the runners; the street lamps breathe a little ---------- */
-let RT = null, RC = null, RQ = null; const SY = new THREE.Matrix4().makeScale(1, -1, 1);
+let RT = null, RC = null, RQ = null, glow = null; const SY = new THREE.Matrix4().makeScale(1, -1, 1);
 function wetRoad() { RT = new THREE.WebGLRenderTarget(2, 2, {depthBuffer: true}); RC = new THREE.OrthographicCamera(); RC.matrixAutoUpdate = false; RC.matrixWorldAutoUpdate = false; RC.layers.set(1);
   RQ = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({transparent: true, depthTest: false, depthWrite: false, uniforms: {map: {value: RT.texture}, res: {value: new THREE.Vector2(1, 1)}, view: {value: new THREE.Vector4(0, 0, LW, LH)}, t: {value: 0}},
     vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
@@ -191,19 +206,25 @@ function stars(x, y, z, n = 8) { if (!TX.yildiz) return; for (let i = 0; i < n; 
 function stepFX(dt) { for (const f of PFX) { f.t += dt; const k = f.t / f.l; f.m.position.x += f.vx * dt; f.m.position.y += f.vy * dt; if (f.star) { f.vy -= 6 * dt; const s = f.w * (1 - k * .6); f.m.scale.set(s, s * 180 / 163, 1); f.m.material.rotation += dt * 4 } else { const s = f.w * (1 + k * .7); f.m.scale.set(s * (f.dir < 0 ? -1 : 1), s * 139 / 341, 1) } f.m.material.opacity = (f.star ? 1 : .9) * (k > .5 ? (1 - k) / .5 : 1); if (f.t >= f.l) { W.scene.remove(f.m); f.m.material.dispose() } } for (let i = PFX.length - 1; i >= 0; i--) if (PFX[i].t >= PFX[i].l) PFX.splice(i, 1) }
 
 window.__CR = () => ({crown, M, TX: Object.keys(TX), support, blocked, rampA, rampB, ctr, BID});
-const C = Z.runner({world: {bg: '#1a1024', hemiI: 1, sunC: '#ffc890', sunI: 2.2, shadowSize: 8, exposure: 1.12}, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { for (const f of PFX) W && W.scene.remove(f.m); PFX.length = 0; for (const m of FLOOR) W && W.scene.remove(m); FLOOR.length = 0 }});
+const C = Z.runner({world: {bg: '#1a1024', hemiI: 1, sunC: '#ffc890', sunI: 2.2, shadowSize: 8, exposure: 1.12}, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { for (const f of PFX) W && W.scene.remove(f.m); PFX.length = 0; for (const m of FLOOR) W && W.scene.remove(m); FLOOR.length = 0; document.getElementById('cind').style.display = 'none' }});
 
 /* ---------- match ---------- */
+const HA = {}; function hudArt(ps) { for (const p of ps) { const k = p.i, e = document.querySelector('#hp' + k + ' img'); if (!e || !HUEDEG[k]) continue;
+    if (HA[k]) { e.src = HA[k]; continue } const o = new Image(); o.onload = () => { try { HA[k] = recolor(o, HUEDEG[k]).toDataURL(); const e2 = document.querySelector('#hp' + k + ' img'); if (e2) e2.src = HA[k] } catch (er) {} }; o.src = e.src } }
+// points at the crown when it is off screen (the phone camera follows you closely)
+function crownIndicator(x, y, z) { const el = document.getElementById('cind'); if (!el) return; const v = new THREE.Vector3(x, y, z).project(CAM); const inView = Math.abs(v.x) < .92 && Math.abs(v.y) < .9;
+  if (inView || M.state === 'count' || M.holder === M.ps[0]) { el.style.display = 'none'; return } const a = Math.atan2(-v.y, v.x), mx = W.W / 2 - 34, my = W.H / 2 - 40, k = Math.min(mx / Math.abs(Math.cos(a) || 1e-3), my / Math.abs(Math.sin(a) || 1e-3));
+  el.style.display = 'block'; el.style.transform = `translate(${W.W / 2 + Math.cos(a) * k}px,${W.H / 2 + Math.sin(a) * k}px)`; el.querySelector('i').style.transform = `rotate(${a}rad) translateX(24px)` }
 function newMatch(c) {
   W = c.W; const ps = Z.makePlayers(W, c.GL);
   ps.forEach((p, k) => { if (p.bot) { p.av.dispose(); p.av = new Z.Avatar(W, c.GL, COLS[k], false, {}) } p.col = COLS[k]; p.name = NAMES[k]; if (p.lab) { p.lab.textContent = p.name; p.lab.style.setProperty('--c', p.col) }
-    p.av.halo.visible = false; p.av.ring.visible = p.av.shadow.visible = false; dressRunner(p.av, k); xray(p.av, p.col); p.av.model.traverse(o => { if (o.isMesh && o.material !== XR[p.col]) o.layers.enable(1) }); p.av.root.rotation.order = 'XYZ';
+    p.av.halo.visible = false; p.av.ring.visible = p.av.shadow.visible = false; dressRunner(p.av, k); xray(p.av, p.col); p.av.model.traverse(o => { if (o.isMesh && o.material !== XR[p.col]) o.layers.enable(1) }); p.leanU = leanDepth(p.av); p.av.root.rotation.order = 'XYZ';
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.5, 28), new THREE.MeshBasicMaterial({color: 0, transparent: true, opacity: .34, depthWrite: false})), rg = new THREE.Mesh(new THREE.RingGeometry(.44, .58, 40), new THREE.MeshBasicMaterial({color: p.col, transparent: true, opacity: .9, depthWrite: false}));
     for (const m of [sh, rg]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 1; W.scene.add(m); FLOOR.push(m) } p.sh = sh; p.rg = rg });
   M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: DUR, holder: null, imm: 0, cx: 0, cz: 2.4, cy: 7, cvy: 0, tickAcc: 0, tram: {x: 99, v: 0, wait: 8, warn: 0, dir: 1}};
-  const sp = [[-6.5, -2.4], [4, -2.6], [-5, 2.9], [5.6, 2.9]];
+  const sp = [[-6.5, -2.4], [4, -2.6], [-4.6, 1.8], [5.6, 2.9]];
   ps.forEach((p, k) => { Object.assign(p, {x: sp[k][0], z: sp[k][1], y: 0, vy: 0, ground: true, sup: 0, on: null, dcd: 0, dt: 0, stun: 0, jcd: 0, pts: 0, dust: 0, ai: {t: 0, tx: 0, tz: 0, stuck: 0, lx: 0, lz: 0, hv: null, hvT: 0}}); p.yaw = Math.atan2(-p.x, -p.z) });
-  Z.hud(ps, DUR + ''); for (const p of ps) Z.hudSet(p, '0'); Z.show('game'); setCam(0, true);
+  Z.hud(ps, DUR + ''); for (const p of ps) Z.hudSet(p, '0'); hudArt(ps); Z.show('game'); setCam(0, true);
   Z.music({bpm: 112, root: 57, scale: 'dor', prog: [0, 5, 3, 4], drums: 'four', stabs: 1, busy: .5, seed: 52, lead: 'tri', arp: 1, offhat: 1});
   Z.banner('HAZIR', 'Tacı kap!', 1500) }
 function take(p, from) { M.holder = p; M.imm = 1.1; Z.SFX.coin(); stars(p.x, p.y + 2.2, p.z, from ? 10 : 7); Z.FX.burst(W, p.x, p.y + 2.3, p.z, ['#ffd23f', '#fff'], 12, 4, {add: true, tex: 'star'});
@@ -268,19 +289,21 @@ function step(dt) {
   for (const [a, b] of hits) { Z.SFX.bonk(); Z.FX.burst(W, b.x, b.y + 1.2, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(25) }
     if (b === M.holder && M.imm <= 0) { take(a, b); stars(b.x, b.y + 2, b.z, 6) } }
 }
-function results() { M.over = 1; const order = [...M.ps].sort((a, b) => b.pts - a.pts); const me = M.ps[0], won = order[0] === me;
+function results() { M.over = 1; document.getElementById('cind').style.display = 'none'; const order = [...M.ps].sort((a, b) => b.pts - a.pts); const me = M.ps[0], won = order[0] === me;
   const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins); const best = Math.max(ls.get('best', 0), me.pts); ls.set('best', best);
-  Z.results({order, title: won ? 'KRAL SENSİN!' : order[0].name + ' kazandı!', sub: 'En iyi: ' + best + ' puan', gold: (won ? 30 : 6 + me.pts) * S.D().g, scoreTxt: p => p.pts + ' 👑', wins, game: 'crown'}) }
+  Z.results({order, title: won ? 'KRAL SENSİN!' : order[0].name + ' kazandı!', sub: 'En iyi: ' + best + ' puan', gold: (won ? 30 : 6 + me.pts) * S.D().g, scoreTxt: p => p.pts + ' 👑', wins, game: 'crown'});
+  const pod = [order[1], order[0], order[2]].filter(Boolean); document.querySelectorAll('#pod > div').forEach((d, i) => { const p = pod[i], im = d.querySelector('img'); if (p && im && HA[p.i]) im.src = HA[p.i] }) }
 
 function draw(dt) { const t = W.tm, me = M.ps[0];
-  for (const p of M.ps) { Z.animate(p, dt, t); const av = p.av; av.root.rotation.x = TILT; av.shadow.visible = av.ring.visible = false; const k = clamp(1 - (p.y - p.sup) / 3, .45, 1); p.sh.position.set(p.x, p.sup + .02, p.z); p.sh.scale.setScalar(k); p.sh.material.opacity = .34 * k; p.rg.position.set(p.x, p.sup + .04, p.z); p.rg.visible = p.ground && p.alive !== false;
-    if (av.cone) av.cone.visible = M.holder !== p; { const [hy, hz] = HT(p); p.lab && Z.placeLabel(W, {...p, z: p.z + hz, y: p.y, labH: 0}, hy + (M.holder === p ? 1.1 : .6)) } }
+  for (const p of M.ps) { Z.animate(p, dt, t); const av = p.av; av.root.rotation.x = TILT; if (p.leanU) for (const u of p.leanU) u.value = p.y; av.shadow.visible = av.ring.visible = false; const k = clamp(1 - (p.y - p.sup) / 3, .45, 1); p.sh.position.set(p.x, p.sup + .02, p.z); p.sh.scale.setScalar(k); p.sh.material.opacity = .34 * k; p.rg.position.set(p.x, p.sup + .04, p.z); p.rg.visible = p.ground && p.alive !== false;
+    if (av.cone) av.cone.visible = false; { const [hy, hz] = HT(p); p.lab && Z.placeLabel(W, {...p, z: p.z + hz, y: p.y, labH: 0}, hy + (M.holder === p ? 1.1 : .6)) } }
   const R = M.tram; if (tramArt) { tramArt.visible = !!R.v; if (R.v) { tramArt.userData.place(lu(R.x) - 479 / 2, 276); tramArt.scale.x = R.v > 0 ? -1 : 1 } } tramBox.position.x = R.v ? R.x : 99;
   const h = M.holder; let cxp, cyp, czp;
   if (h) { const [hy, hz] = HT(h, .97); cxp = h.x; cyp = h.y + hy + Math.sin(t * 6) * .03; czp = h.z + hz + .05; if (Math.random() < dt * 10) Z.FX.add(W, {x: h.x + rnd(-.4, .4), y: cyp + .3, z: h.z + rnd(-.3, .3), c: '#ffe27a', g: -1, s: .18, s1: .02, l: .6, tex: 'star', add: true}) }
   else { cxp = M.cx; cyp = M.cy + .15 + Math.sin(t * 3) * .1; czp = M.cz }
   crown.position.set(cxp, cyp, czp); if (crown.isSprite) crown.material.rotation = h ? clamp(-h.vx * .03, -.25, .25) : Math.sin(t * 2) * .08; else crown.rotation.y += dt * 2;
-  crown.visible = M.state !== 'count';
+  crown.visible = M.state !== 'count'; crownIndicator(cxp, cyp + .3, czp);
+  if (glow) { glow.visible = crown.visible && !h; glow.position.set(cxp, M.cy + .05, czp); const g = 1.5 + Math.sin(t * 4) * .15; glow.scale.set(g, g, 1); glow.material.opacity = .55 + Math.sin(t * 4) * .15 }
   if (trail) { const sp = h ? Math.hypot(h.vx, h.vz) : 0, dir = h && Math.abs(h.vx) > .3 ? Math.sign(h.vx) : (trail.userData.dir || 1); trail.userData.dir = dir; trail.visible = crown.visible && !!h; trail.material.opacity += (clamp(sp / 5, 0, 1) * .95 - trail.material.opacity) * Math.min(1, dt * 6);
     trail.position.set(cxp - dir * 1.05, cyp + .28, czp - .02); trail.scale.x = Math.abs(trail.scale.x) * (dir < 0 ? -1 : 1) }
   Z.cooldown('dash', me.dcd / 1.2); Z.cooldown('jump', me.jcd / .4); W.render(dt) }
