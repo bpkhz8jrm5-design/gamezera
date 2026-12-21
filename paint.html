@@ -161,7 +161,7 @@ const fwd = a => [Math.cos(a), Math.sin(a)];
 const wideK = p => p.wide > 0 ? 1.7 : 1;
 function rollerAt(p, x = p.x, z = p.z, a = p.a) { const [fx, fz] = fwd(a), cx = x + fx * ROLL_Z, cz = z + fz * ROLL_Z, hw = ROLL_W * wideK(p) / 2, sx = -fz, sz = fx; return {c: [cx, cz * SN], l: [cx - sx * hw, (cz - sz * hw) * SN], r: [cx + sx * hw, (cz + sz * hw) * SN]} }
 function newMatch() {
-  const ps = []; for (let i = 0; i < 4; i++) { const [u, v] = CFG.starts[i], x = u, z = v / SN; ps.push({i, bot: i > 0, col: COLS[i], hue: HUES[i], name: i === 0 ? 'SEN' : 'Bot ' + i, art: art(i), x, z, a: Math.atan2(AD / 2 - z, AW / 2 - x), sp: 0, vx: 0, vz: 0, boost: 0, dcd: 0, spin: 0, spinA: 0, hit: 0, wheel: 0, steer: 0, ai: {t: 0, tx: x, tz: z, stuck: 0, rev: 0}, last: null}) }
+  const ps = []; for (let i = 0; i < 4; i++) { const [u, v] = CFG.starts[i], x = u, z = v / SN; ps.push({i, bot: i > 0, col: COLS[i], hue: HUES[i], name: i === 0 ? 'SEN' : 'Bot ' + i, art: art(i), x, z, a: Math.atan2(AD / 2 - z, AW / 2 - x), sp: 0, vx: 0, vz: 0, boost: 0, dcd: 0, spin: 0, spinA: 0, acc: 0, drift: false, hit: 0, wheel: 0, steer: 0, ai: {t: 0, tx: x, tz: z, stuck: 0, rev: 0}, last: null}) }
   M = {ps, own: new Uint8Array(GW * GH), score: [0, 0, 0, 0], pu: [], pt: 2.5, t: 0, state: 'count', ct: 3.2, fx: [], over: 0, left: DUR};
   paintReset(); for (const p of ps) { const [u, v] = CFG.pads[p.i]; splash(p, u, v, 0) }
   $('#hud').innerHTML = ps.map(p => `<div class="p" style="--c:${p.col}" id="hp${p.i}">${p.art ? `<img alt="" src="${p.art.src}">` : ''}<span>0%</span></div>`).join('') + `<div class="p tm" id="tm">⏱ ${DUR}</div>`;
@@ -215,9 +215,9 @@ function botThink(p, dt) {
 }
 
 /* ---------- simulation ---------- */
-const TOP = 3.6;
+const TOP = 3.9;
 function circles(p) { const [fx, fz] = fwd(p.a), sx = -fz, sz = fx, rx = p.x + fx * ROLL_Z, rz = p.z + fz * ROLL_Z, hw = ROLL_W * wideK(p) / 2 - .14; return [[p.x - fx * .08, p.z - fz * .08, .46 * KS / .9], [rx + sx * hw, rz + sz * hw, .16], [rx - sx * hw, rz - sz * hw, .16], [rx, rz, .2]] }
-function pushOut(p, dx, dz) { p.x += dx; p.z += dz; const l = Math.hypot(dx, dz); if (!l) return; const nx = dx / l, nz = dz / l, vn = p.vx * nx + p.vz * nz; if (vn < 0) { p.vx -= vn * 1.35 * nx; p.vz -= vn * 1.35 * nz; p.sp *= .8; if (!p.bot && vn < -1.6) { SFX.bonk(); buzz(25) } } }
+function pushOut(p, dx, dz) { p.x += dx; p.z += dz; const l = Math.hypot(dx, dz); if (!l) return; const nx = dx / l, nz = dz / l, vn = p.vx * nx + p.vz * nz; if (vn < 0) { const v0 = Math.hypot(p.vx, p.vz) || 1; p.vx -= vn * 1.15 * nx; p.vz -= vn * 1.15 * nz; p.sp *= 1 - .45 * Math.min(1, -vn / v0); if (!p.bot && vn < -1.6) { SFX.bonk(); buzz(25) } } }
 function walls(p) { for (let it = 0; it < 2; it++) for (const [cx, cz, r] of circles(p)) {
     for (let i = 0; i < BND.length; i++) { const [ax, az] = BND[i], [bx, bz] = BND[(i + 1) % BND.length], ex = bx - ax, ez = bz - az, el = Math.hypot(ex, ez), nx = -ez / el, nz = ex / el, d = (cx - ax) * nx + (cz - az) * nz; if (d < r) pushOut(p, nx * (r - d), nz * (r - d)) }   // clockwise outline: (−ez, ex) points inward
     for (const [tx, tz] of TIRES) { const dx = cx - tx, dz = cz - tz, d = Math.hypot(dx, dz), rr = r + TR; if (d < rr && d > 1e-4) pushOut(p, dx / d * (rr - d), dz / d * (rr - d)) } } }
@@ -229,25 +229,26 @@ function step(dt) {
   if (M.left <= 0) { M.state = 'end'; M.et = 2.6; engine(false); const mx = Math.max(...M.score); M.win = M.score.filter(v => v === mx).length === 1 ? M.ps[M.score.indexOf(mx)] : null; for (const p of M.ps) p.cheer = M.win === p; if (M.win && !M.win.bot) SFX.win(); else SFX.lose(); return }
   for (const p of M.ps) {
     if (p.dcd > 0) p.dcd -= dt; if (p.boost > 0) p.boost -= dt; if (p.hit > 0) p.hit -= dt;
-    let thr = 0, dir = null, st = 0;
+    let thr = 0, dir = null, st = 0; p.drift = false;
     if (p.wide > 0) p.wide -= dt; if (p.shield > 0) p.shield -= dt;
     const pa = p.a, px0 = p.x, pz0 = p.z;
     if (p.spin > 0) { p.spin -= dt; p.a += dt * 10 * Math.min(1, p.spin * 2); p.last = null }
     else if (p.bot) { const o = botThink(p, dt); thr = o.thr; dir = o.dir; st = o.steer || 0 }
-    else { let ax = J.x + ((K.ArrowRight || K.KeyD) ? 1 : 0) - ((K.ArrowLeft || K.KeyA) ? 1 : 0), ay = J.y + ((K.ArrowDown || K.KeyS) ? 1 : 0) - ((K.ArrowUp || K.KeyW) ? 1 : 0); if (VIEW.rot) [ax, ay] = [ay, -ax]; const l = Math.hypot(ax, ay); if (l > .15) { dir = [ax / l, ay / l]; thr = Math.min(1, l) } }
+    else { let ax = J.x + ((K.ArrowRight || K.KeyD) ? 1 : 0) - ((K.ArrowLeft || K.KeyA) ? 1 : 0), ay = J.y + ((K.ArrowDown || K.KeyS) ? 1 : 0) - ((K.ArrowUp || K.KeyW) ? 1 : 0); if (VIEW.rot) [ax, ay] = [ay, -ax]; const l = Math.hypot(ax, ay); if (l > .18) { dir = [ax / l, ay / l]; thr = Math.min(1, .35 + l) } }
     p.thr = thr;
-    const vel = Math.hypot(p.vx, p.vz), turn = 3.4 * Math.min(1, .4 + vel / 2.4) * (p.boost > 0 ? .85 : 1);
-    if (dir) { const ta = Math.atan2(dir[1], dir[0]); let d = ta - p.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const s = Math.max(-turn * dt, Math.min(turn * dt, d)); p.a += s; p.steer += (Math.sign(d) * Math.min(1, Math.abs(d) * 2) - p.steer) * Math.min(1, dt * 10); thr *= Math.abs(d) > 1.9 ? .75 : Math.max(.55, Math.cos(d) * .45 + .55) }
+    const vel = Math.hypot(p.vx, p.vz), turn = (4.2 + Math.min(1, vel / 2) * 2.4) * (p.boost > 0 ? .85 : 1);
+    if (dir) { const ta = Math.atan2(dir[1], dir[0]); let d = ta - p.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const s = Math.max(-turn * dt, Math.min(turn * dt, d)); p.a += s; p.steer += (Math.sign(d) * Math.min(1, Math.abs(d) * 1.6) - p.steer) * Math.min(1, dt * 12); if (Math.abs(d) > 2.3) thr *= .7; p.drift = Math.abs(d) > .9 && vel > 2 }
     else { if (st) p.a += st * turn * .7 * dt; p.steer += (st - p.steer) * Math.min(1, dt * 8) }
     const top = TOP * (p.bot ? DIFF[diff].sp : 1) * (p.boost > 0 ? 1.6 : 1);
-    if (thr) p.sp += (thr * top - p.sp) * Math.min(1, dt * (thr > 0 ? 2.6 : 3)); else p.sp *= 1 - Math.min(1, dt * 2.2);
-    const [fx, fz] = fwd(p.a), grip = Math.min(1, dt * (p.spin > 0 ? 1.5 : p.boost > 0 ? 6 : 9)); p.vx += (fx * p.sp - p.vx) * grip; p.vz += (fz * p.sp - p.vz) * grip;
+    const sp0 = p.sp; if (thr) p.sp += (thr * top - p.sp) * Math.min(1, dt * (thr > 0 ? 4.5 : 4)); else p.sp *= 1 - Math.min(1, dt * 3.5); p.acc += ((p.sp - sp0) / Math.max(dt, 1e-3) - (p.acc || 0)) * Math.min(1, dt * 8);
+    const [fx, fz] = fwd(p.a), grip = Math.min(1, dt * (p.spin > 0 ? 1.5 : p.boost > 0 ? 9 : 13)); p.vx += (fx * p.sp - p.vx) * grip; p.vz += (fz * p.sp - p.vz) * grip;
     const n = Math.max(1, Math.ceil(Math.hypot(p.vx, p.vz) * dt / .08)); for (let s = 0; s < n; s++) { p.x += p.vx * dt / n; p.z += p.vz * dt / n; walls(p) }
     p.wheel += (p.vx * fx + p.vz * fz) * dt;
     if (p.spin <= 0) { let da = p.a - pa; da = Math.atan2(Math.sin(da), Math.cos(da)); const jump = Math.hypot(p.x - px0, p.z - pz0), k = Math.max(1, Math.ceil(Math.abs(da) / .08), Math.ceil(jump / .12));
       if (p.last && jump > .9) p.last = null;   // a big shove: restart the stroke instead of painting a streak
       for (let q = 1; q <= k; q++) { const f = q / k, r = rollerAt(p, px0 + (p.x - px0) * f, pz0 + (p.z - pz0) * f, pa + da * f); if (p.last) stroke(p, p.last, r); p.last = r } }
     for (const u of M.pu) if (!u.got && Math.hypot(u.x - p.x, u.z - p.z) < .8) { u.got = 1; power(p, u) }
+    if (p.drift && Math.random() < dt * 24) for (const sd of [-1, 1]) M.fx.push({k: 'puff', x: p.x - fx * .4 - fz * .45 * sd, z: p.z - fz * .4 + fx * .45 * sd, y: .1, vx: (Math.random() - .5) * .6, vz: (Math.random() - .5) * .6, vy: .6, t: 0, l: .5, c: 'rgba(235,220,200,1)'});
     if (p.boost > 0 && Math.random() < dt * 30) M.fx.push({k: 'puff', x: p.x - fx * .55, z: p.z - fz * .55, y: .2, vx: -fx + (Math.random() - .5), vz: -fz + (Math.random() - .5), vy: 1, t: 0, l: .45, c: '#fff'});
   }
   // karts bump: the slower one in a hard hit spins out
@@ -520,10 +521,10 @@ float sp=pow(max(dot(reflect(-uSun,n),uEye),0.0),28.0)*0.45;gl_FragColor=vec4(mi
   const bind = (b, loc, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0) };
   function draw(m, M4, col, e = 0) { gl.uniformMatrix4fv(L.uM, false, new Float32Array(M4)); gl.uniform4fv(L.uC, col); gl.uniform1f(L.uE, e); bind(m.p, L.aP, 3); bind(m.n, L.aN, 3); bind(m.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.drawElements(gl.TRIANGLES, m.c, gl.UNSIGNED_SHORT, 0) }
   const DARK = [.16, .15, .17, 1], METAL = [.62, .64, .68, 1], LITE = [1, .96, .78, 1], YEL = [1, .74, .1, 1];
-  function kart(p, t) { const yaw = Math.PI / 2 - p.a, bob = Math.sin(t * 18 + p.i) * .006 * Math.min(1, Math.abs(p.sp)), lean = -p.steer * .06 * Math.min(1, Math.abs(p.sp) / 2);
-    const base = chain(Tm(p.x, bob, p.z), Ry(yaw), Sm(KS, KS, KS)), body = chain(base, Rz(lean)), col = hex(p.col, p.hit > 0 ? 1.4 : 1), wr = p.wheel / (.235 * KS);
+  function kart(p, t) { const yaw = Math.PI / 2 - p.a, bob = Math.sin(t * 18 + p.i) * .006 * Math.min(1, Math.abs(p.sp)), lean = -p.steer * .14 * Math.min(1, Math.abs(p.sp) / 2.5), pitch = Math.max(-.09, Math.min(.09, -(p.acc || 0) * .018)) + (p.boost > 0 ? -.05 : 0);
+    const base = chain(Tm(p.x, bob, p.z), Ry(yaw), Sm(KS, KS, KS)), body = chain(base, Tm(0, 0, -.3), Rx(pitch), Tm(0, 0, .3), Rz(lean)), col = hex(p.col, p.hit > 0 ? 1.4 : 1), wr = p.wheel / (.235 * KS);
     gl.bindTexture(gl.TEXTURE_2D, WHITE); draw(MS.body, body, col); draw(MS.dark, body, DARK); draw(MS.metal, body, METAL); draw(MS.lite, body, LITE, .8);
-    for (const [x, z, f] of [[-.47, .36, 1], [.47, .36, 1], [-.47, -.36, 0], [.47, -.36, 0]]) { const w = chain(base, Tm(x, .235, z), f ? Ry(-p.steer * .4) : Ry(0), Rx(wr), x < 0 ? Ry(Math.PI) : Ry(0)); draw(MS.tyre, w, DARK); draw(MS.hub, w, col) }
+    for (const [x, z, f] of [[-.47, .36, 1], [.47, .36, 1], [-.47, -.36, 0], [.47, -.36, 0]]) { const w = chain(base, Tm(x, .235, z), f ? Ry(-p.steer * .5) : Ry(0), Rx(wr), x < 0 ? Ry(Math.PI) : Ry(0)); draw(MS.tyre, w, DARK); draw(MS.hub, w, col) }
     const rm = chain(base, Tm(0, .16, ROLL_Z / KS), Sm(wideK(p), 1, 1), Rx(p.wheel / (.16 * KS))); draw(MS.roll, rm, hex(p.col, .92)); draw(MS.rcap, rm, METAL);
     if (DRV.prs && DRV.tex) { const k = 1.2 / DRV.H, dm = chain(body, Tm(0, .44, -.12), Sm(k, k, k), Tm(-DRV.hp[0], -DRV.hp[1], -DRV.hp[2])); gl.bindTexture(gl.TEXTURE_2D, hueTex(p.hue)); gl.uniformMatrix4fv(L.uM, false, new Float32Array(dm)); gl.uniform4fv(L.uC, p.hit > 0 ? [1.4, 1.1, 1.1, 1] : [1, 1, 1, 1]); gl.uniform1f(L.uE, 0);
       for (const b of DRV.prs) { bind(b.p, L.aP, 3); bind(b.n, L.aN, 3); bind(b.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.cnt, gl.UNSIGNED_SHORT, 0) } } }
