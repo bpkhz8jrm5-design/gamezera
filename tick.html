@@ -20,6 +20,11 @@
 .ab.dash{background:radial-gradient(circle at 40% 30%,#ffb35a,#f2731c 55%,#c24a0a);border:5px solid #f6c15a;box-shadow:0 5px 0 #7a3306,0 10px 22px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.35);font-size:16px;letter-spacing:.5px}
 .ab.dash i svg{width:1.9em;height:1.2em;display:block;margin-bottom:2px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
 .pl{font-size:12px}
+#vig{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,40,0,0) 45%,rgba(255,30,0,.8) 100%)}
+#barr{position:fixed;left:0;top:0;z-index:6;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;display:none}
+#barr img{position:absolute;inset:9px;width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+#barr i{position:absolute;inset:0;transform:rotate(var(--a));}
+#barr i::after{content:'';position:absolute;right:-8px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:12px solid #ff4a1f;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 </style></head><body>
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
@@ -35,6 +40,8 @@ const S = Z.shell({key: 'ztk', title: 'ZERA! TICK', logo: ART.logo, menuBg: ART.
   help: 'Bomba kimdeyse ona dokunan bombayı alır. Bomba sendeyse birine çarp ve kurtul! Süre bitince bombayı tutan elenir. ATILMA ile hızlan. Son kalan kazanır.',
   buttons: [{id: 'dash', icon: CHEV, label: 'ATILMA', big: 1, keys: ['Space', 'KeyK', 'KeyJ']}]});
 Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
+document.body.insertAdjacentHTML('beforeend', '<div id="vig"></div><div id="barr"><i></i><img alt="" src="a/2c27a223ba25.webp"></div>');
+for (const id of ['tomenu', 'pmenu', 'again', 'prs']) $('#' + id).addEventListener('click', () => { $('#vig').style.opacity = 0; $('#barr').style.display = 'none' });
 
 const AR = 9.5, SC = 1.22;   // arena radius, character scale (bigger runners like the key art)
 // the four runners of the key art: Zera keeps his orange hair, the bots get purple, turquoise and red
@@ -74,7 +81,8 @@ function seaMat() {
 
 /* ---------- small procedural props in the key art style ---------- */
 const MAT = {}; const mat = (k, o) => MAT[k] || (MAT[k] = new THREE.MeshStandardMaterial(o));
-function rock(x, z, s, y = -.15) { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = .86 + srnd() * .2; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .72, p.getZ(i) * k) } g.computeVertexNormals();
+// rocks: the offset is hashed from the corner position so shared corners move together and no cracks open
+function rock(x, z, s, y = -.15) { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; const r0 = srnd(0, 99); for (let i = 0; i < p.count; i++) { const hx = Math.sin(Math.round(p.getX(i) * 1e3) * 12.9898 + Math.round(p.getY(i) * 1e3) * 78.233 + Math.round(p.getZ(i) * 1e3) * 37.719 + r0) * 43758.5453, k = .86 + (hx - Math.floor(hx)) * .2; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .72, p.getZ(i) * k) } g.computeVertexNormals();
   const m = new THREE.Mesh(g, mat('rock', {color: '#5e555c', roughness: .75})); m.scale.set(s * srnd(.8, 1.3), s, s * srnd(.8, 1.2)); m.position.set(x, y + s * .35, z); m.rotation.y = srnd(0, 6.28); m.castShadow = true; W.scene.add(m); return m }
 function bush(x, z, s) { const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.42, 8, 6), mat('leaf', {color: '#2f8a3a', roughness: .7, flatShading: true})); const [a, b] = at(k * 1.7, .3); l.position.set(a, .25 + (k % 2) * .12, b); l.scale.set(1, .7, 1); l.castShadow = true; g.add(l) }
   for (let k = 0; k < 3; k++) { const f = flower(); const [a, b] = at(k * 2.1 + .5, .35); f.position.set(a, .55, b); g.add(f) } g.scale.setScalar(s); g.position.set(x, 0, z); W.scene.add(g); return g }
@@ -128,6 +136,14 @@ async function scenery(w) { W = w; seed = 11;
   W.upd.push((dt, t) => { glows.forEach((s, i) => { const k = .8 + Math.sin(t * 11 + i * 2) * .1 + Math.sin(t * 23 + i) * .08; s.scale.setScalar(1.5 * k); s.material.opacity = .55 + k * .3 });
     if (Z.LO() && Math.random() < .5) return; for (const [x, y, z] of flames) if (Math.random() < dt * 14) Z.FX.add(W, {x: x + rnd(-.08, .08), y, z: z + rnd(-.08, .08), c: Math.random() < .5 ? '#ffb02e' : '#ff5a1f', vy: rnd(1, 2), g: 0, s: .3, s1: .05, l: .45, add: true}) });
   // footprints and dust need the sand height only; build the pools now
+  // seagulls circling high over the island
+  const gulls = []; for (let k = 0; k < 4; k++) { const g = new THREE.Group(), wm = mat('gull', {color: '#ffffff', roughness: .6, side: THREE.DoubleSide}), body = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .3, 3, 6), wm); body.rotation.x = Math.PI / 2; g.add(body);
+    for (const sd of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, -.08); sh.lineTo(.55 * sd, .02); sh.lineTo(.75 * sd, -.1); sh.lineTo(0, .1); const w = new THREE.Mesh(new THREE.ShapeGeometry(sh), wm); w.rotation.x = -Math.PI / 2; const piv = new THREE.Group(); piv.add(w); piv.userData.sd = sd; g.add(piv) }
+    g.userData = {r: srnd(8, 15), a: srnd(0, 6.28), sp: srnd(.15, .28) * (k % 2 ? 1 : -1), y: srnd(7, 10), ph: srnd(0, 6)}; g.castShadow = false; W.scene.add(g); gulls.push(g) }
+  W.upd.push((dt, t) => { for (const g of gulls) { const u = g.userData; u.a += u.sp * dt; g.position.set(Math.cos(u.a) * u.r, u.y + Math.sin(t + u.ph) * .4, Math.sin(u.a) * u.r); g.rotation.y = -u.a + (u.sp > 0 ? Math.PI : 0); const f = Math.sin(t * 7 + u.ph) * .5; g.children[1].rotation.z = f; g.children[2].rotation.z = -f } });
+  // little ripple rings popping on the sea around the island
+  const rip = []; for (let k = 0; k < 8; k++) { const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 32), new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: 0, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.position.y = -.31; m.userData.t = srnd(0, 3); W.scene.add(m); rip.push(m) }
+  W.upd.push(dt => { for (const m of rip) { m.userData.t -= dt; if (m.userData.t <= 0) { m.userData.t = 3; const [x, z] = at(srnd(0, 6.28), AR + srnd(4.5, 12)); m.position.x = x; m.position.z = z } const k = 1 - m.userData.t / 3; m.scale.setScalar(.4 + k * 1.6); m.material.opacity = .45 * Math.sin(k * Math.PI) } });
   prints.init();
   // the bomb: the ChatGPT sprite, swapped to the red one when the fuse is almost out
   if (TTX.bomba) { bomb = new THREE.Group(); const bs = new THREE.Sprite(new THREE.SpriteMaterial({map: TTX.bomba, transparent: true, alphaTest: .05})); const h = .95; bs.scale.set(h * TTX.bomba.image.width / TTX.bomba.image.height, h, 1); bs.center.set(.5, .32); bomb.add(bs); bomb.spr = bs; W.scene.add(bomb); bomb.visible = false }
@@ -209,7 +225,7 @@ function botThink(p, dt) {
 function step(dt) {
   M.t += dt; if (M.lastT > 0) M.lastT -= dt;
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), '', 700) } if (M.ct <= 0) { Z.SFX.beep(1); newFuse() } }
-  else if (M.state === 'play') { const prev = M.fuse; M.fuse -= dt; const iv = M.fuse < 3 ? .25 : M.fuse < 6 ? .5 : 1; if (Math.floor(prev / iv) !== Math.floor(M.fuse / iv)) Z.SFX.tick(M.fuse < 3); if (M.holder) M.holder.held += dt; if (M.fuse <= 0) boom() }
+  else if (M.state === 'play') { const prev = M.fuse; M.fuse -= dt; const iv = M.fuse < 3 ? .25 : M.fuse < 6 ? .5 : 1; if (Math.floor(prev / iv) !== Math.floor(M.fuse / iv)) { Z.SFX.tick(M.fuse < 3); if (M.holder === M.ps[0] && M.fuse < 4) { Z.tone(70, 40, .14, .5, 'sine'); Z.tone(62, 38, .12, .35, 'sine', .12); Z.buzz(15) } } if (M.holder) M.holder.held += dt; if (M.fuse <= 0) boom() }
   else if (M.state === 'gap') { M.ct -= dt; if (M.ct <= 0) newFuse() }
   else if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results() }
   for (const p of M.ps) { if (!p.alive) continue; if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.stun > 0) p.stun -= dt;
@@ -237,7 +253,7 @@ function boom() { const h = M.holder; M.holder = null; M.fly = null; Z.SFX.boom(
   if (!h.bot) Z.banner('BOOM!', 'Bomba sende patladı', 1700); else Z.banner('BOOM!', h.name + ' elendi', 1400);
   if (al.length <= 1) { M.state = 'end'; M.ct = 2.8; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'victory'; al[0].vx = al[0].vz = 0; setTimeout(() => { if (M && al[0]) Z.FX.confetti(W, al[0].x, 2.4, al[0].z, 90) }, 600) } }
   else { M.state = 'gap'; M.ct = 2.4 } }
-function results() { M.over = 1; const order = M.order; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
+function results() { M.over = 1; $('#vig').style.opacity = 0; $('#barr').style.display = 'none'; const order = M.order; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
   const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins);
   Z.results({order, title: won ? 'SON KALAN SENSİN!' : order[0].name + ' kazandı!', gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => p.alive ? '👑' : '💥', wins, game: 'tick'}) }
 
@@ -245,7 +261,10 @@ const HV = new THREE.Vector3();
 function handPos(p, out) { if (p.hand) { p.hand.getWorldPosition(out); const f = .12 * SC; out.x += Math.sin(p.yaw) * f; out.z += Math.cos(p.yaw) * f; out.y += .02 } else out.set(p.x + Math.sin(p.yaw) * .45, 1.15 * SC, p.z + Math.cos(p.yaw) * .45); return out }
 function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' && M.order[0] ? M.order[0] : me.alive ? me : (M.ps.find(p => p.alive) || me);
   // camera: frame the island, drift a little toward the player; tall screens follow closer
-  const por = W.portrait, end = M.state === 'end' && M.ct < 2.2, sm = !por && W.H < 520, fk = por ? .55 : sm ? .4 : .22; W.camOff.set(0, por ? 16 : 12, por ? 11 : 17.5);
+  const por = W.portrait, end = M.state === 'end' && M.ct < 2.2, sm = !por && W.H < 520, fk = por ? .55 : sm ? .4 : .22; { const oy = por ? 16 : 12, oz = por ? 11 : 17.5;
+    // round intro: the camera swoops in from high over the sea while the countdown runs
+    const u = M.state === 'count' && M.rounds === 0 ? clamp(1 - M.ct / 3.2, 0, 1) : 1, e = 1 - Math.pow(1 - u, 3), ang = (1 - e) * 1.25, lift = 1 + (1 - e) * .55;
+    W.camOff.set(Math.sin(ang) * oz * lift, oy * lift, Math.cos(ang) * oz * lift) }
   W.follow(foc.x * (end ? 1 : fk), foc.z * (end ? 1 : fk) + (por ? .3 : 1.2), dt, end ? 2 : 2.5, end ? .55 : por ? .78 : sm ? .84 : 1, 0);
   W.sun.position.set(W.camT.x - 13, 24, W.camT.z - 15); W.sun.target.position.set(W.camT.x, 0, W.camT.z);
   for (const p of M.ps) { if (p.alive) { Z.animate(p, dt, t); runFx(p, dt) } Z.placeLabel(W, p); if (M.state === 'play' || M.state === 'gap') Z.hudSet(p, p.alive ? Math.floor(p.held) + 's' : '💥', !p.alive) }
@@ -263,7 +282,12 @@ function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' 
     const fy = bomb.position.y + .62 * pulse, fx = bomb.position.x + .1, fz = bomb.position.z;
     if (Math.random() < dt * (30 + k * 40)) Z.FX.add(W, {x: fx + rnd(-.05, .05), y: fy, z: fz + rnd(-.05, .05), c: Math.random() < .6 ? '#ffd23f' : '#fff', vx: rnd(-1.5, 1.5), vz: rnd(-1.5, 1.5), vy: rnd(1, 3), g: 6, s: .14, s1: .02, l: .35, add: true});
     dring.position.set(h.x, .05, h.z); dring.scale.setScalar(SC * (1 + beat * .18)); dring.material.opacity = .45 + beat * .45 }
-  Z.hudTime(M.state === 'play' ? String(Math.max(0, Math.ceil(M.fuse))).padStart(2, '0') : M.state === 'count' ? String(Math.max(1, Math.ceil(M.ct))).padStart(2, '0') : '--', M.state === 'play' && M.fuse < 3);
+  // danger cues: red screen edge + heartbeat when I hold the bomb late, arrow to the bomb when it is off screen
+  { const mine = bomb.visible && h === me, k = mine ? clamp(1.25 - M.fuse / 4, 0, 1) : 0, v = $('#vig'); v.style.opacity = k ? (.2 + .6 * k) * (.6 + .4 * Math.max(0, Math.sin(t * (8 + k * 10)))) : 0;
+    const ar = $('#barr'); let showA = false; if (bomb.visible && h !== me) { const [x, y, ok] = W.proj(bomb.position), m = 34, top = 70;
+      if (!ok || x < m || x > W.W - m || y < top || y > W.H - m) { const cx = W.W / 2, cy = W.H / 2; let dx = ok ? x - cx : cx - x, dy = ok ? y - cy : cy - y; const sc = Math.min((W.W / 2 - m) / Math.abs(dx || 1e-3), (W.H / 2 - m - 20) / Math.abs(dy || 1e-3)); ar.style.transform = `translate(${cx + dx * sc}px,${cy + dy * sc}px)`; ar.firstChild.style.setProperty('--a', Math.atan2(dy, dx) + 'rad'); showA = true } }
+    ar.style.display = showA ? 'block' : 'none' }
+  Z.hudTime(M.state === 'play' ? String(Math.max(0, Math.ceil(M.fuse))).padStart(2, '0') : M.state === 'count' ? String(clamp(Math.ceil(M.ct), 1, 3)).padStart(2, '0') : '--', M.state === 'play' && M.fuse < 3);
   Z.cooldown('dash', me.dcd / 1.2); W.render(dt) }
 // running dust kicked up behind the feet + footprints in the sand
 function runFx(p, dt) { const sp = Math.hypot(p.vx, p.vz); if (sp < 2.2 || p.stun > 0) return; p.stepD += sp * dt;
