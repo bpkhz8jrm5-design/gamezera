@@ -2,11 +2,11 @@
 <html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! DISCO</title><link rel="stylesheet" href="lib/zcore.css">
-<style>#call{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(20,8,40,.72);border:3px solid var(--c,#fff);box-shadow:0 0 22px var(--c,#fff);font:900 20px system-ui,sans-serif;color:#fff;letter-spacing:.5px}
+<style>#call{--tx:-50%;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(var(--tx));z-index:6;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(20,8,40,.72);border:3px solid var(--c,#fff);box-shadow:0 0 22px var(--c,#fff);font:900 20px system-ui,sans-serif;color:#fff;letter-spacing:.5px}
 #call.on{display:flex}#call i{width:34px;height:34px;border-radius:9px;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#call b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 #call::after{content:'';position:absolute;left:16px;right:16px;bottom:-7px;height:4px;border-radius:2px;background:var(--c);transform:scaleX(var(--k,1));transform-origin:left;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-#call.on{animation:zcall .32s cubic-bezier(.16,1,.3,1)}#call.hot b{color:var(--c)}@keyframes zcall{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-@media (min-width:900px){#call{top:84px}}@media (prefers-reduced-motion:reduce){#call.on{animation:none}}</style></head><body>
+#call.on{animation:zcall .32s cubic-bezier(.16,1,.3,1)}#call.hot b{color:var(--c)}@keyframes zcall{from{transform:translateX(var(--tx)) scale(.6);opacity:0}to{transform:translateX(var(--tx)) scale(1);opacity:1}}
+@media (min-width:900px){#call{top:84px}}@media (min-aspect-ratio:4/3){#call{--tx:0px;left:max(20px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 70px)}} /* landscape: keep the DJ in view */@media (prefers-reduced-motion:reduce){#call.on{animation:none}}</style></head><body>
 <div id="call"><i></i><span id="cn">PEMBE</span><b id="ct">3.0</b></div>
 <script type="module">
 /* ZERA! DISCO: the DJ calls a color. Get onto a tile of that color before the beat drops,
@@ -69,13 +69,15 @@ function paint(callIdx, wave = 1) {
     while (cnt < want) { const t = live[Math.floor(Math.random() * live.length)]; if (t.nc !== callIdx) { t.nc = callIdx; cnt++ } }
     while (cnt > most) { const t = live[Math.floor(Math.random() * live.length)]; if (t.nc === callIdx) { t.nc = (callIdx + 1 + Math.floor(Math.random() * (nc - 1))) % nc; cnt-- } } }
   for (const t of live) { t.cd = wave ? .02 + (t.z + HALF) / (2 * HALF) * .32 : 0; if (!wave) t.c = t.nc } }
-const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color(), _w = new THREE.Color('#fff');
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color(), _w = new THREE.Color('#fff'), _red = new THREE.Color('#ff2a1a');
 function syncTiles() { const tm = W.tm, beat = Math.pow(Math.max(0, Math.cos(tm * Math.PI * 2 * BPM / 60)), 6), call = M && M.state === 'call', warn = call && M.ct < 1.05;
   for (const t of tiles) { const gone = t.st === 2, k = gone ? 0 : t.st === 1 ? clamp(1 - t.t * .9, 0, 1) : 1; let y = t.y + t.bump * .14, g = .26, jx = 0, jz = 0;
     if (call && !gone) { if (t.nc === M.col) g = .34 + beat * .4; else if (warn) { const f = Math.sin(tm * 38 + t.i) > 0; g = f ? 0 : .2; if (!RM) { jx = rnd(-.03, .03); jz = rnd(-.03, .03) } } else g = .18 }
     if (t.st === 1) g = .15;
+    if (t.crack && !gone) { const f = .5 + .5 * Math.sin(tm * 16); g = .1 + f * .5; if (!RM) { jx = rnd(-.025, .025); jz = rnd(-.025, .025) } }
+    else if (t.lit > 0 && !gone) g += t.lit * .35;
     _p.set(t.x + jx, y, t.z + jz); _q.setFromEuler(_e.set(t.rx, 0, t.rz)); _s.set(k, k, k); _m.compose(_p, _q, _s); imTop.setMatrixAt(t.i, _m); imBase.setMatrixAt(t.i, _m);
-    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .5); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
+    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .5); if (t.crack) _c.lerp(_red, .35 + .35 * Math.sin(tm * 16)); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
   imTop.instanceMatrix.needsUpdate = imBase.instanceMatrix.needsUpdate = imTop.instanceColor.needsUpdate = aG.needsUpdate = true }
 
 /* ---------- riders in the key-art tracksuit ---------- */
@@ -170,7 +172,7 @@ function newMatch(c) {
   W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
   ps.forEach((p, k) => { if (p.bot && p.av.cos.length) { const lab = p.lab; p.av.dispose(); p.av = new Z.Avatar(W, c.GL, RIDERS[k].col, false, {}); p.lab = lab } dressRider(p, k) });
   M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0};
-  for (const t of tiles) Object.assign(t, {st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
+  for (const t of tiles) Object.assign(t, {lit: 0, crack: 0, st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
   const sp = [[1, 4], [4, 1], [1, 1], [4, 4]];
   ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
   for (const p of ps) { p.ai.tx = p.x; p.ai.tz = p.z }
@@ -179,17 +181,20 @@ function newMatch(c) {
   Z.banner('HAZIR', 'Rengi bekle!', 1500) }
 const callTime = () => Math.max(1.4, 4.2 * Math.pow(.9, M.calls));
 function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); paint(M.col); M.state = 'call'; M.ct = callTime() + .35; M.ct0 = M.ct;
-  const [n, c] = PAL[M.col]; $('#call').style.setProperty('--c', c); $('#call i').style.background = DART['r' + M.col] ? `${c} center/112% url(${DART['r' + M.col]})` : c; $('#cn').textContent = n; $('#call').classList.add('on'); Z.SFX.whoosh(); Z.banner(n + '!', '', 900); Z.flash(.22); $('#flash').style.background = c }
+  const [n, c] = PAL[M.col]; $('#call').style.setProperty('--c', c); $('#call i').style.background = DART['r' + M.col] ? `${c} center/112% url(${DART['r' + M.col]})` : c; $('#cn').textContent = n; $('#call').classList.add('on'); Z.SFX.whoosh(); if (W.H > 520) Z.banner(n + '!', '', 800); /* short phones in landscape: the pill is enough, the banner would hide the floor */ Z.flash(.22); $('#flash').style.background = c }
 function fall(t, dead) { t.st = 1; t.t = -rnd(0, .14); t.dead = dead ? 1 : t.dead; const ox = t.x / HALF, oz = t.z / HALF; t.vy = rnd(.5, 2); t.vx = ox * rnd(.4, 1.2) + rnd(-.3, .3); t.vz = oz * rnd(.4, 1.2) + rnd(-.3, .3); const w = RM ? .3 : 1; t.wx = (oz || rnd(-1, 1)) * rnd(.8, 2) * w; t.wz = -(ox || rnd(-1, 1)) * rnd(.8, 2) * w }
 function drop() { M.state = 'drop'; M.ct = 1.9; Z.SFX.crack(); Z.SFX.boom(); W.shake(.45); Z.buzz(40);
   for (const t of tiles) if (t.nc !== M.col && t.st === 0) { fall(t); if (!Z.LO() || Math.random() < .4) Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#5a5866', PAL[t.c][1]], 4, 2.5, {tex: 'rect', s: .14, s1: .1, l: .8, g: 16, up: .6}) }
-  $('#call').classList.remove('on');
+  $('#call').classList.remove('on'); pickCracks();
   for (const p of M.ps) if (p.alive && p.ground && solid(tileAt(p.x, p.z)) && tileAt(p.x, p.z).nc === M.col) { p.state = 'cheer'; p.cheerT = 1.2 } }
+// from the 4th call on, the edge starts breaking away (never under a dancer), like the chipped corner in the key art.
+// The pads that will break are picked when the floor drops and glow red until they go, so nobody is caught by surprise.
+function pickCracks() { const kill = M.calls < 4 ? 0 : M.calls < 9 ? 2 : 3; let live = tiles.filter(t => !t.dead && !t.crack).length;
+  for (let n = 0; n < kill && live > 12; n++) { const cand = tiles.filter(t => !t.dead && !t.crack && t.st === 0 && (t.gi === 0 || t.gj === 0 || t.gi === N - 1 || t.gj === N - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const o = tiles[(t.gj + b) * N + t.gi + a]; return t.gi + a >= 0 && t.gi + a < N && t.gj + b >= 0 && t.gj + b < N && (o.dead || o.crack) })) && !M.ps.some(p => p.alive && Math.abs(p.x - t.x) < TS * .7 && Math.abs(p.z - t.z) < TS * .7));
+    if (!cand.length) break; cand[Math.floor(Math.random() * cand.length)].crack = 1; live-- } }
 function restore() {
-  // from the 4th call on, the edge starts breaking away (never under a dancer), like the chipped corner in the key art
-  const kill = M.calls < 4 ? 0 : M.calls < 9 ? 2 : 3; let live = tiles.filter(t => !t.dead);
-  for (let n = 0; n < kill && live.length > 12; n++) { const cand = live.filter(t => (t.gi === 0 || t.gj === 0 || t.gi === N - 1 || t.gj === N - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const o = tiles[(t.gj + b) * N + t.gi + a]; return t.gi + a >= 0 && t.gi + a < N && t.gj + b >= 0 && t.gj + b < N && o.dead })) && !M.ps.some(p => p.alive && Math.abs(p.x - t.x) < TS * .7 && Math.abs(p.z - t.z) < TS * .7));
-    if (!cand.length) break; const t = cand[Math.floor(Math.random() * cand.length)]; t.dead = 1; if (t.st === 0) { fall(t, 1); Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#6a6876'], 6, 2.5, {tex: 'rect', s: .14, s1: .1, l: .9, g: 16, up: .6}) } live = tiles.filter(q => !q.dead) }
+  for (const t of tiles) if (t.crack) { t.crack = 0; t.dead = 1; if (t.st === 0) { fall(t, 1); Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#6a6876', '#ff5a3a'], 6, 2.5, {tex: 'rect', s: .14, s1: .1, l: .9, g: 16, up: .6}) } }
+  Z.SFX.crack();
   paint(-1, 0);
   for (const t of tiles) { if (t.dead || t.st === 0) continue; t.st = 3; t.t = -(Math.hypot(t.x, t.z) / HALF) * .28; t.y = -5; t.rx = t.rz = 0 }
   Z.SFX.whoosh(); M.state = 'wait'; M.ct = 1.15 }
@@ -212,6 +217,7 @@ function step(dt) {
   for (const t of tiles) {
     if (t.cd > 0) { t.cd -= dt; if (t.cd <= 0) { t.cd = 0; if (t.c !== t.nc) { t.c = t.nc; t.bump = 1 } } }
     if (t.bump > 0) t.bump = Math.max(0, t.bump - dt * 5);
+    if (t.lit > 0) t.lit = Math.max(0, t.lit - dt * 2.5);
     if (t.st === 1) { t.t += dt; if (t.t < 0) continue; t.vy -= 30 * dt; t.y += t.vy * dt; t.x += t.vx * dt; t.z += t.vz * dt; t.rx += t.wx * dt; t.rz += t.wz * dt; if (t.y < -16) { t.st = 2; t.x = -HALF + TS * (t.gi + .5); t.z = -HALF + TS * (t.gj + .5); t.rx = t.rz = 0 } }
     else if (t.st === 3) { t.t += dt; const k = clamp(t.t / .5, 0, 1), c1 = 1.9, e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); t.y = t.t < 0 ? -5 : -5 * (1 - e); if (k >= 1) { t.st = 0; t.y = 0 } } }
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { Z.SFX.beep(1); newCall() } }
@@ -225,7 +231,8 @@ function step(dt) {
     if (p.dt <= 0 && p.stun <= 0) Z.steer(p, ax, az, dt, 6.4, 12); else { p.vx *= Math.pow(.05, dt); p.vz *= Math.pow(.05, dt) }
     p.x += p.vx * dt; p.z += p.vz * dt;
     const t = tileAt(p.x, p.z); if (p.ground && !solid(t)) { p.ground = false; p.vy = t && t.st === 1 ? Math.min(0, t.vy) : 1.5; p.state = null; if (!p.bot) Z.buzz(50) }
-    if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; if (p.y < -10) out(p) } else p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14) }
+    if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; if (p.y < -10) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; // the pad under a dancer lights up
+      const sp = Math.hypot(p.vx, p.vz); if (sp > 4 && !Z.LO() && (p.stepT = (p.stepT || 0) - dt * sp) <= 0) { p.stepT = 2.2; Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + .08, z: p.z + rnd(-.2, .2), c: PAL[t.c][1], vy: .6, g: 0, s: .25, s1: .7, l: .45, tex: 'puff', a: .55, add: true}) } } }
   for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.4}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
   if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 2.6; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
 }
