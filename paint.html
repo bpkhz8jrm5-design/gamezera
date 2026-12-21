@@ -45,7 +45,8 @@ html,body{margin:0;height:100%;background:#061428;overflow:hidden;font-family:"B
 #dash i{position:absolute;inset:14%;border-radius:50%;background:rgba(20,30,60,.65);transform-origin:bottom;transform:scaleY(0)}
 #dash b{position:relative;display:none}
 #q{pointer-events:auto;position:absolute;left:max(10px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));width:48px;height:48px;border:0;background:var(--pb) center/contain no-repeat;color:transparent}
-#hud{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#hud{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#tbar{flex-basis:100%;height:9px;border-radius:6px;overflow:hidden;display:flex;background:rgba(255,244,230,.35);box-shadow:0 2px 4px rgba(0,0,0,.3)}#tbar i{display:block;height:100%;transition:width .25s ease-out}
 #hud .p{white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px;background:rgba(10,30,60,.75);border:2px solid var(--c);border-radius:14px;padding:2px 8px 2px 3px;font:900 14px system-ui}
 #hud .p img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top;background:var(--c)}
 #hud .p.out{opacity:.35;filter:grayscale(1)}
@@ -167,11 +168,11 @@ function newMatch() {
   const ps = []; for (let i = 0; i < 4; i++) { const [u, v] = CFG.starts[i], x = u, z = v / SN; ps.push({i, bot: i > 0, col: COLS[i], hue: HUES[i], name: i === 0 ? 'SEN' : 'Bot ' + i, art: art(i), x, z, a: Math.atan2(AD / 2 - z, AW / 2 - x), sp: 0, vx: 0, vz: 0, boost: 0, dcd: 0, spin: 0, spinA: 0, acc: 0, drift: false, hit: 0, wheel: 0, steer: 0, ai: {t: 0, tx: x, tz: z, stuck: 0, rev: 0}, last: null}) }
   M = {ps, own: new Uint8Array(GW * GH), score: [0, 0, 0, 0], pu: [], pt: 2.5, t: 0, state: 'count', ct: 3.2, fx: [], over: 0, left: DUR};
   paintReset(); for (const p of ps) { const [u, v] = CFG.pads[p.i]; splash(p, u, v, 0) }
-  $('#hud').innerHTML = ps.map(p => `<div class="p" style="--c:${p.col}" id="hp${p.i}">${p.art ? `<img alt="" src="${p.art.src}">` : ''}<span>0%</span></div>`).join('') + `<div class="p tm" id="tm">⏱ ${DUR}</div>`;
+  $('#hud').innerHTML = ps.map(p => `<div class="p" style="--c:${p.col}" id="hp${p.i}">${p.art ? `<img alt="" src="${p.art.src}">` : ''}<span>0%</span></div>`).join('') + `<div class="p tm" id="tm">⏱ ${DUR}</div><div id="tbar">${ps.map(p => `<i id="tb${p.i}" style="background:${p.col};width:0"></i>`).join('')}</div>`;
   show('game'); startMusic(); updHud();
 }
 const pct = k => TOTAL ? M.score[k] / TOTAL * 100 : 0;
-function updHud() { const lead = Math.max(...M.score); M.ps.forEach((p, k) => { const e = $('#hp' + k); if (!e) return; e.querySelector('span').textContent = Math.round(pct(k)) + '%'; e.classList.toggle('lead', lead > 0 && M.score[k] === lead) }) }
+function updHud() { const lead = Math.max(...M.score); M.ps.forEach((p, k) => { const b = $('#tb' + k); if (b) b.style.width = pct(k) + '%' }); M.ps.forEach((p, k) => { const e = $('#hp' + k); if (!e) return; e.querySelector('span').textContent = Math.round(pct(k)) + '%'; e.classList.toggle('lead', lead > 0 && M.score[k] === lead) }) }
 
 /* ---------- input ---------- */
 const J = {x: 0, y: 0, id: null};
@@ -275,7 +276,7 @@ function step(dt) {
   const me = M.ps[0]; engine(M.state === 'play', Math.abs(me.sp));
 }
 function results() {
-  stopMusic(); M.over = 1; const order = [...M.ps].sort((a, b) => M.score[b.i] - M.score[a.i]), me = M.ps[0], won = M.win === me;
+  stopMusic(); M.over = 1; LS.set('tut', 1); const order = [...M.ps].sort((a, b) => M.score[b.i] - M.score[a.i]), me = M.ps[0], won = M.win === me;
   const gold = Math.round((won ? 25 : 5 + Math.round(pct(0) / 5)) * DIFF[diff].g); try { ZG && ZG.addGold && ZG.addGold(gold); if (won && ZG.mission) ZG.mission('cwin', 1) } catch (e) {}
   if (won) LS.set('wins', LS.get('wins', 0) + 1);
   $('#rt').textContent = won ? 'KAZANDIN!' : M.win ? M.win.name + ' kazandı!' : 'BERABERE';
@@ -290,7 +291,7 @@ const gnd = document.createElement('canvas'); gnd.id = 'gnd'; gnd.style.cssText 
 const DOCK = new Image(); DOCK.src = A.dock.src;
 const cv = $('#cv'), ctx = cv.getContext('2d'); let W, H, DPR;
 function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; gnd.width = Math.round(W * DPR); gnd.height = Math.round(H * DPR);
-  const rot = H > W * 1.15, VW = rot ? H : W, VH = rot ? W : H, top = 46, tch = !document.documentElement.classList.contains('gznotouch');
+  const rot = H > W * 1.15, VW = rot ? H : W, VH = rot ? W : H, top = 58, tch = !document.documentElement.classList.contains('gznotouch');
   // show the floor (u 0.8…15.2, v 0.45…8.55) as big as possible under the HUD; landscape phones let the thumbs overlap the water corners
   const fw = 14.4, fh = 8.1, padT = rot ? 6 : top, padL = rot ? top : 4, S = Math.min((VW - padL - 4) / fw, (VH - padT - 4) / fh);
   Object.assign(VIEW, {rot, VW, VH, S, OX: padL + (VW - padL - 4 - fw * S) / 2 - .8 * S, OY: padT + (VH - padT - 4 - fh * S) / 2 - .45 * S}) }
@@ -314,7 +315,8 @@ function drawGround(t) { const X = gx; X.setTransform(1, 0, 0, 1, 0, 0); X.fillS
   if (M) for (const p of M.ps) { const [fx, fz] = fwd(p.a); sh(p.x + fx * .25 + .12, (p.z + fz * .25) * SN + .12, .85 * KS, .62 * KS, Math.atan2(fz * SN, fx), .42) } }
 
 /* ---------- 2D overlay ---------- */
-function drawLabel(p, t) { const [sx, sy] = scr(p.x, p.z * SN, 1.75); ctx.font = '900 13px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#2a1405'; const nm = p.name; ctx.strokeText(nm, sx, sy); ctx.fillStyle = p.col; ctx.fillText(nm, sx, sy);
+function crown(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(-10, 6); ctx.lineTo(-12, -6); ctx.lineTo(-5, 0); ctx.lineTo(0, -9); ctx.lineTo(5, 0); ctx.lineTo(12, -6); ctx.lineTo(10, 6); ctx.closePath(); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#2a1405'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, 1, 2.2, 0, 6.29); ctx.fill(); ctx.restore() }
+function drawLabel(p, t) { const [sx, sy] = scr(p.x, p.z * SN, 1.75); { const mx = Math.max(...M.score); if (mx > 0 && M.score[p.i] === mx && M.score.filter(v => v === mx).length === 1) crown(sx, sy - (p.bot ? 22 : 42) + Math.sin(t * 4) * 2, 1) } ctx.font = '900 13px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#2a1405'; const nm = p.name; ctx.strokeText(nm, sx, sy); ctx.fillStyle = p.col; ctx.fillText(nm, sx, sy);
   if (!p.bot) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); const ay = sy - 26 + Math.sin(t * 6) * 4; ctx.moveTo(sx - 8, ay); ctx.lineTo(sx + 8, ay); ctx.lineTo(sx, ay + 10); ctx.fill() } }
 function drawPowers(t) { const S = VIEW.S; for (const u of M.pu) { const d = PW[u.k], pop = Math.min(1, u.t * 4), r = .34 * S * (pop < 1 ? pop * 1.2 : 1), [x, y] = scr(u.x, u.z * SN, .55 + Math.sin(t * 3 + u.x) * .08);
     const g = ctx.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.55, d.c + 'cc'); g.addColorStop(1, d.c + '55'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill(); ctx.lineWidth = Math.max(2, r * .1); ctx.strokeStyle = '#fff'; ctx.stroke();
@@ -322,6 +324,9 @@ function drawPowers(t) { const S = VIEW.S; for (const u of M.pu) { const d = PW[
   for (const p of M.ps) if (p.shield > 0) { const [x, y] = scr(p.x, p.z * SN, .45), r = .95 * S, bl = p.shield < 1.5 && (t * 8 | 0) % 2; if (bl) continue; ctx.save(); ctx.translate(x, y); ctx.globalAlpha = .55; ctx.strokeStyle = '#7dff9a'; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(125,255,154,.14)'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.fill(); ctx.stroke(); ctx.restore() } }
 function drawFX(t) { for (const f of M.fx) { if (f.k === 'ring') { const k = f.t / f.l, [x, y] = scr(f.x, f.z * SN, 0), rr = f.R * VIEW.S * (.3 + k * .7); ctx.globalAlpha = 1 - k; ctx.strokeStyle = f.c; ctx.lineWidth = 8 * (1 - k) + 2; ctx.beginPath(); ctx.ellipse(x, y, VIEW.rot ? rr * SN : rr, VIEW.rot ? rr : rr * SN, 0, 0, 6.29); ctx.stroke(); ctx.globalAlpha = 1; continue } const k = f.t / f.l, [x, y] = scr(f.x, f.z * SN, f.y + (f.k === 'txt' ? k * .8 : 0)); if (f.k === 'puff') { ctx.globalAlpha = (1 - k) * .7; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(x, y, 4 + k * 10, 0, 7); ctx.fill(); ctx.globalAlpha = 1 } else if (f.k === 'txt') { ctx.globalAlpha = 1 - k * k; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#2a1405'; ctx.strokeText(f.txt, x, y); ctx.fillStyle = f.c; ctx.fillText(f.txt, x, y); ctx.globalAlpha = 1 } } }
 function banner(txt, sub, k) { ctx.save(); ctx.textAlign = 'center'; const s = Math.min(W * .16, 90) * (k < .15 ? .5 + k / .15 * .6 : 1.1 - Math.min(.1, (k - .15) * .3)); ctx.font = `900 ${s}px system-ui`; ctx.lineWidth = s * .14; ctx.strokeStyle = '#3a1405'; ctx.strokeText(txt, W / 2, H * .42); const g = ctx.createLinearGradient(0, H * .42 - s, 0, H * .42); g.addColorStop(0, '#fff'); g.addColorStop(1, '#ffb21f'); ctx.fillStyle = g; ctx.fillText(txt, W / 2, H * .42); if (sub) { ctx.font = `900 ${s * .32}px system-ui`; ctx.lineWidth = 5; ctx.strokeText(sub, W / 2, H * .42 + s * .5); ctx.fillStyle = '#fff'; ctx.fillText(sub, W / 2, H * .42 + s * .5) } ctx.restore() }
+function coach(t) { const tch = !document.documentElement.classList.contains('gznotouch'), bob = Math.sin(t * 6) * 5; ctx.save(); ctx.font = '900 16px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#2a1405'; ctx.fillStyle = '#fff';
+  const tip = (el, txt) => { const r = el.getBoundingClientRect(); if (!r.width) return; const x = r.left + r.width / 2, y = r.top - 18 + bob, hw = ctx.measureText(txt).width / 2 + 8, tx = Math.max(hw, Math.min(W - hw, x)); ctx.strokeText(txt, tx, y - 16); ctx.fillText(txt, tx, y - 16); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(x - 10, y - 6); ctx.lineTo(x + 10, y - 6); ctx.lineTo(x, y + 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff' };
+  if (tch) { tip(joy, 'Gitmek istediğin yöne çek'); tip($('#dash'), 'Turbo') } else { const s = 'Yön tuşları / WASD ile sür · Boşluk: Turbo'; ctx.strokeText(s, W / 2, H - 28); ctx.fillText(s, W / 2, H - 28) } ctx.restore() }
 let last = performance.now();
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
@@ -329,6 +334,7 @@ function frame(ts) {
   if (!paused && !M.over) step(dt);
   drawGround(t); if (G3) G3.render(t); drawPowers(t); for (const p of M.ps) drawLabel(p, t); drawFX(t);
   $('#dcd').style.transform = `scaleY(${Math.max(0, M.ps[0].dcd / 4.5)})`;
+  if (!LS.get('tut', 0) && (M.state === 'count' || (M.state === 'play' && M.t < 5))) coach(t);
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', 'Rulonla zemini kendi rengine boya!', 1 - (M.ct % 1));
   if (M.state === 'play' && M.t < .8) banner('BAŞLA!', '', M.t / .8);
   if (M.state === 'play' && M.left <= 10 && M.left > 9) banner('SON 10 SANİYE!', '', 10 - M.left);
