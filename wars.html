@@ -497,11 +497,12 @@ press('#bf', () => { if (!myTurn() || G.state !== 'aim') return; const w = WEAP[
   () => { if (G && G.charging && myTurn()) { G.charging = 0; fire(Math.max(.08, G.power), G.aim) } });
 let aimPtr = null;
 const cvs = $('#cv');
-cvs.addEventListener('pointerdown', e => { if (!myTurn()) return; ensureAC(); const w = WEAP[G.weapon], wp = toWorld(e.clientX, e.clientY);
+let panPtr = null, panX = 0, panY = 0;
+cvs.addEventListener('pointerdown', e => { if (G && !G.over && (!myTurn() || G.state === 'retreat')) { panPtr = e.pointerId; panX = e.clientX; panY = e.clientY; return } if (!myTurn()) return; ensureAC(); const w = WEAP[G.weapon], wp = toWorld(e.clientX, e.clientY);
   if (G.state === 'aim' && w.type === 'air') { if (w.type === 'tele') { if (solid(wp.x, wp.y) || solid(wp.x, wp.y - 40)) return; let y = wp.y; while (y < WH && !solid(wp.x, y + 1)) y += 1; if (y > G.water - 10) return; if (w.range && Math.hypot(wp.x - G.cur.x, y - G.cur.y) > w.range) return; G.target = {x: wp.x, y} } else G.target = {x: wp.x, y: wp.y}; SFX.click(); updUI(); return }
   aimPtr = e.pointerId; setAim(wp) });
-cvs.addEventListener('pointermove', e => { if (aimPtr === e.pointerId && myTurn()) setAim(toWorld(e.clientX, e.clientY)) });
-addEventListener('pointerup', e => { if (e.pointerId === aimPtr) aimPtr = null });
+cvs.addEventListener('pointermove', e => { if (panPtr === e.pointerId && G) { G.cam.x -= (e.clientX - panX) / S; G.cam.y -= (e.clientY - panY) / S; panX = e.clientX; panY = e.clientY; G.camHold = 2.5; return } if (aimPtr === e.pointerId && myTurn()) setAim(toWorld(e.clientX, e.clientY)) });
+addEventListener('pointerup', e => { if (e.pointerId === aimPtr) aimPtr = null; if (e.pointerId === panPtr) panPtr = null });
 function setAim(wp) { const u = G.cur; const a = Math.atan2(wp.y - (u.y - 30), wp.x - u.x) * 180 / Math.PI; G.aim = a; u.face = Math.cos(a * Math.PI / 180) >= 0 ? 1 : -1 }
 addEventListener('keydown', e => { if (!G) return; if (e.code === 'ArrowLeft') held.l = 1; if (e.code === 'ArrowRight') held.r = 1; if (e.code === 'ArrowUp') { held.up = 1; if (!(G.cur && G.cur.rope)) G.aim -= 3 } if (e.code === 'ArrowDown') { held.dn = 1; if (!(G.cur && G.cur.rope)) G.aim += 3 } if ((e.code === 'Enter' || e.code === 'KeyW') && !e.repeat) { held.j = 1; doJump() } if (/^Digit[1-8]$/.test(e.code)) selectWeapon(BAR[+e.code.slice(5) - 1]); if (e.code === 'Space' && !e.repeat && myTurn() && G.state === 'aim' && WEAP[G.weapon].type !== 'proj') { $('#bf').dispatchEvent(new PointerEvent('pointerdown')); $('#bf').dispatchEvent(new PointerEvent('pointerup')); return } if (e.code === 'Space' && !e.repeat && myTurn() && G.state === 'aim') { G.charging = 1; G.power = 0 } });
 addEventListener('keyup', e => { if (!G) return; if (e.code === 'Enter' || e.code === 'KeyW') held.j = 0; if (e.code === 'ArrowUp') held.up = 0; if (e.code === 'ArrowDown') held.dn = 0; if (e.code === 'ArrowLeft') held.l = 0; if (e.code === 'ArrowRight') held.r = 0; if (e.code === 'Space' && G.charging) { G.charging = 0; fire(Math.max(.08, G.power), G.aim) } });
@@ -564,7 +565,7 @@ function update(dt) {
     if (v !== G.cur && !(v.walking > 0) && solid(v.x, v.y + 3)) { v.fid = (v.fid == null ? 2 + Math.random() * 4 : v.fid) - dt; if (v.fid <= 0) { v.fid = 2.5 + Math.random() * 5; const r = Math.random(); if (r < .35) v.hopT = .4; else if (r < .55) v.look = .9 } if (v.look > 0) v.look -= dt; else if (G.cur && Math.abs(G.cur.x - v.x) > 8) v.face = G.cur.x > v.x ? 1 : -1 } }
   // camera
   let fx = u ? u.x : WW / 2, fy = u ? u.y - 60 + H * .1 / S : 500; if (u && G.turnTeam === 0 && G.state === 'aim' && WEAP[G.weapon].type === 'proj') fx += Math.cos(G.aim * Math.PI / 180) * W * .22 / S; if (G.proj.length) { const p = G.proj[G.proj.length - 1]; fx = p.x; fy = p.y } else if (G.target) { fx = (fx + G.target.x) / 2 }
-  G.cam.x += (fx - G.cam.x) * Math.min(1, dt * 3); G.cam.y += (fy - G.cam.y) * Math.min(1, dt * 3);
+  if (G.camHold > 0 && !G.proj.length) G.camHold -= dt; else { G.camHold = 0; G.cam.x += (fx - G.cam.x) * Math.min(1, dt * 3); G.cam.y += (fy - G.cam.y) * Math.min(1, dt * 3) }
   const hw = W / 2 / S, hh = H / 2 / S; G.cam.x = Math.max(hw, Math.min(WW - hw, G.cam.x)); G.cam.y = hh * 2 > WH ? WH - hh : Math.max(hh - 260, Math.min(WH - hh, G.cam.y));
 }
 function endCheck(force) {
@@ -616,6 +617,7 @@ function drawFoam() { const wl = G.water; ctx.fillStyle = 'rgba(255,255,255,.75)
 function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const bg = IM.bg; if (bg.naturalWidth) { const s = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * 1.12, w = bg.naturalWidth * s, h = bg.naturalHeight * s, px = G ? (G.cam.x / WW - .5) * (w - W) : 0; ctx.drawImage(bg, (W - w) / 2 - px, (H - h) / 2, w, h) }
+  if (G) { const D = G.dust || (G.dust = Array.from({length: 34}, () => ({x: Math.random(), y: Math.random(), s: .4 + Math.random() * .8, p: Math.random() * 6}))), sp = G.wind * .09 + .006; ctx.fillStyle = '#ffe2c0'; for (const d of D) { d.x += sp * d.s / 60; d.p += .02; if (d.x > 1.05) d.x = -.05; if (d.x < -.05) d.x = 1.05; const x = d.x * W, y = (d.y + Math.sin(d.p) * .015) * H * .8; ctx.globalAlpha = .18 + .25 * d.s * Math.min(1, Math.abs(G.wind) + .3); ctx.beginPath(); ctx.ellipse(x, y, 1.2 + d.s * 2.2 * (1 + Math.abs(G.wind) * 2), 1 + d.s, 0, 0, 7); ctx.fill() } ctx.globalAlpha = 1 }
   if (!G) return;
   const sk = G.shake * 10, ox = W / 2 - G.cam.x * S + (Math.random() - .5) * sk, oy = H / 2 - G.cam.y * S + (Math.random() - .5) * sk;
   ctx.setTransform(DPR * S, 0, 0, DPR * S, DPR * ox, DPR * oy);
