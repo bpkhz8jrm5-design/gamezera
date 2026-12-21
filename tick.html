@@ -20,6 +20,8 @@
 .ab.dash{background:radial-gradient(circle at 40% 30%,#ffb35a,#f2731c 55%,#c24a0a);border:5px solid #f6c15a;box-shadow:0 5px 0 #7a3306,0 10px 22px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.35);font-size:16px;letter-spacing:.5px}
 .ab.dash i svg{width:1.9em;height:1.2em;display:block;margin-bottom:2px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
 .pl{font-size:12px}
+#res{background:radial-gradient(ellipse at 50% 30%,rgba(255,150,60,.35),rgba(60,20,10,.86) 75%)}
+#res .pod .st{box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
 #vig{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,40,0,0) 45%,rgba(255,30,0,.8) 100%)}
 #barr{position:fixed;left:0;top:0;z-index:6;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;display:none}
 #barr img{position:absolute;inset:9px;width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
@@ -144,6 +146,10 @@ async function scenery(w) { W = w; seed = 11;
   // little ripple rings popping on the sea around the island
   const rip = []; for (let k = 0; k < 8; k++) { const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 32), new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: 0, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.position.y = -.31; m.userData.t = srnd(0, 3); W.scene.add(m); rip.push(m) }
   W.upd.push(dt => { for (const m of rip) { m.userData.t -= dt; if (m.userData.t <= 0) { m.userData.t = 3; const [x, z] = at(srnd(0, 6.28), AR + srnd(4.5, 12)); m.position.x = x; m.position.z = z } const k = 1 - m.userData.t / 3; m.scale.setScalar(.4 + k * 1.6); m.material.opacity = .45 * Math.sin(k * Math.PI) } });
+  // island ambience: slow wave swells on the shore and the odd seagull cry
+  let wv = 1, gc = 4; W.upd.push(dt => { if (!M || M.over) return; wv -= dt; gc -= dt;
+    if (wv <= 0) { wv = rnd(3.5, 5.5); Z.noise(2.8, 900, 180, .05, 'lowpass') }
+    if (gc <= 0) { gc = rnd(6, 12); const f = rnd(1500, 1900); Z.tone(f, f * .7, .16, .03, 'triangle'); Z.tone(f * 1.05, f * .65, .2, .025, 'triangle', .22) } });
   prints.init();
   // the bomb: the ChatGPT sprite, swapped to the red one when the fuse is almost out
   if (TTX.bomba) { bomb = new THREE.Group(); const bs = new THREE.Sprite(new THREE.SpriteMaterial({map: TTX.bomba, transparent: true, alphaTest: .05})); const h = .95; bs.scale.set(h * TTX.bomba.image.width / TTX.bomba.image.height, h, 1); bs.center.set(.5, .32); bomb.add(bs); bomb.spr = bs; W.scene.add(bomb); bomb.visible = false }
