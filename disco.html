@@ -3,130 +3,242 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! DISCO</title><link rel="stylesheet" href="lib/zcore.css">
 <style>#call{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(20,8,40,.72);border:3px solid var(--c,#fff);box-shadow:0 0 22px var(--c,#fff);font:900 20px system-ui,sans-serif;color:#fff;letter-spacing:.5px}
-#call.on{display:flex}#call i{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#call b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
-@media (min-width:900px){#call{top:84px}}</style></head><body>
+#call.on{display:flex}#call i{width:34px;height:34px;border-radius:9px;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#call b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#call::after{content:'';position:absolute;left:16px;right:16px;bottom:-7px;height:4px;border-radius:2px;background:var(--c);transform:scaleX(var(--k,1));transform-origin:left;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#call.on{animation:zcall .32s cubic-bezier(.16,1,.3,1)}#call.hot b{color:var(--c)}@keyframes zcall{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@media (min-width:900px){#call{top:84px}}@media (prefers-reduced-motion:reduce){#call.on{animation:none}}</style></head><body>
 <div id="call"><i></i><span id="cn">PEMBE</span><b id="ct">3.0</b></div>
 <script type="module">
 /* ZERA! DISCO: the DJ calls a color. Get onto a tile of that color before the beat drops,
-   every other tile falls away. Dash into rivals to knock them off. Last dancer standing wins. */
+   every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
+   Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
+   four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
 import * as Z from './lib/zcore.js?v=166';
 const {THREE, $, rnd, clamp} = Z;
-const ART = {logo: 'a/0bcb89291282.webp', card: 'a/3c4d69d035e0.webp', speaker: 'a/5df5ba86d6f8.glb', booth: 'a/aa141d770d42.glb', spk2: 'a/83c65473d466.glb'}; // booth/spk2: Tripo 3D from the ChatGPT designs
-// ChatGPT "ZERA! DISCO" pack: rooftop city backdrop, symbol tiles (atlas, one 256px cell per color), DJ booth, mirror ball, color badges
-const DART = {"atlas": "a/3e9b08c0bb4c.webp", "fon": "a/27fe85613c67.webp", "kabin": "a/29e3d18220c2.webp", "dj": "a/18749a4b8448.webp", "top": "a/c27a11d10622.webp", "itme": "a/54285506fa64.webp", "dusus": "a/aa454940e41d.webp", "r0": "a/8a31d38f2aee.webp", "r1": "a/9dc29c0088da.webp", "r2": "a/0492f7e00ce1.webp", "r3": "a/007c887b63b9.webp", "r4": "a/695902255035.webp", "r5": "a/c08341fcb7b5.webp"};
+const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp', booth: 'a/aa141d770d42.glb', spk2: 'a/83c65473d466.glb'}; // booth/spk2: Tripo 3D from the ChatGPT designs
+// ChatGPT "ZERA! DISCO" pack: rooftop city backdrop (with the stage terrace and side lounges), DJ, mirror ball, color badges
+const DART = {"fon": "a/27fe85613c67.webp", "dj": "a/18749a4b8448.webp", "top": "a/c27a11d10622.webp", "r0": "a/8a31d38f2aee.webp", "r1": "a/9dc29c0088da.webp", "r2": "a/0492f7e00ce1.webp", "r3": "a/007c887b63b9.webp", "r4": "a/695902255035.webp", "r5": "a/c08341fcb7b5.webp"};
 const S = Z.shell({key: 'zdc', title: 'ZERA! DISCO', logo: ART.logo, menuBg: ART.card,
   help: 'DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.',
   buttons: [{id: 'dash', icon: '💥', label: 'İTTİR', big: 1, keys: ['Space', 'KeyK', 'KeyJ']}]});
 Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
 
-const N = 9, TS = 1.7, GAP = .1, HALF = N * TS / 2;
-const PAL = [['PEMBE', '#ff4fae'], ['TURKUAZ', '#22d8d0'], ['SARI', '#ffd21f'], ['YEŞİL', '#4dde5a'], ['MOR', '#a65bff'], ['TURUNCU', '#ff8a1f']];
-const NCOL = () => !M ? 4 : M.calls > 10 ? 6 : M.calls > 5 ? 5 : 4;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SC = 1.45; // riders a bit bigger than the shared default so they read like the key art
+const N = 6, TS = 2.3, HALF = N * TS / 2, BPM = 124;
+const PAL = [['PEMBE', '#ff4fb8'], ['TURKUAZ', '#1fe0e6'], ['SARI', '#ffe11f'], ['YEŞİL', '#48e04a'], ['MOR', '#a24dff'], ['TURUNCU', '#ff861a']];
+const NCOL = () => !M || M.calls > 5 ? 6 : 5;
+// riders like the key art: Zera keeps his orange, the bots get purple, turquoise and red hair + suit trim
+const RIDERS = [{col: '#ff8a1f', hue: 0}, {col: '#b05cff', hue: 250}, {col: '#2fe6ff', hue: 157}, {col: '#ff4848', hue: -26}];
 let DTX = {};
-let W = null, M = null, tiles = [], im = null, aT = null;
+let W = null, M = null, tiles = [], imTop = null, imBase = null, aG = null;
 const tileAt = (x, z) => { const i = Math.floor((x + HALF) / TS), j = Math.floor((z + HALF) / TS); return i < 0 || j < 0 || i >= N || j >= N ? null : tiles[j * N + i] };
+const solid = t => t && (t.st === 0 || (t.st === 1 && t.t < .1) || t.st === 3); // a pad rising back up already carries you
 
+/* ---------- the dance grid ---------- */
+function topTex() { // light grain + soft inner glow, tinted per tile by its instance color
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#c4c4c4'; x.fillRect(0, 0, 256, 256);
+  const g = x.createRadialGradient(118, 110, 10, 128, 128, 190); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.55, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const d = x.getImageData(0, 0, 256, 256), a = d.data; for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - .5) * 26; a[i] += n; a[i + 1] += n; a[i + 2] += n } x.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
 function buildBoard() {
-  if (im) { W.scene.remove(im); im.geometry.dispose() }
-  const geo = new THREE.BoxGeometry(TS - GAP, .5, TS - GAP); geo.translate(0, -.25, 0);
-  aT = new THREE.InstancedBufferAttribute(new Float32Array(N * N), 1); geo.setAttribute('aT', aT);
-  const mat = new THREE.MeshStandardMaterial({roughness: .3, metalness: .1, map: DTX.atlas || null});
-  mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute float aT;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv.x = (clamp(vMapUv.x, .015, .985) + aT) / 6.0;\n#endif');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * .16;') };
-  im = new THREE.InstancedMesh(geo, mat, N * N); im.receiveShadow = true; im.castShadow = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  tiles = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) tiles.push({i: tiles.length, ring: Math.max(Math.abs(i - 4), Math.abs(j - 4)), x: -HALF + TS * (i + .5), z: -HALF + TS * (j + .5), c: 0, y: 0, st: 0, t: 0});
-  W.scene.add(im); paint(-1) }
-function paint(callIdx) { // give every tile a color; make sure the called color is reachable but not everywhere
-  const nc = NCOL();
-  for (const t of tiles) t.c = Math.floor(Math.random() * nc);
-  if (callIdx >= 0) { const live = tiles.filter(t => !t.dead); let cnt = live.filter(t => t.c === callIdx).length; const want = Math.max(3, Math.round(live.length / nc * .7)); while (cnt < want) { const t = live[Math.floor(Math.random() * live.length)]; if (t.c !== callIdx) { t.c = callIdx; cnt++ } } }
-  if (DTX.atlas) { for (const t of tiles) aT.array[t.i] = t.c; aT.needsUpdate = true } else { const c = new THREE.Color(); for (const t of tiles) { c.set(PAL[t.c][1]); im.setColorAt(t.i, c) } im.instanceColor.needsUpdate = true } }
-const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
-function syncTiles() { for (const t of tiles) { const k = t.st === 2 ? 0 : t.st === 1 ? Math.max(0, 1 - t.t * 1.4) : 1; _p.set(t.x, t.y, t.z); _s.set(k, 1, k); _m.compose(_p, _q, _s); im.setMatrixAt(t.i, _m) } im.instanceMatrix.needsUpdate = true }
+  for (const m of [imTop, imBase]) if (m) { W.scene.remove(m); m.geometry.dispose() }
+  // glossy bevelled top: a rounded square extruded with a soft bevel, like the key art pads
+  const s = TS - .2, r = .16, sh = new THREE.Shape(), h = s / 2 - r;
+  sh.moveTo(-h, -s / 2); sh.lineTo(h, -s / 2); sh.quadraticCurveTo(s / 2, -s / 2, s / 2, -h); sh.lineTo(s / 2, h); sh.quadraticCurveTo(s / 2, s / 2, h, s / 2); sh.lineTo(-h, s / 2); sh.quadraticCurveTo(-s / 2, s / 2, -s / 2, h); sh.lineTo(-s / 2, -h); sh.quadraticCurveTo(-s / 2, -s / 2, -h, -s / 2);
+  const geo = new THREE.ExtrudeGeometry(sh, {depth: .12, bevelEnabled: true, bevelThickness: .09, bevelSize: .085, bevelSegments: 3, curveSegments: 4});
+  geo.rotateX(-Math.PI / 2); geo.translate(0, -.21, 0);
+  { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / TS + .5, p.getZ(i) / TS + .5) }
+  aG = new THREE.InstancedBufferAttribute(new Float32Array(N * N).fill(.4), 1); aG.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aG', aG);
+  const mat = new THREE.MeshStandardMaterial({roughness: .32, metalness: 0, map: topTex()});
+  mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute float aG;\nvarying float vG;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = aG;');
+    sh.fragmentShader = 'varying float vG;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vG;') };
+  imTop = new THREE.InstancedMesh(geo, mat, N * N); imTop.receiveShadow = true; imTop.instanceMatrix.setUsage(THREE.DynamicDrawUsage); imTop.frustumCulled = false;
+  imTop.setColorAt(0, new THREE.Color()); imTop.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  // dark steel cell under every pad: the gaps between pads read as the metal frame, holes show the city below
+  const bg = new THREE.BoxGeometry(TS - .03, .62, TS - .03); bg.translate(0, -.42, 0);
+  imBase = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({color: '#2b2a33', roughness: .5, metalness: .65}), N * N); imBase.receiveShadow = true; imBase.instanceMatrix.setUsage(THREE.DynamicDrawUsage); imBase.frustumCulled = false;
+  tiles = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) tiles.push({i: tiles.length, gi: i, gj: j, x: -HALF + TS * (i + .5), z: -HALF + TS * (j + .5), c: 0, nc: 0, cd: 0, bump: 0, y: 0, rx: 0, rz: 0, vy: 0, wx: 0, wz: 0, vx: 0, vz: 0, st: 0, t: 0, dl: 0, dead: 0});
+  W.scene.add(imBase); W.scene.add(imTop); paint(-1, 0) }
+/* give every tile a new color; the called color is always reachable but never everywhere. The change sweeps from the DJ forward. */
+function paint(callIdx, wave = 1) {
+  const nc = callIdx < 0 && !M ? 6 : NCOL(), live = tiles.filter(t => !t.dead);
+  for (const t of live) { let c; do c = Math.floor(Math.random() * nc); while (live.length > 8 && c === t.nc && Math.random() < .6); t.nc = c }
+  if (callIdx >= 0) { let cnt = live.filter(t => t.nc === callIdx).length; const want = Math.max(3, Math.round(live.length / nc * .75)), most = Math.max(want + 1, Math.round(live.length * .45));
+    while (cnt < want) { const t = live[Math.floor(Math.random() * live.length)]; if (t.nc !== callIdx) { t.nc = callIdx; cnt++ } }
+    while (cnt > most) { const t = live[Math.floor(Math.random() * live.length)]; if (t.nc === callIdx) { t.nc = (callIdx + 1 + Math.floor(Math.random() * (nc - 1))) % nc; cnt-- } } }
+  for (const t of live) { t.cd = wave ? .02 + (t.z + HALF) / (2 * HALF) * .32 : 0; if (!wave) t.c = t.nc } }
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color(), _w = new THREE.Color('#fff');
+function syncTiles() { const tm = W.tm, beat = Math.pow(Math.max(0, Math.cos(tm * Math.PI * 2 * BPM / 60)), 6), call = M && M.state === 'call', warn = call && M.ct < 1.05;
+  for (const t of tiles) { const gone = t.st === 2, k = gone ? 0 : t.st === 1 ? clamp(1 - t.t * .9, 0, 1) : 1; let y = t.y + t.bump * .14, g = .26, jx = 0, jz = 0;
+    if (call && !gone) { if (t.nc === M.col) g = .34 + beat * .4; else if (warn) { const f = Math.sin(tm * 38 + t.i) > 0; g = f ? 0 : .2; if (!RM) { jx = rnd(-.03, .03); jz = rnd(-.03, .03) } } else g = .18 }
+    if (t.st === 1) g = .15;
+    _p.set(t.x + jx, y, t.z + jz); _q.setFromEuler(_e.set(t.rx, 0, t.rz)); _s.set(k, k, k); _m.compose(_p, _q, _s); imTop.setMatrixAt(t.i, _m); imBase.setMatrixAt(t.i, _m);
+    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .5); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
+  imTop.instanceMatrix.needsUpdate = imBase.instanceMatrix.needsUpdate = imTop.instanceColor.needsUpdate = aG.needsUpdate = true }
 
-/* ---------- scenery ---------- */
-let ball = null, beams = [];
+/* ---------- riders in the key-art tracksuit ---------- */
+function recolor(src, deg) { const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(src, 0, 0, w, h); if (!deg) return c;
+  const d = x.getImageData(0, 0, w, h), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const r = a[i] / 255, g = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), ch = mx - mn; if (mx < .25 || ch / mx < .62) continue;
+    let H = mx === r ? ((g - b) / ch) % 6 : mx === g ? (b - r) / ch + 2 : (r - g) / ch + 4; H *= 60; if (H < 0) H += 360; if (H < 8 || H > 48) continue;   // only the saturated orange (hair, suit trim), never the peach skin
+    H = (H + deg + 720) % 360; const v = mx, s = ch / mx, f = H / 60, k = n => (n + f) % 6, q = n => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
+    a[i] = q(5) * 255; a[i + 1] = q(3) * 255; a[i + 2] = q(1) * 255 }
+  x.putImageData(d, 0, 0); return c }
+let SUIT = null; // {base canvas, tex per hue, src texture}
+function suitUp(gl) { if (SUIT) return SUIT; SUIT = {tex: {}};
+  // paint a black tracksuit with orange side stripes and white sneaker soles over Zera's body in UV space (head and hands keep their texture)
+  const meshes = []; gl.scene.updateMatrixWorld(true); gl.scene.traverse(o => { if (o.isSkinnedMesh && o.material && o.material.map && o.geometry.attributes.uv) meshes.push(o) }); if (!meshes.length) return SUIT;
+  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], v = new THREE.Vector3(), P = [];
+  for (const o of meshes) { const p = o.geometry.attributes.position, wp = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.bindMatrix).applyMatrix4(o.matrixWorld); wp[i * 3] = v.x; wp[i * 3 + 1] = v.y; wp[i * 3 + 2] = v.z; for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], v.getComponent(c)); mx[c] = Math.max(mx[c], v.getComponent(c)) } } P.push(wp) }
+  const H = mx[1] - mn[1], cx = (mn[0] + mx[0]) / 2, hw = (mx[0] - mn[0]) / 2, src = meshes[0].material.map, img = src.image, sz = 1024;
+  const c = document.createElement('canvas'); c.width = c.height = sz; const x = c.getContext('2d'); x.drawImage(img, 0, 0, sz, sz); x.lineJoin = 'round';
+  const tris = [[], [], []];
+  meshes.forEach((o, mi) => { const g = o.geometry, U = g.attributes.uv, Nn = g.attributes.normal, I = g.index, n = I ? I.count : g.attributes.position.count, wp = P[mi];
+    for (let k = 0; k < n; k += 3) { const a = I ? I.getX(k) : k, b = I ? I.getX(k + 1) : k + 1, d = I ? I.getX(k + 2) : k + 2;
+      const yn = ((wp[a * 3 + 1] + wp[b * 3 + 1] + wp[d * 3 + 1]) / 3 - mn[1]) / H, xa = Math.abs((wp[a * 3] + wp[b * 3] + wp[d * 3]) / 3 - cx) / hw; if (yn > .55 || xa > .76) continue;
+      const nx = Nn ? Math.abs(Nn.getX(a) + Nn.getX(b) + Nn.getX(d)) / 3 : 0, pass = yn < .028 ? 2 : yn < .075 || (nx > .82 && yn < .5) ? 1 : 0;
+      tris[pass].push([U.getX(a), U.getY(a), U.getX(b), U.getY(b), U.getX(d), U.getY(d)]) } });
+  for (const pass of [0, 1, 2]) { x.fillStyle = x.strokeStyle = ['#1d1f29', '#ff7a12', '#f2f4f8'][pass]; x.lineWidth = pass ? 1.2 : 2.5; for (const q of tris[pass]) { x.beginPath(); x.moveTo(q[0] * sz, q[1] * sz); x.lineTo(q[2] * sz, q[3] * sz); x.lineTo(q[4] * sz, q[5] * sz); x.closePath(); x.fill(); x.stroke() } }
+  SUIT.base = c; SUIT.src = src; return SUIT }
+function suitTex(hue) { if (!SUIT || !SUIT.base) return null; if (!SUIT.tex[hue]) { let cv; try { cv = recolor(SUIT.base, hue) } catch (e) { cv = SUIT.base } const t = new THREE.CanvasTexture(cv); t.flipY = SUIT.src.flipY; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = SUIT.src.wrapS; t.wrapT = SUIT.src.wrapT; t.channel = SUIT.src.channel; t.anisotropy = 4; SUIT.tex[hue] = t } return SUIT.tex[hue] }
+function dressRider(p, k) { const R = RIDERS[k], av = p.av; p.col = R.col;
+  const t = suitTex(R.hue); if (t) av.model.traverse(o => { if (o.isSkinnedMesh && o.material && o.material.map && o.material.map.image === SUIT.src.image) { o.material.map = t; o.material.needsUpdate = true } });
+  av.root.scale.setScalar(SC); p.labH = 1.75 * SC + .55; if (av.cone) av.cone.scale.setScalar(1 / SC * 1.2); av.halo.visible = false; av.ring.visible = false; av.ring.material.color.set(R.col); if (p.lab) p.lab.style.setProperty('--c', R.col) }
+function hudArt(ps) { for (const p of ps) { if (!p.bot) continue; const im = document.querySelector('#hp' + p.i + ' img'); if (!im) continue; const go = () => { try { im.src = recolor(im, RIDERS[p.i].hue).toDataURL() } catch (e) {} }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, {once: true}) } }
+
+/* ---------- rooftop scenery ---------- */
+let beams = [], spots = [], ball = null, camFit = null;
+const PXS = 12.6 / 710; // backdrop scale: its stage terrace (710 px wide) sits right behind the grid
 async function scenery(w) { W = w;
   const TL = new THREE.TextureLoader(), ld = u => new Promise(r => TL.load(u, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; r(t) }, undefined, () => r(null)));
-  const ks = Object.keys(DART), [sp, boothG, spk2G, ...tx] = await Promise.all([Z.loadGLB(ART.speaker).catch(() => null), Z.loadGLB(ART.booth).catch(() => null), Z.loadGLB(ART.spk2).catch(() => null), ...ks.map(k => ld(DART[k]))]); ks.forEach((k, i) => DTX[k] = tx[i]);
+  const ks = Object.keys(DART), [boothG, spk2G, ...tx] = await Promise.all([Z.loadGLB(ART.booth).catch(() => null), Z.loadGLB(ART.spk2).catch(() => null), ...ks.map(k => ld(DART[k]))]); ks.forEach((k, i) => DTX[k] = tx[i]);
   buildBoard();
-  // night city seen from the rooftop, behind everything
-  if (DTX.fon) { if (W.dome) W.dome.visible = false; W.scene.background = DTX.fon }
-  const spr = (k, h, x, y, z, cy = 0) => { const t = DTX[k]; if (!t) return null; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, alphaTest: .05, fog: false})); m.scale.set(h * t.image.width / t.image.height, h, 1); m.center.set(.5, cy); m.position.set(x, y, z); W.scene.add(m); return m };
-  // DJ booth behind the floor, mirror ball above it
-  const dj = spr('dj', 3.1, 0, -.9, -HALF - 3.1);
-  if (boothG) { const b = Z.propFrom(boothG, 1.3); b.position.set(0, -.9, -HALF - 2.3); b.rotation.y = -Math.PI / 2; W.scene.add(b) } else spr('kabin', 1.9, 0, -.9, -HALF - 2.4);
-  if (spk2G) for (const x of [-3.4, 3.4]) { const g = Z.propFrom(spk2G, 3.2); g.position.set(x, -.9, -HALF - 2.6); g.rotation.y = -Math.PI / 2 - x * .08; W.scene.add(g); W.upd.push((dt, t) => { const k = 1 + Math.max(0, Math.sin(t * Math.PI * 2 * 2.07)) * .05; g.scale.set(k, k, k) }) }
-  if (dj) W.upd.push((dt, t) => { const k = Math.abs(Math.sin(t * Math.PI * 2.07)); dj.position.y = -.9 + k * .12 });
-  ball = spr('top', 2, 0, 5.4, -HALF - 2.2, .5);
-  if (sp && !DTX.fon) for (const [x, z, ry] of [[-HALF - 3, -HALF + 1, .6], [HALF + 3, -HALF + 1, -.6], [-HALF - 3, HALF - 2, 2.3], [HALF + 3, HALF - 2, -2.3]]) { const g = Z.propFrom(sp, 4.2); g.position.set(x, -1, z); g.rotation.y = ry; W.scene.add(g); W.upd.push((dt, t) => { const k = 1 + Math.max(0, Math.sin(t * Math.PI * 2 * 2.07)) * .05; g.scale.set(k, k, k) }) }
-  // dark steel frame around the floor (open underneath, so fallen tiles drop towards the street)
-  const fm = new THREE.MeshStandardMaterial({color: '#2a2433', roughness: .4, metalness: .7}), E = HALF + .25;
-  for (const [x, z, sx, sz] of [[0, -E, E * 2 + .5, .5], [0, E, E * 2 + .5, .5], [-E, 0, .5, E * 2], [E, 0, .5, E * 2]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, .7, sz), fm); b.position.set(x, -.4, z); b.receiveShadow = true; W.scene.add(b) }
-  // spotlight beams (additive cones)
-  const bm = new THREE.MeshBasicMaterial({color: '#fff', transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
-  for (let k = 0; k < (Z.LO() ? 3 : 6); k++) { const g = new THREE.ConeGeometry(2.2, 16, 24, 1, true); g.translate(0, -8, 0); const m = new THREE.Mesh(g, bm.clone()); const a = k / 6 * Math.PI * 2; m.position.set(Math.cos(a) * (HALF + 4), 12, Math.sin(a) * (HALF + 4)); m.material.color.set(PAL[k % 5][1]); W.scene.add(m); beams.push({m, a, ph: rnd(0, 6)}) }
-  W.upd.push((dt, t) => { for (const b of beams) { b.m.rotation.z = Math.sin(t * .9 + b.ph) * .45; b.m.rotation.x = Math.cos(t * .7 + b.ph) * .35 + (b.m.position.z > 0 ? .35 : -.35) } if (ball) ball.material.rotation = Math.sin(t * .8) * .08 });
-  // crowd lights
-  W.upd.push((dt, t) => { if (Math.random() < dt * 10) { const a = rnd(0, 6.28), r = HALF * rnd(1.7, 2.6); Z.FX.add(W, {x: Math.cos(a) * r, y: rnd(-1, 5), z: Math.sin(a) * r, c: PAL[Math.floor(rnd(0, 5))][1], g: -1, s: .15, s1: .5, l: 1.2, add: true}) } });
+  if (W.dome) W.dome.visible = false; W.scene.background = new THREE.Color('#0b1a3c'); W.scene.fog = null;
+  const FY = -.75; // the painted rooftop level
+  if (DTX.fon) { const img = DTX.fon.image, iw = img.width, ih = img.height, s = PXS * 1600 / iw;
+    // far city: the backdrop's street area, mirrored out to the horizon so tall screens never see an edge
+    const cc = document.createElement('canvas'); cc.width = 760; cc.height = 420; cc.getContext('2d').drawImage(img, 420 * iw / 1600, 470 * ih / 900, 760 * iw / 1600, 420 * ih / 900, 0, 0, 760, 420);
+    const ft = new THREE.CanvasTexture(cc); ft.colorSpace = THREE.SRGBColorSpace; ft.wrapS = ft.wrapT = THREE.MirroredRepeatWrapping; const fw = 760 * PXS * 1.15, fh = 420 * PXS * 1.15; ft.repeat.set(240 / fw, 240 / fh);
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: ft, color: '#a9b4d0', depthTest: false, depthWrite: false, fog: false, toneMapped: false})); far.rotation.x = -Math.PI / 2; far.position.set(0, FY - .02, 0); far.renderOrder = -12; W.scene.add(far);
+    // the painted backdrop itself with feathered edges, so it melts into the far city
+    const c = document.createElement('canvas'); c.width = iw; c.height = ih; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'destination-out';
+    const fe = (x0, y0, x1, y1, rx, ry, rw, rh) => { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(rx, ry, rw, rh) };
+    const fx = iw * .09, fy = ih * .14; fe(0, 0, fx, 0, 0, 0, fx, ih); fe(iw, 0, iw - fx, 0, iw - fx, 0, fx, ih); fe(0, ih, 0, ih - fy, 0, ih - fy, iw, fy); fe(0, 0, 0, ih * .02, 0, 0, iw, ih * .02);
+    const bt = new THREE.CanvasTexture(c); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 4;
+    const bw = iw * s, bh = ih * s, back = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({map: bt, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, fog: false, toneMapped: false}));
+    back.rotation.x = -Math.PI / 2; back.position.set(0, FY, -HALF - .1 - 205 * PXS + bh / 2); back.renderOrder = -11; W.scene.add(back) }
+  const SZ = -HALF - 1.9; // stage terrace center
+  const spr = (k, h, x, y, z, cy = 0) => { const t = DTX[k]; if (!t) return null; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, alphaTest: .05, fog: false, toneMapped: false})); m.scale.set(h * t.image.width / t.image.height, h, 1); m.center.set(.5, cy); m.position.set(x, y, z); W.scene.add(m); return m };
+  // DJ behind the booth, speakers at both sides, mirror ball overhead
+  const dj = spr('dj', 2.5, 0, FY + .1, SZ - .7);
+  if (boothG) { const b = Z.propFrom(boothG, 1.25); b.position.set(0, FY, SZ + .35); b.rotation.y = -Math.PI / 2; W.scene.add(b) }
+  if (spk2G) for (const x of [-3.1, 3.1]) { const g = Z.propFrom(spk2G, 2.3); g.position.set(x, FY, SZ - .2); g.rotation.y = -Math.PI / 2 - x * .06; W.scene.add(g); W.upd.push((dt, t) => { const k = 1 + Math.pow(Math.max(0, Math.cos(t * Math.PI * 2 * BPM / 60)), 8) * .06; g.scale.set(k, k, k) }) }
+  if (dj) W.upd.push((dt, t) => { const b = t * Math.PI * 2 * BPM / 60; dj.position.y = FY + .1 + Math.abs(Math.sin(b / 2)) * .1; dj.material.rotation = Math.sin(b / 2) * .04 });
+  ball = spr('top', 1.5, 0, 4.4, SZ - .9, .5);
+  // stage glow strip under the booth
+  // moving spotlights on the side lounges (purple left, cyan right like the key art) + two more from the stage
+  const bm = new THREE.MeshBasicMaterial({color: '#fff', transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false});
+  const fix = [[-10.2, -HALF - 1.4, '#b04dff', -1], [10.2, -HALF - 1.4, '#22e0ff', 1]]; if (!Z.LO()) fix.push([-4.6, SZ - 1.2, '#ff4fb8', -1], [4.6, SZ - 1.2, '#ffe11f', 1]);
+  for (const [x, z, col, sd] of fix) { const g = new THREE.ConeGeometry(1.6, 14, 24, 1, true); g.translate(0, 7, 0); const m = new THREE.Mesh(g, bm.clone()); m.material.color.set(col); m.position.set(x, FY + .5, z); m.renderOrder = 3; W.scene.add(m);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 8), new THREE.MeshBasicMaterial({color: col, toneMapped: false})); lamp.position.copy(m.position); W.scene.add(lamp); beams.push({m, sd, ph: rnd(0, 6)}) }
+  // colored light spots sweeping over the floor
+  const spm = new THREE.MeshBasicMaterial({map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 63); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) })(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .35, toneMapped: false});
+  for (let k = 0; k < (Z.LO() ? 2 : 4); k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), spm.clone()); m.material.color.set(['#ffffff', '#b04dff', '#22e0ff', '#ff4fb8'][k]); m.rotation.x = -Math.PI / 2; m.position.y = .03; m.renderOrder = 2; W.scene.add(m); spots.push({m, a: rnd(.3, .6), b: rnd(.25, .5), ph: rnd(0, 6)}) }
+  W.upd.push((dt, t) => { for (const b of beams) { b.m.rotation.z = -b.sd * (.55 + Math.sin(t * .8 + b.ph) * .35); b.m.rotation.x = -.25 + Math.cos(t * .6 + b.ph) * .3 }
+    for (const s of spots) { s.m.position.x = Math.sin(t * s.a + s.ph) * HALF * .75; s.m.position.z = Math.cos(t * s.b + s.ph * 1.7) * HALF * .75 }
+    if (ball) ball.material.rotation = t * .6;
+    if (ball && Math.random() < dt * (Z.LO() ? 4 : 12)) { const a = rnd(0, 6.28), r = rnd(.3, .75); Z.FX.add(W, {x: ball.position.x + Math.cos(a) * r, y: ball.position.y + Math.sin(a) * r, z: ball.position.z + .5, c: '#fff', g: 0, s: .05, s1: .32, l: .35, tex: 'star', add: true}) } });
 }
 
+/* ---------- camera: fixed, the whole grid and the DJ stage in frame like the key art ---------- */
+function fitCam() { const w = W.W, h = W.H, por = h > w, el = por ? 1.0 : .9, cam = W.cam, top = por ? 150 : 96, bot = por ? Math.min(210, h * .24) : 22, side = 4;
+  const pts = [[-HALF, 0, -HALF], [HALF, 0, -HALF], [-HALF, -.65, HALF], [HALF, -.65, HALF], [-3.6, 1.6, -HALF - 1.9], [3.6, 1.6, -HALF - 1.9]].map(p => new THREE.Vector3(...p)), v = new THREE.Vector3();
+  const fits = (d, tz) => { cam.position.set(0, Math.sin(el) * d, tz + Math.cos(el) * d); cam.lookAt(0, 0, tz); cam.updateMatrixWorld(); let y0 = 1e9, y1 = -1e9;
+    for (const p of pts) { v.copy(p).project(cam); const sx = (v.x * .5 + .5) * w, sy = (-v.y * .5 + .5) * h; if (sx < side || sx > w - side || v.z > 1) return null; y0 = Math.min(y0, sy); y1 = Math.max(y1, sy) }
+    return y0 >= top && y1 <= h - bot ? (y0 - top) - (h - bot - y1) : null };
+  for (let d = 10; d < 90; d += .25) { let bt = null, bf = 1e9; for (let tz = -6; tz <= 6; tz += .05) { const f = fits(d, tz); if (f !== null && Math.abs(f) < Math.abs(bf)) { bf = f; bt = tz } } if (bt !== null && Math.abs(bf) < 24) { camFit = {k: w + 'x' + h, d, tz: bt, el}; return } }
+  camFit = {k: w + 'x' + h, d: 30, tz: 0, el} }
+function placeCam(dt) { if (!camFit || camFit.k !== W.W + 'x' + W.H) fitCam(); const {d, tz, el} = camFit, cam = W.cam, t = W.tm;
+  cam.position.set(RM ? 0 : Math.sin(t * .23) * .25, Math.sin(el) * d, tz + Math.cos(el) * d); if (RM) W.shakeK = 0; if (W.shakeK > 0) { cam.position.x += rnd(-1, 1) * W.shakeK * .3; cam.position.y += rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) } cam.lookAt(0, 0, tz) }
+
 /* ---------- match ---------- */
-const C = Z.runner({world: {bg: '#170a33', fog: ['#1d0b3d', 34, 90], sky: '#c6a8ff', ground: '#3a1060', hemiI: .9, sunI: 2, camOff: [0, 15, 11.5], shadowSize: 12, grad: ['#0b0626', '#3a1470', '#120530', '#ff7ae0'], exposure: 1.1},
+const C = Z.runner({world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
   scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
-  W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0};
-  for (const t of tiles) { t.st = 0; t.y = 0; t.t = 0; t.dead = 0 } paint(-1);
-  const sp = [[-2, -2], [2, -2], [-2, 2], [2, 2]];
-  ps.forEach((p, k) => Object.assign(p, {x: sp[k][0] * TS, z: sp[k][1] * TS, y: 0, dcd: 0, dt: 0, stun: 0, ai: {t: 0, tx: 0, tz: 0}}));
-  Z.hud(ps); for (const p of ps) Z.hudSet(p, '💃'); Z.show('game'); $('#call').classList.remove('on');
-  Z.music({bpm: 124, root: 57, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', clap: 1, offhat: 1, stabs: 1, arp: 1, busy: .6, seed: 23, lead: 'saw'});
+  W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
+  ps.forEach((p, k) => { if (p.bot && p.av.cos.length) { const lab = p.lab; p.av.dispose(); p.av = new Z.Avatar(W, c.GL, RIDERS[k].col, false, {}); p.lab = lab } dressRider(p, k) });
+  M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0};
+  for (const t of tiles) Object.assign(t, {st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
+  const sp = [[1, 4], [4, 1], [1, 1], [4, 4]];
+  ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
+  for (const p of ps) { p.ai.tx = p.x; p.ai.tz = p.z }
+  Z.hud(ps); hudArt(ps); for (const p of ps) { Z.hudSet(p, '💃'); const h = document.getElementById('hp' + p.i); if (h) h.style.setProperty('--c', p.col) } Z.show('game'); $('#call').classList.remove('on');
+  Z.music({bpm: BPM, root: 57, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', clap: 1, offhat: 1, stabs: 1, arp: 1, busy: .6, seed: 23, lead: 'sawtooth'});
   Z.banner('HAZIR', 'Rengi bekle!', 1500) }
-const callTime = () => Math.max(1.1, 4.2 * Math.pow(.88, M.calls));
-function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); paint(M.col); M.state = 'call'; M.ct = callTime(); M.ct0 = M.ct;
-  const [n, c] = PAL[M.col]; $('#call').style.setProperty('--c', c); $('#call i').style.background = DART['r' + M.col] ? `${c} center/112% url(${DART['r' + M.col]})` : c; $('#cn').textContent = n; $('#call').classList.add('on'); Z.SFX.whoosh(); Z.banner(n + '!', '', 900); Z.flash(.25); $('#flash').style.background = c }
-function drop() { M.state = 'drop'; M.ct = 2; Z.SFX.crack(); W.shake(.5); for (const t of tiles) if (t.c !== M.col && !t.dead) { t.st = 1; t.t = 0 } $('#call').classList.remove('on') }
-function restore() { const lim = 4 - Math.max(0, Math.floor((M.calls - 5) / 3)); for (const t of tiles) { if (t.ring > Math.max(1, lim)) { t.st = 2; t.dead = 1; continue } t.st = 0; t.t = 0; t.y = -2 } paint(-1); M.state = 'wait'; M.ct = 1.1 }
+const callTime = () => Math.max(1.4, 4.2 * Math.pow(.9, M.calls));
+function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); paint(M.col); M.state = 'call'; M.ct = callTime() + .35; M.ct0 = M.ct;
+  const [n, c] = PAL[M.col]; $('#call').style.setProperty('--c', c); $('#call i').style.background = DART['r' + M.col] ? `${c} center/112% url(${DART['r' + M.col]})` : c; $('#cn').textContent = n; $('#call').classList.add('on'); Z.SFX.whoosh(); Z.banner(n + '!', '', 900); Z.flash(.22); $('#flash').style.background = c }
+function fall(t, dead) { t.st = 1; t.t = -rnd(0, .14); t.dead = dead ? 1 : t.dead; const ox = t.x / HALF, oz = t.z / HALF; t.vy = rnd(.5, 2); t.vx = ox * rnd(.4, 1.2) + rnd(-.3, .3); t.vz = oz * rnd(.4, 1.2) + rnd(-.3, .3); const w = RM ? .3 : 1; t.wx = (oz || rnd(-1, 1)) * rnd(.8, 2) * w; t.wz = -(ox || rnd(-1, 1)) * rnd(.8, 2) * w }
+function drop() { M.state = 'drop'; M.ct = 1.9; Z.SFX.crack(); Z.SFX.boom(); W.shake(.45); Z.buzz(40);
+  for (const t of tiles) if (t.nc !== M.col && t.st === 0) { fall(t); if (!Z.LO() || Math.random() < .4) Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#5a5866', PAL[t.c][1]], 4, 2.5, {tex: 'rect', s: .14, s1: .1, l: .8, g: 16, up: .6}) }
+  $('#call').classList.remove('on');
+  for (const p of M.ps) if (p.alive && p.ground && solid(tileAt(p.x, p.z)) && tileAt(p.x, p.z).nc === M.col) { p.state = 'cheer'; p.cheerT = 1.2 } }
+function restore() {
+  // from the 4th call on, the edge starts breaking away (never under a dancer), like the chipped corner in the key art
+  const kill = M.calls < 4 ? 0 : M.calls < 9 ? 2 : 3; let live = tiles.filter(t => !t.dead);
+  for (let n = 0; n < kill && live.length > 12; n++) { const cand = live.filter(t => (t.gi === 0 || t.gj === 0 || t.gi === N - 1 || t.gj === N - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const o = tiles[(t.gj + b) * N + t.gi + a]; return t.gi + a >= 0 && t.gi + a < N && t.gj + b >= 0 && t.gj + b < N && o.dead })) && !M.ps.some(p => p.alive && Math.abs(p.x - t.x) < TS * .7 && Math.abs(p.z - t.z) < TS * .7));
+    if (!cand.length) break; const t = cand[Math.floor(Math.random() * cand.length)]; t.dead = 1; if (t.st === 0) { fall(t, 1); Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#6a6876'], 6, 2.5, {tex: 'rect', s: .14, s1: .1, l: .9, g: 16, up: .6}) } live = tiles.filter(q => !q.dead) }
+  paint(-1, 0);
+  for (const t of tiles) { if (t.dead || t.st === 0) continue; t.st = 3; t.t = -(Math.hypot(t.x, t.z) / HALF) * .28; t.y = -5; t.rx = t.rz = 0 }
+  Z.SFX.whoosh(); M.state = 'wait'; M.ct = 1.15 }
 
 function botThink(p, dt) {
   const D = S.D(), a = p.ai; a.t -= dt; if (p.stun > 0) return [0, 0];
   if (a.t <= 0) { a.t = D.react * rnd(.7, 1.4);
-    if (M.state === 'call') { let best = null, bd = 1e9; for (const t of tiles) { if (t.c !== M.col || t.dead) continue; let d = Math.hypot(t.x - p.x, t.z - p.z) + rnd(0, 2.5) * (1 - D.smart); for (const o of M.ps) if (o !== p && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 1.2) d += 1.5; if (d < bd) { bd = d; best = t } }
+    if (M.state === 'call') { let best = null, bd = 1e9; for (const t of tiles) { if (t.nc !== M.col || t.dead || t.st !== 0) continue; let d = Math.hypot(t.x - p.x, t.z - p.z) + rnd(0, 2.5) * (1 - D.smart); for (const o of M.ps) if (o !== p && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 1.2) d += 1.5; if (d < bd) { bd = d; best = t } }
       // weak bots sometimes misread the call
-      if (best && Math.random() > .12 + D.smart * .85 && M.ct0 - M.ct < .4) best = tiles[Math.floor(Math.random() * tiles.length)];
-      if (best) { a.tx = best.x + rnd(-.3, .3); a.tz = best.z + rnd(-.3, .3) } }
+      if (best && Math.random() > .12 + D.smart * .85 && M.ct0 - M.ct < .5) best = tiles[Math.floor(Math.random() * tiles.length)];
+      if (best) { a.tx = best.x + rnd(-.45, .45); a.tz = best.z + rnd(-.45, .45) } }
     else if (M.state === 'drop') { a.tx = p.x; a.tz = p.z }
-    else { a.tx = p.x * .6 + rnd(-2, 2); a.tz = p.z * .6 + rnd(-2, 2) }
+    else { const t = tileAt(p.x, p.z); if (t && !t.dead) { a.tx = t.x + rnd(-.5, .5); a.tz = t.z + rnd(-.5, .5) } } // between calls: groove in the middle of my own pad
     // shove a rival that stands on a safe tile next to me
     if (p.dcd <= 0 && M.state === 'call' && M.ct < M.ct0 * .6 && Math.random() < D.smart * .6) for (const o of M.ps) { if (o === p || !o.alive) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < 2.2 && d > .5) { p.vx = (o.x - p.x) / d; p.vz = (o.z - p.z) / d; Z.dash(p, 14, 1.4); break } } }
   let dx = a.tx - p.x, dz = a.tz - p.z; const l = Math.hypot(dx, dz); if (l < .25) return [0, 0]; const k = Math.min(1, l / .8) * D.sp; return [dx / l * k, dz / l * k] }
 
 function step(dt) {
   M.t += dt;
-  for (const t of tiles) { if (t.st === 1) { t.t += dt; t.y -= dt * (3 + t.t * 14); if (t.t > .75) t.st = 2 } else if (t.st === 0 && t.y < 0) t.y = Math.min(0, t.y + dt * 6) }
+  for (const t of tiles) {
+    if (t.cd > 0) { t.cd -= dt; if (t.cd <= 0) { t.cd = 0; if (t.c !== t.nc) { t.c = t.nc; t.bump = 1 } } }
+    if (t.bump > 0) t.bump = Math.max(0, t.bump - dt * 5);
+    if (t.st === 1) { t.t += dt; if (t.t < 0) continue; t.vy -= 30 * dt; t.y += t.vy * dt; t.x += t.vx * dt; t.z += t.vz * dt; t.rx += t.wx * dt; t.rz += t.wz * dt; if (t.y < -16) { t.st = 2; t.x = -HALF + TS * (t.gi + .5); t.z = -HALF + TS * (t.gj + .5); t.rx = t.rz = 0 } }
+    else if (t.st === 3) { t.t += dt; const k = clamp(t.t / .5, 0, 1), c1 = 1.9, e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); t.y = t.t < 0 ? -5 : -5 * (1 - e); if (k >= 1) { t.st = 0; t.y = 0 } } }
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { Z.SFX.beep(1); newCall() } }
-  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); if (M.ct <= 0) drop() }
+  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0) drop() }
   else if (M.state === 'drop') { M.ct -= dt; if (M.ct <= 0) restore() }
   else if (M.state === 'wait') { M.ct -= dt; if (M.ct <= 0) newCall() }
   else if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results() }
-  for (const p of M.ps) { if (!p.alive) continue; if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.stun > 0) p.stun -= dt;
+  for (const p of M.ps) { if (!p.alive) continue; if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.stun > 0) p.stun -= dt; if (p.cheerT > 0 && (p.cheerT -= dt) <= 0 && p.state === 'cheer') p.state = null;
     let ax = 0, az = 0; if (M.state !== 'count' && M.state !== 'end' && p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); [ax, az] = Z.camRel(W, sx, sy); if (Z.took('dash')) Z.dash(p, 14, 1.2) } }
+    if ((ax || az) && p.state === 'cheer') p.state = null;
     if (p.dt <= 0 && p.stun <= 0) Z.steer(p, ax, az, dt, 6.4, 12); else { p.vx *= Math.pow(.05, dt); p.vz *= Math.pow(.05, dt) }
     p.x += p.vx * dt; p.z += p.vz * dt;
-    const t = tileAt(p.x, p.z); if (p.ground && (!t || t.st === 2 || (t.st === 1 && t.t > .15))) { p.ground = false; p.vy = 0 }
-    if (!p.ground) { p.vy -= 28 * dt; p.y += p.vy * dt; if (p.y < -9) out(p) } else p.y = t ? Math.min(0, t.y) : 0 }
-  for (const [a, b] of Z.collide(M.ps, .95, 12)) { Z.SFX.bonk(); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
-  if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 2.2; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'victory'; al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
+    const t = tileAt(p.x, p.z); if (p.ground && !solid(t)) { p.ground = false; p.vy = t && t.st === 1 ? Math.min(0, t.vy) : 1.5; p.state = null; if (!p.bot) Z.buzz(50) }
+    if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; if (p.y < -10) out(p) } else p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14) }
+  for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.4}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
+  if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 2.6; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
 }
 function out(p) { p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
-  if (!p.bot) { Z.buzz([60, 40, 60]); Z.banner('DÜŞTÜN!', left + ' kişi kaldı', 1400) } else Z.pop(W, p.x, 0, p.z, p.name + ' düştü', p.col) }
+  if (!p.bot) { Z.buzz([60, 40, 60]); Z.banner('DÜŞTÜN!', left + ' kişi kaldı', 1400) } else Z.pop(W, clamp(p.x, -HALF, HALF), 0, clamp(p.z, -HALF, HALF), p.name + ' düştü', p.col) }
 function results() { M.over = 1; const order = M.order.length === 4 ? M.order : [...M.order, ...M.ps.filter(p => !M.order.includes(p))]; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
   const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins); const best = Math.max(ls.get('best', 0), M.calls); ls.set('best', best);
-  Z.results({order, title: won ? 'DANS KRALI!' : order[0].name + ' kazandı!', sub: M.calls + ' renk · en iyi ' + best, gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => ['1.', '2.', '3.', '4.'][order.indexOf(p)], wins, game: 'disco'}) }
+  Z.results({order, title: won ? 'DANS KRALI!' : order[0].name + ' kazandı!', sub: M.calls + ' renk · en iyi ' + best, gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => ['1.', '2.', '3.', '4.'][order.indexOf(p)], wins, game: 'disco'});
+  [order[1], order[0], order[2]].forEach((p, k) => { const im = document.querySelectorAll('#pod img')[k]; if (p && im && RIDERS[p.i].hue) { const go = () => { try { im.src = recolor(im, RIDERS[p.i].hue).toDataURL() } catch (e) {} }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, {once: true}) } }) }
 
-function draw(dt) { syncTiles(); const t = W.tm;
-  const me = M.ps[0], foc = me.alive ? me : (M.ps.find(p => p.alive) || me);
-  W.follow(foc.x * .55, foc.z * .55, dt, 2.5, 1, 0);
-  for (const p of M.ps) { if (p.alive) Z.animate(p, dt, t); Z.placeLabel(W, p) }
-  Z.cooldown('dash', me.dcd / 1.2); W.render(dt) }
+function draw(dt) { syncTiles(); const t = W.tm; placeCam(dt);
+  for (const p of M.ps) { if (p.alive) { Z.animate(p, dt, t); p.av.ring.visible = false; if (!p.ground) { p.av.root.rotation.x = Math.min(1.2, p.tilt * .5); p.av.root.rotation.z = Math.sin(p.tilt * 2) * .3 } else p.av.root.rotation.x = p.av.root.rotation.z = 0 } Z.placeLabel(W, p) }
+  Z.cooldown('dash', M.ps[0].dcd / 1.2); W.render(dt) }
+// keep the menu-time preview (before the first round) on the same fixed camera
+const _r = Z.World.prototype.render; Z.World.prototype.render = function (dt) { if (!M && tiles.length && this === W) { syncTiles(); placeCam(dt) } return _r.call(this, dt) };
 </script></body></html>
