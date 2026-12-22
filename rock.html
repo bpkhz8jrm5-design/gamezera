@@ -262,7 +262,8 @@ function drawChar(t) {
   put('m_davul', 615, hS * .78, 1); put('m_bas', 430, hS * .95, 1); put('m_tus', 1170, hS * .95, 1);
   const pose = t < 0 ? 'z_hazir' : G.pOn > 0 ? 'z_solo' : G.pops.some(p => p.k[0] === 'x' || p.k === 'power') ? 'z_zipla' : 'z_ritim';
   ctx.shadowColor = G.pOn > 0 ? '#22e3d2' : 'rgba(255,140,40,.6)'; ctx.shadowBlur = G.pOn > 0 ? 30 : 18;
-  const zh = hS * 1.25, zi = IM[pose]; if (zi && zi.naturalWidth) { const w = zh * zi.naturalWidth / zi.naturalHeight, x = f.ox + 800 * f.s, jump = pose === 'z_zipla' ? zh * .08 : 0;
+  const zh = hS * 1.25, zi = IM[pose], RK = ZG && ZG.rocker; if (RK) { const F = RK.fr, k = zh * .98 / RK.body, w = RK.fw * k, h = RK.fh * k, bt = Math.max(0, t) / B, L = pose === 'z_solo' ? F.solo : pose === 'z_zipla' ? F.zip : F.gitar, f = pose === 'z_hazir' ? F.gitar[0] : L[Math.floor((pose === 'z_solo' ? bt : bt / 2) * L.length) % L.length], jy = pose === 'z_zipla' ? zh * .08 * Math.abs(Math.sin(t * 9)) : 0; ctx.drawImage(f, f0x(), y0 - jy - RK.foot * k, w, h); function f0x() { return bgFit().ox + 800 * bgFit().s - w / 2 } }
+  else if (zi && zi.naturalWidth) { const w = zh * zi.naturalWidth / zi.naturalHeight, x = f.ox + 800 * f.s, jump = pose === 'z_zipla' ? zh * .08 : 0;
     ctx.save(); ctx.translate(x, y0 - jump); ctx.scale(1 + bob * .04, 1 - bob * .03 + .03); const hb = {x: -w * .3, y: -zh, w: w * .6, h: zh * .4}, bb = {x: -w / 2, y: -zh * .65, w, h: zh * .65};
     ctx.shadowBlur = 0; GZA(ctx, hb, bb, true); ctx.shadowBlur = G.pOn > 0 ? 30 : 18; ctx.drawImage(zi, -w / 2, -zh, w, zh); ctx.shadowBlur = 0; GZA(ctx, hb, bb, false); ctx.restore() }
   ctx.restore();
