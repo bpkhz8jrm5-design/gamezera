@@ -1,13 +1,6 @@
 // Title images that contain words. The engine swaps them for a drawn text banner in the player's language.
 // file	asset key	style	turkish	english	portuguese	(the column matching the image's own language keeps the original art)
 // '|' = line break. style = fill-top,fill-bottom,outline
-blast	t_defeat	#d9a6ff,#7b2cff,#2a0a4a	YENİLGİ	=DEFEAT	DERROTA
-blast	t_draw	#ffffff,#b9c3e6,#2a2f55	BERABERE	=DRAW	EMPATE
-blast	t_go	#fff27a,#ff9d00,#6a2500	BAŞLA!	=GO!	VAI!
-blast	t_ready	#bff7ff,#24b8ff,#0b2a5c	HAZIR MISIN?	=READY?	PRONTO?
-blast	t_round1	#ffc2f1,#ff3fd0,#4a0a3f	TUR 1	=ROUND 1	RODADA 1
-blast	t_sudden	#fff27a,#ff5a1f,#5a0f00	ANİ|ÖLÜM!	=SUDDEN|DEATH!	MORTE|SÚBITA!
-blast	t_victory	#fff27a,#ffb000,#6a2b00	ZAFER!	=VICTORY!	VITÓRIA!
 rock	failed	#e9e4ff,#9a8cff,#2b1d5c	BAŞARISIZ	=FAILED	FALHOU
 rock	good	#d8ff9a,#35d14a,#0c4a14	İYİ	=GOOD	BOM
 rock	great	#c9f4ff,#29a8ff,#0b2f5c	HARİKA!	=GREAT!	ÓTIMO!
