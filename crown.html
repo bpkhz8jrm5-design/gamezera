@@ -27,7 +27,7 @@ body{background:#1a1024}
    scene is a ground point (x, z) of the world, a height y lifts it up the screen. Invisible depth
    boxes follow the solid things in the painting, so a runner behind the van or the terrace is hidden
    by the painted van or terrace and a runner standing on top of them is drawn over it. */
-import * as Z from './lib/zcore.js?v=172';
+import * as Z from './lib/zcore.js?v=173';
 const {THREE, rnd, clamp} = Z;
 const ART = {logo: 'a/9efddf2a6a25.webp', card: 'a/0b2aacbc726a.webp',
   back: 'a/eeef8c5678f3.webp', front: 'a/faec0c75197e.webp', tram: 'a/10340842fcbd.webp',
@@ -195,7 +195,7 @@ function stars(x, y, z, n = 8) { if (!TX.yildiz) return; for (let i = 0; i < n; 
 function stepFX(dt) { for (const f of PFX) { f.t += dt; const k = f.t / f.l; f.m.position.x += f.vx * dt; f.m.position.y += f.vy * dt; if (f.star) { f.vy -= 6 * dt; const s = f.w * (1 - k * .6); f.m.scale.set(s, s * 180 / 163, 1); f.m.material.rotation += dt * 4 } else { const s = f.w * (1 + k * .7); f.m.scale.set(s * (f.dir < 0 ? -1 : 1), s * 139 / 341, 1) } f.m.material.opacity = (f.star ? 1 : .9) * (k > .5 ? (1 - k) / .5 : 1); if (f.t >= f.l) { W.scene.remove(f.m); f.m.material.dispose() } } for (let i = PFX.length - 1; i >= 0; i--) if (PFX[i].t >= PFX[i].l) PFX.splice(i, 1) }
 
 window.__CR = () => ({crown, M, TX: Object.keys(TX), support, blocked, rampA, rampB, ctr, BID});
-const C = Z.runner({world: {bg: '#1a1024', hemiI: 1, sunC: '#ffc890', sunI: 2.2, shadowSize: 8, exposure: 1.12}, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { for (const f of PFX) W && W.scene.remove(f.m); PFX.length = 0; for (const m of FLOOR) W && W.scene.remove(m); FLOOR.length = 0; document.getElementById('cind').style.display = 'none' }});
+const C = Z.runner({world: {bg: '#1a1024', hemiI: 1.5, sunC: '#ffd6a8', sunI: 2.7, shadowSize: 8, exposure: 1.12}, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { for (const f of PFX) W && W.scene.remove(f.m); PFX.length = 0; for (const m of FLOOR) W && W.scene.remove(m); FLOOR.length = 0; document.getElementById('cind').style.display = 'none' }});
 
 /* ---------- match ---------- */
 const HA = {}; function hudArt(ps) { for (const p of ps) { const k = p.i, e = document.querySelector('#hp' + k + ' img'); if (!e || !HUEDEG[k]) continue;
@@ -218,7 +218,7 @@ function newMatch(c) {
   Z.banner('HAZIR', 'Tacı kap!', 1500) }
 function take(p, from) { M.holder = p; M.imm = 1.1; Z.SFX.coin(); stars(p.x, p.y + 2.2, p.z, from ? 10 : 7); Z.FX.burst(W, p.x, p.y + 2.3, p.z, ['#ffd23f', '#fff'], 12, 4, {add: true, tex: 'star'});
   if (!p.bot) { Z.banner(from ? 'TACI ÇALDIN!' : 'TAÇ SENDE!', 'Kaç!', 900); Z.buzz(40) } else if (from && !from.bot) { Z.banner('TAÇ ÇALINDI!', '', 800); Z.buzz([40, 30, 40]) } }
-function jump(p) { if (!p.ground || p.jcd > 0 || p.stun > 0) return; p.vy = JV; p.ground = false; p.jcd = .4; p.av.play('jump', {speed: 1.3, force: true}); puff(p.x, p.y, p.z, Math.sign(p.vx) || 1, 1); if (!p.bot) Z.SFX.jump() }
+function jump(p) { if (!p.ground || p.jcd > 0 || p.stun > 0) return; p.vy = JV; p.ground = false; p.jcd = .4; p.av.play('jump', {speed: .95, force: true}); puff(p.x, p.y, p.z, Math.sign(p.vx) || 1, 1); if (!p.bot) Z.SFX.jump() }
 function dropCrown(p) { M.holder = null; M.imm = .6; let x = p.x, z = p.z;
   for (let i = 0; i < 24; i++) { const a = rnd(0, 6.283), r = rnd(1.5, 3.2), tx = clamp(p.x + Math.cos(a) * r, -11, 11), tz = clamp(p.z + Math.sin(a) * r, -4, 6); if (freeSpot(tx, tz) && Math.abs(tz - TRAM_Z) > 1.6) { x = tx; z = tz; break } }
   M.cx = x; M.cz = z; M.cy = p.y + 2.4; M.cvy = 4 }
