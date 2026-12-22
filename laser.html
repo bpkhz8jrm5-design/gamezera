@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zhue.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zwear.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -199,10 +199,10 @@ function step(dt) {
   }
   const ps = M.ps.filter(p => p.alive); for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const a = ps[i], b = ps[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), rr = a.r + b.r; if (d >= rr || d < 1e-4) continue; const nx = dx / d, ny = dy / d, ov = (rr - d) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov }
   const al = M.ps.filter(p => p.alive);
-  if (al.length <= 1 || M.left <= 0 || !M.ps[0].alive && al.length <= 1) { M.state = 'end'; M.et = 2.6; M.lasers = [];
+  if (al.length <= 1 || M.left <= 0 || !M.ps[0].alive && al.length <= 1) { M.state = 'end'; M.et = 3.8; M.lasers = [];
     const mx = Math.max(...al.map(p => p.hp), 0), top = al.filter(p => p.hp === mx); M.win = top.length === 1 ? top[0] : null;
     al.sort((a, b) => b.hp - a.hp).forEach((p, k) => p.place = k + 1);
-    if (M.win && !M.win.bot) SFX.win(); else SFX.lose() }
+    if (M.win) { M.win.cheer = 1; M.win.inv = 0; M.win.vx = M.win.vy = 0 } if (M.win && !M.win.bot) SFX.win(); else SFX.lose() }
   if (M.shake > 0) M.shake = Math.max(0, M.shake - dt * 2);
 }
 function results() {
@@ -224,7 +224,7 @@ function drawLabel(p, t) { if (!p.alive) return; const [sx, sy] = P(p.x, p.y, 2.
   if (!p.bot) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); const ay = sy - 36 + Math.sin(t * 6) * 4; ctx.moveTo(sx - 8, ay); ctx.lineTo(sx + 8, ay); ctx.lineTo(sx, ay + 10); ctx.fill() } }
 function drawFX(t) { for (const f of M.fx) { const k = f.t / f.l; if (f.k === 'spark') { const [x, y] = P(f.x, f.y, Math.max(0, f.z)); ctx.globalAlpha = 1 - k; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); ctx.globalAlpha = 1 }
     if (f.k === 'pop') { const [x, y] = P(f.x, f.y, 2.6 + k * 1.5); ctx.save(); ctx.globalAlpha = 1 - k; ctx.font = '900 22px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = '#06203f'; ctx.strokeText(f.txt, x, y); ctx.fillStyle = f.c; ctx.fillText(f.txt, x, y); ctx.restore() } } }
-function banner(txt, sub, k) { ctx.save(); ctx.textAlign = 'center'; const s = Math.min(W * .14, 84) * (k < .15 ? .5 + k / .15 * .6 : 1.1 - Math.min(.1, (k - .15) * .3)); ctx.font = `900 ${s}px system-ui`; ctx.lineWidth = s * .14; ctx.strokeStyle = '#2a0b1a'; ctx.strokeText(txt, W / 2, H * .42); const g = ctx.createLinearGradient(0, H * .42 - s, 0, H * .42); g.addColorStop(0, '#fff'); g.addColorStop(1, '#ff6a5a'); ctx.fillStyle = g; ctx.fillText(txt, W / 2, H * .42); if (sub) { ctx.font = `900 ${s * .32}px system-ui`; ctx.lineWidth = 5; ctx.strokeText(sub, W / 2, H * .42 + s * .5); ctx.fillStyle = '#ffd23f'; ctx.fillText(sub, W / 2, H * .42 + s * .5) } ctx.restore() }
+function banner(txt, sub, k) { ctx.save(); ctx.textAlign = 'center'; const up = M && M.state === 'end' ? Math.max(0, Math.min(1, (k - .24) * 7)) : 0, BY = H * (.42 - .16 * up), s = Math.min(W * .14, 84) * (1 - .5 * up) * (k < .15 ? .5 + k / .15 * .6 : 1.1 - Math.min(.1, (k - .15) * .3)); ctx.font = `900 ${s}px system-ui`; ctx.lineWidth = s * .14; ctx.strokeStyle = '#2a0b1a'; ctx.strokeText(txt, W / 2, BY); const g = ctx.createLinearGradient(0, BY - s, 0, BY); g.addColorStop(0, '#fff'); g.addColorStop(1, '#ff6a5a'); ctx.fillStyle = g; ctx.fillText(txt, W / 2, BY); if (sub) { ctx.font = `900 ${s * .32}px system-ui`; ctx.lineWidth = 5; ctx.strokeText(sub, W / 2, BY + s * .5); ctx.fillStyle = '#ffd23f'; ctx.fillText(sub, W / 2, BY + s * .5) } ctx.restore() }
 let last = performance.now();
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
@@ -234,7 +234,7 @@ function frame(ts) {
   const me = M.ps[0]; $('#dcd').style.transform = `scaleY(${me.z > .02 ? 1 : 0})`;
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', 'Kırmızının üstünden zıpla, maviden kaç!', 1 - (M.ct % 1));
   if (M.state === 'play' && M.t < .8) banner('BAŞLA!', '', M.t / .8);
-  if (M.state === 'end') { if (M.fx) M.fx = M.fx.filter(f => !f.txt); banner(M.win ? (M.win.bot ? M.win.name : 'KAZANDIN!') : 'BERABERE', M.win ? (M.win.bot ? 'son kalan oldu' : 'Son kalan sensin! 🏆') : '', 1 - M.et / 2.6); }
+  if (M.state === 'end') { if (M.fx) M.fx = M.fx.filter(f => !f.txt); banner(M.win ? (M.win.bot ? M.win.name : 'KAZANDIN!') : 'BERABERE', M.win ? (M.win.bot ? 'son kalan oldu' : 'Son kalan sensin! 🏆') : '', 1 - M.et / 3.8); }
 }
 
 /* ===== minimal GLB loader + CPU skinning ===== */
@@ -309,7 +309,7 @@ const GLBM = (() => {
     M.cl = c; return c }
   function localsOf(M, anim, t) { const N = M.nodes, loc = N.map(n => ({t: n.t, r: n.r, s: n.s})); if (anim) { const tt = anim.dur ? ((t % anim.dur) + anim.dur) % anim.dur : 0; for (const c of anim.ch) { const v = sample(c, tt); if (c.path === 'translation') loc[c.node].t = v; else if (c.path === 'rotation') loc[c.node].r = v; else if (c.path === 'scale') loc[c.node].s = v } } return loc }
   function canAnim(M) { const c = clips(M); return !!(c.run && c.idle) }
-  function animPose(M, st) { const c = clips(M), N = M.nodes, ex = (st.extra || []).filter(x => x[0] && x[2] > .001), ew = Math.min(1, ex.reduce((a, x) => a + x[2], 0)), bw = 1 - ew, lay = [[c.idle, st.tIdle, (1 - st.run) * (1 - st.win) * bw], [c.run, st.tRun, st.run * (1 - st.win) * bw], [c.win || c.idle, st.tWin, st.win * bw], ...ex].filter(x => x[0] && x[2] > .001);
+  function animPose(M, st) { const c = clips(M), N = M.nodes, ex = (st.extra || []).filter(x => x[0] && x[2] > .001), ew = Math.min(1, ex.reduce((a, x) => a + x[2], 0)), bw = 1 - ew, lay = [[c.idle, st.tIdle, (1 - st.run) * (1 - st.win) * bw], [c.run, st.tRun, st.run * (1 - st.win) * bw], [st.wc || c.win || c.idle, st.tWin, st.win * bw], ...ex].filter(x => x[0] && x[2] > .001);
     const out = N.map(n => ({t: [0, 0, 0], r: [0, 0, 0, 0], s: [0, 0, 0]})); let ws = 0;
     for (const [an, tt, w] of lay) { const L = localsOf(M, an, tt); ws += w; for (let i = 0; i < N.length; i++) { const o = out[i], l = L[i]; for (let k = 0; k < 3; k++) { o.t[k] += l.t[k] * w; o.s[k] += l.s[k] * w } const d = o.r[0] * l.r[0] + o.r[1] * l.r[1] + o.r[2] * l.r[2] + o.r[3] * l.r[3], sg = d < 0 ? -1 : 1; for (let k = 0; k < 4; k++) o.r[k] += l.r[k] * w * sg } }
     if (!ws) { ws = 1; N.forEach((n, i) => { out[i] = {t: n.t.slice(), r: n.r.slice(), s: n.s.slice()} }) } else for (const o of out) { for (let k = 0; k < 3; k++) { o.t[k] /= ws; o.s[k] /= ws } const l = Math.hypot(...o.r) || 1; o.r = o.r.map(v => v / l) }
@@ -331,7 +331,7 @@ const GLBM = (() => {
 })();
 
 
-const USE3D = (SET().gfx || 'hi') !== 'lo'; const GFM = {"fabim": "@@GZA:f9b66329cbfe@@", "pixie": "@@GZA:fc90e9e181e7@@", "p_pillar": "@@GZA:22ca48993cf9@@", "p_station": "@@GZA:16378a1c52ea@@", "p_asteroid": "@@GZA:cc938fc9913c@@", "blaze": "@@GZA:1480fc349372@@", "volty": "@@GZA:620fd5dcf8ac@@", "roxy": "@@GZA:ce6509ba4cba@@", "echo": "@@GZA:f66c26c32011@@", "rocco": "@@GZA:699a54792887@@", "nova": "@@GZA:050d09a04661@@", "kira": "@@GZA:bd78bd8f0092@@", "mango": "@@GZA:9ab4c57a09ed@@", "bassbot": "@@GZA:0ef930cc1dfc@@", "p_lzplat": "@@GZA:da1844888fdd@@", "p_lzfloor": "@@GZA:7a199bfa8ef4@@", "p_lzturret": "@@GZA:219d91003115@@"};
+const USE3D = (SET().gfx || 'hi') !== 'lo'; const GFM = {"blaze": "@@GZA:6b687f8f0b85@@", "p_lzturret": "@@GZA:ec3c34383a90@@"};
 const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: false}); if (!gl) return null;
@@ -393,19 +393,19 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
       gl.bindBuffer(gl.ARRAY_BUFFER, b.u); gl.bufferData(gl.ARRAY_BUFFER, pr.U || new Float32Array(n * 2), gl.STATIC_DRAW); let I = pr.I; if (!I) { I = new Uint16Array(n); for (let k = 0; k < n; k++) I[k] = k } I = Uint16Array.from(I); b.cnt = I.length; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); return Object.assign(b, {pr}) });
     const W = GLBM.pose(M, null, 0); let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (const b of prs) { GLBM.skin(M, b.pr, W, b.oP, b.oN); for (let k = 0; k < b.oP.length; k += 3) for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], b.oP[k + c]); mx[c] = Math.max(mx[c], b.oP[k + c]) } }
     const md = {M, prs, mn, mx, tex: null, an: {}}; for (const a of M.anims) { const n = a.name; md.an[/idle|stand|breath/.test(n) ? 'idle' : /run/.test(n) ? 'run' : /walk/.test(n) ? 'walk' : /fall|jump/.test(n) ? 'fall' : n] = a } md.any = M.anims[0] || null;
-    if (M.img) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(im, 0, 0, 1024, 1024); if (id === 'blaze') { ZHUE.suit(md, c, ['#e8ecf5', '#ff7a12', '#3a4256']); md.src = c } md.tex = tex(c) }; im.src = URL.createObjectURL(M.img) } else md.tex = T.white; MD[id] = md }
-  const hueTex = (md, k) => { if (!k || !md.src) return md.tex; const h = md.texH || (md.texH = []); if (!h[k]) h[k] = tex(ZHUE.recolor(md.src, ZHUE.HUES[k])); return h[k] };
+    if (M.img) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(im, 0, 0, 1024, 1024); if (id === 'blaze') md.src = c; md.tex = id === 'blaze' ? hueTex(md, 0) : tex(c) }; im.src = URL.createObjectURL(M.img) } else md.tex = T.white; MD[id] = md }
+  const hueTex = (md, k) => { if (!md.src) return md.tex; const h = md.texH || (md.texH = {}); if (!h[k]) { try { h[k] = tex(ZWEAR.bodyTex(md.src, md.M.prims[0], k)) } catch (e) { console.warn('outfit', e); h[k] = tex(md.src) } } return h[k] };
   function drawModel(p, t) { const md = (MD[p.id] && MD[p.id].tex) ? MD[p.id] : MD.blaze; if (!md || !md.tex) return false; const sp = Math.hypot(p.vx || 0, p.vy || 0);
-    if (sp > .4) { const ty = Math.atan2(p.vx, p.vy); let d = ty - (p._yaw || 0); d = Math.atan2(Math.sin(d), Math.cos(d)); p._yaw = (p._yaw || 0) + d * .25 } else if (p._yaw == null) p._yaw = 0;
+    if (sp > .4) { const ty = Math.atan2(p.vx, p.vy); let d = ty - (p._yaw || 0); d = Math.atan2(Math.sin(d), Math.cos(d)); p._yaw = (p._yaw || 0) + d * .25 } else if (p._yaw == null) p._yaw = 0; if (p.cheer) p._yaw -= Math.atan2(Math.sin(p._yaw), Math.cos(p._yaw)) * .08;
     const fdt = Math.min(.05, Math.max(0, t - (p._lt || t))); p._lt = t; p._ph = (p._ph || 0) + sp * fdt * 1.85; p._run = (p._run || 0) + ((sp > .6 ? Math.min(1, sp / 5.5) : 0) - (p._run || 0)) * Math.min(1, fdt * 10);
     const H = md.mx[1] - md.mn[1], k = 2.0 / H; let W; if (GLBM.canAnim(md.M)) { const fd = Math.min(.05, Math.max(0, t - (p._at || t))); p._at = t; const sp2 = Math.hypot(p.vx || 0, p.vy || 0), cl = GLBM.clips(md.M); p._ti = (p._ti || 0) + fd; p._tr = (p._tr || 0) + fd * Math.max(.55, Math.min(1.9, sp2 / (cl.runV * k))); p._wn = (p._wn || 0) + ((p.cheer ? 1 : 0) - (p._wn || 0)) * Math.min(1, fd * 4); p._tw = p.cheer ? (p._tw || 0) + fd : 0; const ez = (v, r, s) => v + (r - v) * Math.min(1, fd * s), air = p.alive && (p.z || 0) > .04; p._jw = ez(p._jw || 0, air ? 1 : 0, air ? 16 : 9); p._jt = air ? (p._jt || 0) + fd : 0; const hurt = p.alive && (p.inv || 0) > .45; p._hw = ez(p._hw || 0, hurt ? 1 : 0, 12); p._ht = hurt ? (p._ht || 0) + fd : 0; p._dw = ez(p._dw || 0, p.alive ? 0 : 1, 6); p._dt = p.alive ? 0 : (p._dt || 0) + fd;
       const ex = []; if (cl.jumpA && p._jw > .01) ex.push([cl.jumpA, 1.7 + Math.min(1, p._jt / (2 * JUMPV / GRAV)) * 1.25, p._jw]); if (cl.hit && p._hw > .01) ex.push([cl.hit, .9 + Math.min(1, p._ht / .7) * 1.8, p._hw * .9]); { const fl = cl.fall || cl.lose; if (fl && p._dw > .01) ex.push([fl, Math.min(cl.fall ? 1.6 : 4.6, .2 + p._dt), p._dw]) }
-      W = GLBM.animPose(md.M, {run: (p._run || 0) * (1 - p._jw * .8), tRun: p._tr, tIdle: p._ti, win: p._wn, tWin: p._tw, carry: p.carry ? 1 : 0, extra: ex}) } else W = GLBM.human(md.M, {t, run: p._run, ph: p._ph, fall: p.stun > 0 ? .6 : 0, carry: p.carry ? 1 : 0});
+      W = GLBM.animPose(md.M, {run: (p._run || 0) * (1 - p._jw * .8), tRun: p._tr, tIdle: p._ti, win: p._wn, tWin: p._tw, wc: p._wn > .001 ? ZWEAR.winClip(md.M, p.i) : null, carry: p.carry ? 1 : 0, extra: ex}) } else W = GLBM.human(md.M, {t, run: p._run, ph: p._ph, fall: p.stun > 0 ? .6 : 0, carry: p.carry ? 1 : 0});
     const cx = (md.mn[0] + md.mx[0]) / 2, cz = (md.mn[2] + md.mx[2]) / 2;
     const cy = Math.cos(p._yaw), sy = Math.sin(p._yaw), tilt = p.stun > 0 ? Math.sin(t * 40) * .2 : 0, ct = Math.cos(tilt), st = Math.sin(tilt);
     const R = [cy, 0, -sy, 0, sy * st, ct, cy * st, 0, sy * ct, -st, cy * ct, 0, p.x, p.z || 0, p.y, 1], Sm = [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, -cx * k, -md.mn[1] * k, -cz * k, 1], Mm = mul(R, Sm);
     gl.uniformMatrix4fv(L.uM, false, new Float32Array(Mm)); gl.uniform1i(L.uMode, 0); gl.uniform4fv(L.uC, p.hit > 0 ? [1.4, 1.1, 1.1, 1] : [1, 1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, hueTex(md, p.i));
-    for (const b of md.prs) { GLBM.skin(md.M, b.pr, W, b.oP, b.oN); gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.bufferData(gl.ARRAY_BUFFER, b.oP, gl.DYNAMIC_DRAW); bind(b.p, L.aP, 3); gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.bufferData(gl.ARRAY_BUFFER, b.oN, gl.DYNAMIC_DRAW); bind(b.n, L.aN, 3); bind(b.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.cnt, gl.UNSIGNED_SHORT, 0) } return true }
+    for (const b of md.prs) { GLBM.skin(md.M, b.pr, W, b.oP, b.oN); gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.bufferData(gl.ARRAY_BUFFER, b.oP, gl.DYNAMIC_DRAW); bind(b.p, L.aP, 3); gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.bufferData(gl.ARRAY_BUFFER, b.oN, gl.DYNAMIC_DRAW); bind(b.n, L.aN, 3); bind(b.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.cnt, gl.UNSIGNED_SHORT, 0) } ZWEAR.drawAcc(gl, md, p.i, W, bind, L, GLBM, tex); gl.bindTexture(gl.TEXTURE_2D, hueTex(md, p.i)); return true }
 
   function drawProp(id, x, y, z, h, ry, tint, wd) { const md = MD[id]; if (!md || !md.tex) return false; if (!md.st) { for (const b of md.prs) { gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.bufferData(gl.ARRAY_BUFFER, b.oP, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.bufferData(gl.ARRAY_BUFFER, b.oN, gl.STATIC_DRAW) } md.st = 1 }
     const H = md.mx[1] - md.mn[1], k = h / H, cx = (md.mn[0] + md.mx[0]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, c = Math.cos(ry), s = Math.sin(ry);

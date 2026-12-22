@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! DISCO</title><link rel="stylesheet" href="lib/zcore.css">
 <style>#call{--tx:-50%;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(var(--tx));z-index:6;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(20,8,40,.72);border:3px solid var(--c,#fff);box-shadow:0 0 22px var(--c,#fff);font:900 20px system-ui,sans-serif;color:#fff;letter-spacing:.5px}
@@ -13,7 +13,7 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=166';
+import * as Z from './lib/zcore.js?v=172';
 const {THREE, $, rnd, clamp} = Z;
 const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp', booth: 'a/aa141d770d42.glb', spk2: 'a/83c65473d466.glb'}; // booth/spk2: Tripo 3D from the ChatGPT designs
 // ChatGPT "ZERA! DISCO" pack: rooftop city backdrop (with the stage terrace and side lounges), DJ, mirror ball, color badges
@@ -88,25 +88,9 @@ function recolor(src, deg) { const w = src.naturalWidth || src.width, h = src.na
     H = (H + deg + 720) % 360; const v = mx, s = ch / mx, f = H / 60, k = n => (n + f) % 6, q = n => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
     a[i] = q(5) * 255; a[i + 1] = q(3) * 255; a[i + 2] = q(1) * 255 }
   x.putImageData(d, 0, 0); return c }
-let SUIT = null; // {base canvas, tex per hue, src texture}
-function suitUp(gl) { if (SUIT) return SUIT; SUIT = {tex: {}};
-  // paint a black tracksuit with orange side stripes and white sneaker soles over Zera's body in UV space (head and hands keep their texture)
-  const meshes = []; gl.scene.updateMatrixWorld(true); gl.scene.traverse(o => { if (o.isSkinnedMesh && o.material && o.material.map && o.geometry.attributes.uv) meshes.push(o) }); if (!meshes.length) return SUIT;
-  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], v = new THREE.Vector3(), P = [];
-  for (const o of meshes) { const p = o.geometry.attributes.position, wp = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.bindMatrix).applyMatrix4(o.matrixWorld); wp[i * 3] = v.x; wp[i * 3 + 1] = v.y; wp[i * 3 + 2] = v.z; for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], v.getComponent(c)); mx[c] = Math.max(mx[c], v.getComponent(c)) } } P.push(wp) }
-  const H = mx[1] - mn[1], cx = (mn[0] + mx[0]) / 2, hw = (mx[0] - mn[0]) / 2, src = meshes[0].material.map, img = src.image, sz = 1024;
-  const c = document.createElement('canvas'); c.width = c.height = sz; const x = c.getContext('2d'); x.drawImage(img, 0, 0, sz, sz); x.lineJoin = 'round';
-  const tris = [[], [], []];
-  meshes.forEach((o, mi) => { const g = o.geometry, U = g.attributes.uv, Nn = g.attributes.normal, I = g.index, n = I ? I.count : g.attributes.position.count, wp = P[mi];
-    for (let k = 0; k < n; k += 3) { const a = I ? I.getX(k) : k, b = I ? I.getX(k + 1) : k + 1, d = I ? I.getX(k + 2) : k + 2;
-      const yn = ((wp[a * 3 + 1] + wp[b * 3 + 1] + wp[d * 3 + 1]) / 3 - mn[1]) / H, xa = Math.abs((wp[a * 3] + wp[b * 3] + wp[d * 3]) / 3 - cx) / hw; if (yn > .55 || xa > .76) continue;
-      const nx = Nn ? Math.abs(Nn.getX(a) + Nn.getX(b) + Nn.getX(d)) / 3 : 0, pass = yn < .028 ? 2 : yn < .075 || (nx > .82 && yn < .5) ? 1 : 0;
-      tris[pass].push([U.getX(a), U.getY(a), U.getX(b), U.getY(b), U.getX(d), U.getY(d)]) } });
-  for (const pass of [0, 1, 2]) { x.fillStyle = x.strokeStyle = ['#1d1f29', '#ff7a12', '#f2f4f8'][pass]; x.lineWidth = pass ? 1.2 : 2.5; for (const q of tris[pass]) { x.beginPath(); x.moveTo(q[0] * sz, q[1] * sz); x.lineTo(q[2] * sz, q[3] * sz); x.lineTo(q[4] * sz, q[5] * sz); x.closePath(); x.fill(); x.stroke() } }
-  SUIT.base = c; SUIT.src = src; return SUIT }
-function suitTex(hue) { if (!SUIT || !SUIT.base) return null; if (!SUIT.tex[hue]) { let cv; try { cv = recolor(SUIT.base, hue) } catch (e) { cv = SUIT.base } const t = new THREE.CanvasTexture(cv); t.flipY = SUIT.src.flipY; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = SUIT.src.wrapS; t.wrapT = SUIT.src.wrapT; t.channel = SUIT.src.channel; t.anisotropy = 4; SUIT.tex[hue] = t } return SUIT.tex[hue] }
+/* outfits come from the wardrobe (lib/zwear.js) through Z.Avatar */
+function suitUp() {}
 function dressRider(p, k) { const R = RIDERS[k], av = p.av; p.col = R.col;
-  const t = suitTex(R.hue); if (t) av.model.traverse(o => { if (o.isSkinnedMesh && o.material && o.material.map && o.material.map.image === SUIT.src.image) { o.material.map = t; o.material.needsUpdate = true } });
   av.root.scale.setScalar(SC); p.labH = 1.75 * SC + .55; if (av.cone) av.cone.scale.setScalar(1 / SC * 1.2); av.halo.visible = false; av.ring.visible = false; av.ring.material.color.set(R.col); if (p.lab) p.lab.style.setProperty('--c', R.col) }
 function hudArt(ps) { for (const p of ps) { if (!p.bot) continue; const im = document.querySelector('#hp' + p.i + ' img'); if (!im) continue; const go = () => { try { im.src = recolor(im, RIDERS[p.i].hue).toDataURL() } catch (e) {} }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, {once: true}) } }
 
@@ -175,7 +159,7 @@ const C = Z.runner({world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', he
   scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
-  ps.forEach((p, k) => { if (p.bot && p.av.cos.length) { const lab = p.lab; p.av.dispose(); p.av = new Z.Avatar(W, c.GL, RIDERS[k].col, false, {}); p.lab = lab } dressRider(p, k) });
+  ps.forEach((p, k) => { dressRider(p, k) });
   M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0};
   for (const t of tiles) Object.assign(t, {lit: 0, crack: 0, st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
   const sp = [[1, 4], [4, 1], [1, 1], [4, 4]];
@@ -245,7 +229,7 @@ function step(dt) {
     if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; if (p.y < -10) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; // the pad under a dancer lights up
       const sp = Math.hypot(p.vx, p.vz); if (sp > 4 && !Z.LO() && (p.stepT = (p.stepT || 0) - dt * sp) <= 0) { p.stepT = 2.2; Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + .08, z: p.z + rnd(-.2, .2), c: PAL[t.c][1], vy: .6, g: 0, s: .25, s1: .7, l: .45, tex: 'puff', a: .55, add: true}) } } }
   for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.4}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
-  if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 2.6; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].yaw = Math.atan2(-al[0].x, camFit ? camFit.tz + 20 - al[0].z : 20); /* face the camera */ al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
+  if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 3.8; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].yaw = Math.atan2(-al[0].x, camFit ? camFit.tz + 20 - al[0].z : 20); /* face the camera */ al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
 }
 function out(p) { p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
   if (!p.bot) { Z.buzz([60, 40, 60]); Z.banner('DÜŞTÜN!', left + ' kişi kaldı', 1400) } else Z.pop(W, clamp(p.x, -HALF, HALF), 0, clamp(p.z, -HALF, HALF), p.name + ' düştü', p.col) }

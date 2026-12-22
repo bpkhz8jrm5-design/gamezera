@@ -9,7 +9,7 @@ python3 tools/rig/tripo_to_blaze.py yeni.glb blaze.glb cikti_raw.glb 1024
 npx gltfpack -i cikti_raw.glb -o cikti.glb -cc -kn
 ```
 
-- `blaze.glb`: `as/1480fc349372.txt` dosyasının base64 çözülmüş hali.
+- `blaze.glb`: `as/6b687f8f0b85.txt` dosyasının base64 çözülmüş hali.
 - Son sayı doku boyutu (1024 telefonda yeterli). Normal/roughness dokuları atılır.
 - Çıkan dosyayı `a/<sha1 ilk 12>.glb` olarak koy, `lib/zcore.js` içindeki `CHARS` listesine ekle.
 
