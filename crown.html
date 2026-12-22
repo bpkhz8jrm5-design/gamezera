@@ -126,8 +126,8 @@ function proxy(b) { const h = b.ramp ? 1.4 : b.h - .06; let geo;
   const mat = DBG ? new THREE.MeshBasicMaterial({color: b.ns ? '#ff3060' : b.ramp ? '#30ff90' : '#30a0ff', transparent: true, opacity: .35, depthWrite: true}) : new THREE.MeshBasicMaterial({colorWrite: false});
   const m = new THREE.Mesh(geo, mat); m.renderOrder = -5; W.scene.add(m); return m }
 function setCam(dt, snap) { const a = W.W / W.H; let wv, hv; if (a >= LW / LH) { wv = LW; hv = LW / a } else { hv = LH; wv = LH * a }
-  const zm = Math.min(W.W, W.H) < 520 ? 1.3 : Math.min(W.W, W.H) < 760 ? 1.12 : 1; wv /= zm; hv /= zm;
-  let tu = LW / 2, tv = LH / 2; const me = M && M.ps[0]; if (me && zm > 1) { tu = lu(me.x); tv = lv(me.z, me.y) - 50 }
+  const zm = Math.min(W.W, W.H) < 520 ? 1.14 : Math.min(W.W, W.H) < 760 ? 1.12 : 1; wv /= zm; hv /= zm;
+  let tu = LW / 2, tv = LH / 2; const me = M && M.ps[0]; if (me && zm > 1) { tu = lu(me.x); tv = lv(me.z, me.y) - 20; if (M.holder !== me && M.state === 'play') { const h = M.holder, gx = lu(h ? h.x : M.cx) - tu, gy = lv(h ? h.z : M.cz, 0) - tv; tu += clamp(gx * .4, -wv * .28, wv * .28); tv += clamp(gy * .4, -hv * .2, hv * .1) } }   // lean toward the crown so the chase stays in view
   const k = snap ? 1 : Math.min(1, dt * 3.2); camS.cu += (tu - camS.cu) * k; camS.cv += (tv - camS.cv) * k; camS.cu = clamp(camS.cu, wv / 2, LW - wv / 2); camS.cv = clamp(camS.cv, hv / 2, LH - hv / 2); camS.wv = wv; camS.hv = hv;
   CAM.left = -wv / 2 / PX; CAM.right = wv / 2 / PX; CAM.top = hv / 2 / PX; CAM.bottom = -hv / 2 / PX; CAM.updateProjectionMatrix();
   const tx = (camS.cu - U0) / PX, tz = (camS.cv - V0) / (PX * SN); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .2; sy = rnd(-1, 1) * W.shakeK * .2; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }

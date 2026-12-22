@@ -197,7 +197,7 @@ function step(dt) {
 function collapse(k) { const b = M.bridges[k]; b.fall = 1; b.t = 0; SFX.crack(); buzz([50, 30, 80]); M.shake = .6;
   const [hx, hy] = HEAD[k], [fx, fy] = FOOT[k], n = 11; b.planks = []; for (let i = 0; i < n; i++) { const u = (i + .5) / n; b.planks.push({x: lerp(hx, fx, u), y: lerp(hy, fy, u), z: 0, vz: Math.random() * 1.5, rot: 0, vr: (Math.random() - .5) * 6, d: Math.abs(u - .45) }) }
   for (let q = 0; q < 26; q++) { const u = .3 + Math.random() * .4; M.fx.push({k: 'spark', x: lerp(hx, fx, u), y: lerp(hy, fy, u), z: .2, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, vz: 2 + Math.random() * 4, t: 0, l: .9, c: q % 3 ? '#a0682e' : '#e8c27a'}) }
-  for (const p of M.ps) if (p.pick === k) { p.dead = 1; p.vz = 2; p.hit = .5; if (!p.bot) SFX.fall(); M.fx.push({k: 'pop', x: p.x, y: p.y, t: 0, l: 1.2, c: '#ff6a5a', txt: 'ÇÖKTÜ!'}) } }
+  let said = 0; for (const p of M.ps) if (p.pick === k) { p.dead = 1; p.vz = 2; p.hit = .5; if (!p.bot) SFX.fall(); if (!said++) M.fx.push({k: 'pop', x: p.x, y: p.y, t: 0, l: 1.2, c: '#ff6a5a', txt: 'ÇÖKTÜ!'}) } }
 function finish() { M.state = 'end'; M.st = 3.8; const mx = Math.max(...M.ps.map(p => p.gems)), top = M.ps.filter(p => p.gems === mx); M.win = top.length === 1 ? top[0] : null; if (M.win) M.win.cheer = 1; if (M.win && !M.win.bot) SFX.win(); else SFX.lose(); for (const p of M.ps) { p.x = SEAT[p.i][0]; p.y = SEAT[p.i][1]; p.alpha = 1; p.z = 0; p.dead = 0; p.pick = -1 } M.bridges.forEach(b => b.fall = 0) }
 function results() {
   stopMusic(); M.over = 1; const order = [...M.ps].sort((a, b) => b.gems - a.gems), me = M.ps[0], won = M.win === me;

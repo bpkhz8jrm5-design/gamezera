@@ -292,7 +292,7 @@ function frame(ts) {
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', '', 1 - (M.ct % 1));
   if (M.state === 'play' && M.t < .8) banner('BAŞLA!', '', M.t / .8);
   if (M.state === 'end') banner(M.win ? (M.win.bot ? M.win.name : 'TUR SENİN!') : 'BERABERE', M.win ? (M.win.bot ? 'turu kazandı' : '⭐ +1') : '', 1 - M.et / 3.4);
-  if (M.state === 'play' && M.crumble > 0 && M.crumble < 1.2) { ctx.save(); ctx.globalAlpha = .9; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff7a7a'; ctx.fillText('⚠ ADA KIRILIYOR!', W / 2, H * .16); ctx.restore() }
+  if (M.state === 'play' && M.crumble > 0 && M.crumble < 1.2) { ctx.save(); ctx.globalAlpha = .9; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23f'; ctx.lineWidth = 6; ctx.strokeStyle = '#0b3a7a'; const wy = W > H ? H - 22 : H * .7; ctx.strokeText('⚠ ADA KIRILIYOR!', W / 2, wy); ctx.fillText('⚠ ADA KIRILIYOR!', W / 2, wy); ctx.restore() }
 }
 /* ===== minimal GLB loader + CPU skinning ===== */
 const GLBM = (() => {

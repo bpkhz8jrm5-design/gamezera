@@ -168,9 +168,10 @@ function botThink(p, dt) {
   const D = DIFF[diff], a = p.ai; a.t -= dt; const nL = M.lasers.length;
   if (nL !== a.nL) { a.nL = nL; a.t = Math.min(a.t, D.react * (.7 + Math.random() * .6)) }
   if (a.t <= 0) { a.t = .35 + Math.random() * .2;
-    let best = [p.x, p.y], bs = risk(p.x, p.y, 1.2) + .001;
-    if (Math.random() < D.dodge) for (const r of [.9, 1.8, 2.8]) for (let k = 0; k < 16; k++) { const an = k / 16 * 6.283, x = p.x + Math.cos(an) * r, y = p.y + Math.sin(an) * r; if (Math.abs(x) > AW - .4 || Math.abs(y) > AH - .4) continue; const v = risk(x, y, 1.2) + r * .04 + Math.hypot(x, y) * .015; if (v < bs) { bs = v; best = [x, y] } }
-    if (bs < .01 && Math.random() < .3) best = [p.x * .6 + (Math.random() - .5) * 3, p.y * .6 + (Math.random() - .5) * 2];
+    a.wt = (a.wt || 0) - 1; if (a.wt <= 0 || a.hx == null) { a.wt = 5 + Math.random() * 7; a.hx = (Math.random() * 2 - 1) * (AW - 1.4); a.hy = (Math.random() * 2 - 1) * (AH - 1.2) }   // everyone roams the arena instead of huddling in the middle
+    const crowd = (x, y) => { let c = 0; for (const q of M.ps) if (q !== p && q.alive) { const d = Math.hypot(q.x - x, q.y - y); if (d < 1.7) c += (1.7 - d) * .12 } return c };
+    let best = [p.x, p.y], bs = risk(p.x, p.y, 1.2) + crowd(p.x, p.y) + Math.hypot(p.x - a.hx, p.y - a.hy) * .03 + .001;
+    if (Math.random() < D.dodge) for (const r of [.9, 1.8, 2.8]) for (let k = 0; k < 16; k++) { const an = k / 16 * 6.283, x = p.x + Math.cos(an) * r, y = p.y + Math.sin(an) * r; if (Math.abs(x) > AW - .4 || Math.abs(y) > AH - .4) continue; const v = risk(x, y, 1.2) + crowd(x, y) + r * .012 + Math.hypot(x - a.hx, y - a.hy) * .03; if (v < bs) { bs = v; best = [x, y] } }
     a.gx = best[0]; a.gy = best[1] }
   // jump just before a low beam reaches us
   if (p.z < .02) for (const L of M.lasers) { if (L.kind !== 'low') continue; const s1 = beamAt(L, .1); if (s1 && segDist(p.x, p.y, s1) < p.r + .2 && Math.random() < D.jump) { jump(p); break } }

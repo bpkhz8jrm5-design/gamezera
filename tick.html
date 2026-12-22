@@ -189,7 +189,7 @@ const C = Z.runner({world: {bg: '#ffb27a', sky: '#ffe6c8', ground: '#d08a5a', su
 function newMatch(c) {
   W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, order: [], state: 'count', ct: 3.2, t: 0, holder: null, fuse: 0, fuse0: 1, last: null, lastT: 0, rounds: 0, fly: null, flyers: []};
   ps.forEach((p, k) => { dressRunner(p, c.GL); const a = k / 4 * Math.PI * 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * 4.5, z: Math.sin(a) * 4.5, y: 0, dcd: 0, dt: 0, stun: 0, ai: {t: 0, tx: 0, tz: 0}, held: 0}); p.yaw = Math.atan2(-p.x, -p.z) });
-  Z.hud(ps, '--'); for (const p of ps) Z.hudSet(p, '0s'); Z.show('game');
+  Z.hud(ps, '--'); for (const p of ps) { Z.hudSet(p, '0s'); const im = document.querySelector('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game');
   Z.music({bpm: 132, root: 55, scale: 'mix', prog: [0, 6, 3, 4], drums: 'half', offhat: 1, busy: .55, seed: 37, lead: 'square', arp: 1});
   Z.banner('HAZIR', 'Bombayı kimse istemez!', 1500) }
 function give(p, from) { const prev = M.holder; M.holder = p; M.last = from; M.lastT = .7;

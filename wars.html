@@ -298,7 +298,7 @@ function newGame() {
   }
   G = {units, proj: [], fx: [], pops: [], graves: [], turnTeam: Math.random() < .5 ? 0 : 1, ui: [0, 0], cur: null, state: 'banner', t: 0, timer: 30, wind: 0, aim: -45, power: 0, charging: 0, weapon: 0,
     ammo: [WEAP.map(w => w.ammo), WEAP.map(w => w.ammo)], shots: 0, target: null, robot: null, water: 880, items: info.items, crane: info.crane, lamps: info.lamps, hook: null, lastPow: .55, gains: [], turnN: 0, over: 0, stats: {dmg: 0, kills: 0, lost: 0}, cam: {x: 0, y: 300}, shake: 0, wave: 0, settle: 0, msg: ''};
-  G.cam.x = WW / 2; show('game'); buildBar(); nextTurn(true); musicStart(); if (!LS.get('tut', 0)) setTimeout(tutorial, 900);
+  G.cam.x = WW / 2; show('game'); buildBar(); nextTurn(true); musicStart(); if (!LS.get('tut', 0)) { const g = G, w = setInterval(() => { if (G !== g) return clearInterval(w); if (G.state !== 'banner') { clearInterval(w); tutorial() } }, 150) };
 }
 function alive(t) { return G.units.filter(u => u.alive && u.team === t) }
 function nextTurn(first) {
