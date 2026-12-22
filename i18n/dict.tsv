@@ -624,7 +624,6 @@ Taç Kapmaca	Crown Grab	Pega a Coroa
 Petekler düşmeden kaç, son ayakta kal!	Outrun the falling tiles, be the last one standing!	Fuja do chão que cai, seja o último de pé!
 Söylenen renge koş, diğer karolar düşer!	Run to the called color, the other tiles drop!	Corra para a cor chamada, os outros pisos caem!
 Bombayı birine çarparak devret!	Bump into someone to pass the bomb!	Esbarre em alguém para passar a bomba!
-Tacı kap ve elinde en uzun sen tut!	Grab the crown and hold it the longest!	Pegue a coroa e segure por mais tempo!
 TURKUAZ	TURQUOISE	TURQUESA
 TURUNCU	ORANGE	LARANJA
 Rulolu kartınla limanı kendi rengine boya! Rakibin boyasının üstünden geçersen orası senin olur. ⚡ Turbo ile hızlan, rakibe hızlı çarparsan onu döndürürsün. Baloncukları topla: 💣 bomba, 🎨 dev rulo, 🌀 şok, 🛡️ kalkan, 🚀 süper turbo! Süre bitince en çok alanı boyayan kazanır!	Paint the dock in your colour with your roller kart! Roll over rival paint and it becomes yours. ⚡ Turbo speeds you up, and ramming a rival fast spins them out. Grab the bubbles: 💣 bomb, 🎨 giant roller, 🌀 shock, 🛡️ shield, 🚀 super turbo! When time's up, whoever painted the most area wins!	Pinte o cais com a sua cor usando seu kart de rolo! Passe por cima da tinta rival e ela vira sua. ⚡ Turbo te acelera, e batendo rápido num rival você o faz rodar. Pegue as bolhas: 💣 bomba, 🎨 rolo gigante, 🌀 choque, 🛡️ escudo, 🚀 super turbo! Quando o tempo acabar, quem pintou mais área vence!
@@ -636,9 +635,14 @@ DEV RULO!	GIANT ROLLER!	ROLO GIGANTE!
 ŞOK DALGASI!	SHOCK WAVE!	ONDA DE CHOQUE!
 KALKAN!	SHIELD!	ESCUDO!
 SÜPER TURBO!	SUPER TURBO!	SUPER TURBO!
-Gece İstanbul sokaklarında taç kapmaca! Tacı kap ve elinde tut: taç sendeyken her saniye 1 puan kazanırsın. Taçlıya ATILMA ile çarp ve tacı çal. ZIPLA ile kasalara, iskeleye ve minibüsün tavanına çık, terasa merdivenden koş. Zil çalınca raylardan çekil, tramvay çarparsa taç düşer!	Crown grab on the night streets of Istanbul! Grab the crown and keep it: you score 1 point for every second you wear it. DASH into the king to steal the crown. JUMP onto the crates, the scaffold and the van roof, and take the stairs up to the terrace. When the bell rings get off the rails: if the tram hits you, you drop the crown!	Pega-coroa nas ruas de Istambul à noite! Pegue a coroa e segure: você ganha 1 ponto por segundo com ela. AVANCE no rei para roubar a coroa. PULE nas caixas, no andaime e no teto da van, e suba a escada até o terraço. Quando o sino tocar, saia dos trilhos: se o bonde te pegar, você perde a coroa!
-TRAMVAY!	TRAM!	BONDE!
-Raylardan çekil	Get off the rails	Saia dos trilhos
+Konteyner sahasında taç kavgası! Taç sendeyken her saniye 1 puan. Taçlıya YUMRUK at, tacı kafasından düşür ve ilk sen kap! ZIPLA ile kasalara, tahtalardan konteynerlerin üstüne çık. Projektörün ışığında taç 2 kat puan verir!	Crown brawl in the container yard! Every second you wear the crown is 1 point. PUNCH the king, knock the crown off and be the first to grab it! JUMP onto crates and run up the planks to the container roofs. In the floodlight the crown scores double!	Briga pela coroa no pátio de contêineres! Cada segundo com a coroa vale 1 ponto. Dê um SOCO no rei, derrube a coroa e pegue primeiro! PULE nas caixas e suba pelas tábuas até o topo dos contêineres. Na luz do holofote a coroa vale o dobro!
+YUMRUK	PUNCH	SOCO
+Yumrukla, tacı kap!	Punch and grab the crown!	Dê socos e pegue a coroa!
+TAÇ GİTTİ!	YOU LOST THE CROWN!	VOCÊ PERDEU A COROA!
+TAÇ DÜŞTÜ!	CROWN DROPPED!	A COROA CAIU!
+GÜÜÜM!	KAPOW!	CABUM!
+2x PUAN	2x POINTS	2x PONTOS
+Yumrukla tacı düşür, kap ve en uzun sen tut!	Punch the crown loose, grab it and hold it the longest!	Derrube a coroa no soco, pegue e segure por mais tempo!
 // ---------- wars canyon ----------
 Kanyonda merdivenlerden, madenlerden ve ip köprüden geç. Kancayla sallan, jetpack ile uç, sandıkları topla, TNT fıçılarını patlat. Suya düşen elenir, rüzgâra dikkat!	Cross the canyon by stairs, mines and the rope bridge. Swing on the hook, fly with the jetpack, grab chests, blow up TNT barrels. Fall in the water and you're out, watch the wind!	Atravesse o cânion por escadas, minas e a ponte de corda. Balance no gancho, voe de jetpack, pegue baús, exploda barris de TNT. Quem cai na água está fora, cuidado com o vento!
 Nişan için ekrana dokun · hedefe basılı tut	Tap the screen to aim · hold the target button	Toque na tela para mirar · segure o botão de mira
