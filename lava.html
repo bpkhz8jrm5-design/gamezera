@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ZERA! LAVA</title><link rel="stylesheet" href="lib/zcore.css">
+<style>
+body{background:#1c0c08}
+#menu{background:radial-gradient(ellipse at 50% 30%,rgba(60,18,6,.1),rgba(24,8,4,.84) 80%),var(--mbg,#3a160a) center/cover no-repeat}
+#menu .help{max-width:560px;background:rgba(40,14,6,.7)}
+.chip{background:rgba(92,34,14,.85)}
+#back,.btn2{background:linear-gradient(#b8481a,#74260c);box-shadow:0 4px 0 #3c1206}
+.card{background:linear-gradient(160deg,#8a3414,#3c1206)}
+.ab.jump{background:radial-gradient(circle at 38% 28%,#ffe9a0,#ff9a1f 52%,#c8420b);box-shadow:0 5px 0 #7a2406,0 10px 22px rgba(0,0,0,.45)}
+#res{background:radial-gradient(ellipse at 50% 35%,rgba(170,64,20,.5),rgba(28,9,4,.93))}
+#ban b{filter:drop-shadow(0 5px 0 #8a2a08) drop-shadow(0 0 18px rgba(0,0,0,.6))}
+.hp,.tm{background:rgba(40,14,8,.8)}
+#joy{display:none}                                   /* one button: the whole screen jumps */
+.tm{position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + 56px);top:max(12px,env(safe-area-inset-top))}
+@media (orientation:landscape){#hud{top:auto;bottom:max(10px,env(safe-area-inset-bottom));gap:12px;padding:0 130px}#zco .g{bottom:66px!important}}
+@media (orientation:portrait){#hud{top:calc(max(8px,env(safe-area-inset-top)) + 54px);padding:0 6px;gap:4px;flex-wrap:nowrap}.hp{min-width:0;padding-right:7px;gap:3px}.hp img{width:24px;height:24px}}
+#ban{justify-content:flex-start;padding-top:15vh}#ban b{font-size:min(11vw,58px)}#ban small{margin-top:4px}   /* messages stay above the players */
+#vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 45% 50%,rgba(20,6,2,0) 55%,rgba(20,6,2,.6) 100%)}
+</style></head><body>
+<div id="vig"></div>
+<script type="module">
+/* ZERA! LAVA: a stone ledge in a brick dungeon, lava behind the players. Spiked rollers come out of the machine on the
+   right. Jump the steel ones, stay down under the gold ones. A hit knocks you one step back; behind the last step is
+   the lava. The last one on the ledge wins. Everything in the scene is modelled in code. */
+import * as Z from './lib/zcore.js?v=189';
+const {THREE, $, rnd, clamp} = Z;
+const UPI = '<svg viewBox="0 0 24 24" style="width:1.5em;height:1.5em;display:block"><path fill="#fff" d="M12 2l9 9h-5v5H8v-5H3zM8 18h8v3H8z"/></svg>';
+const S = Z.shell({key: 'zlv', title: 'ZERA! LAVA', logo: 'a/b0d086824915.webp', menuBg: 'a/ca572a34e157.webp',
+  help: 'Dikenli silindirler gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN silindir yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Sona kalan kazanır!',
+  buttons: [{id: 'jump', icon: UPI, label: 'ZIPLA', big: 1}]});
+Z.initInput([{id: 'jump', keys: ['Space', 'ArrowUp', 'KeyW', 'KeyK', 'KeyJ', 'Enter']}]);
+{ const c = $('#c3'), up = () => { Z.IN.held.jump = 0 }; c.addEventListener('pointerdown', () => { Z.ensureAC(); Z.IN.pressed.jump = Z.IN.held.jump = 1 }); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up) }
+
+/* ---------- layout: x right (rollers come from there), z toward the camera ---------- */
+const STEPS = 5, GAP = 1.75, X0 = 4.6, sx = s => X0 - s * GAP, EDGE = sx(STEPS - 1) - 1.05, GATE = 14.6, HZ = 3.75, LAVA = -2.5, SC = 1.08;
+const LANE = [2.55, -.85, .85, -2.55], PCOL = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'], NAMES = ['SEN', 'Mor', 'Turkuaz', 'Kırmızı'];
+const LAMPS = [[-1.2, 3.3], [4.4, 3.3], [10, 3.3]], WZ = -4.3;
+const G_UP = 26, G_HOLD = 14.5, V_JUMP = 8.4, LOW_Y = .5, HIGH_Y = 2.66;
+
+/* ---------- low-poly building: every static thing goes into one mesh, coloured per face ---------- */
+let seed = 7; const sr = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const col = c => new THREE.Color(c);
+class Geo { constructor() { this.P = []; this.C = [] }
+  tri(a, b, c, k) { this.P.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) this.C.push(k.r, k.g, k.b) }
+  add(g, m, fn) { if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e = new THREE.Vector3(), f = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += 3) { for (let k = 0; k < 3; k++) { v[k].fromBufferAttribute(p, i + k); if (m) v[k].applyMatrix4(m) } e.subVectors(v[1], v[0]); f.subVectors(v[2], v[0]); e.cross(f).normalize(); this.tri(v[0].toArray(), v[1].toArray(), v[2].toArray(), fn.isColor ? fn : fn(e, v[0])) } return this }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, 3)); g.computeVertexNormals(); return g } }
+const mtx = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
+const vary = (c, k = .1) => c.clone().multiplyScalar(1 + sr(-k, k));
+const BRICK = ['#5b3c36', '#4f332f', '#65443b', '#472d2b'].map(col), SLAB = ['#6d6260', '#625755', '#786c68'].map(col), IRON = col('#4a4348'), WOOD = col('#6a4022'), FIRE = col('#ff7a1c'), WARM = col('#ffb45a');
+/* light from the lava and the lamps is painted into the bricks, so it costs nothing while playing */
+function lit(c, v, k = .12) { const o = c.clone().multiplyScalar(1 + sr(-k, k)), over = v.x < EDGE ? 0 : v.z > HZ - .1 ? 0 : v.x - EDGE, g = Math.exp(-Math.max(0, v.y - LAVA) / 2.7) * Math.exp(-over / 2.4); o.lerp(FIRE, clamp(g * .7, 0, .7));
+  if (v.z < WZ + 1.2) for (const [x, y] of LAMPS) { const d = (v.x - x) ** 2 + (v.y - y) ** 2; o.r += WARM.r * Math.exp(-d / 3.4) * .5; o.g += WARM.g * Math.exp(-d / 3.4) * .42; o.b += WARM.b * Math.exp(-d / 3.4) * .3 } return o }
+const pick = a => a[(sr() * a.length) | 0], BOX = new THREE.BoxGeometry(1, 1, 1), stone = P => { const c = pick(P); return (n, v) => lit(c, v, .05) };
+const block = (G, x, y, z, w, h, d, c, r = 0) => G.add(BOX, mtx(x, y, z, 0, r, 0, w, h, d), c.isColor ? (n, v) => lit(c, v, .06) : c);
+/* bricks laid in rows on a wall; axis 'x' runs along x, axis 'z' along z */
+function wall(G, axis, at, a0, a1, y0, y1, face, skip) { const W0 = 1.5, H = .66; for (let y = y0, r = 0; y < y1; y += H, r++) for (let a = a0 - (r % 2) * W0 / 2; a < a1; a += W0) { const l = Math.max(a, a0), h = Math.min(a + W0, a1), m = (l + h) / 2; if (h - l < .15 || (skip && skip(m, y + H / 2))) continue; const d = .5 + sr(0, .16), w = h - l - .07; axis === 'x' ? block(G, m, y + H / 2, at - face * (.25 - d / 2 + .1), w, H - .07, d, stone(BRICK)) : block(G, at - face * (.25 - d / 2 + .1), y + H / 2, m, d, H - .07, w, stone(BRICK)) } }
+
+/* the roller: six drums on an axle, covered in spikes, axis along z, length 2 * RL */
+const RL = 3.72; function roller(body, spike) { const G = new Geo(), B = col(body), D = B.clone().multiplyScalar(.55), K = col(spike), n = 6, l = RL * 2 / n, cone = new THREE.ConeGeometry(.085, .27, 4, 1, true), up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), d = new THREE.Vector3();
+  G.add(new THREE.CylinderGeometry(.16, .16, RL * 2 + .5, 6), mtx(0, 0, 0, Math.PI / 2), D);
+  for (let i = 0; i < n; i++) { const z = -RL + l * (i + .5), r = i % 2 ? .36 : .4; G.add(new THREE.CylinderGeometry(r, r, l * .86, 10), mtx(0, 0, z, Math.PI / 2, 0, 0), (nn) => Math.abs(nn.z) > .9 ? D : vary(B, .1)); for (const s of [-1, 1]) G.add(new THREE.CylinderGeometry(r + .05, r + .05, .09, 10), mtx(0, 0, z + s * l * .4, Math.PI / 2), D);
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 7; j++) { const a = (j + (k + i) % 2 * .5) / 7 * 6.283; d.set(Math.cos(a), Math.sin(a), 0); q.setFromUnitVectors(up, d); G.add(cone, new THREE.Matrix4().compose(new THREE.Vector3(d.x * (r + .11), d.y * (r + .11), z + (k - 1) * l * .26), q, new THREE.Vector3(1, 1, 1)), K) } }
+  return G.geo() }
+
+const canvasTex = (s, f) => { const c = document.createElement('canvas'); c.width = c.height = s; f(c.getContext('2d'), s); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t };
+const soft = canvasTex(64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64) });
+
+let W = null, M = null, LV = null, LOW = null, HIGH = null, ROD = null, PLATE = null;
+const D1 = new THREE.Object3D(), C1 = new THREE.Color(); D1.rotation.order = 'YXZ';
+
+/* ---------- the dungeon ---------- */
+function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(), L = new Geo();
+  W.sun.position.set(-3, 17, 9); W.sun.target.position.set(4, 0, -.5); Object.assign(W.sun.shadow.camera, {left: -12, right: 12, top: 9, bottom: -9, near: 1, far: 40}); W.sun.shadow.camera.updateProjectionMatrix(); W.sun.shadow.mapSize.set(1024, 1024); W.sun.shadow.bias = -.0008; W.sun.shadow.normalBias = .04;
+  const glow = new THREE.DirectionalLight('#ff7a26', .75); glow.position.set(-12, 1.5, 5); W.scene.add(glow);
+  // the ledge: slabs on top, bricks down to the lava on its two open sides
+  for (let i = 0, x = EDGE; x < GATE + 3; i++) { const wd = i ? 1.75 : 1.05; for (let j = 0, z = -4.2; z < HZ - .05; j++) { const d = Math.min(i % 2 && !j ? .8 : 1.6, HZ - z); block(G, x + wd / 2, -.2, z + d / 2, wd - .05, .4, d - .05, stone(SLAB)); z += d } x += wd }
+  wall(G, 'x', HZ - .1, EDGE, GATE + 3, LAVA - .4, -.42, -1); wall(G, 'z', EDGE + .2, -4.2, HZ, LAVA - .4, -.42, 1); block(G, (EDGE + GATE + 3) / 2, -1.6, -.2, GATE + 2.4 - EDGE, 2.3, HZ + 3.4, col('#2c1711'));
+  for (let x = EDGE + .3; x < GATE + 3; x += 2.3) block(G, x, -.62, HZ + .08, .34, .36, .4, WOOD);       // beam ends under the lip
+  // back wall with buttresses, a ledge of darker stone and the spout the lava falls from
+  const SP = -8.2; wall(G, 'x', WZ, -21, GATE + 6, LAVA - .4, 8.6, 1, (x, y) => Math.abs(x - SP) < 1.1 && y > 2.2 && y < 4.4); block(G, 0, 3, WZ - .75, 48, 13, .3, col('#24110c'));
+  for (const x of [-12.6, -4.6, 1.6, 7.2, 12.8]) { for (let y = LAVA - .4; y < 8.6; y += .95) block(G, x, y + .45, WZ + .42, 1.05 + (y < 0 ? .35 : 0), .88, .75, stone(BRICK)); if (x > EDGE) block(G, x, .35, WZ + .5, 1.5, .7, .95, stone(SLAB)) }
+  for (const s of [-1, 1]) block(G, SP + s * 1.25, 3.3, WZ + .35, .4, 2.6, .8, IRON); block(G, SP, 4.7, WZ + .35, 2.9, .4, .8, IRON); block(G, SP, 2.05, WZ + .4, 2.9, .35, 1, IRON);
+  // left wall far across the lava, and a few broken pillars standing in it
+  wall(G, 'z', -17, -6, 14, LAVA - .4, 7, 1); for (const [x, z, h, s] of [[-9.8, 3.6, 1.5, 1.1], [-12.8, .8, 2.7, 1.3], [-6.6, 6.7, .8, .9], [3.6, 7.2, .7, 1], [11, 6.9, 1.1, 1.2]]) for (let y = 0; y < h; y += .55) block(G, x + sr(-.08, .08), LAVA + y + .2, z + sr(-.08, .08), s, .5, s, stone(BRICK), sr(-.15, .15));
+  // the machine the rollers come out of
+  for (const s of [-1, 1]) block(G, GATE + 1.6, 1.9, s > 0 ? HZ - .15 : -4, 3.2, 4.2, .5, IRON); block(G, GATE + 1.6, 4.3, -.1, 3.6, .7, HZ + 4.6, IRON); block(G, GATE + 3, 2, -.1, .3, 4.4, HZ + 4, col('#120605')); for (let i = 0; i < 7; i++) G.add(new THREE.ConeGeometry(.22, .6, 4), mtx(GATE - .05, 3.75, -3.3 + i * 1.08, Math.PI), col('#8d8790'));
+  { const g = new THREE.CylinderGeometry(1, 1, .3, 10); for (const [x, y, r] of [[GATE + .9, 5.1, .85], [GATE + 2.3, 5.4, .6]]) { G.add(g, mtx(x, y, HZ - .3, Math.PI / 2, 0, 0, r, 1, r), col('#8a5a2c')); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; G.add(BOX, mtx(x + Math.cos(a) * r * 1.08, y + Math.sin(a) * r * 1.08, HZ - .3, 0, 0, a, .26, .24, .28), col('#a87038')) } } }
+  // lanterns: iron cage in the static mesh, the flame in the glowing one
+  for (const [x, y] of LAMPS) { block(G, x, y + .75, WZ + .55, .1, .1, 1, IRON); block(G, x, y + .42, WZ + 1, .62, .12, .62, IRON); block(G, x, y - .42, WZ + 1, .62, .12, .62, IRON); for (const a of [-1, 1]) for (const b of [-1, 1]) block(G, x + a * .26, y, WZ + 1 + b * .26, .07, .8, .07, IRON); L.add(new THREE.OctahedronGeometry(.24, 0), mtx(x, y, WZ + 1, 0, .4, 0, 1, 1.5, 1), n => col(n.y > 0 ? '#ffe27a' : '#ffab35'));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#ff9a3a', transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending})); s.position.set(x, y, WZ + 1.3); s.scale.setScalar(3.4); W.scene.add(s); W.upd.push((dt, t) => { s.material.opacity = .46 + .06 * Math.sin(t * 7 + x) + .04 * Math.sin(t * 13.7 + x * 2) }) }
+  // team banners between the lamps
+  [-4.6, 1.6, 7.2, 12.8].forEach((x, i) => { const c = col(PCOL[i]).multiplyScalar(.55), y = 3.2, z = WZ + .92; block(G, x, y + .95, z, 1.1, .12, .12, WOOD); G.add(BOX, mtx(x, y, z, 0, 0, 0, .84, 1.8, .06), c); G.add(BOX, mtx(x, y - .9, z, 0, 0, Math.PI / 4, .594, .594, .055), c); G.add(BOX, mtx(x, y + .1, z + .04, 0, 0, Math.PI / 4, .42, .42, .05), col('#ffd98a')) });
+  const st = new THREE.Mesh(G.geo(), new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .95, metalness: 0})); st.receiveShadow = !lo; W.scene.add(st); W.scene.add(new THREE.Mesh(L.geo(), new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false})));
+
+  // lava: one shader for the pool and the fall, ripples where something drops in
+  const FS = `varying vec2 u; uniform float t; uniform vec4 rp; uniform float fall;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4375.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
+    void main(){ vec2 p = fall > .5 ? vec2(u.x * 1.6, u.y * .7 + t * 1.5) : u * .42 + vec2(t * .05, t * .03); float a = n(p + n(p * 1.7 - t * .12) * 1.3), b = n(p * 2.6 - vec2(t * .16, 0.) + a * 1.5), v = a * .65 + b * .35;
+      float d = length(u - rp.xy), w = rp.w * exp(-rp.z * 1.6) * smoothstep(1.1, 0., abs(d - rp.z * 5.)); v += w * .5; if (fall > .5) v += .16;
+      vec3 c = mix(vec3(.42, .03, .0), vec3(1., .22, .01), smoothstep(.2, .46, v)); c = mix(c, vec3(1., .58, .05), smoothstep(.44, .64, v)); c = mix(c, vec3(1., .93, .45), smoothstep(.66, .9, v)); gl_FragColor = vec4(c, 1.);
+      #include <colorspace_fragment>
+    }`, mk = fall => new THREE.ShaderMaterial({uniforms: {t: {value: 0}, rp: {value: new THREE.Vector4(0, 0, 9, 0)}, fall: {value: fall}}, vertexShader: 'varying vec2 u; uniform float fall; void main(){ vec4 w = modelMatrix * vec4(position, 1.); u = fall > .5 ? w.xy : w.xz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: FS});
+  LV = mk(0); const pool = new THREE.Mesh(new THREE.PlaneGeometry(64, 34).rotateX(-Math.PI / 2), LV); pool.position.set(4, LAVA, 10); W.scene.add(pool); const fm = mk(1), fall = new THREE.Mesh(new THREE.PlaneGeometry(2, 5.6), fm); fall.position.set(SP, .5, WZ + .95); W.scene.add(fall);
+  W.upd.push((dt, t) => { LV.uniforms.t.value = fm.uniforms.t.value = t; LV.uniforms.rp.value.z += dt });
+
+  // one plate per lane and step: calm at the front, glowing hot at the last one
+  PLATE = new THREE.InstancedMesh(new THREE.BoxGeometry(GAP - .22, .06, 1.42), new THREE.MeshStandardMaterial({roughness: .8, emissive: '#ffffff', emissiveIntensity: 0}), STEPS * 4); PLATE.receiveShadow = !lo; for (let s = 0; s < STEPS; s++) for (let k = 0; k < 4; k++) { D1.position.set(sx(s), .015, LANE[k]); D1.rotation.set(0, 0, 0); D1.scale.setScalar(1); D1.updateMatrix(); PLATE.setMatrixAt(s * 4 + k, D1.matrix); PLATE.setColorAt(s * 4 + k, C1.set('#888')) } PLATE.frustumCulled = false; W.scene.add(PLATE);
+  const im = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.castShadow = !lo; o.frustumCulled = false; o.count = 0; W.scene.add(o); return o }, metal = () => new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .42, metalness: .25});
+  LOW = im(roller('#aeb4c2', '#f2f4fa'), metal(), 14); HIGH = im(roller('#ffb81f', '#fff0a8'), Object.assign(metal(), {emissive: new THREE.Color('#7a4200'), emissiveIntensity: .7}), 8);
+  ROD = im(new THREE.CylinderGeometry(.06, .06, 6, 5).translate(0, 3, 0), new THREE.MeshStandardMaterial({color: '#5a4a44', roughness: .7}), 16);
+  embers(lo ? 50 : 150); W.upd.push(moving) }
+
+function embers(n) { const P = new Float32Array(n * 3), K = new Float32Array(n); for (let i = 0; i < n; i++) { P[i * 3] = Math.random() * 30; P[i * 3 + 1] = Math.random() * 9; P[i * 3 + 2] = Math.random() * 13; K[i] = Math.random() } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('k', new THREE.BufferAttribute(K, 1));
+  const m = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {t: {value: 0}, s: {value: 1}}, vertexShader: 'attribute float k; uniform float t, s; varying float a; void main(){ vec3 p = position; p.y = mod(p.y + t * (.6 + k * 1.1), 9.); p.x = p.x + sin(t * .7 + k * 50.) * .7 - 15.; p.z = p.z - 4.; a = smoothstep(9., 4., p.y) * (.5 + .5 * sin(t * 5. + k * 90.)); p.y -= 2.4; vec4 v = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_PointSize = s * (.05 + k * .06) / -v.z; }',
+    fragmentShader: 'varying float a; void main(){ float r = length(gl_PointCoord - .5); gl_FragColor = vec4(1., .55, .15, a * smoothstep(.5, .1, r)); }'}), o = new THREE.Points(g, m); o.frustumCulled = false; o.renderOrder = 9; W.scene.add(o); W.upd.push((dt, t) => { m.uniforms.t.value = t; m.uniforms.s.value = W.H * W.r.getPixelRatio() * 1.15 }) }
+
+const COOL = ['#6f7f8e', '#8a8070', '#a87a4a', '#d0622a', '#f0380e'].map(col);
+/* rollers and plates follow the match */
+function moving(dt, t) { let a = 0, b = 0, c = 0; for (const r of M ? M.rol : []) { D1.position.set(r.x, r.y, 0); D1.rotation.set(0, Math.atan(r.sl), (GATE - r.x) / .5); D1.scale.set(r.k, r.k, r.k * Math.hypot(1, r.sl)); D1.updateMatrix(); if (r.high) { if (b < 8) HIGH.setMatrixAt(b++, D1.matrix); for (const s of [-1, 1]) if (c < 16) { D1.position.set(r.x + r.sl * s * RL, r.y, s * (RL + .12)); D1.rotation.set(0, 0, 0); D1.scale.set(1, r.k, 1); D1.updateMatrix(); ROD.setMatrixAt(c++, D1.matrix) } } else if (a < 14) LOW.setMatrixAt(a++, D1.matrix) }
+  LOW.count = a; HIGH.count = b; ROD.count = c; LOW.instanceMatrix.needsUpdate = HIGH.instanceMatrix.needsUpdate = ROD.instanceMatrix.needsUpdate = true;
+  for (let s = 0; s < STEPS; s++) for (let k = 0; k < 4; k++) { const p = M && M.ps[k], on = p && p.alive && p.step === s; C1.copy(COOL[s]); if (s === STEPS - 1) C1.multiplyScalar(1 + .35 * Math.sin(t * 5)); if (on) C1.lerp(p.tint, .72); PLATE.setColorAt(s * 4 + k, C1) } PLATE.instanceColor.needsUpdate = true }
+
+/* wide screens see the ledge from the side, a phone held upright looks along it with the rollers coming from the top */
+const CP = new THREE.Vector3(), CL = new THREE.Vector3(), CV = new THREE.Vector3();
+function camera(dt, snap) { const a = W.W / W.H, half = Math.tan(W.cam.fov * Math.PI / 360), end = M && M.state === 'end' && M.win; let want, look;
+  if (W.portrait) { const d = Math.max(13, 5.2 / (half * a)); look = [2.6, 0, 0]; want = [2.6 - d * .8, d * .72, 0] } else { const d = clamp(9.7 / (half * a), 12.6, 20); look = [2.5, .15, 0]; want = [2.5 - d * .24, .15 + d * .62, d * .78] }
+  if (end) { const p = M.win; look = [p.x + (W.portrait ? 1 : 1.2), .9, p.z * .6]; const l = CV.set(want[0], want[1], want[2]).sub(CP.set(...(W.portrait ? [2.6, 0, 0] : [2.9, .15, 0]))).multiplyScalar(.68); want = [look[0] + l.x, look[1] + l.y, look[2] + l.z] }
+  const k = snap ? 1 : Math.min(1, dt * 2.6); camera.p = camera.p || new THREE.Vector3(...want); camera.p.lerp(CV.set(...want), k); CL.lerp(CV.set(...look), k); let ex = 0, ey = 0; if (W.shakeK > 0) { ex = rnd(-1, 1) * W.shakeK * .3; ey = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
+  W.cam.position.set(camera.p.x + ex, camera.p.y + ey, camera.p.z); W.cam.lookAt(CL) }
+
+const C = Z.runner({world: {bg: '#1c0a06', sky: '#c9c4e6', ground: '#b0502a', hemiI: 1.05, sunC: '#ffe6c8', sunI: 2.5, exposure: 1.1, fog: ['#2a0f08', 22, 46]}, portalR: 1.05, scenery, onStart: newMatch, step, draw});
+addEventListener('resize', () => { if (M) camera(0, true) });
+
+/* ---------- match ---------- */
+function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, rol: [], next: .2, sp: 6.2, win: null, dead: [], gold: 0, last: ''};
+  ps.forEach((p, k) => { p.col = PCOL[k]; p.tint = col(PCOL[k]); p.name = NAMES[k]; p.lab.textContent = p.name; p.lab.style.setProperty('--c', p.col); p.av.ring.material.color.set(p.col); p.av.halo.visible = false; p.av.root.scale.setScalar(SC); p.labH = (p.av.topY + .45) * SC; Object.assign(p, {step: 0, x: sx(0), z: LANE[k], y: 0, inv: 0, stun: 0, buf: 0, hold: 0, clean: 0, run: 0, gone: 0}); face(p) });
+  Z.hud(ps, '⏱ 0'); for (const p of ps) { lives(p); const im = $('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.took('jump'); Z.show('game'); camera(0, true);
+  Z.music({bpm: 138, root: 50, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', offhat: 1, busy: .4, seed: 31, lead: 'square', stabs: 1}); Z.banner('HAZIR', 'Silindirler gelince zıpla!', 1500) }
+const face = p => { p.yaw = Math.PI / 2 - (W.portrait ? 0 : .5) }, lives = p => Z.hudSet(p, p.alive ? '❤️ ' + (STEPS - p.step) : '🔥', !p.alive);
+const at = (r, z) => r.x + r.sl * z;   // where the roller crosses a lane
+function add(dx, o = {}) { M.rol.push({x: GATE + 2 + dx, y: o.high ? HIGH_Y : LOW_Y, high: 0, sl: 0, k: 1, vy: 0, hit: {}, ai: {}, hard: 1, ...o}) }
+/* the rollers all run at one speed that keeps rising; what changes is the pattern */
+function spawn() { const t = M.t, s = M.sp, bag = ['one', 'one', 'slant']; if (t > 7) bag.push('two', 'slant'); if (t > 12) bag.push('high', 'pair'); if (t > 20) bag.push('high', 'pair', 'mix', 'mix2', 'two'); if (t > 34) bag.push('three', 'mix', 'mix2', 'pair'); let k; do k = bag[(Math.random() * bag.length) | 0]; while (k === M.last && k !== 'one'); if (!M.gold && t > 12) k = 'high'; M.last = k; const sl = () => rnd(.12, .3) * (Math.random() < .5 ? -1 : 1); let len = 0;
+  if (k === 'one') add(0); else if (k === 'slant') add(0, {sl: sl()}); else if (k === 'high') { add(0, {high: 1, sl: t > 25 ? sl() : 0}); if (!M.gold) { M.gold = 1; Z.banner('ALTIN GELİYOR!', 'Zıplama, yerde kal!', 1700); Z.tone(880, 440, .3, .1, 'square') } }
+  else if (k === 'pair') { add(0, {pair: 1, hard: 1.4}); add(1.35, {second: 1}); len = 1.35 } else if (k === 'two') { len = s * .98; add(0); add(len, {sl: sl() * .6}) } else if (k === 'three') { len = s * 1.9; add(0); add(s * .95); add(len) }
+  else if (k === 'mix') { len = s * .95; add(0, {high: 1}); add(len, {hard: 1.3}) } else { len = s * 1.08; add(0, {hard: 1.2}); add(len, {high: 1}) }
+  M.next = len / s + rnd(1, 1.55) * Math.max(.7, 1 - t * .005) }
+
+/* ---------- bots: they time every roller, and slip more often as it speeds up ---------- */
+function botThink(p) { let r = null, d = 1e9; for (const q of M.rol) { const e = at(q, p.z) - p.x; if (e > -.2 && e < d && !q.hit[p.i] && !q.second) { d = e; r = q } } p.hold = p.hold && !p.ground ? 1 : 0; if (!r || !p.ground || p.stun > 0) return false;
+  let a = r.ai[p.i]; if (!a) { const D = S.D(), f = (.17 - D.smart * .13 + M.t * (.0024 - D.smart * .0016)) * r.hard * (Z.PARTY ? 1.9 : 1) * (M.ps[0].alive ? 1 : 2.6), bad = Math.random() < f; a = r.ai[p.i] = r.high ? {go: bad ? rnd(.2, .34) : -1} : {go: bad ? pickR([rnd(.01, .04), rnd(.58, .7), -1]) : (r.pair ? .2 : .29) + rnd(-.05, .05), hold: r.pair && !bad} }
+  if (a.go < 0 || a.did || d / M.sp > a.go) return false; a.did = 1; p.hold = a.hold ? 1 : 0; return true }
+const pickR = a => a[(Math.random() * a.length) | 0];
+
+/* ---------- simulation ---------- */
+function jump(p) { p.vy = V_JUMP; p.ground = false; p.buf = 0; p.jt = 0; if (!p.bot) { Z.SFX.jump(); Z.buzz(12) } Z.FX.puff(W, p.x, 0, p.z, 3, '#d8b090') }
+function knock(p) { p.step++; p.inv = .6; p.stun = .5; p.run = 0; p.vy = 3.6; p.ground = false; p.hold = 0; p.av.play('hit', {speed: 1.3, force: true}); Z.FX.burst(W, p.x + .3, 1, p.z, ['#fff', '#ffd36a'], 8, 3.2, {add: true, tex: 'star', s: .28}); if (!p.bot) { Z.SFX.bonk(); Z.buzz(60); W.shake(.7); Z.flash(.25) } else Z.noise(.12, 700, 120, .12) }
+function splash(x, z, big) { LV.uniforms.rp.value.set(x, z, 0, big ? 1 : .55); Z.FX.burst(W, x, LAVA + .2, z, ['#ffdc5a', '#ff8a1f', '#ff4a10'], big ? 18 : 5, big ? 3.6 : 2.4, {add: true, s: big ? .5 : .34, up: big ? 1.5 : .9}); Z.noise(big ? .8 : .3, big ? 900 : 420, 60, big ? .4 : .07) }
+function step(dt) { M.t += M.state === 'play' ? dt : 0;
+  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), 'Silindirler gelince zıpla!', 800) } if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.buzz(40); Z.banner('BAŞLA!', '', 700) } return }
+  const play = M.state === 'play', s0 = Math.floor(M.t - dt), s1 = Math.floor(M.t); if (play && s1 !== s0) { Z.hudTime('⏱ ' + s1); if (s1 && s1 % 20 === 0) { Z.banner('HIZLANIYOR!', '', 900); Z.SFX.whoosh() } }
+  if (play) { M.sp = Math.min(13, 6.2 + M.t * .085); M.next -= dt; if (M.next <= 0) spawn() }
+  for (const r of M.rol) { r.x -= M.sp * dt; if (!play) r.k = Math.max(0, r.k - dt * 3); if (!r.high && r.x < EDGE - .25) { r.vy -= 24 * dt; r.y += r.vy * dt; if (r.y < LAVA - .2) { splash(r.x, 0, 0); r.k = 0 } } if (r.x < -15) r.k = 0 } M.rol = M.rol.filter(r => r.k > 0);
+  const lost = [];
+  for (const p of M.ps) { if (p.inv > 0) p.inv -= dt; if (p.stun > 0) p.stun -= dt;
+    if (!p.alive) { if (p.gone) continue; p.vy -= 20 * dt; p.y += p.vy * dt; p.x -= 3.4 * dt; if (p.y < LAVA - .7) { p.gone = 1; p.av.root.visible = false; p.hideLab = 1; splash(p.x, p.z, 1); W.shake(.6); Z.SFX.boom() } continue }
+    if (play) { let go; if (p.bot) go = botThink(p); else { if (Z.took('jump')) p.buf = .14; go = p.buf > 0; p.buf -= dt; p.hold = Z.IN.held.jump } if (go && p.ground && p.stun <= .2) jump(p) }
+    if (!p.ground) { p.jt = (p.jt || 0) + dt; p.vy -= (p.hold && p.stun <= 0 && p.vy > 0 ? G_HOLD : G_UP) * dt; p.y += p.vy * dt; if (p.y <= 0 && p.vy < 0) { p.y = p.vy = 0; p.ground = true; if (!p.bot) Z.SFX.land() } }
+    p.x += (sx(p.step) - p.x) * Math.min(1, dt * 11);
+    if (play) for (const r of M.rol) { if (r.hit[p.i]) continue; const d = at(r, p.z) - p.x; if (d < -.55) { r.hit[p.i] = 1; p.clean++; p.run++; if (!p.bot) { Z.tone(520 + Math.min(p.run, 12) * 45, 700 + Math.min(p.run, 12) * 60, .09, .06, 'triangle'); if (p.run % 10 === 0) Z.pop(W, p.x, 2.7, p.z, p.run + ' SERİ!', '#ffd23f') } continue }
+      if (Math.abs(d) > .48 || p.inv > 0 || (r.high ? p.y < .3 : p.y > .74)) continue; r.hit[p.i] = 1; if (p.step < STEPS - 1) { knock(p); lives(p); if (!p.bot && p.step === STEPS - 1) Z.banner('SON ADIM!', 'Arkan lav, dikkat!', 1100) } else lost.push(p); break } }
+  if (!lost.length) { if (!play) { M.et -= dt; if (M.et <= 0 && !M.over) finish() } return }
+  // everybody left was hit in the same instant: the one with more clean jumps holds on
+  const left = M.ps.filter(p => p.alive && !lost.includes(p)); if (!left.length && lost.length > 1) { lost.sort((a, b) => a.clean - b.clean); if (lost[lost.length - 1].clean > lost[lost.length - 2].clean) { const p = lost.pop(); left.push(p); p.inv = 1; Z.pop(W, p.x, 2.7, p.z, 'KIL PAYI!', p.col) } }
+  for (const p of lost) { p.alive = false; p.at = M.t; M.dead.unshift(p); p.vy = 5; p.ground = false; p.av.play('fall', {speed: 1.2, force: true}); lives(p); if (p.bot) Z.pop(W, p.x, 2.6, p.z, p.name + ' elendi', p.col); else { Z.banner('LAVA DÜŞTÜN!', left.length > 1 ? left.length + ' kişi kaldı' : '', 1500); Z.SFX.fall(); Z.buzz([60, 40, 120]) } }
+  if (left.length > 1) return; M.state = 'end'; M.et = 3.2; M.win = left[0] || null; if (M.win) { const w = M.win; w.state = 'win'; w.y = w.vy = 0; w.ground = true; w.yaw = W.portrait ? -Math.PI / 2 : 0; Z.FX.confetti(W, w.x, 2.6, w.z, 60); Z.banner(w.bot ? w.name + ' kazandı!' : 'KAZANDIN!', 'Sona kalan kazanır', 2600) } else Z.banner('BERABERE', '', 2200) }
+function draw(dt) { const d = C.paused ? 0 : dt; for (const p of M.ps) { if (p.gone) { Z.placeLabel(W, p); continue } p.vx = p.vz = 0; Z.animate(p, d, W.tm); if (!p.alive) { p.av.root.rotation.z = Math.min(1.3, M.t - p.at + .3) } Z.placeLabel(W, p) } camera(d); W.render(d) }
+function finish() { M.over = 1; const me = M.ps[0], won = M.win === me, order = [...(M.win ? [M.win] : []), ...M.dead]; if (!M.win && order[0] === me) order.push(...order.splice(0, 1)); const best = Math.max(S.ls.get('best', 0), Math.floor(me.at || M.t)); S.ls.set('best', best); if (won) S.ls.set('wins', S.ls.get('wins', 0) + 1);
+  Z.results({order, title: won ? 'KAZANDIN!' : M.win ? M.win.name + ' kazandı!' : 'BERABERE', gold: (won ? 25 : 5 + Math.min(12, me.clean / 3)) * S.D().g, scoreTxt: p => '⏱ ' + Math.floor(p.at || M.t), wins: S.ls.get('wins', 0), game: 'lava'});
+  document.querySelectorAll('#pod img').forEach((im, i) => { const p = [order[1], order[0], order[2]][i]; if (p && p.i && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, u => { im.src = u }).src }) }
+</script></body></html>
