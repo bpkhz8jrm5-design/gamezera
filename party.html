@@ -252,7 +252,7 @@ const GLBM = (() => {
 })();
 
 
-const USE3D = true; const GFM = {"blaze": "@@GZA:6b687f8f0b85@@", "p_bomb": "@@GZA:1d1127c41f9b@@", "p_crate": "@@GZA:92e77d798903@@", "p_trophy": "@@GZA:d58d34e6685b@@", "p_podium": "@@GZA:a0d1c991b54c@@"};
+const USE3D = true; const GFM = {"blaze": "@@GZA:92e61591e812@@", "p_bomb": "@@GZA:1d1127c41f9b@@", "p_crate": "@@GZA:92e77d798903@@", "p_trophy": "@@GZA:d58d34e6685b@@", "p_podium": "@@GZA:a0d1c991b54c@@"};
 const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: false}); if (!gl) return null;
@@ -427,10 +427,10 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp+uRi
     p._run = ease(p._run || 0, p.moving ? 1 : 0, 8); p._ti = (p._ti || 0) + dt; p._tr = (p._tr || 0) + dt * 1.15; p._wn = ease(p._wn || 0, p.win ? 1 : 0, 4); p._tw = p.win ? (p._tw || 0) + dt : 0;
     p._lw = ease(p._lw || 0, p.lose ? 1 : 0, 5); p._lt = p.lose ? (p._lt || 0) + dt : 0; p._hw = ease(p._hw || 0, p.hurt > 0 ? 1 : 0, 10); p._ht = p.hurt > 0 ? (p._ht || 0) + dt : 0; p._jw = ease(p._jw || 0, p.jump > 0 ? 1 : 0, 16); p._jt = p.jump > 0 ? (p._jt || 0) + dt : 0;
     p.ryaw = p.ryaw == null ? p.yaw : p.ryaw + Math.atan2(Math.sin(p.yaw - p.ryaw), Math.cos(p.yaw - p.ryaw)) * Math.min(1, dt * 12);
-    const ex = []; { const pj = cl.punch || cl.jumpA; if (pj && p._jw > .01) ex.push([pj, cl.punch ? .35 + Math.min(1, p._jt / .5) * 1.1 : 1.4 + Math.min(1, p._jt / .45) * 1.4, p._jw]) }
-    p._wk = ease(p._wk || 0, p.moving && cl.walk ? 1 : 0, 10); if (cl.walk && p._wk > .01) ex.push([cl.walk, p._tr * 1.7, p._wk * .85]);
+    const ex = []; { const pj = cl.jumpA; if (pj && p._jw > .01) ex.push([pj, Math.min(1, p._jt / .5) * (pj.dur - .03), p._jw]) }
+    p._wk = ease(p._wk || 0, p.moving && cl.walk ? 1 : 0, 10); if (cl.walk && p._wk > .01) ex.push([cl.walk, p._tr * 1.15, p._wk * .85]);
     if (!p.moving && !p.win && !p.lose && PG.cur !== p && PG.mode === 'party') { p._em = (p._em == null ? 4 + Math.random() * 8 : p._em) - dt; if (p._em < 0 && !p.emo) { p.emo = {c: Math.random() < .5 ? cl.wave : cl.taunt, t: 0}; p._em = 9 + Math.random() * 10 } }
-    if (p.emo) { p.emo.t += dt; const d = p.emo.c ? p.emo.c.dur : 0, w = Math.min(1, p.emo.t * 4, (d - p.emo.t) * 4); if (!d || p.emo.t > d || p.moving || PG.cur === p) p.emo = null; else ex.push([p.emo.c, p.emo.t, Math.max(0, w)]) } if (cl.hit && p._hw > .01) ex.push([cl.hit, .9 + Math.min(1, p._ht / .7) * 1.8, p._hw]); { const sl = cl.sad || cl.lose; if (sl && p._lw > .01) ex.push([sl, Math.min(sl.dur - .05, .4 + p._lt), p._lw]) } if (cl.cheer && p._wn > .01) ex.push([cl.cheer, p._tw, p._wn * .9]);
+    if (p.emo) { p.emo.t += dt; const d = p.emo.c ? p.emo.c.dur : 0, w = Math.min(1, p.emo.t * 4, (d - p.emo.t) * 4); if (!d || p.emo.t > d || p.moving || PG.cur === p) p.emo = null; else ex.push([p.emo.c, p.emo.t, Math.max(0, w)]) } if (cl.hit && p._hw > .01) ex.push([cl.hit, Math.min(.57, p._ht), p._hw]); { const sl = cl.sad || cl.lose; if (sl && p._lw > .01) ex.push([sl, p._lt, p._lw]) }
     const Wm = GLBM.animPose(md.M, {run: p._run * (1 - p._jw), tRun: p._tr, tIdle: p._ti + p.i * .7, win: p._wn, tWin: p._tw, wc: p._wn > .001 ? ZWEAR.winClip(md.M, p.i) : null, carry: 0, extra: ex});
     for (const b of md.prs) GLBM.skin(md.M, b.pr, Wm, b.oP, b.oN); let low = 1e9; for (const b of md.prs) { const o = b.oP; for (let q = 1; q < o.length; q += 3) if (o[q] < low) low = o[q] }
     const cx = (md.mn[0] + md.mx[0]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, cy = Math.cos(p.ryaw), sy = Math.sin(p.ryaw), sq = p.sq || 0, sc = k * (p.sc || 1), sx = sc * (1 + sq * .5), syy = sc * (1 - sq);

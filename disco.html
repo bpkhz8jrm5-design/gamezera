@@ -13,7 +13,7 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=172';
+import * as Z from './lib/zcore.js?v=173';
 const {THREE, $, rnd, clamp} = Z;
 const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp', booth: 'a/aa141d770d42.glb', spk2: 'a/83c65473d466.glb'}; // booth/spk2: Tripo 3D from the ChatGPT designs
 // ChatGPT "ZERA! DISCO" pack: rooftop city backdrop (with the stage terrace and side lounges), DJ, mirror ball, color badges
@@ -107,15 +107,21 @@ async function scenery(w) { W = w;
     // far city: the backdrop's street area, mirrored out to the horizon so tall screens never see an edge
     const cc = document.createElement('canvas'); cc.width = 760; cc.height = 420; cc.getContext('2d').drawImage(img, 420 * iw / 1600, 470 * ih / 900, 760 * iw / 1600, 420 * ih / 900, 0, 0, 760, 420);
     const ft = new THREE.CanvasTexture(cc); ft.colorSpace = THREE.SRGBColorSpace; ft.wrapS = ft.wrapT = THREE.MirroredRepeatWrapping; const fw = 760 * PXS * 1.15, fh = 420 * PXS * 1.15; ft.repeat.set(240 / fw, 240 / fh);
-    const far = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: ft, color: '#a9b4d0', depthTest: false, depthWrite: false, fog: false, toneMapped: false})); far.rotation.x = -Math.PI / 2; far.position.set(0, FY - .02, 0); far.renderOrder = -12; W.scene.add(far);
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: ft, color: new THREE.Color(1.5, 1.35, 2.1), depthTest: false, depthWrite: false, fog: false, toneMapped: false})); far.rotation.x = -Math.PI / 2; far.position.set(0, FY - .02, 0); far.renderOrder = -12; W.scene.add(far);
     // the painted backdrop itself with feathered edges, so it melts into the far city
     const c = document.createElement('canvas'); c.width = iw; c.height = ih; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'destination-out';
     const fe = (x0, y0, x1, y1, rx, ry, rw, rh) => { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(rx, ry, rw, rh) };
     const fx = iw * .09, fy = ih * .14; fe(0, 0, fx, 0, 0, 0, fx, ih); fe(iw, 0, iw - fx, 0, iw - fx, 0, fx, ih); fe(0, ih, 0, ih - fy, 0, ih - fy, iw, fy); fe(0, 0, 0, ih * .02, 0, 0, iw, ih * .02);
     const bt = new THREE.CanvasTexture(c); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 4;
-    const bw = iw * s, bh = ih * s, back = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({map: bt, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, fog: false, toneMapped: false}));
+    const bw = iw * s, bh = ih * s, back = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({map: bt, color: new THREE.Color(1.45, 1.35, 1.6), blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, fog: false, toneMapped: false}));
     back.rotation.x = -Math.PI / 2; back.position.set(0, FY, -HALF - .1 - 205 * PXS + bh / 2); back.renderOrder = -11; W.scene.add(back) }
   const SZ = -HALF - 1.9; // stage terrace center
+  // neon haze over the city and a glowing frame around the floor, both breathing with the beat
+  { const gt = (r0, sq) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); if (sq) { x.shadowColor = '#fff'; for (const [b, w] of [[34, 5], [14, 5], [0, 4]]) { x.shadowBlur = b; x.lineWidth = w; x.strokeStyle = '#fff'; x.strokeRect(40, 40, 176, 176) } } else { const g = x.createRadialGradient(128, 128, r0, 128, 128, 127); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.5, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256) } return new THREE.CanvasTexture(c) };
+    const gm = (map, col, o) => new THREE.MeshBasicMaterial({map, color: col, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false}), ht = gt(4), hz = [];
+    for (const [x, z, s, col] of [[-11, -3, 17, '#8a2cff'], [11, -3, 17, '#008cff'], [-10, 8, 15, '#ff2fa8'], [10, 8, 15, '#12c8c0'], [0, 12, 18, '#5a3cff']]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), gm(ht, col, .4)); m.rotation.x = -Math.PI / 2; m.position.set(x, FY - .01, z); m.renderOrder = -10; W.scene.add(m); hz.push(m) }
+    const fs = (HALF + .28) * 2 * 256 / 176, fr = new THREE.Mesh(new THREE.PlaneGeometry(fs, fs), gm(gt(0, 1), '#ff5fd0', 1)); fr.rotation.x = -Math.PI / 2; fr.position.set(0, -.12, 0); fr.renderOrder = -9; W.scene.add(fr);
+    W.upd.push((dt, t) => { const b = Math.pow(Math.max(0, Math.cos(t * Math.PI * BPM / 60)), 4); fr.material.color.setHSL((t * .06) % 1, 1, .46); fr.material.opacity = .65 + .35 * b; hz.forEach((m, i) => m.material.opacity = .3 + .12 * Math.sin(t * .8 + i * 1.7) + .1 * b) }) }
   const spr = (k, h, x, y, z, cy = 0) => { const t = DTX[k]; if (!t) return null; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, alphaTest: .05, fog: false, toneMapped: false})); m.scale.set(h * t.image.width / t.image.height, h, 1); m.center.set(.5, cy); m.position.set(x, y, z); W.scene.add(m); return m };
   // DJ behind the booth, speakers at both sides, mirror ball overhead
   const dj = spr('dj', 2.5, 0, FY + .1, SZ - .7);
@@ -228,7 +234,7 @@ function step(dt) {
     const t = tileAt(p.x, p.z); if (p.ground && !solid(t)) { p.ground = false; p.vy = t && t.st === 1 ? Math.min(0, t.vy) : 1.5; p.state = null; if (!p.bot) Z.buzz(50) }
     if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; if (p.y < -10) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; // the pad under a dancer lights up
       const sp = Math.hypot(p.vx, p.vz); if (sp > 4 && !Z.LO() && (p.stepT = (p.stepT || 0) - dt * sp) <= 0) { p.stepT = 2.2; Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + .08, z: p.z + rnd(-.2, .2), c: PAL[t.c][1], vy: .6, g: 0, s: .25, s1: .7, l: .45, tex: 'puff', a: .55, add: true}) } } }
-  for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.4}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
+  for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.1}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
   if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 3.8; if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].yaw = Math.atan2(-al[0].x, camFit ? camFit.tz + 20 - al[0].z : 20); /* face the camera */ al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
 }
 function out(p) { p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;

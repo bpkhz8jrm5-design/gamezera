@@ -31,7 +31,7 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=172';
+import * as Z from './lib/zcore.js?v=173';
 const {THREE, $, rnd, clamp} = Z;
 // ChatGPT "ZERA! TICK" pack: sunset sea, sand, palms, tikis, torches, rope fence, lava rocks, hut, bomb sprites, blast
 const TART = {"deniz": "a/418532587767.webp", "kum": "a/31a734584d0f.webp", "palmiye": "a/2af1c1cebf26.webp", "tiki": "a/4c9567f84dc3.webp", "mesale": "a/dd1be65f0808.webp", "cit": "a/156d5a32b279.webp", "kaya": "a/d9d8e8533f6f.webp", "kulube": "a/0f5dd844cd23.webp", "bomba": "a/2c27a223ba25.webp", "bombak": "a/2939ddf5fa7f.webp", "patlama": "a/6ab80d6baa47.webp", "gecis": "a/f86a1023c4ef.webp"};
@@ -70,7 +70,7 @@ function seaMat() {
         float ca = pow(abs(sin((w * 6.2831) + t * .6)), 6.); c += vec3(.55, .95, .9) * ca * .22 * (1. - smoothstep(2., 14., e));
         c += vec3(.03) * (w - .5);
         // sun glitter toward the sunset
-        vec2 dir = normalize(vp + 1e-4); float s = max(dot(dir, sd), 0.); float gl = step(.86, n(vp * 3.5 + t * 1.7)) * pow(s, 5.) * smoothstep(2., 20., e);
+        vec2 dir = normalize(vp + 1e-4); float s = max(dot(dir, sd), 0.); vec2 gq = vp * 3.5; float gw = max(length(dFdx(gq)), length(dFdy(gq))), gl = smoothstep(.76, .94, n(gq + t * 1.7)) * (1. - smoothstep(.25, .8, gw)) * pow(s, 5.) * smoothstep(2., 20., e);
         c += vec3(1., .82, .5) * gl * 1.4 + vec3(1., .6, .35) * pow(s, 8.) * .18 * smoothstep(4., 30., e);
         // shore foam: a solid line at the beach and rolling bands that fade out
         float f1 = smoothstep(.55, 0., abs(e - .1 - sin(atan(vp.y, vp.x) * 9. + t * 1.3) * .12)) * (.65 + .35 * n(vp * 4. + t));
@@ -193,7 +193,7 @@ function newMatch(c) {
   Z.music({bpm: 132, root: 55, scale: 'mix', prog: [0, 6, 3, 4], drums: 'half', offhat: 1, busy: .55, seed: 37, lead: 'square', arp: 1});
   Z.banner('HAZIR', 'Bombayı kimse istemez!', 1500) }
 function give(p, from) { const prev = M.holder; M.holder = p; M.last = from; M.lastT = .7;
-  if (from) { Z.SFX.pick(); Z.SFX.whoosh(); M.fly = {t: 0, x: bomb.position.x, y: bomb.position.y, z: bomb.position.z}; p.av.play('hit', {speed: 2, force: true}); if (from.av) from.av.play('push', {speed: 1.8, force: true});
+  if (from) { Z.SFX.pick(); Z.SFX.whoosh(); M.fly = {t: 0, x: bomb.position.x, y: bomb.position.y, z: bomb.position.z}; p.av.play('hit', {speed: 1.2, force: true}); if (from.av) from.av.play('push', {speed: 1.1, force: true});
     Z.FX.burst(W, p.x, 1.5, p.z, ['#ffd23f', '#ff5a1f'], 12, 4, {add: true}); if (!p.bot) { Z.banner('BOMBA SENDE!', 'Birine çarp!', 900); Z.buzz([40, 30, 40]) } else if (!from.bot) Z.pop(W, p.x, 2.8, p.z, 'Kurtuldun!', '#7dff5a') }
   else if (prev !== p) M.fly = null }
 function newFuse() { const al = M.ps.filter(p => p.alive); M.rounds++; M.fuse0 = M.fuse = (Z.PARTY ? rnd(8, 12) : rnd(11, 17)) * (al.length <= 2 ? .8 : 1); give(al[Math.floor(Math.random() * al.length)], null); M.state = 'play';
@@ -235,7 +235,7 @@ function blast(x, z) { const t = TTX.patlama; if (!t) return; const m = new THRE
 function boom() { const h = M.holder; M.holder = null; M.fly = null; Z.SFX.boom(); Z.flash(.8); $('#flash').style.background = '#ffd9a0'; W.shake(1.4); Z.buzz([90, 40, 120]);
   Z.FX.burst(W, h.x, 1.2, h.z, ['#ffd23f', '#ff7a2f', '#ff3a2f', '#fff'], 46, 9, {add: true, s: .5, l: 1.1}); Z.FX.puff(W, h.x, .5, h.z, 14, '#6a5a5a'); blast(h.x, h.z); shock(h.x, h.z); scorch(h.x, h.z);
   for (let k = 0; k < 10; k++) Z.FX.add(W, {x: h.x, y: 1, z: h.z, c: '#3a2a22', vx: rnd(-6, 6), vz: rnd(-6, 6), vy: rnd(5, 10), g: 14, s: .18, s1: .12, l: rnd(.8, 1.3), tex: 'rect', vr: rnd(-9, 9)});
-  for (const o of M.ps) if (o !== h && o.alive) { const dx = o.x - h.x, dz = o.z - h.z, d = Math.hypot(dx, dz) || 1; if (d < 4) { o.vx += dx / d * (4 - d) * 4; o.vz += dz / d * (4 - d) * 4; o.stun = .3; o.av.play('hit', {speed: 1.6, force: true}) } }
+  for (const o of M.ps) if (o !== h && o.alive) { const dx = o.x - h.x, dz = o.z - h.z, d = Math.hypot(dx, dz) || 1; if (d < 4) { o.vx += dx / d * (4 - d) * 4; o.vz += dz / d * (4 - d) * 4; o.stun = .3; o.av.play('hit', {speed: 1.1, force: true}) } }
   // the holder is blasted sky-high in a spin and drops into the sea
   h.alive = false; h.hideLab = true; M.order.unshift(h); Z.hudSet(h, '💥', true); h.av.play('fall', {force: true});
   const r = Math.hypot(h.x, h.z) || 1, ox = r > .5 ? h.x / r : Math.sin(h.yaw), oz = r > .5 ? h.z / r : Math.cos(h.yaw); M.flyers.push({p: h, t: 0, vx: ox * 9, vz: oz * 9, vy: 13, y: 0, spin: rnd(9, 14) * (Math.random() < .5 ? -1 : 1), sx: 0});

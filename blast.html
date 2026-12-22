@@ -1303,12 +1303,12 @@ function drawPlayer0(p, now) {
   } else if (WALK[p.ch] && p.pose < 0 && !win) {
     const W_ = WALK[p.ch], n = W_.cols - 1, f = p.moving ? 1 + Math.floor(p.anim * n / 4) % n : 0, ph = p.anim * Math.PI;
     const st = Math.abs(Math.sin(p.anim * Math.PI));
-    const bob = p.moving ? st * T * .035 : Math.sin(now / 320) * T * .012;
-    const sq = p.moving ? 1 - (1 - st) * .045 : 1 + Math.sin(now / 320) * .022;
+    const bob = SH ? 0 : p.moving ? st * T * .035 : Math.sin(now / 320) * T * .012;
+    const sq = SH ? 1 : p.moving ? 1 - (1 - st) * .045 : 1 + Math.sin(now / 320) * .022;
     const jl = p.jump ? Math.sin(Math.min(1, p.jump.t) * Math.PI) : 0, js = p.jump ? (p.jump.t < .15 ? 1 - p.jump.t / .15 * .0 : 0) : 0;
     ctx.save(); ctx.translate(cx, by); ctx.scale((2 - sq) * (1 - jl * .06), sq * (1 + jl * .08)); ctx.translate(-cx, -by);
     ctx.shadowColor = 'rgba(8,0,24,.5)'; ctx.shadowBlur = T * .14; ctx.shadowOffsetY = T * .05;
-    if (SH) frameDraw(SH.p[p.id].walk, SH.fw, p.dir * 7 + f, cx, by - bob, h * SH.hm); else frameDraw(ZHUE.sheet(IM.walks[p.ch], p.id), W_.fw, p.dir * W_.cols + f, cx, by - bob, h);
+    if (SH) frameDraw(SH.p[p.id].walk[p.dir], SH.fw, p.moving ? Math.floor(p.anim * 6) % 12 : 12 + Math.floor(now / 500 + p.id) % 4, cx, by - bob, h * SH.hm); else frameDraw(ZHUE.sheet(IM.walks[p.ch], p.id), W_.fw, p.dir * W_.cols + f, cx, by - bob, h);
     ctx.restore();
   } else {
     const pose = win ? 3 : p.pose >= 0 ? p.pose : 3, ph = p.anim * Math.PI;
