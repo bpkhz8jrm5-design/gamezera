@@ -72,3 +72,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 .chc img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#2a1458}
 .hue{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.35);padding:0}
 .hue.on{border-color:#fff;box-shadow:0 0 0 3px #ffd23f}
+.pod .st{min-height:50px}
+@media (max-height:430px){#res{gap:6px;padding-top:8px;padding-bottom:8px}#res h2{font-size:34px}#res .pod{margin:0}#res .pod b{font-size:20px!important;line-height:1}#res .pod img{width:52px!important;height:52px!important}}
