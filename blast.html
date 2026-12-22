@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zhue.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -225,7 +225,7 @@ const CH = {
   echo: {name: 'Echo', col: '#3fe0ff'},
 };
 let myChSaved = null;
-const PCOL = ['#ff4848', '#3d8bff', '#3fd858', '#ffc83d'];
+const PCOL = ZHUE.COLS;
 const PW = [   // power-ups: icon index in A.pw
   {k: 'range', i: 0, t: 'Menzil +1'}, {k: 'bomb', i: 1, t: 'Bomba +1'}, {k: 'speed', i: 2, t: 'Hız +'},
   {k: 'kick', i: 3, t: 'Tekme!'}, {k: 'shield', i: 4, t: 'Kalkan'}, {k: 'swap', i: 5, t: 'Yer Değiştir'},
@@ -323,6 +323,10 @@ A.pw[0] = NB.pw_fire.src; A.pw[1] = NB.pw_bomb.src; A.pw[2] = NB.pw_speed.src; A
 Object.assign(NB, {"box0": {"src": "data:image/webp;base64,@@GZA:6d2ef453abe7@@", "w": 180, "h": 192}, "box1": {"src": "data:image/webp;base64,@@GZA:a09351305a83@@", "w": 180, "h": 195}, "box2": {"src": "data:image/webp;base64,@@GZA:ad20bc0ae580@@", "w": 180, "h": 158}}); IM.pw = A.pw.map(img); for (const k in NB) NB[k].im = img(NB[k].src);
 IM.act = {}; for (const k in A.act) IM.act[k] = img(A.act[k].src);
 const FACE = {}; for (const k in A.face) FACE[k] = img(A.face[k]);
+/* all four play Zera; hair and trim follow the player colour (orange, purple, turquoise, red) */
+const nameOf = p => p.bot ? 'Bot ' + p.id : 'SEN';
+const FACEP = [0, 1, 2, 3].map(k => ZHUE.pic(A.face.blaze, k, () => { if (state !== 'menu') hud() }));
+const actUrl = []; function actOf(p) { if (!actUrl[p.id]) { const c = ZHUE.sheet(IM.act[p.ch], p.id); actUrl[p.id] = c.toDataURL ? c.toDataURL() : A.act[p.ch].src } return actUrl[p.id] }
 const DROP_T = .42;
 const held = b => { const o = b.owner; return o.dropB === b && o.pose === 0 && o.alive && o.poseT > DROP_T * .5 };   // still in the hands, not yet on the floor
 const WALK = A.run; IM.walks = {}; for (const k in WALK) IM.walks[k] = img(WALK[k].src);
@@ -564,7 +568,7 @@ function hurt(p, by, rev) {
   if (!p.alive || p.inv > 0 || p.jump) return;
   if (p.shield) { p.shield = false; p.inv = 1.4; SFX.shield(); burst(p.x, p.y, 14, ['#2fe6d6', '#fff']); return }
   p.alive = false; p.deadT = 0; SFX.die(); burst(p.x, p.y, 22, ['#ff3fb4', '#ffd23f', '#2fe6d6', '#a85cff']); flash = Math.max(flash, .2);
-  if (by && by !== p) { by.kos++; const nw = performance.now(); by.kc = nw - (by.kt || 0) < 2500 ? (by.kc || 1) + 1 : 1; by.kt = nw; if (by.kc >= 2 && state === 'play') { banner = {t: 0, text: by.kc >= 4 ? 'ÇILGIN!' : by.kc === 3 ? 'ÜÇLÜ!' : 'ÇİFTE!', sub: by.bot ? CH[by.ch].name : '', short: 1, col: '#ffd23f'}; shake = Math.max(shake, .3); if (!by.bot) buzz([40, 30, 40, 30, 80]) } }
+  if (by && by !== p) { by.kos++; const nw = performance.now(); by.kc = nw - (by.kt || 0) < 2500 ? (by.kc || 1) + 1 : 1; by.kt = nw; if (by.kc >= 2 && state === 'play') { banner = {t: 0, text: by.kc >= 4 ? 'ÇILGIN!' : by.kc === 3 ? 'ÜÇLÜ!' : 'ÇİFTE!', sub: by.bot ? nameOf(by) : '', short: 1, col: '#ffd23f'}; shake = Math.max(shake, .3); if (!by.bot) buzz([40, 30, 40, 30, 80]) } }
   if (rev && by && !by.alive && by.rider && state === 'play') revive(by, p.x, p.y)
   if (!p.bot) { buzz([60, 40, 90]); if (players.filter(q => q.alive).length > 1) { banner = {t: 0, text: 'ELENDİN!', sub: revenge ? 'Kenardan bomba at, birini vurursan geri dönersin!' : '', short: 0, col: '#ff3f6c'}; $('#ff').classList.add('on') } }
   // scatter what they collected back onto the field
@@ -610,7 +614,7 @@ function riderThrow(p) {
 }
 function revive(p, x, y) {   // a revenge hit puts the rider back in the game
   const q = newPlayer(p.id, p.ch, p.bot, p.wins); Object.assign(p, {alive: true, rider: null, x, y, inv: 2, max: 1, used: bombs.filter(b => b.owner === p && !b.rev).length, range: 2, speed: q.speed, kick: false, shield: false, curse: null, ai: q.ai});
-  burst(x, y, 24, ['#ffd23f', '#fff', p.col]); banner = {t: 0, text: (p.bot ? CH[p.ch].name : 'SEN') + ' GERİ DÖNDÜ!', short: 0, col: p.col}; if (!p.bot) $('#ff').classList.remove('on'); hud();
+  burst(x, y, 24, ['#ffd23f', '#fff', p.col]); banner = {t: 0, text: nameOf(p) + ' GERİ DÖNDÜ!', short: 0, col: p.col}; if (!p.bot) $('#ff').classList.remove('on'); hud();
 }
 /* ---------- arena mechanics ---------- */
 function arenaForce(p, dt) {
@@ -816,7 +820,7 @@ function update(dt) {
     if (roundEndT > 1.6 && !banner?.done) {
       const alive = players.filter(p => p.alive);
       const w = alive.length === 1 ? alive[0] : null;
-      if (w) { w.wins++; banner = {t: 0, text: (w.bot ? CH[w.ch].name : 'SEN') + ' KAZANDI!', done: 1, col: w.col} } else banner = {t: 0, text: 'BERABERE!', done: 1};
+      if (w) { w.wins++; banner = {t: 0, text: nameOf(w) + ' KAZANDI!', done: 1, col: w.col} } else banner = {t: 0, text: 'BERABERE!', done: 1};
       SFX.win(); hud();
     }
     if (roundEndT > 3.6) { if (players.some(p => p.wins >= winRounds)) results(); else startRound() }
@@ -1278,7 +1282,7 @@ function drawPlayer0(p, now) {
   ctx.save(); ctx.strokeStyle = p.col; ctx.globalAlpha = .8; ctx.lineWidth = Math.max(2, T * .06); ctx.beginPath(); ctx.ellipse(cx, by - T * .02, T * .36, T * .14, 0, 0, 7); ctx.stroke(); ctx.restore();
   if (!p.alive) {
     if (p.ch === 'pixie') { const i = Math.min(5, Math.floor(p.deadT * 6)); frameDraw(IM.hit, A.hit.fw, i, cx, by, h * 1.05, false, i === 5 ? Math.max(0, 1 - (p.deadT - .85) * 2) : 1) }
-    else frameDraw(IM.act[p.ch], A.act[p.ch].fw, 2, cx, by, h * .95, false, Math.max(0, 1 - Math.max(0, p.deadT - 1) * 1.5));
+    else frameDraw(ZHUE.sheet(IM.act[p.ch], p.id), A.act[p.ch].fw, 2, cx, by, h * .95, false, Math.max(0, 1 - Math.max(0, p.deadT - 1) * 1.5));
     return;
   }
   if (!p.bot) { const my = by - h - T * .18 + Math.sin(now / 180) * T * .06, big = state === 'intro' || (state === 'play' && timeLeft > ROUND_T - 3); ctx.save(); ctx.fillStyle = p.col; ctx.beginPath(); ctx.moveTo(cx - T * .13, my - T * .14); ctx.lineTo(cx + T * .13, my - T * .14); ctx.lineTo(cx, my); ctx.fill(); if (big) { ctx.font = `900 ${T * .36}px system-ui`; ctx.textAlign = 'center'; ctx.lineWidth = T * .1; ctx.strokeStyle = '#2a0a3a'; ctx.strokeText('SEN', cx, my - T * .22); ctx.fillStyle = '#fff'; ctx.fillText('SEN', cx, my - T * .22) } ctx.restore() }
@@ -1292,7 +1296,7 @@ function drawPlayer0(p, now) {
       drawBombSprite(p.ch, 3, fx + side * T * .42 * (1 - e), fy - h * .3 * (1 - e), .6 + .4 * e) };
     if (b && p.dir === 1) hand();
     ctx.save(); ctx.shadowColor = 'rgba(8,0,24,.5)'; ctx.shadowBlur = T * .14; ctx.shadowOffsetY = T * .05;
-    frameDraw(IM.drops[p.ch], D.fw, p.dir * D.n + f, cx, by, h); ctx.restore();
+    frameDraw(ZHUE.sheet(IM.drops[p.ch], p.id), D.fw, p.dir * D.n + f, cx, by, h); ctx.restore();
     if (b && p.dir !== 1) hand();
   } else if (WALK[p.ch] && p.pose < 0 && !win) {
     const W_ = WALK[p.ch], n = W_.cols - 1, f = p.moving ? 1 + Math.floor(p.anim * n / 4) % n : 0, ph = p.anim * Math.PI;
@@ -1302,7 +1306,7 @@ function drawPlayer0(p, now) {
     const jl = p.jump ? Math.sin(Math.min(1, p.jump.t) * Math.PI) : 0, js = p.jump ? (p.jump.t < .15 ? 1 - p.jump.t / .15 * .0 : 0) : 0;
     ctx.save(); ctx.translate(cx, by); ctx.scale((2 - sq) * (1 - jl * .06), sq * (1 + jl * .08)); ctx.translate(-cx, -by);
     ctx.shadowColor = 'rgba(8,0,24,.5)'; ctx.shadowBlur = T * .14; ctx.shadowOffsetY = T * .05;
-    frameDraw(IM.walks[p.ch], W_.fw, p.dir * W_.cols + f, cx, by - bob, h);
+    frameDraw(ZHUE.sheet(IM.walks[p.ch], p.id), W_.fw, p.dir * W_.cols + f, cx, by - bob, h);
     ctx.restore();
   } else {
     const pose = win ? 3 : p.pose >= 0 ? p.pose : 3, ph = p.anim * Math.PI;
@@ -1310,7 +1314,7 @@ function drawPlayer0(p, now) {
     const tilt = p.moving ? Math.sin(ph) * .12 : 0, sq = p.moving ? 1 - Math.abs(Math.cos(ph)) * .07 : 1;
     ctx.save(); ctx.translate(cx, by); ctx.rotate(tilt); ctx.scale(2 - sq, sq); ctx.translate(-cx, -by);
     ctx.shadowColor = 'rgba(8,0,24,.5)'; ctx.shadowBlur = T * .14; ctx.shadowOffsetY = T * .05;
-    frameDraw(IM.act[p.ch], A.act[p.ch].fw, pose, cx, by - bob, h * .95, p.face < 0);
+    frameDraw(ZHUE.sheet(IM.act[p.ch], p.id), A.act[p.ch].fw, pose, cx, by - bob, h * .95, p.face < 0);
     ctx.restore();
   }
 }
@@ -1384,7 +1388,7 @@ function draw() {
   drawBooms(now);
   drawPRT();
   for (const p of players) if (!p.alive && p.rider) {   // rider cart on the wall
-    const R = p.rider, rx = R.x, ry = R.y; bb(ry); const cx = PX(rx), cy = PY(ry) - T * .55, s = T * .92, im = FACE[p.ch]; ctx.save();
+    const R = p.rider, rx = R.x, ry = R.y; bb(ry); const cx = PX(rx), cy = PY(ry) - T * .55, s = T * .92, im = FACEP[p.id]; ctx.save();
     ctx.fillStyle = '#2a0a3a'; ctx.strokeStyle = p.col; ctx.lineWidth = T * .08; ctx.beginPath(); ctx.arc(cx, cy, s / 2, 0, 7); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, s / 2 - T * .05, 0, 7); ctx.clip(); if (im.complete) ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s); ctx.restore();
     if (R.cd <= 0) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(cx + s * .38, cy - s * .38, T * .12, 0, 7); ctx.fill() }
@@ -1411,7 +1415,7 @@ function draw() {
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id) }
 function hud() {
   if (!players) return; lastSec = -1;
-  const h = $('#hudP'); const badge = p => `<div class="pb ${p.alive ? '' : 'out'}" style="--c:${p.col}"><img src="${A.face[p.ch]}"><span class="tag">${p.id + 1}P</span><b>👑 ${p.wins}</b></div>`;
+  const h = $('#hudP'); const badge = p => `<div class="pb ${p.alive ? '' : 'out'}" style="--c:${p.col}"><img src="${FACEP[p.id].src}"><span class="tag">${p.id + 1}P</span><b>👑 ${p.wins}</b></div>`;
   h.innerHTML = badge(players[0]) + badge(players[1]) + `<div class="tm"><small>TUR ${round}</small><span id="tmv">2:00</span></div>` + badge(players[2]) + badge(players[3]);
 }
 function hudTime() { const s = Math.max(0, Math.ceil(timeLeft)); if (s === lastSec) return; lastSec = s; const e = $('#tmv'); if (e) { e.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); e.parentElement.classList.toggle('hot', s <= 30) } }
@@ -1430,13 +1434,13 @@ function results() {
   state = 'results'; SFX.win(); $('#ff').classList.remove('on', 'fast'); timeScale = 1;
   const order = [...players].sort((a, b) => b.wins - a.wins || b.kos - a.kos || (b.alive - a.alive));
   const R = matchReward(order); coinShown = coins; coins += R.sum; saveEco();
-  $('#podium').innerHTML = order.map((p, i) => `<div class="pod p${i + 1}" style="--c:${p.col}"><div class="spr" style="background-image:url(${A.act[p.ch].src});aspect-ratio:${A.act[p.ch].fw}/190"></div><div class="base">${i < 3 ? `<img alt="" src="${NB['md' + (i + 1)].src}" style="height:38px;display:block;margin:-8px auto 0">` : i + 1}</div></div>`).join('');
-  $('#table').innerHTML = order.map(p => `<div class="row" style="--c:${p.col}"><img src="${A.face[p.ch]}"><span>${p.id + 1}P ${p.bot ? CH[p.ch].name : 'SEN'}</span><small>💥 ${p.kos}</small><i>${Array.from({length: winRounds}, (_, k) => k).map(k => `<em class="${k < p.wins ? 'on' : ''}"></em>`).join('')}</i></div>`).join('');
-  { const me = players[0], won = order[0] === me, tie = order[1] && order[0].wins === order[1].wins && order[0].kos === order[1].kos, ti = tie ? NB.t_draw : won ? NB.t_victory : NB.t_defeat, tx = order[0].bot ? CH[order[0].ch].name + ' kazandı!' : 'KAZANDIN!'; $('#winTitle').innerHTML = `<img alt="" src="${ti.src}" style="height:min(120px,20vh);display:block;margin:0 auto">` + (won ? '' : `<small style="display:block;font-size:16px;margin-top:2px">${tx}</small>`) }
+  $('#podium').innerHTML = order.map((p, i) => `<div class="pod p${i + 1}" style="--c:${p.col}"><div class="spr" style="background-image:url(${actOf(p)});aspect-ratio:${A.act[p.ch].fw}/190"></div><div class="base">${i < 3 ? `<img alt="" src="${NB['md' + (i + 1)].src}" style="height:38px;display:block;margin:-8px auto 0">` : i + 1}</div></div>`).join('');
+  $('#table').innerHTML = order.map(p => `<div class="row" style="--c:${p.col}"><img src="${FACEP[p.id].src}"><span>${p.id + 1}P ${nameOf(p)}</span><small>💥 ${p.kos}</small><i>${Array.from({length: winRounds}, (_, k) => k).map(k => `<em class="${k < p.wins ? 'on' : ''}"></em>`).join('')}</i></div>`).join('');
+  { const me = players[0], won = order[0] === me, tie = order[1] && order[0].wins === order[1].wins && order[0].kos === order[1].kos, ti = tie ? NB.t_draw : won ? NB.t_victory : NB.t_defeat, tx = order[0].bot ? nameOf(order[0]) + ' kazandı!' : 'KAZANDIN!'; $('#winTitle').innerHTML = `<img alt="" src="${ti.src}" style="height:min(120px,20vh);display:block;margin:0 auto">` + (won ? '' : `<small style="display:block;font-size:16px;margin-top:2px">${tx}</small>`) }
   const next = [].filter(k => !isOwned(k)).sort((a, b) => PRICE[a] - PRICE[b])[0];
   $('#reward').innerHTML = `<div class="rw-h">Kazandığın altın</div>` + R.lines.map(([t, v]) => `<div class="rw-l"><span>${t}</span><b>+${v}</b></div>`).join('') +
     `<div class="rw-t"><span>Toplam</span><b>+${R.sum} 🪙</b></div><div class="rw-bal">${coinBadge()}</div>` +
-    (next ? (coins >= PRICE[next] ? `<div class="rw-n ok">🔓 <b>${CH[next].name}</b> karakterini açabilirsin! Ana menüye git.</div>` : `<div class="rw-n">Sıradaki karakter <b>${CH[next].name}</b>: ${PRICE[next] - coins} altın kaldı<div class="bar"><i style="width:${Math.min(100, coins / PRICE[next] * 100)}%"></i></div></div>`) : '<div class="rw-n ok">Tüm karakterleri açtın! 🎉</div>');
+    (next ? (coins >= PRICE[next] ? `<div class="rw-n ok">🔓 <b>${CH[next].name}</b> karakterini açabilirsin! Ana menüye git.</div>` : `<div class="rw-n">Sıradaki karakter <b>${CH[next].name}</b>: ${PRICE[next] - coins} altın kaldı<div class="bar"><i style="width:${Math.min(100, coins / PRICE[next] * 100)}%"></i></div></div>`) : '');
   setTimeout(() => animateCoins(coins), 400);
   show('results');
 }

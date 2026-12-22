@@ -63,7 +63,7 @@ body{background:#0b0e18 var(--bgi) center/cover no-repeat}#joy,#dash{display:non
 #pick{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:8px;pointer-events:auto}#pick.on{display:flex}
 #pick button{min-width:74px;border:3px solid rgba(255,255,255,.35);background:rgba(10,40,60,.85);color:#fff;border-radius:16px;padding:6px 10px;font:900 18px system-ui;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 #pick button small{font-size:12px;opacity:.7}#pick button.on{border-color:#ffd23f;background:linear-gradient(#ffe066,#ffb21f);color:#5a2500;transform:translateY(-4px)}
-#cv{pointer-events:auto}</style></head><body>
+#cv{pointer-events:auto}/* narrow upright phones: score pills wrap beside the pause button instead of covering it */@media (orientation:portrait) and (max-width:600px){#hud{left:64px;right:8px;transform:none;flex-wrap:wrap;justify-content:center;gap:5px}#hud .p{white-space:nowrap}}</style></head><body>
 <canvas id="cv"></canvas>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>

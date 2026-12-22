@@ -289,6 +289,13 @@ function results() {
 const VIEW = {rot: false, S: 1, OX: 0, OY: 0, VW: 1, VH: 1};
 const gnd = document.createElement('canvas'); gnd.id = 'gnd'; gnd.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:0;pointer-events:none'; document.body.insertBefore(gnd, document.body.firstChild); const gx = gnd.getContext('2d');
 const DOCK = new Image(); DOCK.src = A.dock.src;
+/* the picture plus a mirrored rim of its own water and piers that fades into the open sea, so its edges never show as a hard cut (100 px per arena unit) */
+const RIMX = .72, RIMY = .32; let SEA = null;
+function sea() { if (SEA) return SEA; const U = 100, w = 16 * U, h = 9 * U, rx = RIMX * U, ry = RIMY * U, c = document.createElement('canvas'); c.width = w + 2 * rx; c.height = h + 2 * ry; const x = c.getContext('2d'); x.translate(rx, ry);
+  for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { x.save(); x.translate(i > 0 ? 2 * w : 0, j > 0 ? 2 * h : 0); x.scale(i ? -1 : 1, j ? -1 : 1); x.drawImage(DOCK, 0, 0, w, h); x.restore() }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in';
+  for (const [x1, y1, f] of [[c.width, 0, rx / c.width], [0, c.height, ry / c.height]]) { const g = x.createLinearGradient(0, 0, x1, y1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(f, '#000'); g.addColorStop(1 - f, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height) }
+  return SEA = c }
 const cv = $('#cv'), ctx = cv.getContext('2d'); let W, H, DPR;
 function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; gnd.width = Math.round(W * DPR); gnd.height = Math.round(H * DPR);
   const rot = H > W * 1.15, VW = rot ? H : W, VH = rot ? W : H, top = 58, tch = !document.documentElement.classList.contains('gznotouch');
@@ -303,7 +310,7 @@ function drawGround(t) { const X = gx; X.setTransform(1, 0, 0, 1, 0, 0); X.fillS
   const g = X.createRadialGradient(VW / 2, VH / 2, VH * .2, VW / 2, VH / 2, VW * .7); g.addColorStop(0, '#11505a'); g.addColorStop(1, '#072630'); X.fillStyle = g; X.fillRect(0, 0, VW, VH);
   // gentle ripples on the open water past the picture
   X.strokeStyle = 'rgba(160,235,240,.12)'; X.lineWidth = 2; for (let k = 0; k < 26; k++) { const x = ((k * 97.3) % VW), y = ((k * 53.1 + t * 6) % VH), w = 14 + (k % 5) * 6; X.beginPath(); X.moveTo(x - w, y); X.quadraticCurveTo(x, y - 4, x + w, y); X.stroke() }
-  if (DOCK.complete && DOCK.naturalWidth) X.drawImage(DOCK, OX, OY, 16 * S, 9 * S);
+  if (DOCK.complete && DOCK.naturalWidth) X.drawImage(sea(), OX - RIMX * S, OY - RIMY * S, (16 + 2 * RIMX) * S, (9 + 2 * RIMY) * S);
   // corner start pads in each kart's colour
   for (let i = 0; i < 4; i++) { const [u, v] = CFG.pads[i], w = .5, h = .38, c = w * .35; X.save(); X.translate(OX + u * S, OY + v * S); X.scale(S, S); const oct = (k) => { X.beginPath(); X.moveTo(-w * k + c, -h * k); X.lineTo(w * k - c, -h * k); X.lineTo(w * k, -h * k + c); X.lineTo(w * k, h * k - c); X.lineTo(w * k - c, h * k); X.lineTo(-w * k + c, h * k); X.lineTo(-w * k, h * k - c); X.lineTo(-w * k, -h * k + c); X.closePath() };
     X.fillStyle = 'rgba(0,0,0,.25)'; X.translate(.03, .05); oct(1.04); X.fill(); X.translate(-.03, -.05); X.fillStyle = '#c9c4bc'; oct(1.04); X.fill(); X.fillStyle = COLS[i]; oct(.86); X.fill(); X.fillStyle = 'rgba(255,255,255,.25)'; oct(.6); X.fill(); X.restore() }
@@ -334,7 +341,7 @@ function frame(ts) {
   if (!paused && !M.over) step(dt);
   drawGround(t); if (G3) G3.render(t); drawPowers(t); for (const p of M.ps) drawLabel(p, t); drawFX(t);
   $('#dcd').style.transform = `scaleY(${Math.max(0, M.ps[0].dcd / 4.5)})`;
-  if (!LS.get('tut', 0) && (M.state === 'count' || (M.state === 'play' && M.t < 5))) coach(t);
+  if (!LS.get('tut', 0) && M.state === 'play' && M.t < 7) coach(t);   // after the countdown, so the two texts never overlap
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', 'Rulonla zemini kendi rengine boya!', 1 - (M.ct % 1));
   if (M.state === 'play' && M.t < .8) banner('BAŞLA!', '', M.t / .8);
   if (M.state === 'play' && M.left <= 10 && M.left > 9) banner('SON 10 SANİYE!', '', 10 - M.left);
