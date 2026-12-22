@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zwear.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! TICK</title><link rel="stylesheet" href="lib/zcore.css">
 <style>
@@ -31,7 +31,7 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=173';
+import * as Z from './lib/zcore.js?v=188';
 const {THREE, $, rnd, clamp} = Z;
 // ChatGPT "ZERA! TICK" pack: sunset sea, sand, palms, tikis, torches, rope fence, lava rocks, hut, bomb sprites, blast
 const TART = {"deniz": "a/418532587767.webp", "kum": "a/31a734584d0f.webp", "palmiye": "a/2af1c1cebf26.webp", "tiki": "a/4c9567f84dc3.webp", "mesale": "a/dd1be65f0808.webp", "cit": "a/156d5a32b279.webp", "kaya": "a/d9d8e8533f6f.webp", "kulube": "a/0f5dd844cd23.webp", "bomba": "a/2c27a223ba25.webp", "bombak": "a/2939ddf5fa7f.webp", "patlama": "a/6ab80d6baa47.webp", "gecis": "a/f86a1023c4ef.webp"};
@@ -189,7 +189,7 @@ const C = Z.runner({world: {bg: '#ffb27a', sky: '#ffe6c8', ground: '#d08a5a', su
 function newMatch(c) {
   W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, order: [], state: 'count', ct: 3.2, t: 0, holder: null, fuse: 0, fuse0: 1, last: null, lastT: 0, rounds: 0, fly: null, flyers: []};
   ps.forEach((p, k) => { dressRunner(p, c.GL); const a = k / 4 * Math.PI * 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * 4.5, z: Math.sin(a) * 4.5, y: 0, dcd: 0, dt: 0, stun: 0, ai: {t: 0, tx: 0, tz: 0}, held: 0}); p.yaw = Math.atan2(-p.x, -p.z) });
-  Z.hud(ps, '--'); for (const p of ps) Z.hudSet(p, '0s'); Z.show('game');
+  Z.hud(ps, '--'); for (const p of ps) { Z.hudSet(p, '0s'); const im = document.querySelector('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game');
   Z.music({bpm: 132, root: 55, scale: 'mix', prog: [0, 6, 3, 4], drums: 'half', offhat: 1, busy: .55, seed: 37, lead: 'square', arp: 1});
   Z.banner('HAZIR', 'Bombayı kimse istemez!', 1500) }
 function give(p, from) { const prev = M.holder; M.holder = p; M.last = from; M.lastT = .7;

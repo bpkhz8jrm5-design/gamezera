@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zlive.js"></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -266,6 +266,7 @@ function drawBall(p, t) {
 function drawLabel(p, t) { const [sx, sy0, k] = P(p.x, p.y, p.z + p.r * 5.3), u = S * k, sy = Math.max(sy0, 76); /* keep names clear of the score pills */ ctx.font = `900 ${Math.max(12, u * .45)}px system-ui`; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#06203f'; ctx.strokeText(p.name, sx, sy); ctx.fillStyle = p.col; ctx.fillText(p.name, sx, sy);
   if (!p.bot) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); const ay = sy - 26 + Math.sin(t * 6) * 4; ctx.moveTo(sx - 8, ay); ctx.lineTo(sx + 8, ay); ctx.lineTo(sx, ay + 10); ctx.fill() }
   if (p.z > -.1) { const [gx, gy, gk] = P(p.x, p.y, .03), rr = p.r * 1.12 * S * gk; ctx.save(); ctx.strokeStyle = p.col; ctx.globalAlpha = .85; ctx.lineWidth = 3; ctx.shadowColor = p.col; ctx.shadowBlur = 10; ctx.beginPath(); ctx.ellipse(gx, gy, rr, rr * .62, 0, 0, 7); ctx.stroke(); ctx.restore() } }
+const LV = window.ZLIVE ? [ZLIVE.balloon({x: .87, y: .3, s: 15, c1: '#ff5f7a', c2: '#fff4dc'}), ZLIVE.flock({n: 5, y0: .1, y1: .2, size: 6, col: 'rgba(40,70,120,.65)'})] : [];
 function drawFX(t) {
   for (const f of M.fx) { const k = f.t / f.l;
     if (f.k === 'spray') { const [x, y, kp] = P(f.x, f.y, Math.max(0, f.z)), r = f.s * kp * S * (.7 + k * .9), a = (1 - k) * (k < .1 ? k * 10 : 1); if (r < .5) continue; const g = ctx.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a * .85})`); g.addColorStop(.65, `rgba(236,246,255,${a * .6})`); g.addColorStop(1, 'rgba(200,225,250,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); continue }
@@ -286,13 +287,13 @@ function frame(ts) {
   const fallen = M.ps.filter(p => p.alive && p.z < -.05).sort((a, b) => a.y - b.y); for (const p of fallen) if (p.y < 0) drawBall(p, t);
   drawIsland(t);
   const up = M.ps.filter(p => p.alive && p.z >= -.05).concat(fallen.filter(p => p.y >= 0)).sort((a, b) => a.y - b.y); for (const p of up) drawBall(p, t) }
-  drawFX(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSnow(t, dt);
+  drawFX(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSnow(t, dt); LV.forEach(f => f(ctx, W, H, t));
   $('#dcd').style.transform = `scaleY(${Math.max(0, M.ps[0].dcd / 2.2)})`;
   if (M.state === 'count' && IM.t_tur.naturalWidth) { const w = Math.min(W * .22, 104), h = w * A.t_tur.h / A.t_tur.w, BY = W > H ? H - h * .62 : Math.max(104, H * .2) + h * .75; ctx.drawImage(IM.t_tur, W / 2 - w * .75, BY - h / 2, w, h); ctx.save(); ctx.font = `900 ${h * .8}px system-ui`; ctx.textAlign = 'left'; ctx.lineWidth = 8; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(M.round, W / 2 + w * .3, BY + h * .3); ctx.fillStyle = '#fff'; ctx.fillText(M.round, W / 2 + w * .3, BY + h * .3); ctx.restore() }
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', '', 1 - (M.ct % 1));
   if (M.state === 'play' && M.t < .8) banner('BAŞLA!', '', M.t / .8);
   if (M.state === 'end') banner(M.win ? (M.win.bot ? M.win.name : 'TUR SENİN!') : 'BERABERE', M.win ? (M.win.bot ? 'turu kazandı' : '⭐ +1') : '', 1 - M.et / 3.4);
-  if (M.state === 'play' && M.crumble > 0 && M.crumble < 1.2) { ctx.save(); ctx.globalAlpha = .9; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff7a7a'; ctx.fillText('⚠ ADA KIRILIYOR!', W / 2, H * .16); ctx.restore() }
+  if (M.state === 'play' && M.crumble > 0 && M.crumble < 1.2) { ctx.save(); ctx.globalAlpha = .9; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23f'; ctx.lineWidth = 6; ctx.strokeStyle = '#0b3a7a'; const wy = W > H ? H - 22 : H * .7; ctx.strokeText('⚠ ADA KIRILIYOR!', W / 2, wy); ctx.fillText('⚠ ADA KIRILIYOR!', W / 2, wy); ctx.restore() }
 }
 /* ===== minimal GLB loader + CPU skinning ===== */
 const GLBM = (() => {
