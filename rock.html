@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zlive.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -323,7 +323,7 @@ function frame(ts) {
   if (state === 'pause') return;
   const t = now(); if (G.shake > 0) G.shake -= dt; const sx = G.shake > 0 ? (Math.random() - .5) * 8 * G.shake / .18 : 0;
   ctx.setTransform(DPR, 0, 0, DPR, DPR * sx, 0);
-  drawBG(t); drawChar(t); drawHighway(t);
+  drawBG(t); const LB = window.ZLIVE && t * G.S.bpm / 60; if (LB != null) { const f = bgFit(); ZLIVE.crowd(ctx, IM.bg, f.ox, f.oy, f.s, LB + 64, Math.min(1, G.combo / 30 + (G.pOn > 0 ? .5 : 0)), LY.cx, [450, 580, 900]); ZLIVE.beams(ctx, W, H, LB + 64, G.pOn) } drawChar(t); drawHighway(t);
   if (state === 'game') {
     for (const n of G.notes) {
       if (!n.hit && !n.miss && t - n.t > .15) miss(n);
