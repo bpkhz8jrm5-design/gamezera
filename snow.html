@@ -588,7 +588,8 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   }
   return {render, proj, gc, addModel, vcap: VN, get rot() { return !!setCam.rot }};
 })();
-if (G3 && USE3D) for (const k in SNM) { try { G3.addModel(k, GLBM.fromB64(SNM[k])) } catch (e) { console.warn('model', k, e) } }
+if (G3) for (const k in SNM) { if (!USE3D && k !== 'p_iplat') continue;   // low graphics still needs the ice floor itself
+  try { G3.addModel(k, GLBM.fromB64(SNM[k])) } catch (e) { console.warn('model', k, e) } }
 
 requestAnimationFrame(frame); menu();
 </script></body></html>
