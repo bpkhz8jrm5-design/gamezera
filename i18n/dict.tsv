@@ -695,3 +695,16 @@ ALTIN HEDİYE! +3	GOLDEN GIFT! +3	PRESENTE DOURADO! +3
 SON 10 SANİYE!	LAST 10 SECONDS!	ÚLTIMOS 10 SEGUNDOS!
 Mor	Purple	Roxo
 Turkuaz	Turquoise	Turquesa
+// ---------- LAVA ----------
+Dikenli silindirler gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN silindir yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Sona kalan kazanır!	JUMP when the spiked rollers come, hold the button for a longer jump. The GOLD roller passes overhead: don't jump, stay down! Every hit knocks you one step back, and behind the last step is lava. Last one left wins!	PULE quando os rolos de espinhos vierem, segure para pular mais longe. O rolo DOURADO passa por cima: não pule, fique no chão! Cada batida te joga um passo para trás, e depois do último passo é lava. O último que sobrar vence!
+Lavdan Kaç	Escape the Lava	Fuja da Lava
+Silindirler gelince zıpla!	Jump when the rollers come!	Pule quando os rolos vierem!
+ALTIN GELİYOR!	GOLD INCOMING!	LÁ VEM O DOURADO!
+Zıplama, yerde kal!	Don't jump, stay down!	Não pule, fique no chão!
+HIZLANIYOR!	SPEEDING UP!	ACELERANDO!
+SON ADIM!	LAST STEP!	ÚLTIMO PASSO!
+Arkan lav, dikkat!	Lava right behind you!	Lava logo atrás de você!
+LAVA DÜŞTÜN!	INTO THE LAVA!	CAIU NA LAVA!
+KIL PAYI!	SO CLOSE!	POR UM TRIZ!
+# SERİ!	# IN A ROW!	# SEGUIDOS!
+Sona kalan kazanır	Last one left wins	O último que sobrar vence
