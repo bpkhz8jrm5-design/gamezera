@@ -36,7 +36,7 @@ body{background:#06140f}
 /* ZERA! BLAST: a round arena of stone pillars in a flooded-green mine at night. Three ring paths joined by spokes,
    wooden crates on the pillars, bombs that burn along the ring and along the spoke. Skulls glow on every stone a
    bomb will reach. Three rounds: last one standing +50, every knock-out +25. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=189';
+import * as Z from './lib/zcore.js?v=193';
 const {THREE, $, rnd, clamp} = Z;
 const BOMBI = '<svg viewBox="0 0 40 40"><circle cx="17" cy="24" r="13" fill="#1d1a22"/><circle cx="12.5" cy="19" r="3.6" fill="#fff" opacity=".5"/><path d="M24 12l5-5 4 4-5 5z" fill="#3a3440"/><path d="M31 8q3-5 6-3" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="37" cy="5" r="2.8" fill="#fff27a"/></svg>';
 const S = Z.shell({key: 'zbl', title: 'ZERA! BLAST', logo: 'a/5bbb15bb841d.webp', menuBg: 'a/379589a007e0.webp',
@@ -97,6 +97,11 @@ function wheelGeo(sp = 10) { const G = new Geo(), A = col('#a09a78'), B = col('#
 function trestle(G, a, b, w, n) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.clone().normalize()), M = new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(.5), q, new THREE.Vector3(1, 1, 1)), c = col('#85826a');
   for (const s of [-1, 1]) G.add(BOX, M.clone().multiply(mtx(0, 0, s * w, 0, 0, 0, L, .22, .16)), vary(c)); for (let i = 0; i <= n; i++) { const x = (i / n - .5) * L; G.add(BOX, M.clone().multiply(mtx(x, 0, 0, 0, 0, 0, .15, .15, w * 2.2)), vary(c, .15)); if (i < n) G.add(BOX, M.clone().multiply(mtx(x + L / n / 2, 0, 0, 0, Math.atan2(w * 2, L / n) * (i % 2 ? 1 : -1), 0, Math.hypot(w * 2, L / n), .1, .1)), vary(c, .15)) } }
 
+/* the far scenery never moves, so its sky, sun and shaft light go straight into the vertex colours */
+function bake(g) { const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, N = new THREE.Vector3(), V = new THREE.Vector3(), S = W.sun.position.clone().normalize(), CAM = new THREE.Vector3(0, .84, .54), A = new THREE.Color(), H = W.hemi, SUN = W.sun, MID = col('#cdff6a');
+  for (let i = 0; i < p.count; i++) { N.fromBufferAttribute(n, i); if (N.dot(CAM) < 0) N.negate(); V.set(0, 5, .5).sub(new THREE.Vector3().fromBufferAttribute(p, i)); const d = V.length(), s = Math.max(0, N.dot(S)) * SUN.intensity, m = d < 12 ? 60 * d ** -1.4 * (1 - (d / 12) ** 4) ** 2 * Math.max(0, N.dot(V) / d) : 0; A.copy(H.groundColor).lerp(H.color, N.y * .5 + .5).multiplyScalar(H.intensity);
+    c.setXYZ(i, ...['r', 'g', 'b'].map((k, j) => c.array[i * 3 + j] * (A[k] + SUN.color[k] * s + MID[k] * m) / Math.PI)) } return g }
+
 /* ---------- little drawn textures ---------- */
 const canvasTex = (s, f) => { const c = document.createElement('canvas'); c.width = c.height = s; f(c.getContext('2d'), s); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
 const soft = canvasTex(128, (x, s) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.5)'); g.addColorStop(.65, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, s, s) });
@@ -115,24 +120,25 @@ async function preload() { await Promise.all(Object.entries(PW).map(async ([k, [
   if (ICON[k]) ITX[k] = await new Promise(r => new THREE.TextureLoader().load(ICON[k], t => { t.colorSpace = THREE.SRGBColorSpace; r(t) }, undefined, () => r(null))) })) }
 
 /* ---------- the mine ---------- */
-function scenery(w) { W = w; seed = 5; const lo = Z.LO(), G = new Geo();
+function scenery(w) { W = w; seed = 5; const lo = Z.LO(), G = new Geo(), F = new Geo();   // G: the ring wall, lit live; F: everything further out, light baked in
   W.hemi.color.set('#7fc9b8'); W.hemi.groundColor.set('#12382e'); W.hemi.intensity = 1.05; W.sun.color.set('#a5e6da'); W.sun.intensity = 1.35; W.sun.position.set(-11, 21, -9); W.sun.target.position.set(0, 0, 0);
   { const s = W.sun.shadow; Object.assign(s.camera, {left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50}); s.camera.updateProjectionMatrix(); s.bias = -.0008; s.normalBias = .05 }
-  const mat = new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .9, metalness: 0, side: THREE.DoubleSide}), solid = new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .88, metalness: 0});
+  const solid = new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true});
   // the outer wall: a ring of stones, each with a dark crate on it, and candles
   for (let i = 0; i < RIMN; i++) { const a = i / RIMN * TAU + .04, x = Math.cos(a) * RIM, z = Math.sin(a) * RIM; pillar(G, mtx(x, sr(-.12, .05), z, 0, sr(0, 6), 0, .95, 1, .95), .72); crate(G, mtx(x, 0, z, 0, -a + sr(-.08, .08), sr(-.02, .02), 1.2), .62) }
   const CAND = [[.31], [1.25], [2.2], [2.98], [3.93], [4.4], [5.2], [5.82]].map(([a]) => [Math.cos(a) * RIM, 1.2, Math.sin(a) * RIM]); for (const [x, y, z] of CAND) G.add(new THREE.CylinderGeometry(.1, .13, .5, 7), mtx(x, y + .24, z), col('#e8d9a8'));
   // the deep: ground, grass between the stones, fallen rocks
-  G.add(new THREE.CircleGeometry(34, 40), mtx(0, -6.6, 0, -Math.PI / 2), () => vary(col('#153d30'), .2));
-  { const T = []; for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; T.push([a, 2.75], [a + .12, 3.9], [a - .14, 3.5]) } for (let i = 0; i < 16; i++) { const a = (i + .5) / 16 * TAU; T.push([a, 6.05], [a + .06, 6.9], [a - .07, 7.1]) } for (const [a, r] of T) grass(G, Math.cos(a) * r, Math.sin(a) * r, -4.4, sr(3.1, 4.7), lo ? 5 : 11) }
-  for (let i = 0; i < (lo ? 14 : 34); i++) { const a = sr(0, TAU), r = sr(11.6, 14.5); grass(G, Math.cos(a) * r, Math.sin(a) * r, -3.4, sr(2.6, 4.6), 9) }
+  F.add(new THREE.CircleGeometry(34, 40), mtx(0, -6.6, 0, -Math.PI / 2), () => vary(col('#153d30'), .2));
+  { const T = []; for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; T.push([a, 2.75], [a + .12, 3.9], [a - .14, 3.5]) } for (let i = 0; i < 16; i++) { const a = (i + .5) / 16 * TAU; T.push([a, 6.05], [a + .06, 6.9], [a - .07, 7.1]) } for (const [a, r] of T) grass(F, Math.cos(a) * r, Math.sin(a) * r, -4.4, sr(3.1, 4.7), lo ? 5 : 11) }
+  for (let i = 0; i < (lo ? 14 : 34); i++) { const a = sr(0, TAU), r = sr(11.6, 14.5); grass(F, Math.cos(a) * r, Math.sin(a) * r, -3.4, sr(2.6, 4.6), 9) }
   // cliffs all around, low on the camera side
-  for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + sr(-.05, .05), r = sr(15, 18.5), s = Math.sin(a), h = s > .35 ? sr(1.5, 3) : sr(5, 9.5), y = s > .35 ? -5.5 : -3.5; boulder(G, Math.cos(a) * r * 1.12, y, Math.sin(a) * r, sr(2.6, 4.2), h, col(i % 3 ? '#2f7360' : '#25595a')) }
-  for (let i = 0; i < 30; i++) { const a = i / 30 * TAU, s = Math.sin(a); if (s > .55) continue; boulder(G, Math.cos(a) * 25, -2, Math.sin(a) * 23, sr(4, 6), sr(8, 14), col('#1d5049')) }
-  for (let i = 0; i < 24; i++) { const a = sr(0, TAU), r = sr(12, 14.2); boulder(G, Math.cos(a) * r, -3.6, Math.sin(a) * r, sr(.6, 1.4), sr(1, 2.4), col('#37806a')) }
+  for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + sr(-.05, .05), r = sr(15, 18.5), s = Math.sin(a), h = s > .35 ? sr(1.5, 3) : sr(5, 9.5), y = s > .35 ? -5.5 : -3.5; boulder(F, Math.cos(a) * r * 1.12, y, Math.sin(a) * r, sr(2.6, 4.2), h, col(i % 3 ? '#2f7360' : '#25595a')) }
+  for (let i = 0; i < 30; i++) { const a = i / 30 * TAU, s = Math.sin(a); if (s > .55) continue; boulder(F, Math.cos(a) * 25, -2, Math.sin(a) * 23, sr(4, 6), sr(8, 14), col('#1d5049')) }
+  for (let i = 0; i < 24; i++) { const a = sr(0, TAU), r = sr(12, 14.2); boulder(F, Math.cos(a) * r, -3.6, Math.sin(a) * r, sr(.6, 1.4), sr(1, 2.4), col('#37806a')) }
   // mine timber: a conveyor frame on the left, a fallen trestle on the right
-  trestle(G, [-17.5, -4, 8.5], [-13.2, 3.4, -.5], .8, 7); trestle(G, [11.5, -4, 11], [15.6, 2.6, 4.6], .9, 6); trestle(G, [9.4, -3, -13], [13.2, 4.6, -14], .5, 5);
-  const land = new THREE.Mesh(G.geo(), mat); land.castShadow = land.receiveShadow = !lo; W.scene.add(land);
+  trestle(F, [-17.5, -4, 8.5], [-13.2, 3.4, -.5], .8, 7); trestle(F, [11.5, -4, 11], [15.6, 2.6, 4.6], .9, 6); trestle(F, [9.4, -3, -13], [13.2, 4.6, -14], .5, 5);
+  const land = new THREE.Mesh(G.geo(), solid); land.castShadow = land.receiveShadow = !lo; W.scene.add(land);
+  W.scene.add(new THREE.Mesh(bake(F.geo()), new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide})));
   const wg = wheelGeo(), wm = [[10.6, 1.6, -9.6, 2.3, -.45, .35], [14.2, 1.2, -6.2, 2.3, -.75, -.28], [-13.6, 2.2, .6, 2, .75, .4], [-15.6, -1.6, 7, 1.5, .75, .4]].map(([x, y, z, s, ry, sp]) => { const g = new THREE.Group(), o = new THREE.Mesh(wg, solid); g.position.set(x, y, z); g.rotation.set(-.25, ry, 0); g.scale.setScalar(s); g.add(o); o.castShadow = !lo; W.scene.add(g); return [o, sp] }); W.upd.push(dt => { for (const [o, s] of wm) o.rotation.z += dt * s });
 
   // the playing stones and the crates on them move, so each is its own instance
@@ -146,8 +152,8 @@ function scenery(w) { W = w; seed = 5; const lo = Z.LO(), G = new Geo();
 
   // light: a pale green shaft over the middle, a lamp in every player's colour, candles, two flashes for blasts
   const mid = new THREE.PointLight('#cdff6a', 60, 12, 1.4); mid.position.set(0, 5, .5); W.scene.add(mid); flat(new THREE.PlaneGeometry(13, 13), addMat('#9fdc3a', .2), 0, 0, .06, 1);
-  PL = PCOL.map(c => { const l = new THREE.PointLight(c, 0, 6.5, 1.4); if (!lo) W.scene.add(l); return l }); POOL = PCOL.map(c => { const o = flat(new THREE.PlaneGeometry(4.2, 4.2), addMat(c, .5), 0, 0, .055, 2); o.visible = false; return o });
-  FLASH = [0, 1].map(() => { const l = new THREE.PointLight('#ffab4a', 0, 13, 1.3); if (!lo) W.scene.add(l); return l });
+  PL = PCOL.map(c => { const l = new THREE.PointLight(c, 0, 6.5, 1.4); l.userData.extra = 1; if (!lo) W.scene.add(l); return l }); POOL = PCOL.map(c => { const o = flat(new THREE.PlaneGeometry(4.2, 4.2), addMat(c, .5), 0, 0, .055, 2); o.visible = false; return o });
+  FLASH = [0].map(() => { const l = new THREE.PointLight('#ffab4a', 0, 13, 1.3); l.userData.extra = 1; if (!lo) W.scene.add(l); return l });
   const fl = CAND.map(([x, y, z]) => [glow('#ffd98a', x, y + .62, z, .42, 1), glow('#ff9a2f', x, y + .6, z, 2.6, .5)]); W.upd.push((dt, t) => fl.forEach(([a, b], i) => { const k = .85 + .1 * Math.sin(t * 11 + i * 2) + .07 * Math.sin(t * 23 + i); a.scale.set(.3 * k, .55 * k, 1); b.scale.setScalar(2.6 * k) }));
   mid.intensity = lo ? 78 : 60; W.upd.push((dt, t) => { for (const f of FLASH) f.intensity = Math.max(0, f.intensity - dt * 150) });
   AIMR = flat(new THREE.RingGeometry(.5, .66, 28), addMat('#ffd23f', .9, null), 0, 0, .09, 5); AIMR.visible = false;
