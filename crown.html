@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! CROWN</title><link rel="stylesheet" href="lib/zcore.css">
 <style>
@@ -27,7 +27,7 @@ body{background:#1a1024}
    scene is a ground point (x, z) of the world, a height y lifts it up the screen. Invisible depth
    boxes follow the solid things in the painting, so a runner behind the van or the terrace is hidden
    by the painted van or terrace and a runner standing on top of them is drawn over it. */
-import * as Z from './lib/zcore.js?v=188';
+import * as Z from './lib/zcore.js?v=189';
 const {THREE, rnd, clamp} = Z;
 const ART = {logo: 'a/9efddf2a6a25.webp', card: 'a/0b2aacbc726a.webp',
   back: 'a/eeef8c5678f3.webp', front: 'a/faec0c75197e.webp', tram: 'a/10340842fcbd.webp',
@@ -284,7 +284,7 @@ function results() { M.over = 1; document.getElementById('cind').style.display =
   const pod = [order[1], order[0], order[2]].filter(Boolean); document.querySelectorAll('#pod > div').forEach((d, i) => { const p = pod[i], im = d.querySelector('img'); if (p && im && HA[p.i]) im.src = HA[p.i] }) }
 
 function draw(dt) { const t = W.tm, me = M.ps[0];
-  for (const p of M.ps) { Z.animate(p, dt, t); const av = p.av; av.root.rotation.x = TILT; if (p.leanU) for (const u of p.leanU) u.value = p.y; av.shadow.visible = av.ring.visible = false; const k = clamp(1 - (p.y - p.sup) / 3, .45, 1); p.sh.position.set(p.x, p.sup + .02, p.z); p.sh.scale.setScalar(k); p.sh.material.opacity = .34 * k; p.rg.position.set(p.x, p.sup + .04, p.z); p.rg.visible = p.ground && p.alive !== false;
+  for (const p of M.ps) { Z.animate(p, dt, t); const av = p.av; av.root.rotation.x = TILT; if (p.leanU) for (const u of p.leanU) u.value = p.y; av.shadow.visible = av.ring.visible = false; const k = clamp(1 - (p.y - p.sup) / 3, .45, 1); p.sh.position.set(p.x, p.sup + .02, p.z); p.sh.scale.setScalar(k); p.sh.material.opacity = .34 * k; p.rg.position.set(p.x, p.sup + .04, p.z); p.rg.visible = p.ground && p.alive !== false; if (ZPORTAL.pose(p).s < .6) p.rg.visible = p.sh.visible = false; else p.sh.visible = true;
     if (av.cone) av.cone.visible = false; { const [hy, hz] = HT(p); p.lab && Z.placeLabel(W, {...p, z: p.z + hz, y: p.y, labH: 0}, hy + (M.holder === p ? 1.1 : .6)) } }
   const R = M.tram; if (tramArt) { tramArt.visible = !!R.v; if (R.v) { tramArt.userData.place(lu(R.x) - 479 / 2, 276); tramArt.scale.x = R.v > 0 ? -1 : 1 } } tramBox.position.x = R.v ? R.x : 99;
   const h = M.holder; let cxp, cyp, czp;

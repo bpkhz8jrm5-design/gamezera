@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zwear.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zwear.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -166,7 +166,7 @@ const wideK = p => p.wide > 0 ? 1.7 : 1;
 function rollerAt(p, x = p.x, z = p.z, a = p.a) { const [fx, fz] = fwd(a), cx = x + fx * ROLL_Z, cz = z + fz * ROLL_Z, hw = ROLL_W * wideK(p) / 2, sx = -fz, sz = fx; return {c: [cx, cz * SN], l: [cx - sx * hw, (cz - sz * hw) * SN], r: [cx + sx * hw, (cz + sz * hw) * SN]} }
 function newMatch() {
   const ps = []; for (let i = 0; i < 4; i++) { const [u, v] = CFG.starts[i], x = u, z = v / SN; ps.push({i, bot: i > 0, col: COLS[i], hue: HUES[i], name: i === 0 ? 'SEN' : 'Bot ' + i, art: art(i), x, z, a: Math.atan2(AD / 2 - z, AW / 2 - x), sp: 0, vx: 0, vz: 0, boost: 0, dcd: 0, spin: 0, spinA: 0, acc: 0, drift: false, hit: 0, wheel: 0, steer: 0, ai: {t: 0, tx: x, tz: z, stuck: 0, rev: 0}, last: null}) }
-  M = {ps, own: new Uint8Array(GW * GH), score: [0, 0, 0, 0], pu: [], pt: 2.5, t: 0, state: 'count', ct: 3.2, fx: [], over: 0, left: DUR};
+  M = {ps, own: new Uint8Array(GW * GH), score: [0, 0, 0, 0], pu: [], pt: 2.5, t: 0, state: 'count', ct: 3.2, fx: [], over: 0, left: DUR}; ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0});
   paintReset(); for (const p of ps) { const [u, v] = CFG.pads[p.i]; splash(p, u, v, 0) }
   $('#hud').innerHTML = ps.map(p => `<div class="p" style="--c:${p.col}" id="hp${p.i}">${p.art ? `<img alt="" src="${p.art.src}">` : ''}<span>0%</span></div>`).join('') + `<div class="p tm" id="tm">⏱ ${DUR}</div><div id="tbar">${ps.map(p => `<i id="tb${p.i}" style="background:${p.col};width:0"></i>`).join('')}</div>`;
   show('game'); startMusic(); updHud();
@@ -236,6 +236,7 @@ function walls(p) { for (let it = 0; it < 2; it++) for (const [cx, cz, r] of cir
     for (const [tx, tz] of TIRES) { const dx = cx - tx, dz = cz - tz, d = Math.hypot(dx, dz), rr = r + TR; if (d < rr && d > 1e-4) pushOut(p, dx / d * (rr - d), dz / d * (rr - d)) } } }
 function step(dt) {
   M.t += dt; for (const f of M.fx) { f.t += dt; if (f.vx != null) { f.x += f.vx * dt; f.z += f.vz * dt; f.y += f.vy * dt; f.vy -= 9 * dt } } M.fx = M.fx.filter(f => f.t < f.l);
+  if (ZPORTAL.step(dt)) return;
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) SFX.beep(0); if (M.ct <= 0) { M.state = 'play'; M.t = 0; SFX.beep(1); buzz(40) } return }
   if (M.state === 'end') { M.et -= dt; for (const p of M.ps) { p.sp *= 1 - Math.min(1, dt * 3); p.vx *= 1 - Math.min(1, dt * 3); p.vz *= 1 - Math.min(1, dt * 3) } if (M.et <= 0) results(); return }
   const pl = Math.ceil(M.left); M.left -= dt; if (M.left <= 10 && Math.ceil(M.left) !== pl && M.left > 0) SFX.beep(M.left < 4); $('#tm').textContent = '⏱ ' + Math.max(0, Math.ceil(M.left)); $('#tm').classList.toggle('hot', M.left <= 10);
@@ -333,11 +334,11 @@ function drawGround(t) { const X = gx; X.setTransform(1, 0, 0, 1, 0, 0); X.fillS
   const sh = (u, v, rx, ry, a, al) => { X.save(); X.translate(OX + u * S, OY + v * S); X.rotate(a); X.scale(rx * S, ry * S); const gg = X.createRadialGradient(0, 0, .2, 0, 0, 1); gg.addColorStop(0, `rgba(30,18,8,${al})`); gg.addColorStop(1, 'rgba(30,18,8,0)'); X.fillStyle = gg; X.beginPath(); X.arc(0, 0, 1, 0, 6.29); X.fill(); X.restore() };
   for (const [tx, tz] of TIRES) sh(tx + .14, tz * SN + .14, TR * 1.25, TR * 1.05, 0, .5);
   if (M) for (const u of M.pu) sh(u.x + .1, u.z * SN + .1, .3, .22, 0, .35);
-  if (M) for (const p of M.ps) { const [fx, fz] = fwd(p.a); sh(p.x + fx * .25 + .12, (p.z + fz * .25) * SN + .12, .85 * KS, .62 * KS, Math.atan2(fz * SN, fx), .42) } }
+  if (M) for (const p of M.ps) { ZPORTAL.ground(X, p, OX + p.x * S, OY + p.z * SN * S, 1.05 * S, SN); if (ZPORTAL.pose(p).s < .6) continue; const [fx, fz] = fwd(p.a); sh(p.x + fx * .25 + .12, (p.z + fz * .25) * SN + .12, .85 * KS, .62 * KS, Math.atan2(fz * SN, fx), .42) } }
 
 /* ---------- 2D overlay ---------- */
 function crown(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(-10, 6); ctx.lineTo(-12, -6); ctx.lineTo(-5, 0); ctx.lineTo(0, -9); ctx.lineTo(5, 0); ctx.lineTo(12, -6); ctx.lineTo(10, 6); ctx.closePath(); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#2a1405'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, 1, 2.2, 0, 6.29); ctx.fill(); ctx.restore() }
-function drawLabel(p, t) { const [sx, sy] = scr(p.x, p.z * SN, 1.75); { const mx = Math.max(...M.score); if (mx > 0 && M.score[p.i] === mx && M.score.filter(v => v === mx).length === 1) crown(sx, sy - (p.bot ? 22 : 42) + Math.sin(t * 4) * 2, 1) } ctx.font = '900 13px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#2a1405'; const nm = p.name; ctx.strokeText(nm, sx, sy); ctx.fillStyle = p.col; ctx.fillText(nm, sx, sy);
+function drawLabel(p, t) { if (ZPORTAL.pose(p).s < .6) return; const [sx, sy] = scr(p.x, p.z * SN, 1.75); { const mx = Math.max(...M.score); if (mx > 0 && M.score[p.i] === mx && M.score.filter(v => v === mx).length === 1) crown(sx, sy - (p.bot ? 22 : 42) + Math.sin(t * 4) * 2, 1) } ctx.font = '900 13px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#2a1405'; const nm = p.name; ctx.strokeText(nm, sx, sy); ctx.fillStyle = p.col; ctx.fillText(nm, sx, sy);
   if (!p.bot) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); const ay = sy - 26 + Math.sin(t * 6) * 4; ctx.moveTo(sx - 8, ay); ctx.lineTo(sx + 8, ay); ctx.lineTo(sx, ay + 10); ctx.fill() } }
 function drawPowers(t) { const S = VIEW.S; for (const u of M.pu) { const d = PW[u.k], pop = Math.min(1, u.t * 4), r = .34 * S * (pop < 1 ? pop * 1.2 : 1), [x, y] = scr(u.x, u.z * SN, .55 + Math.sin(t * 3 + u.x) * .08);
     const g = ctx.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.55, d.c + 'cc'); g.addColorStop(1, d.c + '55'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill(); ctx.lineWidth = Math.max(2, r * .1); ctx.strokeStyle = '#fff'; ctx.stroke();
@@ -353,7 +354,7 @@ function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); gnd.style.display = M ? 'block' : 'none'; if (G3) G3.gc.style.display = M ? 'block' : 'none'; if (!M) return;
   if (!paused && !M.over) step(dt);
-  drawGround(t); if (G3) G3.render(t); drawPowers(t); for (const p of M.ps) drawLabel(p, t); drawFX(t);
+  drawGround(t); if (G3) G3.render(t); drawPowers(t); for (const p of M.ps) { if (p._pz != null) { const [ax, ay] = scr(p.x, p.z * SN, 0); ZPORTAL.air(ctx, p, ax, ay, 1.05 * VIEW.S, SN) } drawLabel(p, t) } drawFX(t);
   $('#dcd').style.transform = `scaleY(${Math.max(0, M.ps[0].dcd / 4.5)})`;
   if (!LS.get('tut', 0) && M.state === 'play' && M.t < 7) coach(t);   // after the countdown, so the two texts never overlap
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', 'Rulonla zemini kendi rengine boya!', 1 - (M.ct % 1));
@@ -557,7 +558,7 @@ float sp=pow(max(dot(reflect(-uSun,n),uEye),0.0),28.0)*0.45;gl_FragColor=vec4(mi
   function draw(m, M4, col, e = 0) { gl.uniformMatrix4fv(L.uM, false, new Float32Array(M4)); gl.uniform4fv(L.uC, col); gl.uniform1f(L.uE, e); bind(m.p, L.aP, 3); bind(m.n, L.aN, 3); bind(m.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.drawElements(gl.TRIANGLES, m.c, gl.UNSIGNED_SHORT, 0) }
   const DARK = [.16, .15, .17, 1], METAL = [.62, .64, .68, 1], LITE = [1, .96, .78, 1], YEL = [1, .74, .1, 1];
   function kart(p, t) { const yaw = Math.PI / 2 - p.a, bob = Math.sin(t * 18 + p.i) * .006 * Math.min(1, Math.abs(p.sp)), lean = -p.steer * .14 * Math.min(1, Math.abs(p.sp) / 2.5), pitch = Math.max(-.09, Math.min(.09, -(p.acc || 0) * .018)) + (p.boost > 0 ? -.05 : 0);
-    const base = chain(Tm(p.x, bob, p.z), Ry(yaw), Sm(KS, KS, KS)), body = chain(base, Tm(0, 0, -.3), Rx(pitch), Tm(0, 0, .3), Rz(lean)), col = hex(p.col, p.hit > 0 ? 1.4 : 1), wr = p.wheel / (.235 * KS);
+    const base = ZPORTAL.mat(p, chain(Tm(p.x, bob, p.z), Ry(yaw), Sm(KS, KS, KS)), p.x, 0, p.z), body = chain(base, Tm(0, 0, -.3), Rx(pitch), Tm(0, 0, .3), Rz(lean)), col = hex(p.col, p.hit > 0 ? 1.4 : 1), wr = p.wheel / (.235 * KS);
     gl.bindTexture(gl.TEXTURE_2D, WHITE); draw(MS.body, body, col); draw(MS.dark, body, DARK); draw(MS.metal, body, METAL); draw(MS.lite, body, LITE, .8);
     for (const [x, z, f] of [[-.47, .36, 1], [.47, .36, 1], [-.47, -.36, 0], [.47, -.36, 0]]) { const w = chain(base, Tm(x, .235, z), f ? Ry(-p.steer * .5) : Ry(0), Rx(wr), x < 0 ? Ry(Math.PI) : Ry(0)); draw(MS.tyre, w, DARK); draw(MS.hub, w, col) }
     const rm = chain(base, Tm(0, .16, ROLL_Z / KS), Sm(wideK(p), 1, 1), Rx(p.wheel / (.16 * KS))); draw(MS.roll, rm, hex(p.col, .92)); draw(MS.rcap, rm, METAL);
@@ -566,7 +567,7 @@ float sp=pow(max(dot(reflect(-uSun,n),uEye),0.0),28.0)*0.45;gl_FragColor=vec4(mi
   function render(t) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); setCam();
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, VP); const sn = [-.45, .85, -.4], sl = Math.hypot(...sn); gl.uniform3fv(L.uSun, sn.map(v => v / sl)); gl.uniform3fv(L.uEye, [0, SN, CSN]);
     gl.bindTexture(gl.TEXTURE_2D, WHITE); for (const [x, z] of TIRES) { const m = Tm(x, 0, z); draw(MS.otyre, m, DARK); draw(MS.ocap, m, YEL) }
-    for (const p of M.ps) kart(p, t) }
+    for (const p of M.ps) if (ZPORTAL.pose(p).s > .02) kart(p, t) }
   return {render, gc, addDriver};
 })();
 if (G3) { try { G3.addDriver(GLBM.fromB64(GFM.blaze)) } catch (e) { console.warn('driver', e) } }

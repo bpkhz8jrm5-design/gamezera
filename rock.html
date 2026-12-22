@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zlive.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zlive.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -149,7 +149,7 @@ function begin(S) {
   let ph = -1, prev = false; for (const n of notes) { if (n.st && !prev) ph++; n.ph = n.st ? ph : -1; prev = !!n.st }
   G = {S, notes, score: 0, combo: 0, maxc: 0, meter: 60, power: 0, pOn: 0, hits: 0, perf: 0, missN: 0, phBad: {}, phLeft: {}, pops: [], fx: [], lanes: [0, 0, 0, 0], L: LOOK[diff], over: 0, end: 0, lastBeat: -1, shake: 0};
   for (const n of notes) if (n.ph >= 0) G.phLeft[n.ph] = (G.phLeft[n.ph] || 0) + 1;
-  ensureAC(); const when = AC.currentTime + 1.6; playFrom(S.id, 0, when); T0 = when; state = 'game'; show('game'); hudUpd();
+  ensureAC(); const when = AC.currentTime + 3.5; G.pt = null; G.band = ['m_davul', 'm_bas', 'zera', 'm_tus'].map(k => ({k})); ZPORTAL.open([G.band[2], G.band[0], G.band[1], G.band[3]], {ac: AC, vol: (ZG && ZG.settings && ZG.settings().sfx === false) ? 0 : 1}); playFrom(S.id, 0, when); T0 = when; state = 'game'; show('game'); hudUpd();
 }
 const now = () => AC.currentTime - lat() - T0;
 const mult = () => (G.combo >= 30 ? 4 : G.combo >= 20 ? 3 : G.combo >= 10 ? 2 : 1) * (G.pOn > 0 ? 2 : 1);
@@ -258,16 +258,17 @@ function drawHighway(t) {
 function drawChar(t) {
   // the band on the festival stage: bass, drums, Zera on guitar, keys
   const f = bgFit(), y0 = Math.min(LY.yH - 2, f.oy + 396 * f.s), B = 60 / G.S.bpm, ph = t > 0 ? (t / B) % 1 : 0, bob = Math.pow(1 - ph, 3);
-  const hS = Math.min(f.s * 250, (y0 - H * .08) * .8, W * .4), put = (k, ix, hh, d) => { const im = IM[k]; if (!im || !im.naturalWidth) return null; const h = hh * (1 - bob * .03 * d), w = hh * im.naturalWidth / im.naturalHeight, x = f.ox + ix * f.s; ctx.drawImage(im, x - w / 2, y0 - h, w, h); return {x, w, h} };
+  const who = k => G.band.find(b => b.k === k), PR = () => hS * .5, enter = (k, ix, hh) => { const b = who(k), x = f.ox + ix * f.s; if (b._pz == null) return true; ZPORTAL.ground(ctx, b, x, y0, PR(), .3); const on = ZPORTAL.enter2d(ctx, b, x, y0, hh * .35, true); if (!on) ZPORTAL.air(ctx, b, x, y0, PR(), .3); b.in = on; return on }, leave = (k, ix) => { const b = who(k); if (b._pz == null || !b.in) return; ctx.restore(); ZPORTAL.air(ctx, b, f.ox + ix * f.s, y0, PR(), .3) };   // the band arrives through portals
+  const hS = Math.min(f.s * 250, (y0 - H * .08) * .8, W * .4), put = (k, ix, hh, d) => { const im = IM[k]; if (!im || !im.naturalWidth) return null; if (!enter(k, ix, hh)) return null; const h = hh * (1 - bob * .03 * d), w = hh * im.naturalWidth / im.naturalHeight, x = f.ox + ix * f.s; ctx.drawImage(im, x - w / 2, y0 - h, w, h); leave(k, ix); return {x, w, h} };
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 12;
   put('m_davul', 615, hS * .78, 1); put('m_bas', 430, hS * .95, 1); put('m_tus', 1170, hS * .95, 1);
   const pose = t < 0 ? 'z_hazir' : G.pOn > 0 ? 'z_solo' : G.pops.some(p => p.k[0] === 'x' || p.k === 'power') ? 'z_zipla' : 'z_ritim';
   ctx.shadowColor = G.pOn > 0 ? '#22e3d2' : 'rgba(255,140,40,.6)'; ctx.shadowBlur = G.pOn > 0 ? 30 : 18;
-  const zh = hS * 1.25, zi = IM[pose], RK = ZG && ZG.rocker; if (RK) { const F = RK.fr, k = zh * .98 / RK.body, w = RK.fw * k, h = RK.fh * k, bt = Math.max(0, t) / B, L = pose === 'z_solo' ? F.solo : pose === 'z_zipla' ? F.zip : F.gitar, f = pose === 'z_hazir' ? F.gitar[0] : L[Math.floor((pose === 'z_solo' ? bt : bt / 2) * L.length) % L.length], jy = pose === 'z_zipla' ? zh * .08 * Math.abs(Math.sin(t * 9)) : 0; ctx.drawImage(f, f0x(), y0 - jy - RK.foot * k, w, h); function f0x() { return bgFit().ox + 800 * bgFit().s - w / 2 } }
+  const zh = hS * 1.25, zi = IM[pose], RK = ZG && ZG.rocker, zin = enter('zera', 800, zh); if (!zin) ; else if (RK) { const F = RK.fr, k = zh * .98 / RK.body, w = RK.fw * k, h = RK.fh * k, bt = Math.max(0, t) / B, L = pose === 'z_solo' ? F.solo : pose === 'z_zipla' ? F.zip : F.gitar, f = pose === 'z_hazir' ? F.gitar[0] : L[Math.floor((pose === 'z_solo' ? bt : bt / 2) * L.length) % L.length], jy = pose === 'z_zipla' ? zh * .08 * Math.abs(Math.sin(t * 9)) : 0; ctx.drawImage(f, f0x(), y0 - jy - RK.foot * k, w, h); function f0x() { return bgFit().ox + 800 * bgFit().s - w / 2 } }
   else if (zi && zi.naturalWidth) { const w = zh * zi.naturalWidth / zi.naturalHeight, x = f.ox + 800 * f.s, jump = pose === 'z_zipla' ? zh * .08 : 0;
     ctx.save(); ctx.translate(x, y0 - jump); ctx.scale(1 + bob * .04, 1 - bob * .03 + .03); const hb = {x: -w * .3, y: -zh, w: w * .6, h: zh * .4}, bb = {x: -w / 2, y: -zh * .65, w, h: zh * .65};
     ctx.shadowBlur = 0; GZA(ctx, hb, bb, true); ctx.shadowBlur = G.pOn > 0 ? 30 : 18; ctx.drawImage(zi, -w / 2, -zh, w, zh); ctx.shadowBlur = 0; GZA(ctx, hb, bb, false); ctx.restore() }
-  ctx.restore();
+  if (zin) leave('zera', 800); ctx.restore();
 }
 function drawNotes(t) {
   const L = G.L;
@@ -321,7 +322,7 @@ function frame(ts) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (!G || state === 'menu' || state === 'res') { drawBG(0); return }
   if (state === 'pause') return;
-  const t = now(); if (G.shake > 0) G.shake -= dt; const sx = G.shake > 0 ? (Math.random() - .5) * 8 * G.shake / .18 : 0;
+  const t = now(); ZPORTAL.step(G.pt == null ? 0 : Math.max(0, Math.min(.1, t - G.pt))); G.pt = t; if (G.shake > 0) G.shake -= dt; const sx = G.shake > 0 ? (Math.random() - .5) * 8 * G.shake / .18 : 0;
   ctx.setTransform(DPR, 0, 0, DPR, DPR * sx, 0);
   drawBG(t); const LB = window.ZLIVE && t * G.S.bpm / 60; if (LB != null) { const f = bgFit(); ZLIVE.crowd(ctx, IM.bg, f.ox, f.oy, f.s, LB + 64, Math.min(1, G.combo / 30 + (G.pOn > 0 ? .5 : 0)), LY.cx, [450, 580, 900]); ZLIVE.beams(ctx, W, H, LB + 64, G.pOn) } drawChar(t); drawHighway(t);
   if (state === 'game') {
@@ -335,7 +336,7 @@ function frame(ts) {
   }
   drawNotes(t); drawButtons(t); for (const f of G.fx) f.t += dt; G.fx = G.fx.filter(f => f.t < .32);
   drawMeter(); drawPops(dt);
-  if (t < 0) { const c = Math.ceil(-t); ctx.save(); ctx.font = `900 ${Math.min(120, W * .3)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff3fd0'; ctx.shadowBlur = 30; ctx.globalAlpha = (-t) % 1; ctx.fillText(c > 1 ? 'HAZIR' : 'ÇAL!', W / 2, H * .45); ctx.restore() }
+  if (t < 0 && t > -1.6) { const c = Math.ceil(-t); ctx.save(); ctx.font = `900 ${Math.min(120, W * .3)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff3fd0'; ctx.shadowBlur = 30; ctx.globalAlpha = (-t) % 1; ctx.fillText(c > 1 ? 'HAZIR' : 'ÇAL!', W / 2, H * .45); ctx.restore() }
 }
 requestAnimationFrame(frame);
 menu();
