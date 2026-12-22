@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zwear.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<!DOCTYPE html><html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zwear.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -435,13 +435,14 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp+uRi
     for (const b of md.prs) GLBM.skin(md.M, b.pr, Wm, b.oP, b.oN); let low = 1e9; for (const b of md.prs) { const o = b.oP; for (let q = 1; q < o.length; q += 3) if (o[q] < low) low = o[q] }
     const cx = (md.mn[0] + md.mx[0]) / 2, cz = (md.mn[2] + md.mx[2]) / 2, cy = Math.cos(p.ryaw), sy = Math.sin(p.ryaw), sq = p.sq || 0, sc = k * (p.sc || 1), sx = sc * (1 + sq * .5), syy = sc * (1 - sq);
     const R = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, p.x, p.y + (md.mn[1] - low) * syy, p.z, 1], Sm = [sx, 0, 0, 0, 0, syy, 0, 0, 0, 0, sx, 0, -cx * sx, -md.mn[1] * syy, -cz * sx, 1];
-    gl.uniformMatrix4fv(L.uM, false, new Float32Array(mul(R, Sm))); gl.uniform1i(L.uMode, 0); gl.uniform4fv(L.uC, p.hurt > 0 && (t * 14 | 0) % 2 ? [1.6, .7, .7, 1] : [1, 1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, hueTex(md, p.i));
+    gl.uniformMatrix4fv(L.uM, false, new Float32Array(ZPORTAL.mat(p, mul(R, Sm), p.x, p.y, p.z, 1.3))); gl.uniform1i(L.uMode, 0); gl.uniform4fv(L.uC, p.hurt > 0 && (t * 14 | 0) % 2 ? [1.6, .7, .7, 1] : [1, 1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, hueTex(md, p.i));
     { const hc = parseInt((p.col || '#000000').slice(1), 16), on = PG.cur === p ? .75 + .25 * Math.sin(t * 6) : .55; gl.uniform3fv(L.uRim, [(hc >> 16) / 255 * on, (hc >> 8 & 255) / 255 * on, (hc & 255) / 255 * on]) }
     for (const b of md.prs) { gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.bufferData(gl.ARRAY_BUFFER, b.oP, gl.DYNAMIC_DRAW); bind(b.p, L.aP, 3); gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.bufferData(gl.ARRAY_BUFFER, b.oN, gl.DYNAMIC_DRAW); bind(b.n, L.aN, 3); bind(b.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.cnt, gl.UNSIGNED_SHORT, 0) } ZWEAR.drawAcc(gl, md, p.i, Wm, bind, L, GLBM, tex); gl.bindTexture(gl.TEXTURE_2D, hueTex(md, p.i)); gl.uniform3fv(L.uRim, [0, 0, 0]) }
   function under(p, t) { const gy = p.gy != null ? p.gy : p.y, hgt = Math.max(0, p.y - gy), hc = parseInt(p.col.slice(1), 16), col = [(hc >> 16) / 255, (hc >> 8 & 255) / 255, (hc & 255) / 255];
     gl.depthMask(false); const sh = NEW(); flat(sh, p.x, gy + .07, p.z, .62 / (1 + hgt * .4)); drawTris(sh.P, sh.N, sh.U, T.glowp, 1, [0, 0, .05, .55 / (1 + hgt)]);
     const rg = NEW(); flat(rg, p.x, gy + .08, p.z, .6 + (p === PG.cur ? Math.sin(t * 5) * .06 : 0), t * (p === PG.cur ? 1.5 : 0)); drawTris(rg.P, rg.N, rg.U, T.ring, 1, [...col, p === PG.cur ? 1 : .7]); gl.depthMask(true) }
   function bill(o, x, y, z, w, h) { quad(o, [x - CAMX[0] * w, y + h, z - CAMX[2] * w], [x + CAMX[0] * w, y + h, z + CAMX[2] * w], [x + CAMX[0] * w, y, z + CAMX[2] * w], [x - CAMX[0] * w, y, z - CAMX[2] * w], [0, 0, 1], [0, 0, 1, 1]) }
+  const PRT = ZPORTAL.gl(gl, drawTris, c => tex(c), () => CAMX, p => [p.x, (p.gy ?? p.y) + .1, p.z, .7]);
   let lastT = 0;
   function render(t, W, H, DPR) { const dt = Math.min(.05, Math.max(0, t - (lastT || t))); lastT = t;
     const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); camSet(W, H);
@@ -459,8 +460,8 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp+uRi
       for (const k in ex) { const q = ex[k]; if (q.P.length) drawTris(q.P, q.N, q.U, T[EXT[k]], 1, [1, 1, 1, 1]) }
       drawTris(sh.P, sh.N, sh.U, T.glowp, 1, [0, 0, .05, .45]); drawTris(oc.P, oc.N, oc.U, T.icC, 1, [1, 1, 1, 1]); drawTris(orr.P, orr.N, orr.U, T.icR, 1, [1, 1, 1, 1]); drawTris(oq.P, oq.N, oq.U, T.icQ, 1, [1, 1, 1, 1]); gl.depthMask(true) }
     for (const o of PG.objs || []) { const [x, y, z] = WP[o.n]; if (o.k === 'trap') drawProp('p_bomb', x, y + .05 + Math.abs(Math.sin(t * 4)) * .1, z, .75, t, null); else drawProp('p_crate', x, y, z, .9, .4, null) }
-    for (const p of PG.ps) under(p, t);
-    for (const p of PG.ps) drawBlaze(p, t, dt);
+    PRT.floor(); for (const p of PG.ps) if (ZPORTAL.pose(p).s > .6) under(p, t);
+    for (const p of PG.ps) if (ZPORTAL.pose(p).s > .02) drawBlaze(p, t, dt); PRT.air();
     // dice
     if (PG.dice.length) { const o = NEW(); for (const D of PG.dice) { const R = rotXYZ(t * 7.1 + D.s, t * 5.3 + D.s, t * 8.7); cube(o, [D.x, D.y + Math.sin(t * 4 + D.s) * .12, D.z], .4 * (D.sc || 1), R) } drawTris(o.P, o.N, o.U, T.die, 0) }
     if (PG.final && PG.final.on) { const F = PG.final; drawProp('p_podium', F.x, F.y, F.z, 1.5, 0, null); if (MD.p_trophy && F.tr != null) { const ty = F.y + 3.4 + Math.max(0, 1 - F.tr) ** 2 * 9; drawProp('p_trophy', F.x, ty + Math.sin(t * 2) * .12, F.z, .8, t * 1.4, null) } }
@@ -752,8 +753,10 @@ async function turnOrder() {
 }
 async function flyover() { // show the climb: start -> castle
   PG.follow = null; for (const i of [0, Math.floor(FORK * .45), FORK, JOIN + 4, END]) { const [x, y, z] = WP[i]; Object.assign(PG.camT, {x, y: 0, z, d: 20, el: .75}); if (i === FORK) msg('🌉 Yol ayrımı: kısa ama riskli köprü ya da uzun ama kazançlı yol', 2400); if (i === END) msg('🏰 Zirvedeki kaleye ilk varan kazanır!', 2400); await sleep(i === FORK || i === END ? 2400 : 1300) } }
+/* the four players come out of their portals side by side on the first tile */
+async function arrive() { const [x, y, z] = WP[0]; PG.line = true; PG.follow = null; Object.assign(PG.camT, {x, y: y + .6, z, d: 11, el: .6}); Object.assign(PG.cam, PG.camT); for (const p of PG.ps) [p.x, p.y, p.z] = slotPos(p); ZPORTAL.open(PG.ps, {ac: AC, vol: SET().sfx === false ? 0 : 1}); while (ZPORTAL.busy()) await sleep(60); await sleep(500); PG.line = false }
 async function party() {
-  document.body.classList.remove('hidec'); PG.mode = 'party'; PG.orbit = false; overview(); await sleep(600); banner('ZİRVEYE YARIŞ!', 'ZERA! PARTY'); await sleep(1400);
+  document.body.classList.remove('hidec'); PG.mode = 'party'; PG.orbit = false; await arrive(); overview(); await sleep(600); banner('ZİRVEYE YARIŞ!', 'ZERA! PARTY'); await sleep(1400);
   await flyover(); await turnOrder();
   for (;; PG.round++) { if (PG.rope > 0) PG.rope--; hud(); overview(); await sleep(400); banner(`TUR ${PG.round}`, rankList()[0].name + ' önde'); await sleep(1500);
     const last = rankList()[3]; if (PG.round > 1) { addCoins(last, 3); gainTag(last, '🆘 +3'); await sleep(500) }
@@ -771,7 +774,7 @@ newBoard(); overview();
 
 // ---------- frame loop ----------
 let last = 0;
-function frame(ts) { requestAnimationFrame(frame); const t = ts / 1000, dt = Math.min(.05, Math.max(0, t - (last || t))); last = t; PG.t = t; if (PG.paused || document.hidden) return;
+function frame(ts) { requestAnimationFrame(frame); const t = ts / 1000, dt = Math.min(.05, Math.max(0, t - (last || t))); last = t; PG.t = t; if (PG.paused || document.hidden) return; ZPORTAL.step(dt);
   for (const p of PG.ps) { if (p.hurt > 0) p.hurt -= dt; if (p.jump > 0) p.jump -= dt; if (p.sq) p.sq = Math.max(0, p.sq - dt * 1.4);
     if (p.tw) { const w = p.tw; w.t += dt / w.d; const k = Math.min(1, w.t), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; p.x = w.a[0] + (w.b[0] - w.a[0]) * e; p.z = w.a[2] + (w.b[2] - w.a[2]) * e; p.gy = w.a[1] + (w.b[1] - w.a[1]) * e; p.y = p.gy + Math.sin(k * Math.PI) * w.arc; if (k >= 1) { p.tw = null; p.y = p.gy = w.b[1]; p.sq = w.arc > .5 ? .22 : 0; if (w.arc > .5) { SFX.land(); spr(0, p.x, p.gy + .05, p.z, .9, .45, .2); if (0) PG.fx.push({k: 'burst', x: p.x, y: p.gy - .2, z: p.z, c: [.95, .95, 1], t: 0, d: .45, sz: .09, ps: Array.from({length: 6}, (_, j) => ({vx: Math.cos(j) * 1.4, vz: Math.sin(j) * 1.4, vy: 1.2}))}) } w.res() } }
     else if (!PG.final) { const [x, y, z] = slotPos(p); p.x += (x - p.x) * Math.min(1, dt * 8); p.z += (z - p.z) * Math.min(1, dt * 8); p.gy = y; let jy = 0; if (p.jump > 0) { const k = 1 - p.jump / .5; jy = Math.sin(Math.min(1, k) * Math.PI) * 1.1 } p.y = y + jy; if (!p.moving && Math.hypot(x - p.x, z - p.z) < .05) p.yaw = PG.cur && PG.cur !== p && Math.hypot(PG.cur.x - p.x, PG.cur.z - p.z) > .3 ? Math.atan2(PG.cur.x - p.x, PG.cur.z - p.z) : PG.cam.yaw; } }
@@ -783,7 +786,7 @@ function frame(ts) { requestAnimationFrame(frame); const t = ts / 1000, dt = Mat
   { const V = G3.VIEW, el = RACE.EL * Math.PI / 180, hh = C.d / 2, hw = hh * W / H, mx = Math.max(0, V.mx - hw), mz = Math.max(0, V.mz - hh / Math.sin(el)); C.x = Math.max(-mx, Math.min(mx, C.x)); C.z = Math.max(-mz, Math.min(mz, C.z)) }
   G3.render(t, W, H, DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  if (PG.mode === 'party' && !PG.final) for (const p of PG.ps) { const isC = p === PG.cur, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.05); if (!isC && p.bot) continue;
+  if (PG.mode === 'party' && !PG.final) for (const p of PG.ps) { const isC = p === PG.cur, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.05); if ((!isC && p.bot) || ZPORTAL.pose(p).s < .6) continue;
     const b = Math.sin(t * 6) * 3, lbl = p.bot ? p.name : 'SEN'; ctx.font = '900 12px system-ui'; const w = ctx.measureText(lbl).width + 14; ctx.fillStyle = p.col; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 22 + b, w, 18, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - 5, sy - 4 + b); ctx.lineTo(sx + 5, sy - 4 + b); ctx.lineTo(sx, sy + 2 + b); ctx.fill(); ctx.fillStyle = '#1b0c40'; ctx.fillText(lbl, sx, sy - 13 + b);
     if (p.steps > 0) { const [qx, qy] = G3.proj(p.x, p.z, p.y + 2.3); ctx.font = '900 34px system-ui'; ctx.lineWidth = 7; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(p.steps, qx, qy - 30); ctx.fillStyle = '#fff'; ctx.fillText(p.steps, qx, qy - 30) } }
   PG.nums = PG.nums.filter(n => (n.t += dt) < 1.3); for (const n of PG.nums) { const p = n.p, [sx, sy] = G3.proj(p.x, p.z, p.gy + 2.8), s = n.t < .18 ? n.t / .18 * 1.5 : 1.5 - Math.min(.5, (n.t - .18) * 2); ctx.globalAlpha = Math.min(1, (1.3 - n.t) * 4); ctx.save(); ctx.translate(sx, sy - 20); ctx.scale(s, s); ctx.font = '900 54px system-ui'; ctx.lineWidth = 10; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(n.v, 0, 0); const gr = ctx.createLinearGradient(0, -24, 0, 24); gr.addColorStop(0, '#fff6a0'); gr.addColorStop(1, '#ffa21f'); ctx.fillStyle = gr; ctx.fillText(n.v, 0, 0); ctx.restore(); ctx.globalAlpha = 1 }

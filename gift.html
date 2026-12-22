@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! GIFT</title><link rel="stylesheet" href="lib/zcore.css">
 <style>
@@ -20,7 +20,7 @@ body{background:#0b1730}
 /* ZERA! GIFT: a moonlit snow hollow seen from above. Four fenced yards, each with a lit Christmas tree in its
    player's colour, face the middle, where a blue portal tosses out glowing presents. Carry them to your own tree,
    raid the others, dash into a carrier to take what they hold. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=188';
+import * as Z from './lib/zcore.js?v=189';
 const {THREE, $, rnd, clamp} = Z;
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
 const S = Z.shell({key: 'zgf', title: 'ZERA! GIFT', logo: 'a/417b67c2246f.webp', menuBg: 'a/a526cd7a757e.webp',
@@ -182,7 +182,7 @@ function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math
   const go = me && M.state !== 'end', tx = go ? me.x * lean : 0, tz = (go ? me.z * lean * (W.portrait ? .9 : .8) : 0) + .45, k = snap ? 1 : Math.min(1, dt * 3.5); CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
   W.cam.position.set(CT.x + sx, Math.sin(el) * CT.d + sy, CT.z + Math.cos(el) * CT.d); W.cam.lookAt(CT.x, 0, CT.z) }
 
-const C = Z.runner({world: {bg: '#0e1f42', sky: '#8fb6ff', ground: '#31508f', sunC: '#b9d2ff', sunI: 1.75, exposure: 1.12, fog: ['#10234a', 26, 50], shadowSize: 17}, scenery, onStart: newMatch, step, draw});
+const C = Z.runner({world: {bg: '#0e1f42', sky: '#8fb6ff', ground: '#31508f', sunC: '#b9d2ff', sunI: 1.75, exposure: 1.12, fog: ['#10234a', 26, 50], shadowSize: 17}, portalR: 1.35, scenery, onStart: newMatch, step, draw});
 
 /* ---------- match ---------- */
 function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, left: DUR, gifts: [], toss: [], base: [0, 0, 0, 0], spawnT: 0, goldT: 10, rain: 0, win: null, wind: 3};

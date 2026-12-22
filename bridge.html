@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zlive.js"></script><script src="lib/zwear.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zlive.js"></script><script src="lib/zwear.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -136,7 +136,7 @@ function nm(id, i) { return 'Bot ' + i; try { return ['Sen', 'Bot 1', 'Bot 2', '
 function newMatch() {
   const {ids, mine} = charInfo(), pool = ['blaze', 'blaze', 'blaze'];
   const ps = []; for (let i = 0; i < 4; i++) { const id = i === 0 ? mine : pool[i - 1] || null; ps.push({i, id, bot: i > 0, col: COLS[i], hue: HUES[i], name: i === 0 ? 'SEN' : nm(id, i), art: id ? art(id, i) : null, gems: 0, x: SEAT[i][0], y: SEAT[i][1], z: 0, vx: 0, vy: 0, r: .3, face: 1, hit: 0, stun: 0, pick: -1, hist: []}) }
-  M = {ps, round: 0, fx: [], over: 0, bridges: [], state: 'intro', st: 1.2};
+  M = {ps, round: 0, fx: [], over: 0, bridges: [], state: 'intro', st: 1.2}; ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0});
   $('#hud').innerHTML = ps.map(p => `<div class="p" style="--c:${p.col}" id="hp${p.i}">${p.art ? `<img alt="" src="${p.art.src}">` : ''}<span>💎 0</span></div>` ).join('') + `<div class="p tm" id="tm">TUR 1/${ROUNDS}</div>`;
   show('game'); startMusic(); newRound();
 }
@@ -145,7 +145,7 @@ function newRound() {
   M.round++; M.rew = rollRewards(); M.state = 'choose'; M.st = 7; M.bridges = TOW.map(() => ({fall: 0, t: 0, planks: null}));
   for (const p of M.ps) { p.pick = -1; p._yaw = IDLEYAW; p.x = SEAT[p.i][0]; p.y = SEAT[p.i][1]; p.z = 0; p.alpha = 1; p.dead = 0; p.got = 0 }
   for (const p of M.ps) if (p.bot) p.pickAt = 1.2 + Math.random() * 4;
-  $('#tm').textContent = `TUR ${M.round}/${ROUNDS}`; $('#pick').classList.add('on'); updPick();
+  $('#tm').textContent = `TUR ${M.round}/${ROUNDS}`; $('#pick').classList.toggle('on', !ZPORTAL.busy()); updPick();
 }
 function updHud() { const lead = Math.max(...M.ps.map(p => p.gems)); M.ps.forEach(p => { const e = $('#hp' + p.i); e.querySelector('span').textContent = '💎 ' + p.gems; e.classList.toggle('lead', lead > 0 && p.gems === lead) }) }
 const ev = r => r.myst ? 4 : r.v;
@@ -178,7 +178,7 @@ function moveTo(p, x, y, dt) { const nx = x, ny = y; p.vx = (nx - p.x) / Math.ma
 function step(dt) {
   M.t = (M.t || 0) + dt; for (const f of M.fx) { f.t += dt; if (f.vx != null) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 12 * dt } } M.fx = M.fx.filter(f => f.t < f.l);
   for (const b of M.bridges) if (b.fall) { b.t += dt; for (const pl of b.planks) { if (b.t < pl.d * 1.1) { pl.z = Math.sin(b.t * 40 + pl.d * 9) * .03 - b.t * .15; continue } pl.vz -= 16 * dt; pl.z += pl.vz * dt; pl.rot += pl.vr * dt } }
-  const S = M.state; M.st -= dt;
+  const S = M.state, wait = ZPORTAL.step(dt); if (S === 'choose') $('#pick').classList.toggle('on', !wait); if (wait) return; M.st -= dt;
   if (S === 'choose') { for (const p of M.ps) if (p.bot && p.pick < 0 && 7 - M.st > p.pickAt) p.pick = botPick(p);
     const pc = Math.ceil(M.st + dt); if (Math.ceil(M.st) !== pc && M.st < 3 && M.st > 0) SFX.tick();
     if (M.st <= 0) { $('#pick').classList.remove('on'); for (const p of M.ps) if (p.bot && p.pick < 0) p.pick = botPick(p); const me = M.ps[0]; if (me.pick >= 0) { const mx = Math.max(...M.rew.map(ev)); me.hist.push(ev(M.rew[me.pick]) === mx ? 'max' : 'other') } M.state = 'go'; M.st = .9; for (const p of M.ps) { p.sx = p.x; p.sy = p.y } } return }
@@ -214,7 +214,7 @@ function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H 
 addEventListener('resize', resize); resize();
 cv.style.pointerEvents = 'auto'; cv.addEventListener('pointerdown', e => cvTap && cvTap(e));
 const P = (x, y, z) => G3.proj(x, y, z);
-function drawLabel(p, t) { if ((p.alpha ?? 1) < .3) return; const [sx, sy] = P(p.x, p.y, 2.1 + p.z); ctx.font = '900 12px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#06203f'; ctx.strokeText(p.name, sx, sy); ctx.fillStyle = p.col; ctx.fillText(p.name, sx, sy);
+function drawLabel(p, t) { if (ZPORTAL.pose(p).s < .6) return; if ((p.alpha ?? 1) < .3) return; const [sx, sy] = P(p.x, p.y, 2.1 + p.z); ctx.font = '900 12px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#06203f'; ctx.strokeText(p.name, sx, sy); ctx.fillStyle = p.col; ctx.fillText(p.name, sx, sy);
   const [hx, hy] = P(p.x, p.y, 2.1 + p.z);
   if (!p.bot) { ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#06203f'; ctx.lineWidth = 3; ctx.beginPath(); const ay = hy - 30 + Math.sin(t * 6) * 4; ctx.moveTo(hx - 9, ay); ctx.lineTo(hx + 9, ay); ctx.lineTo(hx, ay + 11); ctx.closePath(); ctx.stroke(); ctx.fill() }
   if (M.state === 'choose' && p.bot) { ctx.font = '16px system-ui'; ctx.fillText(p.pick >= 0 ? '✅' : '🤔', hx, hy - 16) } }
@@ -401,7 +401,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     const H = md.mx[1] - md.mn[1], k = 1.95 / H; let W; if (GLBM.canAnim(md.M)) { const fd = Math.min(.05, Math.max(0, t - (p._at || t))); p._at = t; const sp2 = Math.hypot(p.vx || 0, p.vy || 0), cl = GLBM.clips(md.M); p._ti = (p._ti || 0) + fd; p._tr = (p._tr || 0) + fd * Math.max(.55, Math.min(1.9, sp2 / (cl.runV * k))); p._wn = (p._wn || 0) + ((p.cheer ? 1 : 0) - (p._wn || 0)) * Math.min(1, fd * 4); p._tw = p.cheer ? (p._tw || 0) + fd : 0; const ex = [], eW = (k, on, s = 8) => (p[k] = (p[k] || 0) + ((on ? 1 : 0) - (p[k] || 0)) * Math.min(1, fd * s)); { const w = eW('_xf', p.dead || p.out, 10); p._xft = p.dead || p.out ? (p._xft || 0) + fd : 0; if (cl.fall && w > .01) ex.push([cl.dizzy || cl.fall, p._xft * 2.4, w]) } { const w = eW('_xz', p.stun > 0, 10); p._xzt = p.stun > 0 ? (p._xzt || 0) + fd : 0; if (cl.dizzy && w > .01) ex.push([cl.dizzy, .4 + p._xzt, w]) } { const w = eW('_xs', M && M.over && !p.cheer && !p.dead, 4); p._xst = M && M.over ? (p._xst || 0) + fd : 0; if (cl.sad && w > .01) ex.push([cl.sad, p._xst, w]) } W = GLBM.animPose(md.M, {run: p._run || 0, tRun: p._tr, tIdle: p._ti, win: p._wn, tWin: p._tw, wc: p._wn > .001 ? ZWEAR.winClip(md.M, p.i) : null, carry: p.carry ? 1 : 0, extra: ex}) } else W = GLBM.human(md.M, {t, run: p._run, ph: p._ph, fall: p.stun > 0 ? .6 : 0, carry: p.carry ? 1 : 0});
     const cx = (md.mn[0] + md.mx[0]) / 2, cz = (md.mn[2] + md.mx[2]) / 2;
     const cy = Math.cos(p._yaw), sy = Math.sin(p._yaw), tilt = p.stun > 0 ? Math.sin(t * 40) * .2 : 0, ct = Math.cos(tilt), st = Math.sin(tilt);
-    const R = [cy, 0, -sy, 0, sy * st, ct, cy * st, 0, sy * ct, -st, cy * ct, 0, p.x, p.z || 0, p.y, 1], Sm = [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, -cx * k, -md.mn[1] * k, -cz * k, 1], Mm = mul(R, Sm);
+    const R = [cy, 0, -sy, 0, sy * st, ct, cy * st, 0, sy * ct, -st, cy * ct, 0, p.x, p.z || 0, p.y, 1], Sm = [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, -cx * k, -md.mn[1] * k, -cz * k, 1], Mm = ZPORTAL.mat(p, mul(R, Sm), p.x, p.z || 0, p.y);
     gl.uniformMatrix4fv(L.uM, false, new Float32Array(Mm)); gl.uniform1i(L.uMode, 3); gl.uniform4fv(L.uC, p.hit > 0 ? [1.4, 1.1, 1.1, 1] : [1, 1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, hueTex(md, p.i));
     for (const b of md.prs) { GLBM.skin(md.M, b.pr, W, b.oP, b.oN); gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.bufferData(gl.ARRAY_BUFFER, b.oP, gl.DYNAMIC_DRAW); bind(b.p, L.aP, 3); gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.bufferData(gl.ARRAY_BUFFER, b.oN, gl.DYNAMIC_DRAW); bind(b.n, L.aN, 3); bind(b.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.cnt, gl.UNSIGNED_SHORT, 0) } ZWEAR.drawAcc(gl, md, p.i, W, bind, L, GLBM, tex); gl.bindTexture(gl.TEXTURE_2D, hueTex(md, p.i)); return true }
 
@@ -483,6 +483,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
       const o = {P: [], N: [], U: []}, c = (a, b) => [bx + R[0] * w * a + U[0] * h * b, y + R[1] * w * a + U[1] * h * b, bz + R[2] * w * a + U[2] * h * b]; quad(o, c(-.5, 1), c(.5, 1), c(.5, 0), c(-.5, 0), [0, 0, 1], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, tx, 1, [1, 1, 1, 1]);
       if (win && HASP('p_bgem')) for (let q = 0; q < 3; q++) { const a = t * 2.2 + q * 2.094, rr = .75, up = 1 + .25 * Math.sin(t * 3 + q); drawProp('p_bgem', x + Math.cos(a) * rr, up, z + Math.sin(a) * rr, .55, t * 3 + q, [1, 1, 1, 1]) } });
     return true }
+  const PRT = ZPORTAL.gl(gl, drawTris, c => tex(c, 0), () => CAMX, p => [p.x, .07, p.y, .8]);
   function render(t, W, H, DPR) {
     const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); setCam(W, H);
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, new Float32Array(VP)); gl.uniform3fv(L.uCam, CAM); const sn = [-.5, .75, .45], sl = Math.hypot(...sn); gl.uniform3fv(L.uSun, sn.map(v => v / sl));
@@ -492,11 +493,12 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     const gw = {P: [], N: [], U: []}; TOW.forEach(([x, z]) => { const r = 1 + .08 * Math.sin(t * 3 + x); quad(gw, [x - r, .04, z - r], [x + r, .04, z - r], [x + r, .04, z + r], [x - r, .04, z + r], [0, 1, 0], [0, 0, 1, 1]) }); drawTris(gw.P, gw.N, gw.U, T.glow, 1, [1, .8, .35, .35]);
     const hg = {P: [], N: [], U: []}; for (let k = 0; k < NB; k++) { const [x, z] = HEAD[k], r = .45 + (M.state === 'choose' && M.ps[0].pick === k ? .15 * Math.sin(t * 8) + .3 : 0); quad(hg, [x - r, .05, z - r], [x + r, .05, z - r], [x + r, .05, z + r], [x - r, .05, z + r], [0, 1, 0], [0, 0, 1, 1]) } drawTris(hg.P, hg.N, hg.U, T.glow, 1, M.state === 'choose' ? [1, .8, .3, .9] : [1, .8, .3, .3]);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    const shd = {P: [], N: [], U: []}; for (const p of M.ps) if (!p.dead && (p.alpha ?? 1) > .3) { const y = .06; quad(shd, [p.x - .5, y, p.y - .45], [p.x + .5, y, p.y - .45], [p.x + .5, y, p.y + .55], [p.x - .5, y, p.y + .55], [0, 1, 0], [0, 0, 1, 1]) } drawTris(shd.P, shd.N, shd.U, T.blob, 2); gl.depthMask(true);
-    for (const p of M.ps) { if ((p.alpha ?? 1) < .05) continue; if (USE3D && (drawModel(p, t) || (MD.blaze && !MD.blaze.tex))) continue; const tx = charTex(p.art); if (!tx || !tx.ok) continue; const ar = p.art.naturalWidth / p.art.naturalHeight, h = 2.1, w = h * ar, lean = Math.max(-.3, Math.min(.3, p.vx * .03)) + (p.dead ? t * 6 : 0), bobY = p.z + Math.abs(Math.sin((p._bp = (p._bp || 0) + Math.hypot(p.vx, p.vy) * .02))) * .12;
+    PRT.floor(); gl.depthMask(false); const shd = {P: [], N: [], U: []}; for (const p of M.ps) if (!p.dead && ZPORTAL.pose(p).s > .6 && (p.alpha ?? 1) > .3) { const y = .06; quad(shd, [p.x - .5, y, p.y - .45], [p.x + .5, y, p.y - .45], [p.x + .5, y, p.y + .55], [p.x - .5, y, p.y + .55], [0, 1, 0], [0, 0, 1, 1]) } drawTris(shd.P, shd.N, shd.U, T.blob, 2); gl.depthMask(true);
+    for (const p of M.ps) { if ((p.alpha ?? 1) < .05 || ZPORTAL.pose(p).s < .02) continue; if (USE3D && (drawModel(p, t) || (MD.blaze && !MD.blaze.tex))) continue; const tx = charTex(p.art); if (!tx || !tx.ok) continue; const ar = p.art.naturalWidth / p.art.naturalHeight, h = 2.1, w = h * ar, lean = Math.max(-.3, Math.min(.3, p.vx * .03)) + (p.dead ? t * 6 : 0), bobY = p.z + Math.abs(Math.sin((p._bp = (p._bp || 0) + Math.hypot(p.vx, p.vy) * .02))) * .12;
       const rx = CAMX, cl = Math.cos(lean), sl2 = Math.sin(lean), R = [rx[0] * cl, sl2, rx[2] * cl], U = [-rx[0] * sl2, cl, -rx[2] * sl2], f = p.face < 0 ? -1 : 1;
       const o = {P: [], N: [], U: []}, c0 = [p.x - R[0] * w / 2 * f, bobY, p.y - R[2] * w / 2 * f + .05], pt = (a, b) => [c0[0] + R[0] * w * a * f + U[0] * h * b, c0[1] + R[1] * w * a * f + U[1] * h * b, c0[2] + R[2] * w * a * f + U[2] * h * b];
       quad(o, pt(0, 1), pt(1, 1), pt(1, 0), pt(0, 0), [-CAMX[2], .3, CAMX[0]], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, tx, 1, [1, 1, 1, p.alpha ?? 1]) }
+    PRT.air();
   }
   return {render, proj, gc, addModel, get rot() { return !!setCam.rot }};
 })();
