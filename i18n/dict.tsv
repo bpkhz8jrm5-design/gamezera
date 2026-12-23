@@ -707,6 +707,35 @@ LAVA DÜŞTÜN!	INTO THE LAVA!	CAIU NA LAVA!
 KIL PAYI!	SO CLOSE!	POR UM TRIZ!
 # SERİ!	# IN A ROW!	# SEGUIDOS!
 Sona kalan kazanır	Last one left wins	O último que sobrar vence
+// ---------- WARS maps + new weapons ----------
+Harita	Map	Mapa
+Sürpriz	Surprise	Surpresa
+🎲 Sürpriz	🎲 Surprise	🎲 Surpresa
+🏜️ Kanyon	🏜️ Canyon	🏜️ Cânion
+🌴 Orman Tapınağı	🌴 Jungle Temple	🌴 Templo da Selva
+❄️ Buz Vadisi	❄️ Ice Valley	❄️ Vale de Gelo
+KUR	WIND UP	DAR CORDA
+Rakibe yaklaşınca PATLAT!	Press BOOM when it is close!	Aperte EXPLODIR quando chegar perto!
+Koyunu kur: baktığın yöne yürür, düğmeye tekrar basınca patlar	Wind up the sheep: it walks the way you face, press again to blow it up	Dê corda na ovelha: ela anda para onde você olha, aperte de novo para explodir
+Üçlü Roket: tepede üçe ayrılır	Triple Rocket: splits into three at the top	Foguete Triplo: divide-se em três no alto
+Matkap: kayayı delip içeride patlar	Drill: digs into rock and explodes inside	Broca: perfura a rocha e explode lá dentro
+Acı Sos: düştüğü yeri iki tur boyunca yakar	Hot Sauce: burns the ground for two turns	Molho Picante: queima o chão por dois turnos
+Üçlü Roket +#	Triple Rocket +#	Foguete Triplo +#
+Matkap +#	Drill +#	Broca +#
+Acı Sos +#	Hot Sauce +#	Molho Picante +#
+Kurmalı Koyun +#	Wind-up Sheep +#	Ovelha de Corda +#
+// ---------- PARTY quick mode ----------
+⚡ Hızlı (zarlar 2 kat)	⚡ Quick (double dice)	⚡ Rápida (dados em dobro)
+⛰️ Uzun	⛰️ Long	⛰️ Longa
+⏩ Hızlandır	⏩ Speed up	⏩ Acelerar
+HIZLI PARTİ · ZARLAR 2 KAT	QUICK PARTY · DOUBLE DICE	FESTA RÁPIDA · DADOS EM DOBRO
+Dikenli silindirlerin üstünden atla, lavdan kaç!	Jump the spiked rollers and escape the lava!	Pule os rolos com espinhos e fuja da lava!
+ZAR DÜELLOSU	DICE DUEL	DUELO DE DADOS
+Büyük atan 6 altın alır	The higher roll takes 6 coins	O maior número leva 6 moedas
+⚔️ {} ve {} düelloda!	⚔️ {} and {} are in a duel!	⚔️ {} e {} em duelo!
+Berabere! Kimse kazanamadı	A tie! Nobody wins	Empate! Ninguém venceu
+HEDİYE YAĞMURU	GIFT RAIN	CHUVA DE PRESENTES
+Herkese bir eşya!	An item for everyone!	Um item para todos!
 // ---------- power-ups in Blast, Gift, Laser, Crown, Lava ----------
 HIZLI AYAKKABI!	SPEED SHOES!	TÊNIS VELOZ!
 HEDİYE MIKNATISI!	GIFT MAGNET!	ÍMÃ DE PRESENTES!
