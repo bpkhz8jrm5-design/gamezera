@@ -26,7 +26,7 @@ body{background:#14100f}
    take it is to punch it off somebody's head and be the first to pick it up. Containers, plank bridges and crates give
    high ground to run to, and the floodlight sweeps to a new spot now and then: the crown counts double in its light.
    Everything in the yard is modelled in code: one merged mesh, one painted ground, one fence mesh. */
-import * as Z from './lib/zcore.js?v=228';
+import * as Z from './lib/zcore.js?v=229';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const FIST = '<svg viewBox="0 0 32 32"><path fill="#fff" d="M9 5h11c4 0 7 3 7 7v5c0 3-2 5-4 6H10c-3-1-5-3-5-7v-2c0-2 1-3 3-3V6z"/><path fill="#fff" d="M10 25h13v4H10z"/><path fill="none" stroke="#b02a1c" stroke-width="2" stroke-linecap="round" d="M8 12h8c2 0 3 1 3 3s-1 3-3 3h-3"/></svg>';
@@ -147,7 +147,7 @@ function stands() { if (!ART.fans) return; const m = new THREE.MeshLambertMateri
   const put = (x, z, a, len, n) => { const g = new THREE.PlaneGeometry(len, 3.75), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * n); const q = new THREE.Mesh(g, m); q.position.set(x, 2.55, z); q.rotation.set(0, a, 0); q.rotateX(-.12); q.renderOrder = -9; W.scene.add(q) };
   put(0, -10.12, 0, 30, 3); put(-15.1, -.2, Math.PI / 2, 20, 2); put(15.1, -.2, -Math.PI / 2, 20, 2);
   W.upd.push((dt, t) => { FANS.u.t.value = t; FANS.k = Math.max(M && !M.over && M.t < 10 ? .8 : 0, FANS.k - dt * .45); FANS.u.k.value += (FANS.k - FANS.u.k.value) * Math.min(1, dt * 8) }) }
-let ART = {}; async function preload() { [ART.floor, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/e49d0af91c11.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/a9e453827868.webp', {repeat: 1}).then(t => { ART.fans = t }), Z.loadTex('a/1f453da1626d.webp', {repeat: 1}).then(t => { ART.cloth = t })]) }
+let ART = {}; async function preload() { [ART.floor, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/e49d0af91c11.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/a9e453827868.webp', {repeat: 1}).then(t => { ART.fans = t }), Z.loadTex('a/1f453da1626d.webp', {repeat: 1}).then(t => { ART.cloth = t }), Z.loadTex('a/cd81433568fc.webp').then(t => { ART.troupe = t })]) }
 /* ---------- scene: the store yard behind the big top ---------- */
 let W = null, M = null, crown = null, beam = null, halo = null, GLOVE = null, FL = null, FIRE = null;
 const flat = (g, m, x, z, y, o) => { const q = new THREE.Mesh(g, m); q.rotation.x = -Math.PI / 2; q.position.set(x, y, z); q.renderOrder = o; W.scene.add(q); return q };
@@ -185,6 +185,8 @@ function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(), LIT = 
   // the painted wagon sides
   { const g = new THREE.PlaneGeometry(1, 1), m = new THREE.InstancedMesh(ART.sheet ? Z.cell(g, 1) : g, new THREE.MeshLambertMaterial({map: ART.sheet}), SIDE.length); SIDE.forEach(([q, c], i) => { m.setMatrixAt(i, q); m.setColorAt(i, c) }); m.receiveShadow = !lo; m.renderOrder = -10; W.scene.add(m) }
   stands();
+  // the ringmaster, the popcorn cart, the barbell and the old lion stay behind the last row of wagons
+  Z.cards(W, ART.troupe, 2, [[0, -10.4, 0, -9, 3.1, .1, -.35], [3, 8.9, 0, -9, 2.7, -.1, -.35], [2, 13.1, 0, -6.6, 3, -.15, -.35], [1, .4, 0, -9.1, 1.3, 0, -.35]], '#b89a8c');
   // painted canvas over the wagon roofs
   if (ART.cloth) { const m = new THREE.MeshLambertMaterial({map: ART.cloth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1}); for (const k of ['mavi', 'yesil', 'kizil', 'turuncu']) { const b = byId[k], g = new THREE.PlaneGeometry(b.hl * 2 + .1, b.hw * 2 + .1).rotateX(-Math.PI / 2), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * b.hl / 1.9, u.getY(i) * b.hw / 1.3); const o = new THREE.Mesh(g, m); o.position.set(b.x, b.h + .035, b.z); o.rotation.y = -b.a; o.receiveShadow = !lo; W.scene.add(o) } }
   { const t = tex(cv(256, 128, c => { const C = ['#c8322a', '#f2e6cf', '#ffc62e', '#f2e6cf', '#2f8f92', '#f2e6cf']; for (let i = 0; i < 12; i++) { c.fillStyle = C[i % 6]; c.fillRect(i * 256 / 12, 0, 22, 128) } c.fillStyle = '#ffc62e'; c.fillRect(0, 0, 256, 13); c.fillRect(0, 115, 256, 13); c.fillStyle = '#7a1f1a'; c.fillRect(0, 13, 256, 3); c.fillRect(0, 112, 256, 3) })); GB = new THREE.Mesh(new THREE.SphereGeometry(GBR, 28, 18), new THREE.MeshPhongMaterial({map: t, shininess: 70, specular: '#554433', emissive: '#2a1a14'})); GB.castShadow = !lo; GB.visible = false; W.scene.add(GB) }
@@ -230,9 +232,9 @@ function xray(p) { const mat = new THREE.MeshBasicMaterial({color: col(p.col).mu
 
 /* the whole yard fits a wide screen; on small screens the camera comes closer and follows you */
 const CT = {x: 0, y: 0, z: 0, d: 20};
-function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math.min(W.W, W.H) < 520, el = .9, half = Math.tan(W.cam.fov * Math.PI / 360); let d = clamp(14 / (half * a), 20.6, 27), lean = .08; if (small && !W.portrait) { d = 16.5; lean = .5 } if (W.portrait) { d = 15.5; lean = .85 }
-  const wn = M && M.state === 'end' && M.win, go = me && M.state !== 'end', k = snap ? 1 : Math.min(1, dt * 3.5), tx = go ? me.x * lean : wn ? wn.x : 0, tz = wn ? wn.z + .2 : (go ? me.z * lean * .85 : 0) - .7; if (wn) d *= .5; CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.y += ((go ? me.y * lean : wn ? wn.y + .8 : 0) - CT.y) * k * .6; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
-  W.cam.position.set(CT.x + sx, CT.y + Math.sin(el) * CT.d + sy, CT.z + Math.cos(el) * CT.d); W.cam.lookAt(CT.x, CT.y, CT.z) }
+function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math.min(W.W, W.H) < 520, el = CT.el || .9, half = Math.tan(W.cam.fov * Math.PI / 360); let d = clamp(14 / (half * a), 20.6, 27), lean = .08; if (small && !W.portrait) { d = 16.5; lean = .5 } if (W.portrait) { d = 15.5; lean = .85 }
+  const wn = M && M.state === 'end' && M.win, go = me && M.state !== 'end', k = snap ? 1 : Math.min(1, dt * 3.5), tx = go ? me.x * lean : wn ? wn.x : 0, tz = wn ? wn.z + .2 : (go ? me.z * lean * .85 : 0) - .7; if (wn) d *= .5; CT.el = (CT.el || .9) + ((wn ? .3 : .9) - (CT.el || .9)) * (snap ? 1 : Math.min(1, dt * 1.5)); CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.y += ((go ? me.y * lean : wn ? wn.y + .8 : 0) - CT.y) * k * .6; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
+  W.cam.position.set(CT.x + sx, CT.y + Math.sin(el) * CT.d + sy, CT.z + Math.cos(el) * CT.d); W.cam.lookAt(CT.x, CT.y + (.9 - el) * 1.2, CT.z) }
 
 const C = Z.runner({world: {bg: '#17110f', sky: '#8a93b8', ground: '#5a3d28', hemiI: 1.5, sunC: '#ffd9ae', sunI: 1.75, exposure: 1.15, fog: ['#1a1312', 26, 52], shadowSize: 17}, portalR: 1.3, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); $('#cind').style.display = 'none' }});
 
@@ -301,7 +303,8 @@ function step(dt) { if (M.hs > 0) { M.hs -= dt; return }
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.banner('BAŞLA!', '', 700) } return }
   if (M.state === 'end') { M.ct -= dt; for (const p of M.ps) { p.vx *= .85; p.vz *= .85; p.pu = null; const s = support(p.x, p.z, p.y); p.y = Math.max(s, p.y - 9 * dt); p.ground = true } if (M.ct <= 0 && !M.over) finish(); return }
   const pl = Math.ceil(M.t); M.t -= dt; const nl = Math.max(0, Math.ceil(M.t)); if (nl !== pl) { Z.hudTime('⏱ ' + nl, nl <= 10); if (nl === 10) Z.banner('SON 10 SANİYE!', 'Taç çift puan veriyor!', 1300); if (nl <= 10 && nl > 0) Z.SFX.beep(nl < 4) }
-  if (M.t <= 0) { IT.clear(); M.dark = M.tn = 0; M.tom = []; M.state = 'end'; M.ct = 3.2; const o = [...M.ps].sort((a, b) => b.pts - a.pts); M.win = o[0].pts > o[1].pts ? o[0] : null; for (const p of M.ps) { p.stun = 0; p.state = p === M.win ? 'win' : M.win ? 'sad' : null } if (M.win) { M.win.yaw = 0; M.holder = M.win; Z.FX.confetti(W, M.win.x, M.win.y + 2.5, M.win.z, 70) } Z.banner('SÜRE BİTTİ!', M.win ? (M.win.bot ? M.win.name + ' kral oldu' : 'KRAL SENSİN!') : 'Berabere', 2600); return }
+  if (M.t <= 0) { IT.clear(); M.dark = M.tn = 0; M.tom = []; M.state = 'end'; M.ct = 3.2; const o = [...M.ps].sort((a, b) => b.pts - a.pts); M.win = o[0].pts > o[1].pts ? o[0] : null; for (const p of M.ps) { p.stun = 0; p.state = p === M.win ? 'win' : M.win ? 'sad' : null } if (M.win) { const w = M.win; w.yaw = w.vx = w.vz = 0; w.x = 0; w.z = 5; w.y = support(0, 5, 9); M.holder = w; M.ps.filter(p => p !== w).forEach((p, i) => { p.x = i * 1.9 - 1.9; p.z = 2.7; p.y = support(p.x, p.z, 9); p.vx = p.vz = p.yaw = 0 });   // the others stand behind the king
+    Z.FX.burst(W, 0, w.y + .8, 5, ['#ffd23f', '#fff', w.col], 24, {spd: 5, life: .7, size: .3});  Z.FX.confetti(W, M.win.x, M.win.y + 2.5, M.win.z, 70) } Z.banner('SÜRE BİTTİ!', M.win ? (M.win.bot ? M.win.name + ' kral oldu' : 'KRAL SENSİN!') : 'Berabere', 2600); return }
   FL.t -= dt; if (FL.t <= 0 && M.dark <= 0) { FL.t = 13; FL.k = (FL.k + 1 + Math.floor(Math.random() * (SPOTS.length - 1))) % SPOTS.length; Z.tone(240, 240, .12, .1, 'square'); Z.SFX.whoosh(); Z.pop(W, ...[SPOTS[FL.k][0], 1.6, SPOTS[FL.k][1]], '2x PUAN', '#cfe8ff') }
   if (M.dark > 0) { M.dark -= dt; if (M.dark <= 0) { Z.tone(300, 900, .3, .08, 'triangle'); FL.t = 8 } } else if (M.darks.length && M.t < M.darks[0]) { M.darks.shift(); M.dark = 7; Z.banner('IŞIKLAR SÖNDÜ!', 'Projektör tacı izliyor: 2x puan!', 1700); Z.tone(400, 60, .8, .18, 'sawtooth'); Z.noise(.4, 3000, 200, .2) }
   if (M.lock > 0) M.lock -= dt; cannonStep(dt); tomatoes(dt); tramps(); gball(dt);
