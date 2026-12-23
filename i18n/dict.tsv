@@ -859,7 +859,7 @@ UÇUR	FLY	VOAR
 Süper Tavuk: uçur, sonra ◀ ▶ ile yönlendir	Super Chicken: launch it, then steer with ◀ ▶	Super Galinha: lance e guie com ◀ ▶
 Arı Kovanı: düştüğü yerden arılar çıkar, rakibi kovalar	Beehive: bees come out where it lands and chase foes	Colmeia: onde cair saem abelhas que perseguem o rival
 Muz Bombası: patlayınca dört muza bölünür	Banana Bomb: splits into four bananas when it blows	Bomba de Banana: ao explodir vira quatro bananas
-DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner. Yıldız Kapmaca turunda her yıldız tek kişiliktir. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.	The DJ calls a colour. Run to a tile of that colour before time runs out, the others fall! Sometimes a colour is banned, sometimes the lights go out. In the Star Grab round each star holds one dancer. SHOVE rivals off the floor. Last dancer standing wins.	O DJ anuncia uma cor. Corra para um piso dessa cor antes do tempo acabar, os outros caem! Às vezes uma cor é proibida, às vezes as luzes apagam. Na rodada Pega-Estrela cada estrela é para um só. EMPURRE os rivais para fora. O último dançarino vence.
+DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner, bazen üç rengi sırasıyla aklında tutman gerekir. Yıldız Kapmaca turunda her yıldız tek kişiliktir. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.	The DJ calls a colour. Run to a tile of that colour before time runs out, the others fall! Sometimes a colour is banned, sometimes the lights go out, sometimes you must remember three colours in order. In the Star Grab round each star holds one dancer. SHOVE rivals off the floor. Last dancer standing wins.	O DJ anuncia uma cor. Corra para um piso dessa cor antes do tempo acabar, os outros caem! Às vezes uma cor é proibida, às vezes as luzes apagam, às vezes é preciso decorar três cores em ordem. Na rodada Pega-Estrela cada estrela é para um só. EMPURRE os rivais para fora. O último dançarino vence.
 YILDIRIM	LIGHTNING	RAIO
 En öndeki 3 kare geri gider	The leader goes back 3 spaces	O líder volta 3 casas
 🛡️ Kalkan yıldırımı durdurdu!	🛡️ The shield stopped the lightning!	🛡️ O escudo parou o raio!
@@ -1129,3 +1129,14 @@ KARA DELİK!	BLACK HOLE!	BURACO NEGRO!
 Kapanırken en yakın olan patlatır	Nearest when it closes sets it off	Quem estiver mais perto ao fechar explode
 SÜPERNOVA!	SUPERNOVA!	SUPERNOVA!
 YUTULDU!	SWALLOWED!	ENGOLIDO!
+HASAR 1,5 KAT!	DAMAGE x1.5!	DANO x1,5!
+PARTİ GÖREVİ	PARTY TASK	TAREFA DA FESTA
+{} Bir mini oyunda birinci ol	{} Come first in a mini game	{} Fique em 1º em um minijogo
+{} Toplam 35 altın topla	{} Collect 35 gold in all	{} Junte 35 de ouro no total
+{} 2 eşya kullan	{} Use 2 items	{} Use 2 itens
+{} Zarda bir kez 6 at	{} Roll a 6 once	{} Tire um 6 no dado
+{} 2 kez soru işaretine gel	{} Land on a question mark twice	{} Caia 2 vezes na interrogação
+🎯 Görev tamam! +# 🪙	🎯 Task done! +# 🪙	🎯 Tarefa concluída! +# 🪙
+AKLINDA TUT!	REMEMBER THIS!	DECORE ISTO!
+Renkler bu sırayla gelecek	The colours come in this order	As cores vêm nesta ordem
+YANLIŞ RENK!	WRONG COLOUR!	COR ERRADA!
