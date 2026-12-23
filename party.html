@@ -537,8 +537,8 @@ const ITEMS = {
   shield: {n: 'Kalkan', e: '🛡️', p: 6, d: 'Bir tuzaktan ya da saldırıdan korur'},
   trap: {n: 'Bomba Tuzağı', e: '💣', p: 6, d: 'Öndeki rakibin önüne bomba koyar'},
   bar: {n: 'Barikat', e: '🧱', p: 7, d: 'Durduğun kareyi kapatır, arkadan gelen durur'},
-  swap: {n: 'Yer Değiştir', e: '🔄', p: 15, d: 'En öndekiyle yer değiştirirsin'},
-  freeze: {n: 'Dondur', e: '🧊', p: 12, d: 'En öndeki bir tur oynayamaz'},
+  swap: {n: 'Yer Değiştir', e: '🔄', p: 12, d: 'Bir önündeki rakiple yer değiştirirsin'},
+  freeze: {n: 'Dondur', e: '🧊', p: 9, d: 'En öndeki bir tur oynayamaz'},
   rope: {n: 'İpi Kes', e: '🪓', p: 8, d: 'Köprüyü 2 tur kapatır'}};
 const IK = Object.keys(ITEMS);
 // one sheet of pictures for items and events (6 columns)
@@ -596,13 +596,13 @@ async function useItem(p, k) {
   else if (k === 'shield') { p.shield = true; banner('KALKAN!', '', k); spr(1, p.x, p.gy + 1, p.z, 2, .6, .4, [.6, .9, 1]); await sleep(900) }
   else if (k === 'trap') { if (!nb) { msg('Önünde kimse yok'); return false } let n = nb.pos; for (let s = 0; s < 2; s++) n = nextOf(n, n === FORK ? 'l' : ''); if (n === END) { msg('Buraya tuzak kurulamaz'); return false } PG.objs.push({k: 'trap', n, by: p}); PG.follow = null; Object.assign(PG.camT, {x: WP[n][0], y: WP[n][1] + .5, z: WP[n][2], d: 11, el: .8}); await sleep(600); spr(0, ...WP[n], 1.6, .6, .3); SFX.hit(); msg(`💣 ${nb.name}'in önüne tuzak kuruldu!`); await sleep(1200); focus(p) }
   else if (k === 'bar') { if (PG.objs.some(o => o.n === p.pos) || p.pos === 0) { msg('Buraya barikat kurulamaz'); return false } PG.objs.push({k: 'bar', n: p.pos, by: p}); SFX.land(); spr(0, p.x, p.gy, p.z, 1.6, .6, .3); msg('🧱 Barikat kuruldu! Arkadan gelen burada duracak'); await sleep(1200) }
-  else if (k === 'swap') { if (!L) { msg('Zaten öndesin'); return false } banner('YER DEĞİŞTİR!', '', k); await sleep(700); SFX.whoosh(); for (const q of [p, L]) spr(5, q.x, q.gy + .8, q.z, 2, .6, .3); const a = p.pos; p.pos = L.pos; L.pos = a; for (const q of [p, L]) { const [x, y, z] = WP[q.pos]; q.x = x; q.y = y; q.z = z; q.gy = y } L.hurt = 1; focus(p); hud(); await sleep(1000) }
+  else if (k === 'swap') { if (!L) { msg('Zaten öndesin'); return false } const L2 = ahead(p).pop(); banner('YER DEĞİŞTİR!', '', k); await sleep(700); SFX.whoosh(); for (const q of [p, L2]) spr(5, q.x, q.gy + .8, q.z, 2, .6, .3); const a = p.pos; p.pos = L2.pos; L2.pos = a; for (const q of [p, L2]) { const [x, y, z] = WP[q.pos]; q.x = x; q.y = y; q.z = z; q.gy = y } L2.hurt = 1; focus(p); hud(); await sleep(1000) }
   else if (k === 'freeze') { if (!L) { msg('Zaten öndesin'); return false } L.frozen = true; banner(`${L.name} DONDU!`, '', k); spr(3, L.x, L.gy + 1, L.z, 2.4, .8, .4); SFX.bad(); await sleep(1100) }
   else if (k === 'rope') { PG.rope = 3; banner('KÖPRÜ KAPANDI!', '', k); PG.follow = null; Object.assign(PG.camT, {x: WP[NM + 2][0], y: WP[NM + 2][1], z: WP[NM + 2][2], d: 14, el: .8}); SFX.bad(); await sleep(1500); focus(p) }
   p.items.splice(p.items.indexOf(k), 1); hud(); return true
 }
 async function botItems(p) { if (!p.items.length) return; const L = leaderOf(p), d = L ? distEnd(p.pos) - distEnd(L.pos) : 0;
-  const pick = p.items.find(k => (k === 'freeze' && L && d > 2) || (k === 'swap' && L && d > 9) || (k === 'trap' && ahead(p).length && d < 14) || (k === 'dice2') || (k === 'rope' && L && L.pos < FORK && L.pos > FORK - 12 && PG.rope <= 0) || (k === 'bar' && PG.ps.some(q => q !== p && distEnd(q.pos) - distEnd(p.pos) > 0 && distEnd(q.pos) - distEnd(p.pos) < 7)) || (k === 'shield' && !p.shield));
+  const pick = p.items.find(k => (k === 'freeze' && L && d > 2) || (k === 'swap' && L && distEnd(p.pos) - distEnd(ahead(p).pop().pos) > 4) || (k === 'trap' && ahead(p).length && d < 14) || (k === 'dice2') || (k === 'rope' && L && L.pos < FORK && L.pos > FORK - 12 && PG.rope <= 0) || (k === 'bar' && PG.ps.some(q => q !== p && distEnd(q.pos) - distEnd(p.pos) > 0 && distEnd(q.pos) - distEnd(p.pos) < 7)) || (k === 'shield' && !p.shield));
   if (pick) { msg(`${p.name}: ${ITEMS[pick].e} ${ITEMS[pick].n}`, 1500); await sleep(600); await useItem(p, pick) } }
 function itemBar(p, on) { const b = $('#items'); if (!on || !p.items.length) { b.classList.remove('on'); b.innerHTML = ''; return } b.innerHTML = p.items.map((k, i) => `<button data-k="${k}"><i>${pic(k)}</i><span>${ITEMS[k].n}</span></button>`).join(''); b.classList.add('on') }
 async function shopVisit(p) {
