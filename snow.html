@@ -298,7 +298,7 @@ function step(dt) {
       if (Math.random() < sp * dt * 1.6) M.fx.push({k: 'snow', x: p.x - p.vx / sp * p.r, y: p.y - p.vy / sp * p.r, z: .05, vx: (Math.random() - .5), vy: (Math.random() - .5), vz: 1 + Math.random(), t: 0, l: .5}) }
     // falling
     if (p.z > -.05 && !onIsland(p.x, p.y)) { p.vz = 0; p.z = -.06; p.fallT = 0; SFX.fall() }
-    if (p.z <= -.05) { if (p.fallT === 0) M.fx.push({k: 'txt', im: 't_fall', t: 0, l: 1.3}); p.vz = Math.max(p.vz - 9 * dt, -5); p.z += p.vz * dt; p.fallT += dt; if (p.z < -7) { p.alive = 0; ZPOD.n(p, 'drop'); p.pts += 25 * gone; { const k = p.lastHit; if (k && k !== p && p.hitT > 0 && k.alive && k.z > -.05) { k.pts += 10; ZPOD.n(k, 'ko'); if (!k.bot) { say(k, 'DÜŞÜRDÜN! +10', '#7dff5a'); tone(660, 990, .14, .14, 'triangle') } } } if (M.ps.filter(q => q.alive).length === 1) M.slow = .5; SFX.splash(); if (!p.bot) buzz([60, 40, 60]); updHud() } }
+    if (p.z <= -.05) { if (p.fallT === 0) M.fx.push({k: 'txt', im: 't_fall', t: 0, l: 1.3}); p.vz = Math.max(p.vz - 9 * dt, -5); p.z += p.vz * dt; p.fallT += dt; if (p.z < -7) { p.alive = 0; for (let q = 0; q < 10; q++) { const a = q * .7, v = q ? 1.2 : 0; M.fx.push({k: 'poof', x: p.x, y: p.y, z: -7, px: Math.cos(a) * v, py: Math.sin(a) * v * .55, s: p.r * (.7 + Math.random() * .4), t: 0, l: 1 + Math.random() * .4}) } ZPOD.n(p, 'drop'); p.pts += 25 * gone; { const k = p.lastHit; if (k && k !== p && p.hitT > 0 && k.alive && k.z > -.05) { k.pts += 10; ZPOD.n(k, 'ko'); if (!k.bot) { say(k, 'DÜŞÜRDÜN! +10', '#7dff5a'); tone(660, 990, .14, .14, 'triangle') } } } if (M.ps.filter(q => q.alive).length === 1) M.slow = .5; SFX.splash(); if (!p.bot) buzz([60, 40, 60]); updHud() } }
   }
   // collisions (mass ~ r^2)
   const A = M.ps.filter(p => p.alive && p.z > -.6 && !p.air);
@@ -387,6 +387,7 @@ function drawWind(t) { const w = M.wind; if (M.state !== 'play' || M.ev !== 'ruz
   if (w.on) { const cx = W / 2, cy = W > H ? 58 : 92, r = 25, hot = w.k > .02, k = hot ? 1 : .55 + .45 * Math.sin(t * 16); ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha = k; ctx.fillStyle = hot ? '#e8452e' : '#123c78'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.rotate(Math.atan2(w.y, w.x)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(1, -12); ctx.lineTo(1, -5); ctx.lineTo(-14, -5); ctx.lineTo(-14, 5); ctx.lineTo(1, 5); ctx.lineTo(1, 12); ctx.closePath(); ctx.fill(); ctx.restore() } }
 function drawFX(t) {
   for (const f of M.fx) { const k = f.t / f.l;
+    if (f.k === 'poof') continue; /* drawn in 3D */
     if (f.k === 'spray') { const [x, y, kp] = P(f.x, f.y, Math.max(0, f.z)), r = f.s * kp * S * (.7 + k * .9), a = (1 - k) * (k < .1 ? k * 10 : 1); if (r < .5) continue; ctx.globalAlpha = a; ctx.drawImage(PUFF, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; continue }
     if (f.k === 'ring') { ell(f.x, f.y, .08, 1 + k * 4.6, '#ffe2a8', (1 - k) * .9, 7 * (1 - k) + 1); continue }
     if (f.k === 'spark') { const [x, y] = P(f.x, f.y, Math.max(0, f.z)); ctx.globalAlpha = 1 - k; ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.globalAlpha = 1; continue }
@@ -640,6 +641,11 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   /* the winners on the podium (see lib/zpodium.js) */
   function stage(slots, t, W, H, DPR) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.useProgram(pr); gl.uniform3fv(L.uCam, [0, 0, 60]); gl.uniform3fv(L.uSun, [.3, .55, .78]); gl.uniform3fv(L.uMood, [1.06, 1, 1.04]);
     for (const {p, k, x, y, h} of slots) { p.cheer = k < 2; const s = h / 2.45; gl.uniformMatrix4fv(L.uVP, false, ZPOD.cam(x, y + 1.9 * s, s, W, H)); p._yaw = [0, .32, -.32][k]; drawModel(p, t) } }
+  /* clouds where fallers land, drawn with depth so towers and ice hide what is behind them */
+  function drawPoofs(col) { const L = M ? M.fx.filter(f => f.k === 'poof' || f.k === 'drop') : []; if (!L.length) return; if (!T_POOF) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.55, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); T_POOF = tex(c, 0) }
+    gl.useProgram(pr); gl.depthMask(false); const X = CAMX, Y = CAMY; for (const f of L) { const k = f.t / f.l, e = 1 - (1 - k) * (1 - k), d = f.k === 'drop', r = d ? .22 * (1 - k * .5) : f.s * (.35 + e), a = d ? 1 - k : (1 - k) * Math.min(1, k * 12), ox = d ? 0 : f.px * e, oy = d ? 0 : f.py * e, o = {P: [], N: [], U: []}, c = (u, v) => [f.x + X[0] * (ox + u * r) + Y[0] * (oy + v * r), f.z + X[1] * (ox + u * r) + Y[1] * (oy + v * r), f.y + X[2] * (ox + u * r) + Y[2] * (oy + v * r)];
+      quad(o, c(-1, 1), c(1, 1), c(1, -1), c(-1, -1), [0, 0, 1], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, T_POOF, 1, [...(d ? f.c : col), a]) } gl.depthMask(true) }
+  let T_POOF = null;
   function render(t, W, H, DPR) {
     const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); const up = W / H < .8, [pic, sky] = canyon(up), tall = ready(pic); if (tall) gl.clearColor(0, 0, 0, 0); else gl.clearColor(.16 * MOODV[0], .33 * MOODV[1], .6 * MOODV[2], 1); const rd = Math.max(0, Math.min(2, ((M && M.round) || 1) - 1)), cano = tall ? `${sky}${up ? 'u' : 'w'}${rd}` : ''; if (cano !== CANO || gc._pod) { gc._pod = 0; CANO = cano; const q = ['0,0,0,0', '255,140,60,.2', '4,8,44,.45'][rd], under = SKIES[sky][2]; gc.style.background = cano && !up ? `linear-gradient(rgba(${q}),rgba(${q})), url(${pic.src}) center/cover no-repeat, #0a1f6c` : cano ? `linear-gradient(rgba(${q}),rgba(${q})), linear-gradient(transparent 0, transparent calc(100vw * 1.200), ${under} calc(100vw * 1.510)), url(${pic.src}) center top/100% auto no-repeat, ${under}` : '' } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); setCam(W, H);
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, new Float32Array(VP)); gl.uniform3fv(L.uCam, CAM); gl.uniform3fv(L.uSun, SC.SUN); gl.uniform3fv(L.uMood, MOODV); SC.mood(MOODV);
@@ -662,7 +668,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
       const rx = CAMX, ry = [0, 1, 0], cl = Math.cos(lean), sl2 = Math.sin(lean), R = [rx[0] * cl + ry[0] * sl2, rx[1] * cl + ry[1] * sl2, rx[2] * cl], U = [-rx[0] * sl2 + ry[0] * cl, -rx[1] * sl2 + ry[1] * cl, -rx[2] * sl2], f = p.face < 0 ? -1 : 1;
       const o = {P: [], N: [], U: []}, c0 = [bx - R[0] * w / 2 * f, by - p.r * .25, bz - R[2] * w / 2 * f + .05], pt = (a, b) => [c0[0] + R[0] * w * a * f + U[0] * h * b, c0[1] + R[1] * w * a * f + U[1] * h * b, c0[2] + R[2] * w * a * f + U[2] * h * b];
       quad(o, pt(0, 1), pt(1, 1), pt(1, 0), pt(0, 0), [-CAMX[2], .3, CAMX[0]], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, tx, 1) }
-    PRT.air(); if (!lo) drawSnow(t);
+    drawPoofs([[.86, .93, 1], [1, .9, 1], [.85, 1, .98], [1, .93, .88]][SKY]); PRT.air(); if (!lo) drawSnow(t);
   }
   return {stage, wide: () => CANO[1] === 'w', render, proj, gc, addModel, lamps: SC.lamps, at: (x, y, z) => proj(x, z, y), vcap: VN, get rot() { return !!setCam.rot }};
 })();
