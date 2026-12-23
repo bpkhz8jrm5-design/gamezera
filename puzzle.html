@@ -7,6 +7,7 @@
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
+addEventListener('pagehide',e=>{if(!e.persisted)for(const c of L)try{c.close()}catch(_){}}); /* give the sound engine back when the game closes */
 const D=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');let blk=false;
 if(D&&D.get)Object.defineProperty(document,'hidden',{configurable:true,get(){return D.get.call(document)||blk}});
 const vis=r=>!!r&&getComputedStyle(r).display!=='none';
@@ -244,8 +245,9 @@ function usePower(p, k) { const w = PW.find(w => w.k === k); if (!M || M.state !
   updInfo(); checkWin(p); return true }
 function freeze(q, t) { q.ice = t; if (q.bot) $('#op' + q.i).classList.add('ice'); else { dropDrag(); board.classList.add('ice') } }
 const at = p => { const r = (p.bot ? $('#mn' + p.i) : board).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width] };
-/* a glossy paint splat: a lumpy blob with arms, drips and loose drops, different every time */
-function inkSvg(col) { const R = Math.random, n = 11 + (R() * 4 | 0), P = []; for (let i = 0; i < n; i++) { const a = (i + R() * .5) / n * 6.283, r = 54 + R() * 8; P.push([a, r]) }
+/* a glossy paint splat: a lumpy blob with arms, drips and loose drops. Four shapes for each colour are kept, the browser holds on to every new picture */
+const INKS = {}; function inkSvg(col) { const a = INKS[col] || (INKS[col] = []); if (a.length < 4) a.push(mkInk(col)); return a[Math.random() * a.length | 0] }
+function mkInk(col) { const R = Math.random, n = 11 + (R() * 4 | 0), P = []; for (let i = 0; i < n; i++) { const a = (i + R() * .5) / n * 6.283, r = 54 + R() * 8; P.push([a, r]) }
   const pt = (a, r) => (100 + Math.cos(a) * r).toFixed(1) + ' ' + (92 + Math.sin(a) * r).toFixed(1); let d = 'M' + pt(P[0][0], 50), drops = '';
   P.forEach(([a, r], i) => { const b = P[(i + 1) % n][0] + (i === n - 1 ? 6.283 : 0), m = (a + b) / 2, w = (b - a) * .5, L = R() < .5 ? r + 10 + R() * 20 : r + 4; d += ` C${pt(a + w * .2, 58)} ${pt(m - w * .42, L * .86)} ${pt(m, L)} S${pt(b - w * .3, 56)} ${pt(b, 50)}`; if (L > r + 18) drops += `<circle cx="${(100 + Math.cos(m) * (L + 13)).toFixed(1)}" cy="${(92 + Math.sin(m) * (L + 13)).toFixed(1)}" r="${(3 + R() * 4).toFixed(1)}"/>` });
   let drip = ''; for (const x of [72 + R() * 10, 98 + R() * 8, 122 + R() * 8]) { const h = 34 + R() * 30, w = 4.5 + R() * 3; drip += `<rect x="${x - w}" y="100" width="${w * 2}" height="${h + 30}" rx="${w}"/><circle cx="${x}" cy="${130 + h}" r="${w * 1.35}"/>` }
