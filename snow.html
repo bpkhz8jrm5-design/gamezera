@@ -215,7 +215,7 @@ function botThink(p, dt) {
   return [a.tx * D.sp, a.ty * D.sp];
 }
 /* once you are out, one tap runs the rest of the round three times faster */
-let skipOn = 0; const skipB = document.createElement('button'); skipB.textContent = 'Hızlı izle ▶▶'; skipB.style.cssText = 'position:fixed;left:50%;bottom:max(74px,calc(env(safe-area-inset-bottom) + 74px),min(24vh,60vw - 60px));transform:translateX(-50%);z-index:16;display:none;min-height:46px;padding:8px 24px;border-radius:23px;border:3px solid #fff;background:linear-gradient(#ffe066,#f39a1f);color:#4a2300;font:900 16px system-ui;box-shadow:0 5px 0 #a85a0a'; document.body.appendChild(skipB); skipB.onclick = () => { skipOn = 1 };
+let skipOn = 0; const skipB = document.createElement('button'); skipB.id = 'zskip'; skipB.textContent = 'Hızlı izle ▶▶'; skipB.style.cssText = 'position:fixed;left:50%;bottom:max(74px,calc(env(safe-area-inset-bottom) + 74px),min(24vh,60vw - 60px));transform:translateX(-50%);z-index:16;display:none;min-height:46px;padding:8px 24px;border-radius:23px;border:3px solid #fff;background:linear-gradient(#ffe066,#f39a1f);color:#4a2300;font:900 16px system-ui;box-shadow:0 5px 0 #a85a0a'; document.body.appendChild(skipB); skipB.onclick = () => { skipOn = 1 };
 function steps(dt) { const out = M.state === 'play' && !M.ps[0].alive, n = out && skipOn ? 3 : 1; for (let i = 0; i < n && !M.over; i++) step(dt) }
 function skipUI() { const d = M && !M.over && M.state === 'play' && !M.ps[0].alive && !skipOn ? '' : 'none'; if (skipB.style.display !== d) skipB.style.display = d }
 function say(p, txt, c) { M.fx.push({k: 'say', x: p.x, y: p.y, z: p.r * 3.4, t: 0, l: 1.2, txt, c}) }
