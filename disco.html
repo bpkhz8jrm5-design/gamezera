@@ -239,7 +239,7 @@ function drop() { M.state = 'drop'; M.ct = 1.9; Z.SFX.crack(); Z.SFX.boom(); W.s
   $('#call').classList.remove('on'); pickCracks();
   for (const p of M.ps) if (p.alive && p.ground && solid(tileAt(p.x, p.z)) && safe(tileAt(p.x, p.z))) { p.state = 'cheer'; p.cheerT = 1.2; combo(p) } else p.combo = 0 }
 /* reaching the right pad in the first half of the call builds a dance streak; three in a row pays a speed boost */
-function combo(p) { if (!(p.arr > .5)) { p.combo = 0; return } p.combo = (p.combo || 0) + 1; const c = p.combo; if (c > 1) Z.pop(W, p.x, 2.7, p.z, 'DANS SERİSİ x' + c, c >= 3 ? '#ffd23f' : '#ff9ad8'); if (c % 3 === 0) { p.fast = 4; Z.FX.burst(W, p.x, 1.2, p.z, ['#ffd23f', '#ff4fb8', '#1fe0e6'], 30, 5, {add: true}); if (!p.bot) { Z.SFX.coin(); Z.buzz([20, 20, 40]) } } else if (!p.bot && c > 1) Z.SFX.pick() }
+function combo(p) { if (!(p.arr > .5)) { p.combo = 0; return } p.combo = (p.combo || 0) + 1; const c = p.combo; if (c > 1 && (!p.bot || c % 3 === 0)) Z.pop(W, p.x, 2.7, p.z, 'DANS SERİSİ x' + c, c >= 3 ? '#ffd23f' : '#ff9ad8'); if (c % 3 === 0) { p.fast = 4; Z.FX.burst(W, p.x, 1.2, p.z, ['#ffd23f', '#ff4fb8', '#1fe0e6'], 30, 5, {add: true}); if (!p.bot) { Z.SFX.coin(); Z.buzz([20, 20, 40]) } } else if (!p.bot && c > 1) Z.SFX.pick() }
 // from the 4th call on, the edge starts breaking away (never under a dancer), like the chipped corner in the key art.
 // The pads that will break are picked when the floor drops and glow red until they go, so nobody is caught by surprise.
 function pickCracks() { const kill = M.calls < 4 ? 0 : M.calls < 9 ? 2 : 3; let live = tiles.filter(t => !t.dead && !t.crack).length;
