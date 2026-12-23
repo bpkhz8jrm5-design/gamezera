@@ -630,7 +630,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const stars=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,z:.2+Math.random()*.8}));
 let zoomZ=1,BZ=1.45,vCX=180,vZ=1,vFY=400,state='menu',cur,go={},p,plats,obs,bombs,picks,shots,nextN,cam,best,bonus,chain,pops,banner,bombT,lvPrev,shake=0,tm=0;
 const lv=()=>1+Math.floor(best/LV),score=()=>best+bonus,cy=o=>o.t==='bomb'?o.y:o.y-8;
-function reset(n0=0,sc=0){p={x:W/2,y:-n0*GAP,vx:0,vy:0,ground:true,face:1,floor:n0,tk:n0,landT:0,pl:null,inv:0,lives:3,hp:100,hpM:100,dj:1,vol:0,sh:0,pw:{speed:0,shot:0,ghost:0,magnet:0,shield:0,clock:0,rocket:0}};plats=[];obs=[];bombs=[];picks=[];shots=[];nextN=n0;cam=-n0*GAP-470;best=n0;bonus=sc-n0;chain=0;pops=[];calls=[];cj=0;ctT=0;maxC=0;fever=0;rvHit=[];hs=0;dmgF=0;runT=0;hur=0;notes=[];nGot=0;recF=(typeof E!=='undefined'&&E.bestF)||0;recB=false;revUsed=false;if(pk()==='rocco'){p.hp=p.hpM=130}bombT=3;mk.lo=-9;mk.fl=n0;mk.pk=n0;lvPrev=lv();phSeen=Math.floor(best/PHL);banner=null;fx=[];gen();p.sv=n0?0:recF<40?3:1;p.pl=plats[0]}
+function reset(n0=0,sc=0){p={x:W/2,y:-n0*GAP,vx:0,vy:0,ground:true,face:1,floor:n0,tk:n0,landT:0,pl:null,inv:0,lives:3,hp:100,hpM:100,dj:1,vol:0,sh:0,pw:{speed:0,shot:0,ghost:0,magnet:0,shield:0,clock:0,rocket:0}};plats=[];obs=[];bombs=[];picks=[];shots=[];nextN=n0;cam=-n0*GAP-470;best=n0;bonus=sc-n0;chain=0;pops=[];calls=[];opened=[];cj=0;ctT=0;maxC=0;fever=0;rvHit=[];hs=0;dmgF=0;runT=0;hur=0;notes=[];nGot=0;recF=(typeof E!=='undefined'&&E.bestF)||0;recB=false;revUsed=false;if(pk()==='rocco'){p.hp=p.hpM=130}bombT=3;mk.lo=-9;mk.fl=n0;mk.pk=n0;lvPrev=lv();phSeen=Math.floor(best/PHL);banner=null;fx=[];gen();p.sv=n0?0:recF<40?3:1;p.pl=plats[0]}
 /* a short treat at floor 21, then eight floors out of every fifty: notes everywhere, a straight tower for combos, springs or wide steps, with no obstacles */
 function secAt(n){return n>20&&n<27?'note':n>50&&n%50>20&&n%50<29?['combo','note','spring','wide'][Math.floor(n/50-1)%4]:''}
 const SECN={combo:['KOMBO KULESİ!','COMBO TOWER!','TORRE DE COMBOS!'],note:['NOTA YAĞMURU!','NOTE RAIN!','CHUVA DE NOTAS!'],spring:['ZIPLAMA KULESİ!','SPRING TOWER!','TORRE DE MOLAS!'],wide:['RAHAT KATLAR!','EASY FLOORS!','ANDARES FÁCEIS!']};
@@ -640,6 +640,7 @@ function mk(n){const full=n%10===0;if(!full&&n>=5&&!secAt(n)&&Math.random()<.09)
  if(!full&&n>=12&&n-(mk.fl||0)>=22&&Math.random()<.06){mk.fl=n;notes.push({x:Math.max(L+20,Math.min(R-20,x+w/2)),y:q.y-60,ph:0,g:1})}
  // a power-up every 7 to 20 floors; hearts only come when health is missing
  else if(!full&&n>=5&&n-mk.pk>=7&&!obs.some(o=>o.pl===q)&&Math.random()<.2){mk.pk=n;const B=['speed','shot','magnet','shield','clock','rocket'].filter(k=>k!=='shot'||n>=15);if(p.hp<p.hpM*.8)B.push('life','life');picks.push({k:B[Math.random()*B.length|0],pl:q,x:x+w/2,y:q.y-30})}
+ if(full&&n%30===0&&n!==best)picks.push({k:'chest',pl:q,x:Math.random()<.5?L+52:R-52,y:q.y-20});   // a treasure chest every 30 floors
  if(!full&&n>=25&&!q.cr&&!obs.some(o=>o.pl===q)&&Math.random()<Math.min(.2,.06+n*.0005))q.mv={x0:x,a:Math.min(46,Math.max(x-L,R-x-w)),ph:Math.random()*6,s:.9+Math.random()*.5};
  else if(!full&&!q.cr&&!obs.some(o=>o.pl===q)&&!picks.some(k=>k.pl===q)){const z=Math.random();if(n>=20&&z<.05)q.sp=1;else if(n>=40&&z<.17)q.ice=1}}
 function gen(){while(nextN<=(300-cam)/GAP)DU&&DU.dy?dyMk(nextN++):mk(nextN++);const lim=cam+H+150;plats=plats.filter(q=>q.y<lim||q===p.pl);obs=obs.filter(o=>o.y<lim);notes=notes.filter(nt=>nt.y<lim);picks=picks.filter(k=>k.y<lim)}
@@ -721,7 +722,7 @@ function update(dt){tm+=dt;if(DU&&DU.dy)dyTick(DU.dy,dt);if(fever>0){fever=Math.
  const pcy=p.y-22;
  obs=obs.filter(o=>!(o.pl&&o.pl.brk!==undefined&&o.t!=='pigeon')&&hitObs(o,pcy));
  bombs=bombs.filter(b=>{if(b.wt>0)return true;if(Math.abs(p.x-b.x)<20&&Math.abs(pcy-b.y)<28)return !dmg(30);return b.y<cam+H+40});
- picks=picks.filter(k=>{if(Math.abs(p.x-k.x)<30&&Math.abs(pcy-k.y)<38){take(k.k);return false}return true});
+ picks=picks.filter(k=>{if(Math.abs(p.x-k.x)<30&&Math.abs(pcy-k.y)<38){k.k==='chest'?openChest(k):take(k.k);return false}return true});
  // auto shot
  if(p.pw.shot>0){p.sh-=dt;if(p.sh<=0){let b=null,bd=1e9;for(const o of [...obs.filter(x=>!x.help),...bombs.filter(x=>x.wt<=0)]){const sy=cy(o)-cam,d=Math.hypot(o.x-p.x,cy(o)-pcy);if(d<320&&sy>-10&&sy<H&&d<bd){bd=d;b=o}}
   if(b){const dx=b.x-p.x,dy=cy(b)-pcy,d=Math.hypot(dx,dy)||1;shots.push({x:p.x,y:pcy,vx:dx/d*560,vy:dy/d*560,l:1});p.sh=.35}else p.sh=.1}}
@@ -842,7 +843,7 @@ function draw(){if(isPt()){drawPiano();return}
  if(Math.abs(p.vx)>300&&p.ground){ctx.save();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;for(let i=0;i<4;i++){const yy=p.y-cam-8-i*11,len=18+((tm*90+i*37)%22);ctx.beginPath();ctx.moveTo(p.x-Math.sign(p.vx)*(16+i*4),yy);ctx.lineTo(p.x-Math.sign(p.vx)*(16+i*4+len),yy);ctx.stroke()}ctx.restore()}
  ctx.textAlign='center';
  for(const o of obs){if(o.y-cam>-30&&o.y-cam<H+30)drawObs(o)}
- for(const k of picks){const y=k.y-cam+Math.sin(tm*4+k.x)*4;if(y<-30||y>H+30)continue;{ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(k.x,y,3,k.x,y,34),c=k.k==='life'?'255,80,120':'90,210,255';gr.addColorStop(0,'rgba('+c+','+(.6+.2*Math.sin(tm*5))+')');gr.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=gr;ctx.fillRect(k.x-34,y-34,68,68);ctx.restore();if(pwI(k.k,k.x,y,40))continue}ctx.fillStyle=T.pill;ctx.strokeStyle=k.k==='life'?'#ff3f6c':'#2fe6d6';ctx.lineWidth=2.5;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(k.x,y,21,0,7);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.font='25px sans-serif';ctx.fillStyle='#fff';ctx.fillText(EMO[k.k],k.x,y+9)}
+ drawChests();for(const k of picks){if(k.k==='chest')continue;const y=k.y-cam+Math.sin(tm*4+k.x)*4;if(y<-30||y>H+30)continue;{ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(k.x,y,3,k.x,y,34),c=k.k==='life'?'255,80,120':'90,210,255';gr.addColorStop(0,'rgba('+c+','+(.6+.2*Math.sin(tm*5))+')');gr.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=gr;ctx.fillRect(k.x-34,y-34,68,68);ctx.restore();if(pwI(k.k,k.x,y,40))continue}ctx.fillStyle=T.pill;ctx.strokeStyle=k.k==='life'?'#ff3f6c':'#2fe6d6';ctx.lineWidth=2.5;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(k.x,y,21,0,7);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.font='25px sans-serif';ctx.fillStyle='#fff';ctx.fillText(EMO[k.k],k.x,y+9)}
  for(const b of bombs)drawBomb(b);
  ctx.fillStyle='#2fe6d6';ctx.shadowColor='#2fe6d6';ctx.shadowBlur=10;for(const s of shots){ctx.beginPath();ctx.arc(s.x,s.y-cam,4,0,7);ctx.fill()}ctx.shadowBlur=0;
  if(DU&&DU.dy)dyGhost(DU.dy);
@@ -1684,6 +1685,12 @@ function gzPress(a,ev,fn){if(gzBusy)return;if(gzCanFull())gzGoFull();gzBusy=1;co
 panel.addEventListener('click',e=>{const nmEl=document.getElementById('nm');if(nmEl)draft.name=nmEl.value;const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;if(GZP.has(k)){gzPress(a,e,()=>act[k](a));return}S('ui_tap',.6);act[k](a)}});
 document.getElementById('bp').addEventListener('click',()=>{if(state==='play'){state='pause';pauseP()}else if(state==='pt'){state='ptp';ptPauseP()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac)ac.suspend();if(state==='play'){state='pause';pauseP()}else if(state==='pt'){state='ptp';ptPauseP()}}else if(ac)ac.resume()});
+/* treasure chests: gold, a power or health jumps out when the player touches one */
+const CHI=['a/bf90599a6aa2.webp','a/a2d08c8a0fbe.webp'].map(im);let opened=[];
+function openChest(k){const g=Math.min(60,10+Math.floor(k.pl.n/3)),B=['rocket','shield','magnet','speed'];opened.push({x:k.x,y:k.y,t0:tm});E.gold+=g;saveE();bigCall(L3('HAZİNE!','TREASURE!','TESOURO!'),'#fff6a8','#ffb800');pop('+'+g+' 🪙','gold');S('win_fanfare',.7);burst(k.x,k.y-20,34);confetti(30);take(p.hp<p.hpM*.6?'life':B[Math.random()*B.length|0])}
+function drawChests(){const one=(i,x,y,h,a)=>{const m=CHI[i];if(!m.complete||!m.naturalWidth)return;const w=h*m.naturalWidth/m.naturalHeight;ctx.save();ctx.globalAlpha=a;ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,4,x,y,48);g.addColorStop(0,'rgba(255,215,80,'+(.65+.2*Math.sin(tm*5))+')');g.addColorStop(1,'rgba(255,190,40,0)');ctx.fillStyle=g;ctx.fillRect(x-48,y-48,96,96);ctx.globalCompositeOperation='source-over';ctx.drawImage(m,x-w/2,y+20-h,w,h);ctx.restore()};
+ for(const k of picks)if(k.k==='chest'){const y=k.y-cam;if(y>-60&&y<H+60)one(0,k.x,y,46+Math.abs(Math.sin(tm*3))*3,1)}
+ opened=opened.filter(o=>(o.t=tm-o.t0)<1.4);for(const o of opened){const y=o.y-cam;one(1,o.x,y,54,Math.min(1,(1.4-o.t)*2))}}
 /* one small task for each run: [icon, tr, en, pt, how many, count]. Paid at once */
 const RTG=40,RTK=[['🎵','35 nota topla','Collect 35 notes','Junte 35 notas',35,()=>nGot],['⚡','6 kombo yap','Make a 6 combo','Faça um combo de 6',6,()=>maxC],['🏔️','50 kat çık','Climb 50 floors','Suba 50 andares',50,()=>best-runStart],['🎁','4 güç al','Take 4 power-ups','Pegue 4 poderes',4,()=>RT.pk],['🌀','5 kez yaydan zıpla','Bounce 5 times','Quique 5 vezes',5,()=>RT.bo]];
 let RT=null;
