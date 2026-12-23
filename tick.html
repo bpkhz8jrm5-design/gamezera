@@ -65,17 +65,17 @@ async function preload() { const ks = Object.keys(T3); const r = await Promise.a
 
 /* ---------- sea: shallow turquoise around the island to deep blue, moving ripples, sun glitter, shore foam ---------- */
 function seaMat() {
-  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {t: {value: 0}, nt: {value: 0}, R: {value: AR + 2.5}, sd: {value: new THREE.Vector2(-.62, -.78)}},
+  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {t: {value: 0}, nt: {value: 0}, bio: {value: 0}, cs: {value: new THREE.Vector3(.25, .9, .82)}, cm: {value: new THREE.Vector3(.05, .62, .74)}, cd: {value: new THREE.Vector3(.03, .33, .55)}, R: {value: AR + 2.5}, sd: {value: new THREE.Vector2(-.62, -.78)}},
     vertexShader: 'varying vec2 vp; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vp = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform float t, R, nt; uniform vec2 sd; varying vec2 vp;
+    fragmentShader: `uniform float t, R, nt, bio; uniform vec2 sd; uniform vec3 cs, cm, cd; varying vec2 vp;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
       void main(){ float d = length(vp), e = d - R;
-        vec3 shallow = vec3(.25, .9, .82), mid = vec3(.05, .62, .74), deep = vec3(.03, .33, .55);
+        vec3 shallow = cs, mid = cm, deep = cd;
         vec3 c = mix(shallow, mid, smoothstep(0., 5., e)); c = mix(c, deep, smoothstep(5., 26., e));
         vec2 q = vp * .55; float w = n(q + vec2(t * .35, t * .2)) * .6 + n(q * 2.3 - vec2(t * .5, -t * .3)) * .4;
         float ca = pow(abs(sin((w * 6.2831) + t * .6)), 6.); c += vec3(.55, .95, .9) * ca * .22 * (1. - smoothstep(2., 14., e));
-        c += vec3(.03) * (w - .5);
+        c += vec3(.03) * (w - .5); c += vec3(.1, .9, 1.) * bio * (pow(ca, 2.) * .55 * (1. - smoothstep(3., 20., e)) + .35 * smoothstep(1.6, 0., e));
         // sun glitter toward the sunset
         vec2 dir = normalize(vp + 1e-4); float s = max(dot(dir, sd), 0.); vec2 gq = vp * 3.5; float gw = max(length(dFdx(gq)), length(dFdy(gq))), gl = smoothstep(.76, .94, n(gq + t * 1.7)) * (1. - smoothstep(.25, .8, gw)) * pow(s, 5.) * smoothstep(2., 20., e);
         c += vec3(1., .82, .5) * gl * 1.4 + vec3(1., .6, .35) * pow(s, 8.) * .18 * smoothstep(4., 30., e);
@@ -137,6 +137,8 @@ async function scenery(w) { W = w; seed = 11;
   for (const [a, k, h, r] of [[-2.2, 'tiki', 2.9, 2.4], [-.05, 'tiki', 2.6, 2.6], [-.78, 'kulube', 3.6, 3.6], [-2.55, 'palmiye', 4.2, 2.3], [-1.75, 'palmiye', 3.8, 2.6], [-1.32, 'palmiye', 4.1, 3.4], [-.42, 'palmiye', 4, 3.3], [.62, 'palmiye', 3.1, 3], [2.55, 'palmiye', 3.2, 2.9], [3.3, 'palmiye', 3.3, 2.6]]) { const [x, z] = at(a, AR + r); spr(k, k === 'palmiye' ? h * 1.05 : h, x, z) }
   { const [x, z] = at(-.5, AR + 2.6); barrel(x, z) }
   for (const [a, h] of [[-2.9, 1.5], [3.1, 1.3], [.25, 1.25], [-.02, 1.1]]) { const [x, z] = at(a, AR + 2.9); spr('kaya', h, x, z, -.3) }
+  // fireflies drift over the lagoon at night
+  W.upd.push((dt, t) => { if (SKY.bio && !Z.LO() && Math.random() < dt * 9) { const a = rnd(0, 6.28), d = rnd(3, AR + 4); Z.FX.add(W, {x: Math.cos(a) * d, y: rnd(.6, 2.6), z: Math.sin(a) * d, c: Math.random() < .5 ? '#d8ff6a' : '#8affd8', vx: rnd(-.5, .5), vz: rnd(-.5, .5), vy: rnd(.05, .4), g: 0, s: .16, s1: .05, l: rnd(1.4, 2.6), add: true}) } });
   // torches: flickering glow + flame sparks
   const glows = flames.map(([x, y, z]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex(), color: '#ffa040', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); s.position.set(x, y + .1, z); s.scale.setScalar(1.6); W.scene.add(s); return s });
   W.upd.push((dt, t) => { glows.forEach((s, i) => { const k = .8 + Math.sin(t * 11 + i * 2) * .1 + Math.sin(t * 23 + i) * .08; s.scale.setScalar(1.5 * k); s.material.opacity = .55 + k * .3 });
@@ -175,7 +177,12 @@ async function scenery(w) { W = w; seed = 11;
 }
 let lamp = null, base = null, night = 0; const COCO = [], NH = new THREE.Color('#7a96ff'), NS = new THREE.Color('#9fb6ff');
 /* every bomb that goes off pulls the evening further into night */
-function mood(k) { if (!base) return; night = k; W.r.toneMappingExposure = base.exp * (1 - .3 * k); W.hemi.color.copy(base.hc).lerp(NH, k); W.sun.color.copy(base.sc).lerp(NS, k); W.hemi.intensity = base.hi * (1 - .25 * k); W.sun.intensity = base.si * (1 - .55 * k); W.scene.backgroundIntensity = 1 - .55 * k; if (seaM) seaM.uniforms.nt.value = k }
+/* the match starts at another time of day each game: bright noon, a pink sunset or a moonlit lagoon whose water glows */
+const SKIES = [{}, {hc: '#ffc6d8', sc: '#ff9a5c', hi: .95, si: 3.1, exp: 1, cs: [.95, .4, .2], cm: [.5, .14, .22], cd: [.15, .05, .2]}, {hc: '#8fb0ff', sc: '#c4d4ff', hi: .95, si: 1.35, exp: .88, cs: [.03, .36, .55], cm: [.008, .07, .25], cd: [.004, .02, .11], bio: 1, nk: .3}];
+let SKY = SKIES[0], noon = null;
+function sky(i) { if (!base) return; noon = noon || base; SKY = SKIES[i]; const c = (k, d) => SKY[k] ? new THREE.Color(SKY[k]) : d; base = {exp: SKY.exp || noon.exp, hc: c('hc', noon.hc), sc: c('sc', noon.sc), hi: SKY.hi || noon.hi, si: SKY.si || noon.si};
+  if (seaM) { const u = seaM.uniforms; u.cs.value.set(...(SKY.cs || [.25, .9, .82])); u.cm.value.set(...(SKY.cm || [.05, .62, .74])); u.cd.value.set(...(SKY.cd || [.03, .33, .55])); u.bio.value = SKY.bio || 0 } }
+function mood(k) { if (!base) return; night = k; k *= SKY.nk || 1; W.r.toneMappingExposure = base.exp * (1 - .3 * k); W.hemi.color.copy(base.hc).lerp(NH, k); W.sun.color.copy(base.sc).lerp(NS, k); W.hemi.intensity = base.hi * (1 - .25 * k); W.sun.intensity = base.si * (1 - .55 * k); W.scene.backgroundIntensity = 1 - .55 * k; if (seaM) seaM.uniforms.nt.value = k }
 let GT = null; function glowTex() { if (GT) return GT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); GT = new THREE.CanvasTexture(c); return GT }
 
 /* ---------- footprints in the sand + scorch marks ---------- */
@@ -205,7 +212,7 @@ function dressRunner(p, gltf) { p.col = PCOL[p.i];
 const C = Z.runner({world: {bg: '#ffb27a', sky: '#ffe6c8', ground: '#d08a5a', sunC: '#ffd2a0', sunI: 2.9, camOff: [0, 12, 17.5], shadowSize: 15, exposure: 1.08, grad: ['#4a6fe0', '#ffb07a', '#2bb8c8', '#fff1b0']},
   preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
-  W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, order: [], state: 'count', ct: 3.2, t: 0, bs: [], fuse: 0, fuse0: 1, rounds: 0, ev: '', slow: 0, cocoT: 0, flyers: [], wave: {on: 0, t: 1.4, s: 0, a: 0}}; for (const o of OBS) { o[0] = o.hx; o.back = o.drop = 0; if (o.g) { o.g.visible = true; o.g.position.y = 0 } } PK.clear(); SKIP.reset(); mood(0); for (const o of PADS) o.cd = o.k = o.v = 0; for (const c of COCO) { c.on = 0; c.m.visible = c.sh.visible = false };
+  W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, order: [], state: 'count', ct: 3.2, t: 0, bs: [], fuse: 0, fuse0: 1, rounds: 0, ev: '', slow: 0, cocoT: 0, flyers: [], wave: {on: 0, t: 1.4, s: 0, a: 0}}; for (const o of OBS) { o[0] = o.hx; o.back = o.drop = 0; if (o.g) { o.g.visible = true; o.g.position.y = 0 } } PK.clear(); SKIP.reset(); { const i = (S.ls.get('sky', -1) + 1) % SKIES.length; S.ls.set('sky', i); sky(i) } mood(0); for (const o of PADS) o.cd = o.k = o.v = 0; for (const c of COCO) { c.on = 0; c.m.visible = c.sh.visible = false };
   ps.forEach((p, k) => { dressRunner(p, c.GL); const a = k / 4 * Math.PI * 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * 4.5, z: Math.sin(a) * 4.5, y: 0, dcd: 0, dt: 0, stun: 0, ai: {t: 0, tx: 0, tz: 0}, held: 0, bomb: null, fast: 0, shield: 0, air: 0, ground: true}); p.yaw = Math.atan2(-p.x, -p.z) });
   Z.hud(ps, '--'); for (const p of ps) { Z.hudSet(p, '0s'); const im = document.querySelector('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game');
   Z.music({bpm: 132, root: 55, scale: 'mix', prog: [0, 6, 3, 4], drums: 'half', offhat: 1, busy: .55, seed: 37, lead: 'square', arp: 1});
