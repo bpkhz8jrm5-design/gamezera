@@ -147,15 +147,15 @@ const WEAP = [
   {n: 'Kanca', ic: 'w6', type: 'hook', range: 480, ammo: 3},
   {n: 'Jetpack', ic: 'w7', type: 'jet', ammo: 1},
   {n: 'Üçlü Roket', ic: 'w8', pr: 'p_tri', type: 'proj', wind: .7, r: 34, dmg: 24, ammo: 2, split: 3, est: [52, 46]},
-  {n: 'Matkap', ic: 'w9', pr: 'p_drill', type: 'proj', wind: .3, r: 50, dmg: 50, ammo: 1, drill: .8},
+  {n: 'Matkap', ic: 'w9', pr: 'p_drill', type: 'proj', wind: .3, r: 54, dmg: 58, ammo: 1, drill: .8},
   {n: 'Acı Sos', ic: 'w10', pr: 'p_sauce', type: 'proj', wind: .4, r: 24, dmg: 14, ammo: 1, burn: 9, est: [52, 34]},
   {n: 'Kurmalı Koyun', ic: 'w11', pr: 'p_robot', type: 'robot', r: 60, dmg: 54, ammo: 1},
-  {n: 'Örs', ic: 'w12', pr: 'p_anvil', type: 'air', wind: 0, r: 60, dmg: 58, ammo: 1, drop: 1},
+  {n: 'Örs', ic: 'w12', pr: 'p_anvil', type: 'air', wind: 0, r: 56, dmg: 52, ammo: 1, drop: 1},
   {n: 'Arı Kovanı', ic: 'w13', pr: 'w13', type: 'proj', wind: .3, r: 20, dmg: 10, ammo: 1, bees: 6, est: [105, 34]},
   {n: 'Muz Bombası', ic: 'w14', pr: 'w14', type: 'proj', wind: 0, fuse: 2.6, bounce: .45, r: 42, dmg: 28, ammo: 1, bunch: 4, est: [72, 48]},
   {n: 'Süper Tavuk', ic: 'w15', pr: 'w15', type: 'chick', r: 62, dmg: 56, ammo: 1},
-  {n: 'Boya Topu', ic: 'w16', pr: 'p_paint', type: 'proj', wind: .8, r: 46, dmg: 26, ammo: 1, paint: 110, est: [90, 34]},
-  {n: 'Dev Mıknatıs', ic: 'w17', pr: 'w17', type: 'proj', wind: .2, r: 40, dmg: 30, ammo: 1, pull: 250, est: [70, 40]},
+  {n: 'Boya Topu', ic: 'w16', pr: 'p_paint', type: 'proj', wind: .8, r: 50, dmg: 34, ammo: 1, paint: 110, est: [90, 34]},
+  {n: 'Dev Mıknatıs', ic: 'w17', pr: 'w17', type: 'proj', wind: .2, r: 48, dmg: 40, ammo: 1, pull: 250, est: [70, 40]},
 ];
 const BAR = [0, 2, 1, 3, 4, 6, 7, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], visBar = () => BAR.filter(i => !SPECIAL.includes(i) || G.ammo[DUO ? G.turnTeam : 0][i] > 0);
 const DIFF = {easy: {n: 'Kolay', ang: 13, pow: .15, st: .2, think: .9, g: 1}, normal: {n: 'Normal', ang: 4.5, pow: .06, think: .6, g: 1.4}, hard: {n: 'Zor', ang: 1.6, pow: .025, think: .5, g: 1.9}};
