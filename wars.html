@@ -30,6 +30,8 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 @keyframes lg{to{transform:scale(1.04) rotate(-1deg)}}
 .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .chip{border:2px solid rgba(255,255,255,.3);background:rgba(52,26,10,.75);color:#fff;border-radius:20px;padding:5px 14px;font:800 14px system-ui}
+.pick{position:relative;display:block;vertical-align:top;align-self:flex-start;width:calc(33.3% - 6px);max-width:158px;padding:0 0 5px;border:3px solid rgba(255,255,255,.25);border-radius:14px;background:#3a1a10;color:#fff;font:800 12.5px/1.2 system-ui;overflow:hidden}.pick i{display:grid;place-items:center;aspect-ratio:200/112;margin-bottom:4px;background:url(a/7f25213feca3.webp) 0 0/500% 100%;font:900 34px system-ui;color:#fff}.pick i:not([style]){background:radial-gradient(circle at 50% 35%,#ff9d4a,#9a3412)}.pick .gun{aspect-ratio:200/90}.pick .gun img{height:46px;max-width:80%;object-fit:contain}.pick b{color:#ffe066;margin-left:5px}.pick.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ff8a2a;background:linear-gradient(#c4561a,#8a3410)}
+@media (orientation:landscape){#look .card{width:min(94vw,680px)!important;padding:10px 14px}.pick{width:calc(16.6% - 7px)}#skins .pick{width:calc(20% - 7px);max-width:104px}.pick i{font-size:26px}#look .lbl{margin:0}}
 .chip.on{background:linear-gradient(#ffb45a,#c4561a);border-color:#ffd23f}
 .lbl{font-weight:800;font-size:13px;opacity:.8}
 .go{background:linear-gradient(#ffe066,#ffb21f);color:#5a2500;border:0;border-radius:16px;padding:10px 30px;font:900 20px system-ui;box-shadow:0 5px 0 #b8620b}
@@ -77,7 +79,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 .stat .gold{color:#ffd23f;font-size:17px}
 #ui.arr>:not(#q){visibility:hidden}
 /* phones held sideways: logo and play on the left, choices on the right */
-#look .card{width:min(94vw,560px);max-height:94vh;overflow:auto}#look .row{gap:7px;justify-content:center}#look .btn2{max-width:220px}
+#look .card{width:min(94vw,560px);max-height:94vh;overflow:auto}#look .row{align-items:flex-start;gap:7px;justify-content:center}#look .btn2{max-width:220px}
 </style><style>body:has(#pause.on) #tut{display:none}</style><style>.gzrb{margin-top:18px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:8px 16px;font:800 15px system-ui;cursor:pointer}</style><style>@media (max-height:430px){.logo{width:min(30vw,190px,30vh)}}</style><style>.go.wait{animation:gow .5s infinite alternate;pointer-events:none}@keyframes gow{to{opacity:.55;transform:scale(.96)}}#menu .help{display:none}#menu .logo{width:min(70vw,360px,44vh)}
 @media (orientation:landscape){#menu.scr{justify-content:safe center;gap:clamp(6px,2vh,14px);padding-left:calc(50vw + 10px);padding-right:max(2vw,env(safe-area-inset-right));background:linear-gradient(90deg,rgba(40,16,8,.05) 40%,rgba(40,16,8,.72) 60%,#1f0c06 80%),url(a/cc3297b26edb.webp) right 14vw center/max(100vw,178vh) auto no-repeat #1f0c06}#menu .logo{width:min(26vw,340px,38vh)}@media (max-height:380px){#menu .logo{width:min(24vw,31vh)}#menu.scr{gap:5px}#menu .lbl{font-size:11px;line-height:1}#menu .row{gap:6px;margin:0}#menu .chip{padding:5px 10px;font-size:12.5px}#menu .go{padding:7px 26px;font-size:18px}#menu #mb{flex-wrap:nowrap}#menu #mb .chip{white-space:nowrap;font-size:11.5px;padding:5px 8px}}
 @media (min-width:1000px) and (min-height:600px){#menu.scr>*:not(#back):not(.logo){zoom:1.35}#look .card{zoom:1.35}#menu .logo{width:min(28vw,440px,42vh)}}}
@@ -149,8 +151,8 @@ const goldNow = () => { try { return ZG && ZG.gold ? ZG.gold() : LS.get('gold', 
 function menu() {
   $('#diffs').innerHTML = Object.keys(DIFF).map(k => `<button class="chip ${k === diff ? 'on' : ''}" data-d="${k}">${DIFF[k].n}</button>`).join('');
   $('#sizes').innerHTML = [2, 3, 4].map(n => `<button class="chip ${n === tsize ? 'on' : ''}" data-s="${n}">${n} vs ${n}</button>`).join('');
-  $('#maps').innerHTML = [['rnd', '🎲 Sürpriz'], ...Object.keys(MAPS).map(k => [k, MAPS[k].n])].map(([k, n]) => `<button class="chip ${k === mapPick ? 'on' : ''}" data-m="${k}">${n}</button>`).join('');
-  $('#skins').innerHTML = Object.keys(SKINS).map(k => { const o = skinsOwned.includes(k); return `<button class="chip ${k === skin ? 'on' : ''}" data-k="${k}">${SKINS[k].n}${o ? '' : ' · 🪙' + SKINS[k].p}</button>` }).join('') + `<div style="width:100%;font:700 12px system-ui;opacity:.8;margin-top:2px">Silah ve patlama görünümü · Altının: 🪙 ${goldNow()}</div>`;
+  $('#maps').innerHTML = [['rnd', '🎲 Sürpriz'], ...Object.keys(MAPS).map(k => [k, MAPS[k].n])].map(([k, n]) => `<button class="pick ${k === mapPick ? 'on' : ''}" data-m="${k}"><i ${k === 'rnd' ? '>?' : `style="background-position:${Object.keys(MAPS).indexOf(k) * 25}% 0">`}</i>${n.replace(/^\S+ /, '')}</button>`).join('');
+  $('#skins').innerHTML = Object.keys(SKINS).map(k => { const o = skinsOwned.includes(k); return `<button class="pick ${k === skin ? 'on' : ''}" data-k="${k}"><i class="gun"><img alt="" src="${A.w0.src}" style="filter:${SKINS[k].f || 'none'}"></i>${SKINS[k].n.replace(/^\W+ /, '')}${o ? '' : '<b>🪙' + SKINS[k].p + '</b>'}</button>` }).join('') + `<div style="width:100%;font:700 12px system-ui;opacity:.8;margin-top:2px">Silah ve patlama görünümü · Altının: 🪙 ${goldNow()}</div>`;
   show('menu');
 }
 const PARTY = !!(ZG && ZG.prank), HP = PARTY ? 70 : 100;   // on the ZERA! PARTY board a match has to be short
