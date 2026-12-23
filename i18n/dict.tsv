@@ -1132,11 +1132,82 @@ YUTULDU!	SWALLOWED!	ENGOLIDO!
 HASAR 1,5 KAT!	DAMAGE x1.5!	DANO x1,5!
 PARTİ GÖREVİ	PARTY TASK	TAREFA DA FESTA
 {} Bir mini oyunda birinci ol	{} Come first in a mini game	{} Fique em 1º em um minijogo
-{} Toplam 35 altın topla	{} Collect 35 gold in all	{} Junte 35 de ouro no total
-{} 2 eşya kullan	{} Use 2 items	{} Use 2 itens
+{} Toplam # altın topla	{} Collect # gold in all	{} Junte # de ouro no total
+{} # eşya kullan	{} Use # items	{} Use # itens
 {} Zarda bir kez 6 at	{} Roll a 6 once	{} Tire um 6 no dado
-{} 2 kez soru işaretine gel	{} Land on a question mark twice	{} Caia 2 vezes na interrogação
+{} # kez soru işaretine gel	{} Land on question marks # times	{} Caia # vezes na interrogação
 🎯 Görev tamam! +# 🪙	🎯 Task done! +# 🪙	🎯 Tarefa concluída! +# 🪙
 AKLINDA TUT!	REMEMBER THIS!	DECORE ISTO!
 Renkler bu sırayla gelecek	The colours come in this order	As cores vêm nesta ordem
 YANLIŞ RENK!	WRONG COLOUR!	COR ERRADA!
+İKİSİ BİRDEN!	TWO AT ONCE!	DOIS DE UMA VEZ!
+ÜÇÜ BİRDEN!	THREE AT ONCE!	TRÊS DE UMA VEZ!
+TAM İSABET!	DIRECT HIT!	NA MOSCA!
+HORTUM!	TORNADO!	TORNADO!
+ALEV HORTUMU!	FIRE TORNADO!	TORNADO DE FOGO!
+KAR HORTUMU!	SNOW TORNADO!	TORNADO DE NEVE!
+Bombayı taşıyan içine dalsın	Bomb carrier, dive in!	Quem está com a bomba, mergulhe!
+YILDIRIM TURU!	LIGHTNING ROUND!	RODADA RELÂMPAGO!
+Her ödül +2, ama süre çok kısa	Every prize +2, but time is short	Cada prêmio +2, mas o tempo é curto
+♾️ SONSUZ · En iyi: #	♾️ ENDLESS · Best: #	♾️ INFINITO · Recorde: #
+♾️ Dalga dalga rakip	♾️ Wave after wave of rivals	♾️ Rivais em ondas
+DALGA #	WAVE #	ONDA #
+DALGA # GEÇİLDİ!	WAVE # CLEARED!	ONDA # VENCIDA!
+#. DALGADA BİTTİ	OVER AT WAVE #	FIM NA ONDA #
+Bir dostun geri döndü!	A friend came back!	Um amigo voltou!
+Takımın canı (+40)	Team health (+40)	Vida do time (+40)
+En iyi dalga	Best wave	Melhor onda
+PENGUEN GEÇİDİ	PENGUIN PARADE	DESFILE DE PINGUINS
+Boşluktan geç ya da atılıp del!	Slip through the gap or dash through!	Passe pela brecha ou atravesse!
+AYNA BOYASI!	MIRROR PAINT!	TINTA ESPELHADA!
+Boyan karşı tarafta da çıkar	Your paint shows up on the far side too	Sua tinta aparece do outro lado também
+PAMUK ŞEKER HORTUMU!	CANDYFLOSS TWISTER!	TORNADO DE ALGODÃO-DOCE!
+ÇİLEKLİ SÜT DALGASI!	STRAWBERRY MILK WAVE!	ONDA DE LEITE COM MORANGO!
+SAKIZ YAĞMURU!	GUMBALL RAIN!	CHUVA DE CHICLETES!
+🎲 SÜRPRİZ OYUN	🎲 SURPRISE GAME	🎲 JOGO SURPRESA
+DEV BOYA TOPU!	GIANT PAINT BALL!	BOLA DE TINTA GIGANTE!
+Çarp, yuvarlansın, senin rengini sürsün	Hit it and it rolls out your colour	Bata nela e ela espalha a sua cor
+{} # mini oyunda birinci ol	{} Come first in # mini games	{} Fique em 1º em # minijogos
+{} Zarda # kez 6 at	{} Roll # sixes	{} Tire 6 no dado # vezes
+ORTAK GÖREV	TEAM TASK	TAREFA EM EQUIPE
+MACERA: 18 bölümde yıldız topla, hediyeleri aç. SONSUZ: aynı takımla dalga dalga dayan!	ADVENTURE: collect stars in 18 levels and open the gifts. ENDLESS: hold out wave after wave with the same team!	AVENTURA: junte estrelas em 18 fases e abra os presentes. INFINITO: resista onda após onda com o mesmo time!
+Kolay ve Normal'de takılırsan bir parça ve yeri parlar. Günün Resmi her gün değişir: 7 günü tamamla, ödülü al!	On Easy and Normal, a piece and its place glow when you are stuck. The Picture of the Day changes daily: do all 7 days and get the prize!	No Fácil e no Normal, uma peça e o lugar dela brilham quando você trava. A Imagem do Dia muda todo dia: complete os 7 dias e ganhe o prêmio!
+⏱️ Zaman Yarışı	⏱️ Time Race	⏱️ Contra o Tempo
+Zaman Yarışı	Time Race	Contra o Tempo
+Süre bitene kadar resim üstüne resim tamamla. Her resim süre kazandırır!	Finish picture after picture until the clock runs out. Every picture gives you more time!	Complete uma imagem atrás da outra até o tempo acabar. Cada imagem dá mais tempo!
+🏆 En iyi: # resim	🏆 Best: # pictures	🏆 Recorde: # imagens
+Buza dokun, kartopu at!	Tap the ice to throw a snowball!	Toque no gelo e jogue neve!
+İSABET!	HIT!	ACERTOU!
+Yere dokun, tepeden düşür!	Tap the island to drop one!	Toque na ilha e solte um!
+ZİRVE YAKIN!	THE TOP IS NEAR!	O TOPO ESTÁ PERTO!
+ALTIN VE KIRMIZI KARELER 2 KAT	COIN AND RED TILES ×2	CASAS DE OURO E VERMELHAS ×2
+💨 Geride kalanlar her zarda fazladan yürür: +2, +4, +6	💨 Players behind walk extra steps: +2, +4, +6	💨 Quem está atrás anda casas a mais: +2, +4, +6
+Kareye dokun, bas patlat!	Tap a tile for a bass blast!	Toque num piso e solte o grave!
+KAPIŞ TURU!	SCRAMBLE ROUND!	RODADA RELÂMPAGO!
+Ödüller açılınca ilk dokunan kapar!	When the prizes open, first to tap takes it!	Quando os prêmios abrirem, o primeiro toque leva!
+ERKEN!	TOO EARLY!	CEDO DEMAIS!
+KAP!	GRAB!	PEGA!
+Kaptın! Ötekiler bekleniyor…	Got it! Waiting for the others…	Pegou! Esperando os outros…
+Çabuk, birini kap!	Quick, grab one!	Rápido, pegue um!
+Bekle… açılınca ilk dokunan kapar!	Wait… first tap after they open takes it!	Espere… quando abrir, o primeiro toque leva!
+HEDEF AVI!	TARGET HUNT!	CAÇA AO ALVO!
+Hedeflerin üstünden geç, üst üste vurdukça büyür	Drive over the targets, each hit in a row is bigger	Passe pelos alvos, cada acerto seguido fica maior
+HEDEF!	TARGET!	ALVO!
+Günün Savaşı	Battle of the Day	Batalha do Dia
+📅 Günün Savaşı	📅 Battle of the Day	📅 Batalha do Dia
+📅 Günün Savaşı {}	📅 Battle of the Day {}	📅 Batalha do Dia {}
+Bugün herkes aynı savaşı oynuyor	Everyone plays the same battle today	Hoje todos jogam a mesma batalha
+🥇 # · 🥈 # · 🥉 #+ hamle	🥇 # · 🥈 # · 🥉 #+ turns	🥇 # · 🥈 # · 🥉 #+ jogadas
+En iyi: # hamle	Best: # turns	Recorde: # jogadas
+🥇 # hamle	🥇 # turns	🥇 # jogadas
+🥈 # hamle	🥈 # turns	🥈 # jogadas
+🥉 # hamle	🥉 # turns	🥉 # jogadas
+🥇 için en çok # hamle	🥇 needs # turns or fewer	🥇 pede até # jogadas
+🥈 için en çok # hamle	🥈 needs # turns or fewer	🥈 pede até # jogadas
+BUZ TACI	ICE CROWN	COROA DE GELO
+Tacı taşı: 2 saniyede bir +5. Çarpan kapar!	Wear the crown: +5 every 2 seconds. A bump steals it!	Use a coroa: +5 a cada 2 segundos. Uma batida rouba!
+TACI KAPTI!	CROWN STOLEN!	COROA ROUBADA!
+TAÇ!	CROWN!	COROA!
+SİHİRLİ BALON!	MAGIC BUBBLE!	BOLHA MÁGICA!
+İçindeyken bomba sana geçmez	Inside it nobody can pass you the bomb	Dentro dela ninguém te passa a bomba
+GÜVENDE!	SAFE!	A SALVO!

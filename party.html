@@ -532,7 +532,7 @@ const WP = G3.WP,
   sleep = ms => new Promise(r => { if (!(SPD.on || SPD.quick) || !(PG.cur && PG.cur.bot)) return setTimeout(r, ms); const t0 = performance.now(); let left = ms, lt = t0; const iv = setInterval(() => { const n = performance.now(); left -= (n - lt) * (SPD.on ? 3 : SPD.quick ? 1.45 : 1); lt = n; if (left <= 0) { clearInterval(iv); r() } }, 15) }), SPD = {on: 0, quick: 1}, rnd = n => Math.floor(Math.random() * n);
 const ZONE = CELLS.map((c, i) => i >= RACE.fork && i < RACE.main.length && c[3] === 'neon' ? 'jungle' : c[3]);
 const ZGAMES = {snow: ['gift', 'snow'], neon: ['laser', 'blast', 'disco'], jungle: ['bridge', 'puzzle', 'tick'], plaza: ['paint', 'wars', 'crown', 'lava']};
-const ZNAME = {snow: '❄️ KARLI KÖY', neon: '🎧 NEON ŞEHİR', jungle: '🌴 ORMAN TAPINAĞI', plaza: '🏰 ALTIN MEYDAN'};
+const ZNAME = {any: '🎲 SÜRPRİZ OYUN', snow: '❄️ KARLI KÖY', neon: '🎧 NEON ŞEHİR', jungle: '🌴 ORMAN TAPINAĞI', plaza: '🏰 ALTIN MEYDAN'};
 const ITEMS = {
   dice2: {n: 'Çift Zar', e: '🎲', p: 8, d: 'İki zar atarsın'},
   shield: {n: 'Kalkan', e: '🛡️', p: 6, d: 'Bir tuzaktan ya da saldırıdan korur'},
@@ -576,21 +576,21 @@ function slotPos(p) { const same = PG.ps.filter(q => q.pos === p.pos && !q.tw), 
 /* one to four people on the same phone; computers fill the empty places */
 const HUM = {n: 1, names: ['TURUNCU', 'MOR', 'MAVİ', 'KIRMIZI']};
 function newBoard() {
-  PG.round = 1; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null;
+  PG.round = 1; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null; PG.near = false;
   PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: HUM.n > 1 && k < HUM.n ? HUM.names[k] : k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k >= HUM.n, pos: 0, coins: 10, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, aw: {coin: 0, roll: 0, n: 0, back: 0, it: 0, six: 0, q: 0}, steps: 0, frozen: false, shield: false} });
   buildHud()
 }
 function buildHud() { $('#hud').innerHTML = PG.ps.map(p => `<div class="pl" id="pl${p.i}" style="--c:${p.col}"><div class="rb">1</div><div class="av"><img alt="" src="${ART[p.i].src}" style="box-shadow:0 0 0 2px ${p.col};border-radius:50%"></div><div><div class="n">${p.name}</div><div class="v"><b>🏁<span class="st">0</span></b><i><img class="ci" alt="" src="${IMG.coin.src}"><span class="co">10</span></i></div><div class="it"></div></div></div>`).join(''); hud() }
 const late = 10; // from this round on every roll counts double, so a long party ends too
 const rankList = () => [...PG.ps].sort((a, b) => distEnd(a.pos) - distEnd(b.pos) || b.coins - a.coins);
-/* one small task for each party, only when a single person plays: [icon, text, how many, count] */
-const GOALS = [['🎮', 'Bir mini oyunda birinci ol', 1, p => p.wins], ['💰', 'Toplam 35 altın topla', 35, p => p.aw.coin], ['🎒', '2 eşya kullan', 2, p => p.aw.it], ['🎲', 'Zarda bir kez 6 at', 1, p => p.aw.six], ['❓', '2 kez soru işaretine gel', 2, p => p.aw.q]], GOALP = 40;
-function goalStep() { const g = PG.mode === 'party' && PG.goal, e = $('#goal'), me = PG.ps.find(p => !p.bot); if (!g || HUM.n > 1 || !me) { e.textContent = ''; return } const n = Math.min(g[2], g[3](me)); e.textContent = `🎯 ${g[0]} ${n}/${g[2]}`; e.classList.toggle('ok', n >= g[2]);
-  if (n >= g[2] && !PG.goalOk) { PG.goalOk = true; try { PZG && PZG.addGold && PZG.addGold(GOALP) } catch (e) {} setTimeout(() => { msg(`🎯 Görev tamam! +${GOALP} 🪙`, 2600); SFX.star(); confetti(60) }, 700) } }
+/* one small task for each party; people on one phone share a bigger one: [icon, text, how many, count] */
+const GOALS = [['🎮', n => n > 1 ? n + ' mini oyunda birinci ol' : 'Bir mini oyunda birinci ol', 1, p => p.wins], ['💰', n => `Toplam ${n} altın topla`, 35, p => p.aw.coin], ['🎒', n => n + ' eşya kullan', 2, p => p.aw.it], ['🎲', n => n > 1 ? `Zarda ${n} kez 6 at` : 'Zarda bir kez 6 at', 1, p => p.aw.six], ['❓', n => n + ' kez soru işaretine gel', 2, p => p.aw.q]], GOALP = 40;
+function goalStep() { const g = PG.mode === 'party' && PG.goal, e = $('#goal'), us = PG.ps.filter(p => !p.bot); if (!g || !us.length) { e.textContent = ''; return } const T = g[2] * HUM.n, n = Math.min(T, us.reduce((s, p) => s + g[3](p), 0)); e.textContent = `🎯 ${g[0]} ${n}/${T}`; e.classList.toggle('ok', n >= T);
+  if (n >= T && !PG.goalOk) { PG.goalOk = true; try { PZG && PZG.addGold && PZG.addGold(GOALP) } catch (e) {} setTimeout(() => { msg(`🎯 Görev tamam! +${GOALP} 🪙`, 2600); SFX.star(); confetti(60) }, 700) } }
 function hud() { const order = rankList();
   for (const p of PG.ps) { const e = $('#pl' + p.i); if (!e) continue; e.querySelector('.st').textContent = distEnd(p.pos); e.querySelector('.co').textContent = p.coins; e.querySelector('.rb').textContent = order.indexOf(p) + 1; { const h = (p.shield ? pic('shield') : '') + (p.frozen ? pic('freeze') : '') + p.items.map(pic).join(''), o = e.querySelector('.it'); if (o.dataset.h !== h) { o.dataset.h = h; o.innerHTML = h } }; e.classList.toggle('on', PG.cur === p) }
   if (PG.ps.some(p => distEnd(p.pos) < 16)) { needProp('p_podium'); needProp('p_trophy') }
-  $('#round').textContent = `TUR ${PG.round}` + (PG.rope > 0 ? ' · 🪓' : ''); goalStep() }
+  $('#round').textContent = `TUR ${PG.round}` + (PG.near ? ' · 🏰' : '') + (PG.rope > 0 ? ' · 🪓' : ''); goalStep() }
 // ---------- items ----------
 function giveItem(p, k) { if (p.items.length >= 3) { msg(`${p.name}: çanta dolu!`); return false } p.items.push(k); if (k === 'trap') needProp('p_bomb'); if (k === 'bar') needProp('p_crate'); pop(p, ITEMS[k].e + ' ' + ITEMS[k].n, '#ffffff'); SFX.coin(); hud(); bump(p); return true }
 const ahead = p => PG.ps.filter(q => q !== p && distEnd(q.pos) < distEnd(p.pos)).sort((a, b) => distEnd(a.pos) - distEnd(b.pos));
@@ -668,8 +668,8 @@ const EVENTS = [
 async function land(p) {
   const ty = PG.tiles[p.pos], [x, y, z] = WP[p.pos];
   if (p.pos === END) return;
-  if (ty === 'c') { burst(x, y, z, [1, .85, .25], 8); spr(2, x, y + .8, z, 1.8, .9, 1); addCoins(p, 3) }
-  else if (ty === 'r') { burst(x, y, z, [1, .25, .3], 8); spr(0, x, y + .3, z, 1.9, .8, .4, [1, .55, .6]); p.hurt = .9; addCoins(p, -3); buzz(60) }
+  if (ty === 'c') { burst(x, y, z, [1, .85, .25], 8); spr(2, x, y + .8, z, 1.8, .9, 1); addCoins(p, PG.near ? 6 : 3) }
+  else if (ty === 'r') { burst(x, y, z, [1, .25, .3], 8); spr(0, x, y + .3, z, 1.9, .8, .4, [1, .55, .6]); p.hurt = .9; addCoins(p, PG.near ? -6 : -3); buzz(60) }
   else if (ty === 'q') { p.aw.q++; PG.hl = p.pos; spr(5, x, y + .9, z, 2, .7, .5); SFX.hit(); let ev = EVENTS[rnd(EVENTS.length)]; const rk = rankList(); if (rk[3] === p && ['back', 'trapd'].includes(ev.i) || rk[0] === p && ['rainbow', 'comet', 'wind'].includes(ev.i)) ev = EVENTS[rnd(EVENTS.length)]; await sleep(350); banner(ev.t, '', ev.i); msg(ev.s, 2000); await sleep(1100); PG.hl = null; if (await ev.f(p) === 'again') return land(p) }
   else if (ty === 'ava') { banner('ÇIĞ!', '', 'ava'); spr(3, x, y + 1, z, 3, 1, .3); SFX.whoosh(); buzz(90); await sleep(800); if (p.shield) { p.shield = false; msg('🛡️ Kalkan çığı durdurdu!'); await sleep(900) } else { p.hurt = 1.2; msg(`${p.name} 4 kare geri kaydı!`); await moveBack(p, 4) } }
   else if (ty === 'tele') { banner('IŞINLANMA!', '', 'tele'); spr(5, x, y + 1, z, 2.6, .8, .4); SFX.whoosh(); await sleep(800); const d = [-5, -3, 3, 5, 6][rnd(5)]; let n = p.pos; for (let k = 0; k < Math.abs(d); k++) n = d > 0 ? Math.min(FORK, nextOf(n, 'l')) : prevOf(n); p.pos = n; const [nx, ny, nz] = WP[n]; p.x = nx; p.y = p.gy = ny; p.z = nz; spr(5, nx, ny + 1, nz, 2.6, .8, .4); msg(d > 0 ? `${d} kare ileri ışınlandı!` : `${-d} kare geri ışınlandı!`); focus(p); hud(); await sleep(1100) }
@@ -689,6 +689,7 @@ async function turn(p) {
   let v = await hitDie(p, !p.bot); p.aw.roll += v; p.aw.n++; itemBar(p, false); await sleep(650);
   if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
   if (SPD.quick || PG.round >= late) { v *= 2; pop(p, '×2 = ' + v, '#ffe36b', 1); await sleep(350) }   // quick party: every roll counts double
+  { const b = PG.near ? BOOST[rankList().indexOf(p)] : 0; if (b) { v += b; pop(p, '💨 +' + b, '#9fe8ff', 1); await sleep(450) } }
   await moveSteps(p, v);
   if (p.pos === END) return 'win';
   await land(p); PG.cur = null; hud()
@@ -784,7 +785,10 @@ function ranksFrom(r) { const me = ME(), bots = PG.ps.filter(q => q !== me).sort
 
 function overview() { PG.follow = null; Object.assign(PG.camT, {x: 0, y: 0, z: 0, d: 44, el: 1.0, yaw: 0}) }
 function focus(p, d = 10.5, el = .86) { Object.assign(PG.camT, {x: p.x, y: (p.gy || p.y) + .6, z: p.z, d, el}); PG.follow = p }
-function zoneGame() { const L = rankList()[0], z = ZONE[L.pos] || 'snow', pair = ZGAMES[z].map(id => GAMES.find(g => g.id === id)); pair.sort((a, b) => (PG.played[a.id] || 0) - (PG.played[b.id] || 0)); const g = PG.lastG === pair[0] ? pair[1] : pair[0]; PG.played[g.id] = PG.round; PG.lastG = g; return {g, z} }
+function zoneGame() { const L = rankList()[0], z = ZONE[L.pos] || 'snow', pair = ZGAMES[z].map(id => GAMES.find(g => g.id === id)); pair.sort((a, b) => (PG.played[a.id] || 0) - (PG.played[b.id] || 0)); let g = PG.lastG === pair[0] ? pair[1] : pair[0], zt = z, rec = []; try { rec = JSON.parse(localStorage.getItem('zp:recent') || '[]') } catch (e) {}
+  // both games of this zone came lately, also counting earlier parties: take the one not seen for the longest time
+  if (rec.slice(-5).includes(g.id)) { const old = GAMES.filter(q => q !== PG.lastG).sort((a, b) => rec.lastIndexOf(a.id) - rec.lastIndexOf(b.id)), n0 = rec.lastIndexOf(old[0].id), same = old.filter(q => rec.lastIndexOf(q.id) === n0); g = same[rnd(same.length)]; zt = 'any' }
+  try { localStorage.setItem('zp:recent', JSON.stringify([...rec, g.id].slice(-12))) } catch (e) {} PG.played[g.id] = PG.round; PG.lastG = g; return {g, z: zt} }
 async function miniGame() {
   PG.cur = null; hud(); overview(); await sleep(500); const {g, z} = zoneGame(); $('#slt').textContent = ''; await slotSpin(g, ZNAME[z]); $('#slot').classList.remove('on');
   if (HUM.n > 1) { const hs = PG.ps.filter(q => !q.bot); hs.sort((a, b) => (a.gm || 0) - (b.gm || 0) || a.i - b.i); const c = PG.champ = hs[0]; c.gm = (c.gm || 0) + 1; banner(c.name + ' OYNUYOR', 'TELEFONU ONA VER'); msg('Bu oyunu ' + c.name + ' oynuyor, ötekilerin sırası sonra', 2600); await sleep(2600) }
@@ -831,12 +835,16 @@ async function flyover() { // show the climb: start -> castle
   PG.follow = null; for (const i of [0, Math.floor(FORK * .45), FORK, JOIN + 4, END]) { const [x, y, z] = WP[i]; Object.assign(PG.camT, {x, y: 0, z, d: 20, el: .75}); if (i === FORK) msg('🌉 Yol ayrımı: kısa ama riskli köprü ya da uzun ama kazançlı yol', 2400); if (i === END) msg('🏰 Zirvedeki kaleye ilk varan kazanır!', 2400); await sleep(i === FORK || i === END ? 2400 : 1300) } }
 /* the four players come out of their portals side by side on the first tile */
 async function arrive() { const [x, y, z] = WP[0]; PG.line = true; PG.follow = null; Object.assign(PG.camT, {x, y: y + .6, z, d: 11, el: .6}); Object.assign(PG.cam, PG.camT); for (const p of PG.ps) [p.x, p.y, p.z] = slotPos(p); ZPORTAL.open(PG.ps, {ac: AC, vol: SET().sfx === false ? 0 : 1}); while (ZPORTAL.busy()) await sleep(60); await sleep(500); PG.line = false }
+/* once, when the first player gets close to the castle: coin tiles count double, red ones too, and everybody behind the leader walks some extra steps with each roll */
+const NEAR = 22, BOOST = [0, 2, 4, 6];
+async function nearTop() { const [x, y, z] = WP[END]; PG.near = true; PG.follow = null; Object.assign(PG.camT, {x, y: 0, z, d: 16, el: .75}); await sleep(500); banner('ZİRVE YAKIN!', 'ALTIN VE KIRMIZI KARELER 2 KAT'); SFX.star(); hud(); await sleep(2000); overview(); msg('💨 Geride kalanlar her zarda fazladan yürür: +2, +4, +6', 3200); rankList().forEach((p, k) => { if (k) { spr(5, p.x, p.gy + 1, p.z, 2.2, .8, .5, [.8, .5, 1]); gainTag(p, '💨 +' + BOOST[k]) } }); await sleep(2600) }
 async function party() {
   document.body.classList.remove('hidec'); PG.mode = 'party'; PG.orbit = false; await arrive(); overview(); await sleep(600); banner('ZİRVEYE YARIŞ!', SPD.quick ? 'HIZLI PARTİ · ZARLAR 2 KAT' : 'ZERA! PARTY'); await sleep(1400);
   await flyover(); await turnOrder();
-  if (HUM.n === 1) { PG.goalOk = false; PG.goal = GOALS[rnd(GOALS.length)]; hud(); banner('PARTİ GÖREVİ'); msg(`${PG.goal[0]} ${PG.goal[1]}`, 3000); await sleep(2400) }
+  { PG.goalOk = false; PG.goal = GOALS[rnd(GOALS.length)]; hud(); banner(HUM.n > 1 ? 'ORTAK GÖREV' : 'PARTİ GÖREVİ'); msg(`${PG.goal[0]} ${PG.goal[1](PG.goal[2] * HUM.n)}`, 3000); await sleep(2400) }
   for (;; PG.round++) { if (PG.rope > 0) PG.rope--; hud(); overview(); await sleep(400); banner(`TUR ${PG.round}`, rankList()[0].name + ' önde'); await sleep(1500); if (PG.round === late && !SPD.quick) { banner('SON DÜZLÜK!', 'ZARLAR 2 KAT'); SFX.star(); await sleep(1600) }
     const last = rankList()[3]; if (PG.round > 1) { addCoins(last, 3); gainTag(last, '🆘 +3'); await sleep(500) }
+    if (!PG.near && distEnd(rankList()[0].pos) <= NEAR) await nearTop();
     for (const p of PG.ps) { const r = await turn(p); if (r === 'win') { $('#ff').classList.remove('on'); return finale(p) } } $('#ff').classList.remove('on');
     if (SPD.quick && PG.round % 2 === 0) continue;   // quick party: a mini game after every other round
     const w = await miniGame(); if (w) return finale(w) }
