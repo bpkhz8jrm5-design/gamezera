@@ -762,7 +762,7 @@ KAÇTI!	MISSED!	ERROU!
 YEŞİLDE DOKUN, ZIPLA!	TAP ON GREEN TO JUMP!	TOQUE NO VERDE PARA PULAR!
 SON TUR!	LAST ROUND!	ÚLTIMA RODADA!
 Elmaslar iki kat	Double diamonds	Diamantes em dobro
-kişi aynı köprüyü seçerse köprü çöker: yeşilde dokunup zıplayan kurtulur! Büyük ödül riskli, küçük ödül güvenli olabilir… ❓ gizemli ödül 0 da olabilir 10 da! 7 tur sonunda en çok elmas toplayan kazanır.	players pick the same bridge it collapses: tap on green to jump clear! The big prize is risky, the small one may be safe… ❓ the mystery prize can be 0 or 10! After 7 rounds, whoever has the most diamonds wins.	jogadores escolherem a mesma ponte ela cai: toque no verde para pular e se salvar! O prêmio grande é arriscado, o pequeno pode ser seguro… ❓ o prêmio misterioso pode ser 0 ou 10! Depois de 7 rodadas, quem tiver mais diamantes vence.
+kişi aynı köprüyü seçerse köprü çöker: yeşilde dokunup zıplayan kurtulur! 🔨 Çekiçle bir köprüyü gizlice kırabilirsin. Büyük ödül riskli, küçük ödül güvenli olabilir… ❓ gizemli ödül 0 da olabilir 10 da! 7 tur sonunda en çok elmas toplayan kazanır.	players pick the same bridge it collapses: tap on green to jump clear! 🔨 Use the hammer to secretly smash one bridge. The big prize is risky, the small one may be safe… ❓ the mystery prize can be 0 or 10! After 7 rounds, whoever has the most diamonds wins.	jogadores escolherem a mesma ponte ela cai: toque no verde para pular e se salvar! 🔨 Use o martelo para quebrar uma ponte em segredo. O prêmio grande é arriscado, o pequeno pode ser seguro… ❓ o prêmio misterioso pode ser 0 ou 10! Depois de 7 rodadas, quem tiver mais diamantes vence.
 {} YASAK!	NOT {}!	{} NÃO!
 {} YASAK	NOT {}	{} NÃO
 {} + {}	{} or {}	{} ou {}
@@ -800,6 +800,44 @@ TURBO TUR!	TURBO ROUND!	RODADA TURBO!
 Herkes çok hızlı	Everyone is super fast	Todos estão super rápidos
 HİNDİSTAN CEVİZİ YAĞMURU!	COCONUT RAIN!	CHUVA DE COCOS!
 Gölgelerden kaç	Run from the shadows	Fuja das sombras
+Parçaları sürükleyip yer değiştir, resmi herkesten önce tamamla! DÖNDÜR turunda parçaya dokununca döner. Doğru parçalar enerji verir: enerjiyle Mıknatıs, Dondur ve Boya kullan. 2 tur alan şampiyon!	Drag the pieces to swap them and finish the picture before everyone else! In the SPIN round, tap a piece to turn it. Right pieces give energy: spend it on Magnet, Freeze and Paint. First to win 2 rounds is the champion!	Arraste as peças para trocá-las e complete a imagem antes de todos! Na rodada GIRE, toque na peça para girá-la. Peças certas dão energia: use em Ímã, Congelar e Tinta. Quem ganhar 2 rodadas é o campeão!
+Mıknatıs	Magnet	Ímã
+Boya	Paint	Tinta
+DÖNDÜR!	SPIN!	GIRE!
+Dokun: döndür · Sürükle: yer değiştir	Tap: turn · Drag: swap	Toque: girar · Arraste: trocar
+Yeni resim albümünde!	New picture in your album!	Nova imagem no álbum!
+en çok parçayı buldu!	got the most pieces!	acertou mais peças!
+Ejderha Hazinesi	Dragon Treasure	Tesouro do Dragão
+Mercan Şehri	Coral City	Cidade de Coral
+Şeker Köyü	Candy Village	Vila dos Doces
+Uzay Kedisi	Space Cat	Gato Espacial
+Disko Pisti	Disco Floor	Pista Disco
+Boya Yarışı	Paint Race	Corrida de Tinta
+Şelale Adası	Waterfall Island	Ilha da Cachoeira
+Saat Kulesi	Clock Tower	Torre do Relógio
+Postane	Post Office	Correio
+Ejderha Mutfağı	Dragon Kitchen	Cozinha do Dragão
+Gözlemevi	Observatory	Observatório
+Sirk	Circus	Circo
+Tropik Koy	Tropical Cove	Baía Tropical
+Şekerci Dükkânı	Candy Shop	Loja de Doces
+Su Altı	Underwater	Fundo do Mar
+Buz Festivali	Ice Festival	Festival de Gelo
+Orman Şelalesi	Jungle Falls	Cascata da Selva
+Boya İskelesi	Paint Dock	Cais das Tintas
+Çöl Pazarı	Desert Market	Mercado do Deserto
+Lunapark	Funfair	Parque de Diversões
+🖼️ Albüm #/#	🖼️ Album #/#	🖼️ Álbum #/#
+Albüm #/#	Album #/#	Álbum #/#
+ÇEKİÇ	HAMMER	MARTELO
+{}: ÇEKİÇ!	{}: HAMMER!	{}: MARTELO!
+KIRILACAK KÖPRÜYÜ SEÇ!	PICK A BRIDGE TO SMASH!	ESCOLHA UMA PONTE PARA QUEBRAR!
+DONDUR!	FREEZE!	CONGELAR!
+BOYA SELİ!	PAINT FLOOD!	ENXURRADA DE TINTA!
+Boya seli	Paint flood	Enxurrada de tinta
+DEV DALGA!	GIANT WAVE!	ONDA GIGANTE!
+Dalga herkesi sürükler	The wave sweeps everyone away	A onda arrasta todo mundo
+Renkler kayıyor, takip et	The colours slide, follow them	As cores deslizam, siga-as
 GECE TURU!	NIGHT ROUND!	RODADA NOTURNA!
 Işık yok, lambana güven!	No light, trust your lamp!	Sem luz, confie na sua lâmpada!
 BOMBA FIRTINASI!	BOMB STORM!	TEMPESTADE DE BOMBAS!
