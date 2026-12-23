@@ -33,13 +33,13 @@ body{background:#06140f}
 </style></head><body>
 <div id="vig"></div>
 <script type="module">
-/* ZERA! BLAST: a round arena of stone pillars in a flooded-green mine at night. Three ring paths joined by spokes,
-   wooden crates on the pillars, bombs that burn along the ring and along the spoke. Skulls glow on every stone a
-   bomb will reach. Three rounds: last one standing +50, every knock-out +25. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=193';
+/* ZERA! BLAST: the round works of a giant clock tower at dusk. Stone hour posts with brass collars stand over the dial,
+   three ring paths joined by spokes, wooden gear boxes on the posts, bombs that burn along the ring and along the spoke. Skulls glow on every stone a
+   bomb will reach. Three rounds: last one standing +50, every knock-out +25. The dial and the gear box faces are painted art, the rest is modelled in code. */
+import * as Z from './lib/zcore.js?v=196';
 const {THREE, $, rnd, clamp} = Z;
 const BOMBI = '<svg viewBox="0 0 40 40"><circle cx="17" cy="24" r="13" fill="#1d1a22"/><circle cx="12.5" cy="19" r="3.6" fill="#fff" opacity=".5"/><path d="M24 12l5-5 4 4-5 5z" fill="#3a3440"/><path d="M31 8q3-5 6-3" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="37" cy="5" r="2.8" fill="#fff27a"/></svg>';
-const S = Z.shell({key: 'zbl', title: 'ZERA! BLAST', logo: 'a/5bbb15bb841d.webp', menuBg: 'a/379589a007e0.webp',
+const S = Z.shell({key: 'zbl', title: 'ZERA! BLAST', logo: 'a/5bbb15bb841d.webp', menuBg: 'a/79d4415df2d3.webp',
   help: 'Bomba bırak, kasaları kır, güçleri topla! Kurukafa parlayan taşta durma: patlama oraya ulaşır. Rakip elemek +25, son ayakta kalan +50 puan. 3 tur sonunda en çok puanı olan kazanır. Elenirsen kenardan bomba at, birini vurursan geri dönersin!',
   buttons: [{id: 'bomb', icon: BOMBI, label: 'BOMBA', big: 1}]});
 Z.initInput([{id: 'bomb', keys: ['Space', 'Enter', 'KeyK', 'KeyJ']}]);
@@ -79,10 +79,10 @@ class Geo { constructor() { this.P = []; this.C = [] }
 const mtx = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 /* one stone column, about 1 unit in radius, top at y = 0, cracks cut into the top */
-function pillar(G, m, tint = 1) { const n = 9, LV = [[0, .9], [-.13, 1], [-.6, .93], [-1.7, .84], [-3.4, .93], [-7, 1.2]], top = col('#77877c'), side = col('#5b6f69'), ph = sr(0, 6), rj = Array.from({length: n}, () => sr(.78, 1.12)), V = new THREE.Vector3(), T = (x, y, z) => V.set(x, y, z).applyMatrix4(m).toArray();
+function pillar(G, m, tint = 1) { const n = 9, LV = [[0, .9], [-.13, 1], [-.6, .93], [-1.7, .84], [-3.4, .93], [-7, 1.2]], top = col('#8b8378'), side = col('#5e5a58'), brass = col('#b98a3c'), ph = sr(0, 6), rj = Array.from({length: n}, () => sr(.78, 1.12)), V = new THREE.Vector3(), T = (x, y, z) => V.set(x, y, z).applyMatrix4(m).toArray();
   const P = LV.map(([y, r], l) => rj.map((j, i) => { const a = ph + (i + (l > 1 ? sr(-.18, .18) : 0)) / n * TAU, q = r * j * (l > 1 ? sr(.92, 1.08) : 1); return [Math.cos(a) * q, y + (l > 1 ? sr(-.1, .1) : 0), Math.sin(a) * q] })), sh = (c, y, k = .1) => vary(c, k).multiplyScalar(tint * clamp(1 + y * .17, .1, 1));
-  for (let i = 0; i < n; i++) { const j = (i + 1) % n; G.tri(T(0, .02, 0), T(...P[0][j]), T(...P[0][i]), sh(top, 0, .07)); for (let l = 0; l < LV.length - 1; l++) { const c = l ? side : top.clone().lerp(side, .35), y = LV[l][0]; G.tri(T(...P[l][i]), T(...P[l][j]), T(...P[l + 1][i]), sh(c, y, .13)).tri(T(...P[l][j]), T(...P[l + 1][j]), T(...P[l + 1][i]), sh(c, y, .13)) } }
-  const dk = col('#4a5850').multiplyScalar(tint); for (let c = 0; c < 3; c++) { let a = sr(0, 6), x = Math.cos(a) * .78, z = Math.sin(a) * .78; a += Math.PI + sr(-.5, .5); for (let s = 0; s < 3; s++) { const l = sr(.22, .4), nx = x + Math.cos(a) * l, nz = z + Math.sin(a) * l, w = .022 * (3 - s) * .7 + .008, px = -Math.sin(a) * w, pz = Math.cos(a) * w; if (Math.hypot(nx, nz) > .8) break; G.tri(T(x + px, .032, z + pz), T(nx, .032, nz), T(x - px, .032, z - pz), dk); x = nx - Math.cos(a) * .03; z = nz - Math.sin(a) * .03; a += sr(-.9, .9) } } }
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; G.tri(T(0, .02, 0), T(...P[0][j]), T(...P[0][i]), sh(top, 0, .07)); for (let l = 0; l < LV.length - 1; l++) { const c = l === 1 ? brass : l ? side : top.clone().lerp(side, .35), y = LV[l][0]; G.tri(T(...P[l][i]), T(...P[l][j]), T(...P[l + 1][i]), sh(c, y, .13)).tri(T(...P[l][j]), T(...P[l + 1][j]), T(...P[l + 1][i]), sh(c, y, .13)) } }
+  const dk = col('#544d47').multiplyScalar(tint); for (let c = 0; c < 3; c++) { let a = sr(0, 6), x = Math.cos(a) * .78, z = Math.sin(a) * .78; a += Math.PI + sr(-.5, .5); for (let s = 0; s < 3; s++) { const l = sr(.22, .4), nx = x + Math.cos(a) * l, nz = z + Math.sin(a) * l, w = .022 * (3 - s) * .7 + .008, px = -Math.sin(a) * w, pz = Math.cos(a) * w; if (Math.hypot(nx, nz) > .8) break; G.tri(T(x + px, .032, z + pz), T(nx, .032, nz), T(x - px, .032, z - pz), dk); x = nx - Math.cos(a) * .03; z = nz - Math.sin(a) * .03; a += sr(-.9, .9) } } }
 /* a crate with a frame and a brace on every face, 1 unit wide, standing on y = 0 */
 function crate(G, m, tint = 1) { const W1 = col('#7a6246').multiplyScalar(tint), W2 = col('#a88a62').multiplyScalar(tint), mm = (...a) => m.clone().multiply(mtx(...a)), h = .5, b = .13; G.add(BOX, mm(0, .5, 0, 0, 0, 0, .9), () => vary(W1, .1));
   for (const a of [-1, 1]) for (const c of [-1, 1]) { const o = h - b / 2, w = () => vary(W2, .08); G.add(BOX, mm(a * o, .5, c * o, 0, 0, 0, b, 1, b), w()).add(BOX, mm(0, .5 + a * o, c * o, 0, 0, 0, 1 - 2 * b, b, b), w()).add(BOX, mm(a * o, .5 + c * o, 0, 0, 0, 0, b, b, 1 - 2 * b), w()) }
@@ -98,7 +98,7 @@ function trestle(G, a, b, w, n) { const A = new THREE.Vector3(...a), B = new THR
   for (const s of [-1, 1]) G.add(BOX, M.clone().multiply(mtx(0, 0, s * w, 0, 0, 0, L, .22, .16)), vary(c)); for (let i = 0; i <= n; i++) { const x = (i / n - .5) * L; G.add(BOX, M.clone().multiply(mtx(x, 0, 0, 0, 0, 0, .15, .15, w * 2.2)), vary(c, .15)); if (i < n) G.add(BOX, M.clone().multiply(mtx(x + L / n / 2, 0, 0, 0, Math.atan2(w * 2, L / n) * (i % 2 ? 1 : -1), 0, Math.hypot(w * 2, L / n), .1, .1)), vary(c, .15)) } }
 
 /* the far scenery never moves, so its sky, sun and shaft light go straight into the vertex colours */
-function bake(g) { const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, N = new THREE.Vector3(), V = new THREE.Vector3(), S = W.sun.position.clone().normalize(), CAM = new THREE.Vector3(0, .84, .54), A = new THREE.Color(), H = W.hemi, SUN = W.sun, MID = col('#cdff6a');
+function bake(g) { const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, N = new THREE.Vector3(), V = new THREE.Vector3(), S = W.sun.position.clone().normalize(), CAM = new THREE.Vector3(0, .84, .54), A = new THREE.Color(), H = W.hemi, SUN = W.sun, MID = col('#ffc46a');
   for (let i = 0; i < p.count; i++) { N.fromBufferAttribute(n, i); if (N.dot(CAM) < 0) N.negate(); V.set(0, 5, .5).sub(new THREE.Vector3().fromBufferAttribute(p, i)); const d = V.length(), s = Math.max(0, N.dot(S)) * SUN.intensity, m = d < 12 ? 60 * d ** -1.4 * (1 - (d / 12) ** 4) ** 2 * Math.max(0, N.dot(V) / d) : 0; A.copy(H.groundColor).lerp(H.color, N.y * .5 + .5).multiplyScalar(H.intensity);
     c.setXYZ(i, ...['r', 'g', 'b'].map((k, j) => c.array[i * 3 + j] * (A[k] + SUN.color[k] * s + MID[k] * m) / Math.PI)) } return g }
 
@@ -116,53 +116,55 @@ const glow = (c, x, y, z, s, a, map = soft) => { const o = new THREE.Sprite(new 
 let W = null, M = null, STONE = null, CRATE = null, SKULL = null, FIRE = null, PL = [], FLASH = [], POOL = [], AIMR = null, BOMBG = null, BOMBM = null;
 const D1 = new THREE.Object3D(), C1 = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), SPIN = NODE.map(() => 0), CROT = NODE.map(() => 0), PSC = [1, .9, 1, 1.16, 1.02, 1.04], TINT = NODE.map(() => 1), SQ = NODE.map(() => 1);
 
-async function preload() { await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { if (!a) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#3b1650'; x.strokeStyle = '#d6a8ff'; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.stroke(); const s = document.createElement('canvas'); s.width = s.height = 128; skullArt(s.getContext('2d'), 128, '#f3e6ff', '#3b1650'); x.drawImage(s, 24, 24, 80, 80); ICON[k] = c.toDataURL() } else ICON[k] = await Z.gzaURL(a).catch(() => '');
+let ART = {}; async function preload() { [ART.dial, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/677487b25416.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS)]); await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { if (!a) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#3b1650'; x.strokeStyle = '#d6a8ff'; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.stroke(); const s = document.createElement('canvas'); s.width = s.height = 128; skullArt(s.getContext('2d'), 128, '#f3e6ff', '#3b1650'); x.drawImage(s, 24, 24, 80, 80); ICON[k] = c.toDataURL() } else ICON[k] = await Z.gzaURL(a).catch(() => '');
   if (ICON[k]) ITX[k] = await new Promise(r => new THREE.TextureLoader().load(ICON[k], t => { t.colorSpace = THREE.SRGBColorSpace; r(t) }, undefined, () => r(null))) })) }
 
-/* ---------- the mine ---------- */
+/* ---------- inside the clock tower ---------- */
 function scenery(w) { W = w; seed = 5; const lo = Z.LO(), G = new Geo(), F = new Geo();   // G: the ring wall, lit live; F: everything further out, light baked in
-  W.hemi.color.set('#7fc9b8'); W.hemi.groundColor.set('#12382e'); W.hemi.intensity = 1.05; W.sun.color.set('#a5e6da'); W.sun.intensity = 1.35; W.sun.position.set(-11, 21, -9); W.sun.target.position.set(0, 0, 0);
+  W.hemi.color.set('#93b9cf'); W.hemi.groundColor.set('#3a2818'); W.hemi.intensity = 1.1; W.sun.color.set('#ffdcae'); W.sun.intensity = 1.55; W.sun.position.set(-11, 21, -9); W.sun.target.position.set(0, 0, 0);
   { const s = W.sun.shadow; Object.assign(s.camera, {left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50}); s.camera.updateProjectionMatrix(); s.bias = -.0008; s.normalBias = .05 }
-  const solid = new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true});
-  // the outer wall: a ring of stones, each with a dark crate on it, and candles
-  for (let i = 0; i < RIMN; i++) { const a = i / RIMN * TAU + .04, x = Math.cos(a) * RIM, z = Math.sin(a) * RIM; pillar(G, mtx(x, sr(-.12, .05), z, 0, sr(0, 6), 0, .95, 1, .95), .72); crate(G, mtx(x, 0, z, 0, -a + sr(-.08, .08), sr(-.02, .02), 1.2), .62) }
+  const solid = new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true}), EDGE = [], LITG = new Geo(), G2 = (g, m, c) => g.add(BOX, m, () => vary(c, .1));
+  // the outer ring: posts with a dark gear box on each, and candles
+  for (let i = 0; i < RIMN; i++) { const a = i / RIMN * TAU + .04, x = Math.cos(a) * RIM, z = Math.sin(a) * RIM; pillar(G, mtx(x, sr(-.12, .05), z, 0, sr(0, 6), 0, .95, 1, .95), .72); EDGE.push(mtx(x, 0, z, 0, -a + sr(-.08, .08), sr(-.02, .02), 1.2)) }
   const CAND = [[.31], [1.25], [2.2], [2.98], [3.93], [4.4], [5.2], [5.82]].map(([a]) => [Math.cos(a) * RIM, 1.2, Math.sin(a) * RIM]); for (const [x, y, z] of CAND) G.add(new THREE.CylinderGeometry(.1, .13, .5, 7), mtx(x, y + .24, z), col('#e8d9a8'));
-  // the deep: ground, grass between the stones, fallen rocks
-  F.add(new THREE.CircleGeometry(34, 40), mtx(0, -6.6, 0, -Math.PI / 2), () => vary(col('#153d30'), .2));
-  { const T = []; for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; T.push([a, 2.75], [a + .12, 3.9], [a - .14, 3.5]) } for (let i = 0; i < 16; i++) { const a = (i + .5) / 16 * TAU; T.push([a, 6.05], [a + .06, 6.9], [a - .07, 7.1]) } for (const [a, r] of T) grass(F, Math.cos(a) * r, Math.sin(a) * r, -4.4, sr(3.1, 4.7), lo ? 5 : 11) }
-  for (let i = 0; i < (lo ? 14 : 34); i++) { const a = sr(0, TAU), r = sr(11.6, 14.5); grass(F, Math.cos(a) * r, Math.sin(a) * r, -3.4, sr(2.6, 4.6), 9) }
-  // cliffs all around, low on the camera side
-  for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + sr(-.05, .05), r = sr(15, 18.5), s = Math.sin(a), h = s > .35 ? sr(1.5, 3) : sr(5, 9.5), y = s > .35 ? -5.5 : -3.5; boulder(F, Math.cos(a) * r * 1.12, y, Math.sin(a) * r, sr(2.6, 4.2), h, col(i % 3 ? '#2f7360' : '#25595a')) }
-  for (let i = 0; i < 30; i++) { const a = i / 30 * TAU, s = Math.sin(a); if (s > .55) continue; boulder(F, Math.cos(a) * 25, -2, Math.sin(a) * 23, sr(4, 6), sr(8, 14), col('#1d5049')) }
-  for (let i = 0; i < 24; i++) { const a = sr(0, TAU), r = sr(12, 14.2); boulder(F, Math.cos(a) * r, -3.6, Math.sin(a) * r, sr(.6, 1.4), sr(1, 2.4), col('#37806a')) }
-  // mine timber: a conveyor frame on the left, a fallen trestle on the right
-  trestle(F, [-17.5, -4, 8.5], [-13.2, 3.4, -.5], .8, 7); trestle(F, [11.5, -4, 11], [15.6, 2.6, 4.6], .9, 6); trestle(F, [9.4, -3, -13], [13.2, 4.6, -14], .5, 5);
+  // far below: the dial of the clock, and the oak floor of the tower around it
+  F.add(new THREE.RingGeometry(12.6, 34, 48), mtx(0, -6.6, 0, -Math.PI / 2), () => vary(col('#4a3222'), .2));
+  if (ART.dial) { const d = new THREE.Mesh(new THREE.CircleGeometry(13.4, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: ART.dial, color: '#b4aca6'})); d.position.y = -5.4; W.scene.add(d) }
+  // the tower wall: brick piers, oak beams and tall lit windows, open toward the camera
+  { const BR = ['#5a4038', '#4c3733', '#664a3d'].map(col), OAK = col('#5c3c22'), GL = ['#ffb65a', '#ff9e58', '#d98ac0'].map(col), R = 19.5; for (let i = 0; i < 26; i++) { const a = Math.PI * (.93 + i / 25 * 1.14), x = Math.cos(a) * R * 1.08, z = Math.sin(a) * R, ry = -a + Math.PI / 2, pier = i % 3 === 0, m = (dx, y, dz, w, h, d) => mtx(x, 0, z, 0, ry + Math.PI).multiply(mtx(dx, y, dz, 0, 0, 0, w, h, d));
+      for (let y = -6; y < 9; y += 1.5) G2(F, m(0, y + .75, pier ? .5 : 0, pier ? 1.7 : 2.9, 1.42, pier ? 1.5 : .8), BR[(i * 7 + y * 2 | 0) % 3 >>> 0] || BR[0]);
+      if (!pier) { F.add(BOX, m(0, 2.2, .42, 1.7, 5, .12), OAK); LITG.add(BOX, m(0, 2.2, .5, 1.34, 4.6, .08), GL[i % 3]); for (const y of [1, 2.6]) F.add(BOX, m(0, y, .56, 1.4, .12, .08), OAK); F.add(BOX, m(0, 2.2, .56, .12, 4.6, .08), OAK) } else F.add(BOX, m(0, 8.4, 1.3, .7, .7, 3), OAK) } }
+  for (let i = 0; i < 9; i++) { const a = sr(.15, Math.PI - .15), r = sr(13.4, 16); F.add(BOX, mtx(Math.cos(a) * r, -5.6, Math.sin(a) * r, 0, sr(0, 3), 0, sr(1.2, 2.2)), vary(col('#6b4729'), .15)) }
   const land = new THREE.Mesh(G.geo(), solid); land.castShadow = land.receiveShadow = !lo; W.scene.add(land);
   W.scene.add(new THREE.Mesh(bake(F.geo()), new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide})));
-  const wg = wheelGeo(), wm = [[10.6, 1.6, -9.6, 2.3, -.45, .35], [14.2, 1.2, -6.2, 2.3, -.75, -.28], [-13.6, 2.2, .6, 2, .75, .4], [-15.6, -1.6, 7, 1.5, .75, .4]].map(([x, y, z, s, ry, sp]) => { const g = new THREE.Group(), o = new THREE.Mesh(wg, solid); g.position.set(x, y, z); g.rotation.set(-.25, ry, 0); g.scale.setScalar(s); g.add(o); o.castShadow = !lo; W.scene.add(g); return [o, sp] }); W.upd.push(dt => { for (const [o, s] of wm) o.rotation.z += dt * s });
+  W.scene.add(new THREE.Mesh(LITG.geo(), new THREE.MeshBasicMaterial({vertexColors: true, fog: false})));
+  // the works: brass cogs that really turn, neighbours the other way round
+  { const g = Z.cogGeo(14), br = new THREE.MeshLambertMaterial({color: '#c08a3a', flatShading: true}), cu = new THREE.MeshLambertMaterial({color: '#9c5a34', flatShading: true}), P = [[13.6, 1.4, -8.2, 3.1, -.55, .3, br], [15.4, 4.9, -4.2, 2, -.75, -.46, cu], [-13.6, 2, -8, 2.8, .55, -.33, cu], [-15.6, 4.6, -3.6, 2.1, .8, .44, br], [-14.6, -2.2, 3.6, 2.4, .9, -.38, br], [14.8, -2.4, 3.4, 2.6, -.9, .35, cu], [0, 6.2, -17.2, 3.2, 0, .2, br]];
+    const L = P.map(([x, y, z, s, ry, sp, m]) => { const q = new THREE.Group(), o = new THREE.Mesh(g, m); q.position.set(x, y, z); q.rotation.set(-.2, ry, 0); q.scale.set(s, s, s * 1.4); q.add(o); o.castShadow = !lo; W.scene.add(q); return [o, sp] }); W.upd.push(dt => { for (const [o, s] of L) o.rotation.z += dt * s }) }
+  Z.flags(W, ART.flag, [[-9.3, 7.2, -15.2, 4, .5, 0], [-4.7, 7.6, -17, 4, .25, 1], [4.7, 7.6, -17, 4, -.25, 2], [9.3, 7.2, -15.2, 4, -.5, 3]]);
 
   // the playing stones and the crates on them move, so each is its own instance
   const one = f => { const g = new Geo(); f(g); return g.geo() }, inst = (geo, m, n, sh) => { const o = new THREE.InstancedMesh(geo, m, n); o.frustumCulled = false; o.castShadow = sh && !lo; o.receiveShadow = sh && !lo; for (let i = 0; i < n; i++) { o.setMatrixAt(i, ZERO); o.setColorAt(i, C1.set('#fff')) } W.scene.add(o); return o };
-  STONE = inst(one(g => pillar(g, mtx(0, 0, 0))), solid, NN, 1); CRATE = inst(one(g => crate(g, mtx(0, 0, 0))), solid, NN, 1);
+  STONE = inst(one(g => pillar(g, mtx(0, 0, 0))), solid, NN, 1); { const box = ART.sheet && Z.cell(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), 0), bm = box && new THREE.MeshLambertMaterial({map: ART.sheet}); CRATE = inst(box || one(g => crate(g, mtx(0, 0, 0))), bm || solid, NN, 1); const E = inst(CRATE.geometry, CRATE.material, EDGE.length, 1); EDGE.forEach((m, i) => { E.setMatrixAt(i, m); E.setColorAt(i, C1.set('#8f8a90')) }) }
   for (let i = 0; i < NN; i++) { SPIN[i] = sr(0, TAU); CROT[i] = -NODE[i].a + sr(-.09, .09); TINT[i] = sr(.78, 1.08); SQ[i] = sr(.93, 1.07) }
   // skulls on the stones a bomb will reach, and low-poly fire
   SKULL = inst(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: skullTex, transparent: true, depthWrite: false, fog: false, toneMapped: false}), NN); SKULL.renderOrder = 4;
   { const g = new Geo(), Y = col('#fff2a0'), O = col('#ff9a1f'), R = col('#ff4a12'), cone = new THREE.ConeGeometry(.5, 1, 5); g.add(cone, mtx(0, .6, 0, 0, 0, 0, .8, 1.25, .8), Y); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.add(cone, mtx(Math.cos(a) * .4, .38, Math.sin(a) * .4, Math.sin(a) * .5, 0, -Math.cos(a) * .5, .56, .95, .56), i % 2 ? O : R) } FIRE = inst(g.geo(), new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: false, transparent: true, opacity: .92}), NN) }
   { const g = new Geo(), K = col('#2f2a2c'); g.add(new THREE.IcosahedronGeometry(.44, 1), mtx(0, .42, 0), n => vary(K, .12)); g.add(new THREE.CylinderGeometry(.13, .17, .2, 7), mtx(0, .88, 0), col('#6b5a3c')); g.add(new THREE.TorusGeometry(.4, .035, 4, 12), mtx(0, .5, 0, Math.PI / 2), col('#6b5a3c')); BOMBG = g.geo(); BOMBM = new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .5, emissive: '#ff5a1a', emissiveIntensity: .035}) }
 
-  // light: a pale green shaft over the middle, a lamp in every player's colour, candles, two flashes for blasts
-  const mid = new THREE.PointLight('#cdff6a', 60, 12, 1.4); mid.position.set(0, 5, .5); W.scene.add(mid); flat(new THREE.PlaneGeometry(13, 13), addMat('#9fdc3a', .2), 0, 0, .06, 1);
+  // light: warm light from the lantern over the middle, a lamp in every player's colour, candles, two flashes for blasts
+  const mid = new THREE.PointLight('#ffc46a', 60, 12, 1.4); mid.position.set(0, 5, .5); W.scene.add(mid); flat(new THREE.PlaneGeometry(13, 13), addMat('#ffae4a', .16), 0, 0, .06, 1);
   PL = PCOL.map(c => { const l = new THREE.PointLight(c, 0, 6.5, 1.4); l.userData.extra = 1; if (!lo) W.scene.add(l); return l }); POOL = PCOL.map(c => { const o = flat(new THREE.PlaneGeometry(4.2, 4.2), addMat(c, .5), 0, 0, .055, 2); o.visible = false; return o });
   FLASH = [0].map(() => { const l = new THREE.PointLight('#ffab4a', 0, 13, 1.3); l.userData.extra = 1; if (!lo) W.scene.add(l); return l });
   const fl = CAND.map(([x, y, z]) => [glow('#ffd98a', x, y + .62, z, .42, 1), glow('#ff9a2f', x, y + .6, z, 2.6, .5)]); W.upd.push((dt, t) => fl.forEach(([a, b], i) => { const k = .85 + .1 * Math.sin(t * 11 + i * 2) + .07 * Math.sin(t * 23 + i); a.scale.set(.3 * k, .55 * k, 1); b.scale.setScalar(2.6 * k) }));
   mid.intensity = lo ? 78 : 60; W.upd.push((dt, t) => { for (const f of FLASH) f.intensity = Math.max(0, f.intensity - dt * 150) });
   AIMR = flat(new THREE.RingGeometry(.5, .66, 28), addMat('#ffd23f', .9, null), 0, 0, .09, 5); AIMR.visible = false;
-  // fireflies and slow mist
-  const FF = Array.from({length: lo ? 8 : 26}, () => { const s = glow(sr() < .7 ? '#c8ff7a' : '#7affd8', 0, 0, 0, .16, .8); return [s, sr(0, TAU), sr(1, 13), sr(-1, 2.6), sr(0, 9)] }); W.upd.push((dt, t) => { for (const [s, a, r, y, p] of FF) { s.position.set(Math.cos(a + t * .05) * r + Math.sin(t * .6 + p), y + Math.sin(t * .9 + p) * .5, Math.sin(a + t * .05) * r + Math.cos(t * .5 + p)); s.material.opacity = .45 + .45 * Math.sin(t * 2.3 + p) } });
-  if (!lo) { const L = [[-13, -2, 6], [13, -2, 7], [-12, 0, -9], [8, 0, -14], [0, -3, 13], [0, 1, -16]].map(([x, y, z], i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#5fae98', transparent: true, opacity: .14, depthWrite: false, fog: false})); s.scale.set(13, 5.5, 1); s.position.set(x, y, z); W.scene.add(s); return [s, x, i] }); W.upd.push((dt, t) => { for (const [s, x, i] of L) s.position.x = x + Math.sin(t * .12 + i * 2) * 2 }) } }
+  // sparks of brass dust and slow mist
+  const FF = Array.from({length: lo ? 8 : 26}, () => { const s = glow(sr() < .7 ? '#ffd27a' : '#7fd8ff', 0, 0, 0, .16, .8); return [s, sr(0, TAU), sr(1, 13), sr(-1, 2.6), sr(0, 9)] }); W.upd.push((dt, t) => { for (const [s, a, r, y, p] of FF) { s.position.set(Math.cos(a + t * .05) * r + Math.sin(t * .6 + p), y + Math.sin(t * .9 + p) * .5, Math.sin(a + t * .05) * r + Math.cos(t * .5 + p)); s.material.opacity = .45 + .45 * Math.sin(t * 2.3 + p) } });
+  if (!lo) { const L = [[-13, -2, 6], [13, -2, 7], [-12, 0, -9], [8, 0, -14], [0, -3, 13], [0, 1, -16]].map(([x, y, z], i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#7d93b0', transparent: true, opacity: .1, depthWrite: false, fog: false})); s.scale.set(13, 5.5, 1); s.position.set(x, y, z); W.scene.add(s); return [s, x, i] }); W.upd.push((dt, t) => { for (const [s, x, i] of L) s.position.x = x + Math.sin(t * .12 + i * 2) * 2 }) } }
 
 /* ---------- match ---------- */
-const C = Z.runner({world: {bg: '#0c2b26', sky: '#7fc9b8', ground: '#12382e', sunC: '#a5e6da', sunI: 1.35, exposure: 1.2, fog: ['#0c2b26', 28, 56], shadowSize: 13}, portalR: 1.05, preload, scenery, onStart: newMatch, step, draw, onEnd: wipe});
+const C = Z.runner({world: {bg: '#0d1a24', sky: '#93b9cf', ground: '#3a2818', sunC: '#ffdcae', sunI: 1.55, exposure: 1.15, fog: ['#0d1a24', 30, 60], shadowSize: 13}, portalR: 1.05, preload, scenery, onStart: newMatch, step, draw, onEnd: wipe});
 function wipe() { if (!W) return; for (const b of (B || [])) b.g && W.scene.remove(b.g); if (ITEM) ITEM.forEach((it, i) => it && dropItem(i)); B = []; for (const p of PL) p.intensity = 0; for (const p of POOL) p.visible = false; if (AIMR) AIMR.visible = false }
 let B = [], ITEM = null, CR = null, GONE = null, FL = null, SINK = null, SOOT = null;   // bombs; per stone: item, crate, fallen, flame, sinking, soot
 function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, round: 1, left: TIME, won: [], sh: null};

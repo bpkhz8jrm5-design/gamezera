@@ -20,11 +20,11 @@ body{background:#0b1730}
 /* ZERA! GIFT: a moonlit snow hollow seen from above. Four fenced yards, each with a lit Christmas tree in its
    player's colour, face the middle, where a blue portal tosses out glowing presents. Carry them to your own tree,
    raid the others, dash into a carrier to take what they hold. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=193';
+import * as Z from './lib/zcore.js?v=196';
 const {THREE, $, rnd, clamp} = Z;
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
-const S = Z.shell({key: 'zgf', title: 'ZERA! GIFT', logo: 'a/417b67c2246f.webp', menuBg: 'a/a526cd7a757e.webp',
-  help: 'Portaldan fırlayan hediyeleri kap, kendi renginin ağacına taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.',
+const S = Z.shell({key: 'zgf', title: 'ZERA! GIFT', logo: 'a/417b67c2246f.webp', menuBg: 'a/a2a941830ae0.webp',
+  help: 'Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.',
   buttons: [{id: 'dash', icon: CHEV, label: 'ATIL', big: 1}]});
 Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
 
@@ -66,13 +66,18 @@ class Geo { constructor() { this.P = []; this.C = [] }
     for (let i = 0; i < p.count; i += 3) { for (let k = 0; k < 3; k++) { v[k].fromBufferAttribute(p, i + k); if (m) v[k].applyMatrix4(m) } e.subVectors(v[1], v[0]); f.subVectors(v[2], v[0]); e.cross(f).normalize(); this.tri(v[0].toArray(), v[1].toArray(), v[2].toArray(), fn.isColor ? fn : fn(e, v[0])) } return this }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, 3)); g.computeVertexNormals(); return g } }
 const mtx = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
-const SNOW = col('#9dbbe8'), SNOW2 = col('#93b1e0'), ROCK = col('#5a6480'), ROCK2 = col('#434d69'), WOOD = col('#6b5346'), WOOD2 = col('#523e36'), GRASS = col('#46566a');
+const SNOW = col('#b7b4e6'), SNOW2 = col('#a9a5de'), ROCK = col('#6d5f8c'), ROCK2 = col('#514570'), WOOD = col('#6b5346'), WOOD2 = col('#523e36'), GRASS = col('#46566a');
 const vary = (c, k = .1) => c.clone().multiplyScalar(1 + sr(-k, k));
 const stone = n => n.y > .74 ? vary(SNOW, .05) : vary(sr() < .5 ? ROCK : ROCK2, .14);
 function rock(G, x, z, r, h = .85) { const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, s = sr(0, 99); for (let i = 0; i < p.count; i++) { const a = Math.round(p.getX(i) * 99), b = Math.round(p.getY(i) * 99), c = Math.round(p.getZ(i) * 99), k = .74 + hash(a + s, b, c) * .4; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k) } G.add(g, mtx(x, r * .16, z, 0, sr(0, 6), 0, r * 1.12, r * h, r * 1.05), stone) }
 function fence(G, [x0, z0, x1, z1], low) { const L = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0), n = Math.max(2, Math.round(L / 1.55)), H = low ? .62 : 1.2, box = new THREE.BoxGeometry(1, 1, 1), wd = n => n.y > .85 ? SNOW2 : vary(sr() < .5 ? WOOD : WOOD2, .12);
   for (let i = 0; i <= n; i++) { const u = i / n, e = i === 0 || i === n; G.add(box, mtx(x0 + (x1 - x0) * u, H * .5, z0 + (z1 - z0) * u, sr(-.09, .09), a + sr(-.2, .2), sr(-.09, .09), .2, H * (e ? 1.25 : 1), .2), wd) }
   for (let i = 0; i < n; i++) for (const y of low ? [.4] : [.42, .7, .98]) { if (!low && sr() < .1) continue; const u = (i + .5) / n; G.add(box, mtx(x0 + (x1 - x0) * u + sr(-.04, .04), y * H / 1.2 * (low ? 1.7 : 1), z0 + (z1 - z0) * u + sr(-.04, .04), 0, a + sr(-.03, .03), sr(-.05, .05), L / n * 1.1, .15, .08), wd) } }
+/* a mail balloon in the team's colour, tied down behind its yard; returns light-bulb spots along its seams */
+function balloon(G, x, z, H, k) { const c = col(PCOL[k]), a = c.clone().multiplyScalar(.62), cr = col('#e9dcc2').multiplyScalar(.8), dk = col('#7a4a2a'), bulbs = [], R = H * .3, cy = H * .68, N = 16, prof = [[-1.28, .24], [-.95, .56], [-.5, .9], [0, 1], [.5, .84], [.82, .5], [1, 0]];
+  for (let i = 0; i < N; i++) { const a0 = i / N * 6.283, a1 = (i + 1) / N * 6.283, K = i % 4 < 2 ? a : cr; for (let j = 0; j < prof.length - 1; j++) { const [y0, r0] = prof[j], [y1, r1] = prof[j + 1], P = (an, y, r) => [x + Math.sin(an) * r * R, cy + y * R, z + Math.cos(an) * r * R], kk = vary(j === 2 ? dk.clone().lerp(col('#ffc24a'), .5) : K, .06); G.tri(P(a0, y0, r0), P(a1, y0, r0), P(a1, y1, r1), kk); if (r1) G.tri(P(a0, y0, r0), P(a1, y1, r1), P(a0, y1, r1), kk) } if (i % 2) for (const [y, r] of prof.slice(1, 6)) bulbs.push([x + Math.sin(a0) * (r * R + .05), cy + y * R, z + Math.cos(a0) * (r * R + .05)]) }
+  const b = new THREE.BoxGeometry(1, 1, 1); G.add(b, mtx(x, .42, z, 0, 0, 0, 1, .84, 1), () => vary(dk, .14)).add(b, mtx(x, .84, z, 0, 0, 0, 1.14, .14, 1.14), cr); for (const u of [-1, 1]) for (const v of [-1, 1]) G.add(b, mtx(x + u * .42, .85 + (cy - R * 1.28 - .85) / 2, z + v * .42, 0, 0, 0, .06, cy - R * 1.28 - .85, .06), dk);
+  return bulbs }
 /* a fir made of drooping needle spikes, like cut paper; returns light-bulb spots */
 function fir(G, x, z, h, lit) { const T = lit ? 7 : 5, c0 = col(lit ? '#2f6b4a' : '#2a4f56'), c1 = col(lit ? '#1d4a37' : '#1d3a45'), sp = new THREE.ConeGeometry(.5, 1, 4), up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), d = new THREE.Vector3(), bulbs = [];
   G.add(new THREE.CylinderGeometry(.09 * h * .5, .13 * h * .5, h * .25, 6), mtx(x, h * .1, z), WOOD2); G.add(new THREE.ConeGeometry(h * .2, h * .82, 8), mtx(x, h * .53, z), c1);
@@ -97,22 +102,25 @@ const glowSprite = (c, x, y, z, s, a) => { const o = new THREE.Sprite(new THREE.
 let W = null, M = null, KIND = [], POOLS = null, HALO = [], STEPS = null, PADS = [], VORT = null, ARROW = null, pulse = 0;
 const KCOL = [['#1f8a55', '#ffd23f', '#ff3b3b'], ['#17807a', '#ffe08a', '#ff4a3a'], ['#c62f3c', '#ffd23f', '#2fae5e'], ['#ffc21f', '#fff3c0', '#ff3b3b']];
 
-/* ---------- the hollow ---------- */
+let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/61de0dbc7780.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS)]) }
+/* ---------- the flying post office ---------- */
 function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
-  W.r.toneMappingExposure = 1.08; W.hemi.color.set('#7ea8f5'); W.hemi.groundColor.set('#2a4a8c'); W.hemi.intensity = .95; W.sun.color.set('#a9c8ff'); W.sun.intensity = 1.25;
+  W.r.toneMappingExposure = 1.08; W.hemi.color.set('#9aa0f2'); W.hemi.groundColor.set('#56408c'); W.hemi.intensity = .95; W.sun.color.set('#ffd2b8'); W.sun.intensity = 1.25;
   { const s = W.sun.shadow; Object.assign(s.camera, {left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 60}); s.camera.updateProjectionMatrix(); s.bias = -.0008; s.normalBias = .05 } W.sun.position.set(-13, 21, -7); W.sun.target.position.set(0, 0, 0);
-  const fill = new THREE.DirectionalLight('#8fb0ff', .55); fill.position.set(4, 9, 16); W.scene.add(fill);
+  const fill = new THREE.DirectionalLight('#ff9fc0', .5); fill.position.set(4, 9, 16); W.scene.add(fill);
   // ground and the cliffs around it: one jittered grid, snow on the flats, bare rock on the steep faces
   const X0 = -30, Z0 = -25, st = 1.15, nx = 53, nz = 40, V = [], ht = (x, z) => { const n = hash(Math.round(x * 3), Math.round(z * 3)), big = Math.sin(x * .55 + 1.7) * .5 + Math.sin(z * .7 + x * .23) * .5; let d = sdf(x, z) - .55 + big * .3; if (d <= 0) return -n * .13;
       let t = 9; for (const y of YARD) t = Math.min(t, Math.hypot(x - y.t[0], z - y.t[1])); const south = clamp((z - 5) / 5, 0, 1), k = 1 - south * .8; return Math.min(6.5, Math.pow(d, 1.15) * (.55 + n * .95) * k) * clamp((t - 1.5) / 2.2, 0, 1) - n * .08 };
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const gx = X0 + i * st, gz = Z0 + j * st, x = gx + (hash(i, j) - .5) * .7, z = gz + (hash(j, i + 7) - .5) * .7; V.push([x, ht(x, z), z]) }
   { const a = new THREE.Vector3(), b = new THREE.Vector3(), t3 = (p, q, r) => { a.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); b.set(r[0] - p[0], r[1] - p[1], r[2] - p[2]); a.cross(b).normalize(); const flatN = a.y > .64, inn = Math.max(p[1], q[1], r[1]) < .05; G.tri(p, q, r, inn ? vary(SNOW, .018) : flatN ? vary(SNOW, .05) : vary(sr() < .5 ? ROCK : ROCK2, .16)) };
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const p = V[j * (nx + 1) + i], q = V[j * (nx + 1) + i + 1], r = V[(j + 1) * (nx + 1) + i], s = V[(j + 1) * (nx + 1) + i + 1]; if ((i + j) % 2) { t3(p, r, q); t3(q, r, s) } else { t3(p, r, s); t3(p, s, q) } } }
-  for (const [x, z, r] of ROCKS) { rock(G, x, z, r); rock(G, x + r * 1.05, z + r * .55, r * .28, .7) }
+  // the four obstacles are parcel cabinets of the flying post office, with a few parcels left beside them
+  { const g = ART.sheet && Z.cell(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), 3), o = g && new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({map: ART.sheet, emissive: '#8f8aa0', emissiveMap: ART.sheet}), ROCKS.length * 2);
+    ROCKS.forEach(([x, z, r], i) => { if (!o) { rock(G, x, z, r); return } const w = r * 1.5; o.setMatrixAt(i * 2, mtx(x, 0, z, 0, [.25, -.25, -.2, .2][i], 0, w, w * 1.05, w)); o.setMatrixAt(i * 2 + 1, mtx(x + sr(-.1, .1), w * 1.05, z, 0, sr(0, 1.5), 0, r * .7)); rock(G, x + r * 1.05, z + r * .55, r * .24, .6) }); if (o) { o.castShadow = o.receiveShadow = !lo; W.scene.add(o) } }
   for (const f of FENCE) f[1] !== f[3] || f[1] < 4 ? fence(G, f) : 0; for (const f of RAILS) fence(G, f, 1);
   for (const [x, z, s] of [[-6.3, 4.6, .8], [-5.8, 5.4, .55], [7.1, 6.2, .8], [1.9, -3.4, .8], [-1.9, -2.2, .7], [6.2, -4.6, .6], [7.4, -5.6, .55], [-6.1, -4.5, .55], [-9.6, 4.6, .6], [9.9, 4.4, .55]]) tuft(G, x, z, s);
   for (const [x, z, r] of [[-1.3, -2.6, .22], [-1.0, -2.2, .16], [-7.6, 3.4, .25], [-8.1, 3.7, .18], [2.3, -3.2, .16], [8.4, -4.4, .2], [5.9, 5.3, .18], [-3.6, 6.9, .2]]) rock(G, x, z, r, .7);
-  const bulbs = YARD.map((y, k) => fir(G, y.t[0], y.t[1], TH[k], 1));
+  const bulbs = YARD.map((y, k) => balloon(G, y.t[0], y.t[1], TH[k], k));
   { let n = 0; for (let k = 0; k < 400 && n < (lo ? 12 : 24); k++) { const x = sr(-22, 22), z = sr(-19, 11), d = sdf(x, z); if (d < 1.4 || d > 9 || YARD.some(y => Math.hypot(x - y.t[0], z - y.t[1]) < 3.4) || (z > 6 && Math.abs(x) < 9)) continue; const y0 = G.P.length; fir(G, x, z, sr(3, 4.6)); const h = Math.max(0, ht(x, z) - .2); for (let i = y0 + 1; i < G.P.length; i += 3) G.P[i] += h; n++ } }
   const mat = new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .92, metalness: 0}), land = new THREE.Mesh(G.geo(), mat); land.castShadow = land.receiveShadow = !lo; W.scene.add(land);
 
@@ -126,6 +134,10 @@ function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
     if (!lo) { const L = new THREE.PointLight('#ffc56a', 9, 8.5, 1.5); L.position.set(y.t[0] - y.d[0] * 1.9, 2.3, y.t[1] - y.d[1] * 1.9 + (k % 2 ? .6 : 0)); W.scene.add(L) }
     return {im, star, pool, ring, c, warm, n: bulbs[k].length} });
   W.upd.push((dt, t) => { const cc = new THREE.Color(); PADS.forEach((p, k) => { for (let i = 0; i < p.n; i++) p.im.setColorAt(i, cc.copy(i % 3 ? p.c : p.warm).multiplyScalar(.55 + .75 * Math.max(0, Math.sin(t * 2.2 + i * 1.7 + k)))); p.im.instanceColor.needsUpdate = true; p.star.rotation.y = Math.sin(t * .9 + k) * .5; const me = M && M.ps[k].carry, b = me ? .5 + .5 * Math.sin(t * 8) : 0; p.pool.material.opacity = .24 + .05 * Math.sin(t * 2 + k) + b * .35; p.ring.scale.setScalar(1 + b * .06) }) });
+
+  // the painted star plaza around the portal
+  if (ART.plaza) flat(new THREE.CircleGeometry(3.9, 48), new THREE.MeshLambertMaterial({map: ART.plaza, color: '#c3bfe8', transparent: true, depthWrite: false}), PORTAL[0], PORTAL[1], .032, 0);
+  Z.flags(W, ART.flag, [[-7.6, 5, -8.6, 2.6, .2, 0], [-2.6, 5.6, -9.6, 2.6, .05, 1], [2.6, 5.6, -9.6, 2.6, -.05, 2], [7.6, 5, -8.6, 2.6, -.2, 3]]);
 
   // the portal in the middle: a swirl in the ice that throws the presents out
   VORT = flat(new THREE.PlaneGeometry(3.7, 3.7), new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {t: {value: 0}, k: {value: 0}}, vertexShader: 'varying vec2 u; void main(){ u = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
@@ -182,7 +194,7 @@ function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math
   const go = me && M.state !== 'end', tx = go ? me.x * lean : 0, tz = (go ? me.z * lean * (W.portrait ? .9 : .8) : 0) + .45, k = snap ? 1 : Math.min(1, dt * 3.5); CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
   W.cam.position.set(CT.x + sx, Math.sin(el) * CT.d + sy, CT.z + Math.cos(el) * CT.d); W.cam.lookAt(CT.x, 0, CT.z) }
 
-const C = Z.runner({world: {bg: '#0e1f42', sky: '#8fb6ff', ground: '#31508f', sunC: '#b9d2ff', sunI: 1.75, exposure: 1.12, fog: ['#10234a', 26, 50], shadowSize: 17}, portalR: 1.35, scenery, onStart: newMatch, step, draw});
+const C = Z.runner({world: {bg: '#241a4c', sky: '#9aa0f2', ground: '#56408c', sunC: '#ffd2b8', sunI: 1.75, exposure: 1.12, fog: ['#2a1e55', 26, 50], shadowSize: 17}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw});
 
 /* ---------- match ---------- */
 function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, left: DUR, gifts: [], toss: [], base: [0, 0, 0, 0], spawnT: 0, goldT: 10, rain: 0, win: null, wind: 3};
@@ -191,7 +203,7 @@ function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps
     Object.assign(p, {x: y.b[0] - y.d[0] * .9, z: y.b[1] - y.d[1] * .9, y: 0, carry: null, stun: 0, dcd: 0, dt: 0, stealT: 0, cw: 0, ai: {t: 0, goal: [0, 0], w: null}}); p.yaw = Math.atan2(-y.d[0], -y.d[1]) });
   for (const [x, z] of [[-2, -3.4], [2, -3.4], [0, -3.9], [-8.4, 5.4], [8.4, 5.4], [-7.4, -5.9], [7.4, -5.9]]) M.gifts.push(mk(x, z));
   Z.hud(ps, '⏱ ' + DUR); for (const p of ps) { Z.hudSet(p, '🎁 0'); const im = $('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game'); camera(0, true);
-  Z.music({bpm: 126, root: 60, scale: 'maj', prog: [0, 5, 3, 4], drums: 'four', offhat: 1, busy: .5, seed: 24, lead: 'triangle', arp: 1}); Z.banner('HAZIR', 'Hediyeleri ağacına taşı!', 1500) }
+  Z.music({bpm: 126, root: 60, scale: 'maj', prog: [0, 5, 3, 4], drums: 'four', offhat: 1, busy: .5, seed: 24, lead: 'triangle', arp: 1}); Z.banner('HAZIR', 'Hediyeleri balonuna taşı!', 1500) }
 const mk = (x, z, k = (Math.random() * 10 | 0) % 3) => ({x, y: 0, z, vx: 0, vy: 0, vz: 0, k, r: rnd(0, 6), fly: 0, sq: 0});
 function spot() { let x = 0, z = 0; for (let n = 0; n < 60; n++) { const c = () => (Math.random() + Math.random() + Math.random()) / 1.5 - 1, w = n < 40; x = c() * (AW - 1.5) * (w ? .8 : 1); z = c() * (AH - 1.2) * (w ? .85 : 1); if (open(x, z) && Math.hypot(x - PORTAL[0], z - PORTAL[1]) > 2.4 && YARD.every(y => Math.hypot(y.b[0] - x, y.b[1] - z) > BR + 1.5) && M.gifts.every(g => Math.hypot(g.x - x, g.z - z) > 1.6)) break } return nearOpen(x, z) }
 /* the portal throws a present to a free spot */
@@ -220,7 +232,7 @@ const score = () => { for (const p of M.ps) { p.pts = M.base[p.i]; Z.hudSet(p, '
 function step(dt) { M.t += dt;
   for (const f of M.toss) { f.t += dt; if (f.t >= .42) Z.FX.puff(W, f.c[0], f.c[1], f.c[2], 3, '#e6f1ff') } M.toss = M.toss.filter(f => f.t < .42);
   for (const g of M.gifts) { if (g.sq > 0) g.sq -= dt; if (!g.fly) continue; g.x += g.vx * dt; g.z += g.vz * dt; g.vy -= 18 * dt; g.y += g.vy * dt; if (Math.random() < dt * 22) Z.FX.add(W, {x: g.x, y: g.y + .3, z: g.z, g: 1, s: .2, s1: .02, l: .5, c: g.k === 3 ? '#ffd23f' : '#9fefff', add: true}); if (g.y <= 0) { [g.x, g.z] = nearOpen(g.x, g.z); g.y = 0; g.vx = g.vz = g.vy = 0; g.fly = 0; g.sq = .25; Z.FX.puff(W, g.x, 0, g.z, 6, '#eaf3ff') } }
-  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), 'Hediyeleri ağacına taşı!', 800) } if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.buzz(40); Z.banner('BAŞLA!', '', 800) } return }
+  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), 'Hediyeleri balonuna taşı!', 800) } if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.buzz(40); Z.banner('BAŞLA!', '', 800) } return }
   if (M.state === 'end') { for (const p of M.ps) { p.vx *= .85; p.vz *= .85 } M.et -= dt; if (M.et <= 0 && !M.over) finish(); return }
   M.wind -= dt; if (M.wind <= 0) { M.wind = rnd(5, 9); Z.noise(3.2, 380, 700, .05, 'bandpass') }
   const pl = Math.ceil(M.left); M.left -= dt; const nl = Math.max(0, Math.ceil(M.left)); if (nl !== pl) { Z.hudTime('⏱ ' + nl, nl <= 10); if (nl === 10) Z.banner('SON 10 SANİYE!', '', 1000); if (nl <= 10 && nl > 0) Z.SFX.beep(nl < 4) }

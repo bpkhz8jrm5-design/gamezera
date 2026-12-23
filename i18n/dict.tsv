@@ -172,15 +172,13 @@ KAPTI!	SNATCHED!	PEGOU!
 Hediyeleri kendi bölgene taşı!	Carry the gifts to your zone!	Leve os presentes para a sua área!
 Hediyeleri kap, kendi bölgene taşı! Boş elle rakip bölgeye gir, hediyesini çal. 💨 ATIL ile taşıyana çarp, hediyesini düşür. Ortaya düşen ✨ ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.	Grab gifts and carry them to your zone! Enter a rival zone empty-handed to steal a gift. 💨 DASH into a carrier to make them drop it. The ✨ GOLDEN GIFT that lands in the middle is worth 3 points but slows you down, and everyone chases it! A gift shower starts in the last 40 seconds.	Pegue os presentes e leve para a sua área! Entre na área rival de mãos vazias para roubar um presente. 💨 AVANCE em quem está carregando para fazer derrubar. O ✨ PRESENTE DOURADO que cai no meio vale 3 pontos, mas deixa você lento e todo mundo vai atrás! Nos últimos 40 segundos começa uma chuva de presentes.
 // ---------- LASER ----------
+Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç. 3 canın var, son ayakta kalan kazanır!	Telescopes sweep the deck with lasers! A thin line shows where they will fire. JUMP over the red beams and get away from the blue laser wall. You have 3 lives, last one standing wins!	Telescópios varrem o convés com lasers! Uma linha fina mostra onde vão atirar. PULE os raios vermelhos e fuja da parede de laser azul. Você tem 3 vidas, o último de pé vence!
 SON KALAN SENSİN!	YOU'RE THE LAST ONE STANDING!	VOCÊ É O ÚLTIMO DE PÉ!
 Kırmızının üstünden zıpla, maviden kaç!	Jump over red, dodge blue!	Pule o vermelho, fuja do azul!
 son kalan oldu	is the last one standing	é o último de pé
 Son kalan sensin!	You're the last one standing!	Você é o último de pé!
-Platformun kenarlarından lazerler ateşleniyor! Sarı uyarı çizgisini gördüğünde kaç.	Lasers fire from the edges of the platform! Run when you see the yellow warning line.	Lasers disparam das bordas da plataforma! Fuja quando ver a linha amarela de aviso.
 Kırmızı	Red	Vermelhos
-alçak lazerlerin üstünden zıpla,	low lasers: jump over them;	lasers baixos: pule por cima;
 mavi	blue	azul
-lazer duvarından mutlaka kaç. 3 canın var, son kalan kazanır!	laser walls: always dodge them. You have 3 lives, last one standing wins!	paredes de laser: sempre fuja. Você tem 3 vidas, o último de pé vence!
 // ---------- PAINT ----------
 BOYAYA BOĞULDU!	DROWNED IN PAINT!	AFOGOU NA TINTA!
 BOĞULDUN!	YOU DROWNED!	VOCÊ AFOGOU!
@@ -191,7 +189,8 @@ TUR SENİN!	ROUND IS YOURS!	RODADA SUA!
 turu kazandı	won the round	venceu a rodada
 {} turu kazandı	{} won the round	{} venceu a rodada
 ADA KIRILIYOR!	THE ISLAND IS BREAKING!	A ILHA ESTÁ QUEBRANDO!
-Kar topunu yuvarla, büyüdükçe ağırlaşır! Rakiplere çarp, onları adadan aşağı it. Buz platformu rastgele yerlerden parça parça kırılır. Son kalan kazanır. 3 tur, en çok tur kazanan şampiyon!	Roll your snowball, it gets heavier as it grows! Ram your rivals and push them off the island. The ice platform breaks apart piece by piece at random spots. Last one standing wins. 3 rounds, most rounds won is the champion!	Role sua bola de neve, ela fica mais pesada conforme cresce! Tromba nos rivais e empurre-os para fora da ilha. A plataforma de gelo se parte em pedaços em lugares aleatórios. O último de pé vence. 3 rodadas, quem vencer mais rodadas é o campeão!
+Kar topunu yuvarla, büyüdükçe ağırlaşır! Rakiplere çarp, onları adadan aşağı it. Buz platformu rastgele yerlerden parça parça kırılır. Son kalan kazanır. 3 tur: ne kadar geç düşersen o kadar çok puan. En çok puan toplayan şampiyon!	Roll your snowball, it gets heavier as it grows! Ram your rivals and push them off the island. The ice platform breaks apart piece by piece at random spots. Last one standing wins. 3 rounds: the later you fall, the more points you get. Most points is the champion!	Role sua bola de neve, ela fica mais pesada conforme cresce! Bata nos rivais e empurre-os para fora da ilha. A plataforma de gelo quebra pedaço por pedaço em lugares aleatórios. O último de pé vence. 3 rodadas: quanto mais tarde você cair, mais pontos ganha. Quem tiver mais pontos é o campeão!
+SÜRE DOLDU!	TIME'S UP!	TEMPO ESGOTADO!
 // ---------- PUZZLE ----------
 · Hazır ol!	· Get ready!	· Prepare-se!
 #×# · Hazır ol!	#×# · Get ready!	#×# · Prepare-se!
@@ -635,7 +634,7 @@ DEV RULO!	GIANT ROLLER!	ROLO GIGANTE!
 ŞOK DALGASI!	SHOCK WAVE!	ONDA DE CHOQUE!
 KALKAN!	SHIELD!	ESCUDO!
 SÜPER TURBO!	SUPER TURBO!	SUPER TURBO!
-Konteyner sahasında taç kavgası! Taç sendeyken her saniye 1 puan. Taçlıya YUMRUK at, tacı kafasından düşür ve ilk sen kap! ZIPLA ile kasalara, tahtalardan konteynerlerin üstüne çık. Projektörün ışığında taç 2 kat puan verir!	Crown brawl in the container yard! Every second you wear the crown is 1 point. PUNCH the king, knock the crown off and be the first to grab it! JUMP onto crates and run up the planks to the container roofs. In the floodlight the crown scores double!	Briga pela coroa no pátio de contêineres! Cada segundo com a coroa vale 1 ponto. Dê um SOCO no rei, derrube a coroa e pegue primeiro! PULE nas caixas e suba pelas tábuas até o topo dos contêineres. Na luz do holofote a coroa vale o dobro!
+Sirk deposunda taç kavgası! Taç sendeyken her saniye 1 puan. Taçlıya YUMRUK at, tacı kafasından düşür ve ilk sen kap! ZIPLA ile kasalara, tahtalardan vagonların üstüne çık. Projektörün ışığında taç 2 kat puan verir!	Crown brawl in the circus store yard! Every second you wear the crown is 1 point. PUNCH the king, knock the crown off and be the first to grab it! JUMP onto crates and run up the planks to the wagon roofs. In the floodlight the crown scores double!	Briga pela coroa no depósito do circo! Cada segundo com a coroa vale 1 ponto. Dê um SOCO no rei, derrube a coroa e pegue primeiro! PULE nas caixas e suba pelas tábuas até o topo dos vagões. Na luz do holofote a coroa vale o dobro!
 YUMRUK	PUNCH	SOCO
 Yumrukla, tacı kap!	Punch and grab the crown!	Dê socos e pegue a coroa!
 TAÇ GİTTİ!	YOU LOST THE CROWN!	VOCÊ PERDEU A COROA!
@@ -689,16 +688,16 @@ GERİ DÖNDÜN!	YOU'RE BACK!	VOCÊ VOLTOU!
 {} KAZANDI!	{} WINS!	{} VENCEU!
 Menzil +1	Range +1	Alcance +1
 Bomba +1	Bomb +1	Bomba +1
-Portaldan fırlayan hediyeleri kap, kendi renginin ağacına taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.	Grab the gifts the portal throws out and carry them to the tree in your colour! Enter a rival's yard empty-handed to steal a gift. DASH into a carrier to take theirs. The GOLDEN GIFT is worth 3 points but slows you down, and everyone chases it! A gift shower starts in the last 40 seconds.	Pegue os presentes que o portal lança e leve para a árvore da sua cor! Entre no quintal rival de mãos vazias para roubar um presente. AVANCE em quem carrega para tomar o presente. O PRESENTE DOURADO vale 3 pontos, mas deixa você lento e todo mundo vai atrás! Nos últimos 40 segundos começa uma chuva de presentes.
-Hediyeleri ağacına taşı!	Carry the gifts to your tree!	Leve os presentes para a sua árvore!
+Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.	Grab the gifts the portal throws out and carry them to the balloon in your colour! Enter a rival's yard empty-handed to steal a gift. DASH into a carrier to take theirs. The GOLDEN GIFT is worth 3 points but slows you down, and everyone chases it! A gift shower starts in the last 40 seconds.	Pegue os presentes que o portal lança e leve para o balão da sua cor! Entre no quintal rival de mãos vazias para roubar um presente. AVANCE em quem carrega para tomar o presente. O PRESENTE DOURADO vale 3 pontos, mas deixa você lento e todo mundo vai atrás! Nos últimos 40 segundos começa uma chuva de presentes.
+Hediyeleri balonuna taşı!	Carry the gifts to your balloon!	Leve os presentes para o seu balão!
 ALTIN HEDİYE! +3	GOLDEN GIFT! +3	PRESENTE DOURADO! +3
 SON 10 SANİYE!	LAST 10 SECONDS!	ÚLTIMOS 10 SEGUNDOS!
 Mor	Purple	Roxo
 Turkuaz	Turquoise	Turquesa
 // ---------- LAVA ----------
-Dikenli silindirler gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN silindir yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Sona kalan kazanır!	JUMP when the spiked rollers come, hold the button for a longer jump. The GOLD roller passes overhead: don't jump, stay down! Every hit knocks you one step back, and behind the last step is lava. Last one left wins!	PULE quando os rolos de espinhos vierem, segure para pular mais longe. O rolo DOURADO passa por cima: não pule, fique no chão! Cada batida te joga um passo para trás, e depois do último passo é lava. O último que sobrar vence!
+Ejderhanın merdaneleri gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN merdane yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Sona kalan kazanır!	JUMP when the dragon's rolling pins come, hold the button for a longer jump. The GOLD pin passes overhead: don't jump, stay down! Every hit knocks you one step back, and behind the last step is lava. Last one left wins!	PULE quando os rolos do dragão vierem, segure para pular mais longe. O rolo DOURADO passa por cima: não pule, fique no chão! Cada batida te joga um passo para trás, e depois do último passo é lava. O último que sobrar vence!
 Lavdan Kaç	Escape the Lava	Fuja da Lava
-Silindirler gelince zıpla!	Jump when the rollers come!	Pule quando os rolos vierem!
+Merdaneler gelince zıpla!	Jump when the pins come!	Pule quando os rolos vierem!
 ALTIN GELİYOR!	GOLD INCOMING!	LÁ VEM O DOURADO!
 Zıplama, yerde kal!	Don't jump, stay down!	Não pule, fique no chão!
 HIZLANIYOR!	SPEEDING UP!	ACELERANDO!
