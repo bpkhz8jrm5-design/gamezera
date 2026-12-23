@@ -719,7 +719,7 @@ KAÇTI!	MISSED!	ERROU!
 YEŞİLDE DOKUN, ZIPLA!	TAP ON GREEN TO JUMP!	TOQUE NO VERDE PARA PULAR!
 SON TUR!	LAST ROUND!	ÚLTIMA RODADA!
 Elmaslar iki kat	Double diamonds	Diamantes em dobro
-kişi aynı köprüyü seçerse köprü çöker: yeşilde dokunup zıplayan kurtulur! Büyük ödül riskli, küçük ödül güvenli olabilir… ❓ gizemli ödül 0 da olabilir 10 da! 7 tur sonunda en çok elmas toplayan kazanır.	players pick the same bridge it collapses: tap on green to jump clear! The big prize is risky, the small one may be safe… ❓ the mystery prize can be 0 or 10! After 7 rounds, whoever has the most diamonds wins.	jogadores escolherem a mesma ponte ela cai: toque no verde para pular e se salvar! O prêmio grande é arriscado, o pequeno pode ser seguro… ❓ o prêmio misterioso pode ser 0 ou 10! Depois de 7 rodadas, quem tiver mais diamantes vence.
+kişi aynı köprüyü seçerse köprü çöker: yeşilde dokunup zıplayan kurtulur! 🔨 Çekiçle bir köprüyü gizlice kırabilirsin. Büyük ödül riskli, küçük ödül güvenli olabilir… ❓ gizemli ödül 0 da olabilir 10 da! 7 tur sonunda en çok elmas toplayan kazanır.	players pick the same bridge it collapses: tap on green to jump clear! 🔨 Use the hammer to secretly smash one bridge. The big prize is risky, the small one may be safe… ❓ the mystery prize can be 0 or 10! After 7 rounds, whoever has the most diamonds wins.	jogadores escolherem a mesma ponte ela cai: toque no verde para pular e se salvar! 🔨 Use o martelo para quebrar uma ponte em segredo. O prêmio grande é arriscado, o pequeno pode ser seguro… ❓ o prêmio misterioso pode ser 0 ou 10! Depois de 7 rodadas, quem tiver mais diamantes vence.
 {} YASAK!	NOT {}!	{} NÃO!
 {} YASAK	NOT {}	{} NÃO
 {} + {}	{} or {}	{} ou {}
@@ -757,3 +757,9 @@ TURBO TUR!	TURBO ROUND!	RODADA TURBO!
 Herkes çok hızlı	Everyone is super fast	Todos estão super rápidos
 HİNDİSTAN CEVİZİ YAĞMURU!	COCONUT RAIN!	CHUVA DE COCOS!
 Gölgelerden kaç	Run from the shadows	Fuja das sombras
+ÇEKİÇ	HAMMER	MARTELO
+{}: ÇEKİÇ!	{}: HAMMER!	{}: MARTELO!
+KIRILACAK KÖPRÜYÜ SEÇ!	PICK A BRIDGE TO SMASH!	ESCOLHA UMA PONTE PARA QUEBRAR!
+DONDUR!	FREEZE!	CONGELAR!
+BOYA SELİ!	PAINT FLOOD!	ENXURRADA DE TINTA!
+Boya seli	Paint flood	Enxurrada de tinta
