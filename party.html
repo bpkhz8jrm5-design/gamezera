@@ -6,6 +6,7 @@
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
+addEventListener('pagehide',e=>{if(!e.persisted)for(const c of L)try{c.close()}catch(_){}}); /* give the sound engine back when the game closes */
 const D=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');let blk=false;
 if(D&&D.get)Object.defineProperty(document,'hidden',{configurable:true,get(){return D.get.call(document)||blk}});
 const vis=r=>!!r&&getComputedStyle(r).display!=='none';
