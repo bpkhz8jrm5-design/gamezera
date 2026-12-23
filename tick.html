@@ -4,6 +4,7 @@
 <title>ZERA! TICK</title><link rel="stylesheet" href="lib/zcore.css"><script src="lib/zpodium.js"></script>
 <style>
 /* key art HUD: fuse timer plaque, compact player pills, sand joystick, orange ATILMA button */
+.riv{position:fixed;left:-17px;top:-17px;width:34px;height:34px;z-index:4;pointer-events:none;display:none}.riv img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:3px solid var(--c);background:var(--c);object-fit:cover;object-position:top}.riv i{position:absolute;inset:0}.riv i::after{content:'';position:absolute;left:31px;top:8px;border:9px solid transparent;border-left:11px solid var(--c);border-right:0}
 #hud{justify-content:flex-start;align-items:flex-start;flex-direction:column;gap:5px;padding:0 0 0 max(10px,env(safe-area-inset-left))}
 .hp{min-width:0;padding:2px 9px 2px 2px;background:rgba(40,18,8,.62);font-size:12px}
 .hp img{width:24px;height:24px}
@@ -356,7 +357,7 @@ function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' 
     // round intro: the camera swoops in from high over the sea while the countdown runs
     const u = M.state === 'count' && M.rounds === 0 ? ZPORTAL.part() : 1, e = 1 - Math.pow(1 - u, 3), ang = (1 - e) * 1.25, lift = 1 + (1 - e) * .55;
     W.camOff.set(Math.sin(ang) * oz * lift, oy * lift, Math.cos(ang) * oz * lift) }
-  W.follow(foc.x * (end ? 1 : fk), foc.z * (end ? 1 : fk) + (por ? .3 : 1.2), dt, end ? 2 : 2.5, end ? .55 : por ? .78 : sm ? .84 : 1, 0);
+  W.follow(foc.x * (end ? 1 : fk), foc.z * (end ? 1 : fk) + (por ? .3 : 1.2), dt, end ? 2 : 2.5, end ? .55 : por ? (me.bomb && me.alive ? .92 : .78) : sm ? .84 : 1, 0);
   W.sun.position.set(W.camT.x - 13, 24, W.camT.z - 15); W.sun.target.position.set(W.camT.x, 0, W.camT.z);
   for (const p of M.ps) { if (p.alive) { Z.animate(p, dt, t); runFx(p, dt) } Z.placeLabel(W, p); if (M.state === 'play' || M.state === 'gap') Z.hudSet(p, p.alive ? (p.life ? '❤️' : '') + Math.floor(p.held) + 's' : '💥', !p.alive) }
   // blasted players: arc, spin, splash
@@ -381,8 +382,20 @@ function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' 
     const ar = $('#barr'); let showA = false; if (near) { const [x, y, ok] = W.proj(near.g.position), m = 34, top = 70;
       if (!ok || x < m || x > W.W - m || y < top || y > W.H - m) { const cx = W.W / 2, cy = W.H / 2; let dx = ok ? x - cx : cx - x, dy = ok ? y - cy : cy - y; const sc = Math.min((W.W / 2 - m) / Math.abs(dx || 1e-3), (W.H / 2 - m - 20) / Math.abs(dy || 1e-3)); ar.style.transform = `translate(${cx + dx * sc}px,${cy + dy * sc}px)`; ar.firstChild.style.setProperty('--a', Math.atan2(dy, dx) + 'rad'); showA = true } }
     ar.style.display = showA ? 'block' : 'none' }
+  rivals(me);
   Z.hudTime(M.state === 'play' ? String(Math.max(0, Math.ceil(M.fuse))).padStart(2, '0') : M.state === 'count' ? String(clamp(Math.ceil(M.ct), 1, 3)).padStart(2, '0') : '--', M.state === 'play' && M.fuse < 3);
   Z.cooldown('dash', me.dcd / 1.2); W.render(dt) }
+// rivals outside the picture: their face sits on the screen edge and points at them (upright phones show only part of the island)
+const RIV = [];
+function rivals(me) { const on = M.state === 'play' && me.alive;
+  M.ps.forEach((p, i) => { if (p === me) return; let e = RIV[i], show = false;
+    if (on && p.alive && !p.bomb) { const [x, y, ok] = W.proj(HV.set(p.x, 1.1, p.z)), m = 26, top = 150, bot = W.H - 190;
+      if (!ok || x < 6 || x > W.W - 6 || y < 40 || y > W.H - 10) { show = true;
+        if (!e) { e = RIV[i] = document.createElement('div'); e.className = 'riv'; e.innerHTML = '<i></i><img alt="">'; $('#ui').append(e) }
+        const cx = W.W / 2, cy = W.H / 2, dx = ok ? x - cx : cx - x, dy = ok ? y - cy : cy - y, sc = Math.min((cx - m) / Math.abs(dx || 1e-3), (cy - m) / Math.abs(dy || 1e-3)), im = document.querySelector('#hp' + p.i + ' img'), f = e.lastChild;
+        e.style.setProperty('--c', p.col); if (im && f.src !== im.src) f.src = im.src; f.style.display = im ? '' : 'none';
+        e.style.transform = `translate(${cx + dx * sc}px,${clamp(cy + dy * sc, Math.min(top, cy), Math.max(bot, cy))}px)`; e.firstChild.style.transform = `rotate(${Math.atan2(dy, dx)}rad)` } }
+    if (e) e.style.display = show ? 'block' : 'none' }) }
 // running dust kicked up behind the feet + footprints in the sand
 function runFx(p, dt) { const sp = Math.hypot(p.vx, p.vz); if (sp < 2.2 || p.stun > 0 || p.air > 0) return; p.stepD += sp * dt;
   if (p.stepD > .62) { p.stepD = 0; p.foot ^= 1; const sx = Math.cos(p.yaw) * (p.foot ? .14 : -.14), sz = -Math.sin(p.yaw) * (p.foot ? .14 : -.14); prints.add(p.x + sx, p.z + sz, p.yaw);
