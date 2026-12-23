@@ -576,7 +576,7 @@ function slotPos(p) { const same = PG.ps.filter(q => q.pos === p.pos && !q.tw), 
 /* one to four people on the same phone; computers fill the empty places */
 const HUM = {n: 1, names: ['TURUNCU', 'MOR', 'MAVİ', 'KIRMIZI']};
 function newBoard() {
-  PG.round = 1; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null; PG.near = false;
+  PG.round = 1; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null; PG.near = false; PG.faces = [];
   PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: HUM.n > 1 && k < HUM.n ? HUM.names[k] : k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k >= HUM.n, pos: 0, coins: 10, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, aw: {coin: 0, roll: 0, n: 0, back: 0, it: 0, six: 0, q: 0}, steps: 0, frozen: false, shield: false} });
   buildHud()
 }
@@ -601,8 +601,8 @@ async function useItem(p, k) {
   else if (k === 'shield') { p.shield = true; banner('KALKAN!', '', k); spr(1, p.x, p.gy + 1, p.z, 2, .6, .4, [.6, .9, 1]); await sleep(900) }
   else if (k === 'trap') { if (!nb) { msg('Önünde kimse yok'); return false } let n = nb.pos; for (let s = 0; s < 2; s++) n = nextOf(n, n === FORK ? 'l' : ''); if (n === END) { msg('Buraya tuzak kurulamaz'); return false } PG.objs.push({k: 'trap', n, by: p}); PG.follow = null; Object.assign(PG.camT, {x: WP[n][0], y: WP[n][1] + .5, z: WP[n][2], d: 11, el: .8}); await sleep(600); spr(0, ...WP[n], 1.6, .6, .3); SFX.hit(); msg(`💣 ${nb.name}'in önüne tuzak kuruldu!`); await sleep(1200); focus(p) }
   else if (k === 'bar') { if (PG.objs.some(o => o.n === p.pos) || p.pos === 0) { msg('Buraya barikat kurulamaz'); return false } PG.objs.push({k: 'bar', n: p.pos, by: p}); SFX.land(); spr(0, p.x, p.gy, p.z, 1.6, .6, .3); msg('🧱 Barikat kuruldu! Arkadan gelen burada duracak'); await sleep(1200) }
-  else if (k === 'swap') { if (!L) { msg('Zaten öndesin'); return false } const L2 = ahead(p).pop(); banner('YER DEĞİŞTİR!', '', k); await sleep(700); SFX.whoosh(); for (const q of [p, L2]) spr(5, q.x, q.gy + .8, q.z, 2, .6, .3); const a = p.pos; p.pos = L2.pos; L2.pos = a; for (const q of [p, L2]) { const [x, y, z] = WP[q.pos]; q.x = x; q.y = y; q.z = z; q.gy = y } L2.hurt = 1; focus(p); hud(); await sleep(1000) }
-  else if (k === 'freeze') { if (!L) { msg('Zaten öndesin'); return false } L.frozen = true; banner(`${L.name} DONDU!`, '', k); spr(3, L.x, L.gy + 1, L.z, 2.4, .8, .4); SFX.bad(); await sleep(1100) }
+  else if (k === 'swap') { if (!L) { msg('Zaten öndesin'); return false } const L2 = ahead(p).pop(); banner('YER DEĞİŞTİR!', '', k); await sleep(700); SFX.whoosh(); for (const q of [p, L2]) spr(5, q.x, q.gy + .8, q.z, 2, .6, .3); const a = p.pos; p.pos = L2.pos; L2.pos = a; face(p, '😈'); face(L2, '😱'); for (const q of [p, L2]) { const [x, y, z] = WP[q.pos]; q.x = x; q.y = y; q.z = z; q.gy = y } L2.hurt = 1; focus(p); hud(); await sleep(1000) }
+  else if (k === 'freeze') { if (!L) { msg('Zaten öndesin'); return false } L.frozen = true; banner(`${L.name} DONDU!`, '', k); face(L, '🥶'); spr(3, L.x, L.gy + 1, L.z, 2.4, .8, .4); SFX.bad(); await sleep(1100) }
   else if (k === 'rope') { PG.rope = 3; banner('KÖPRÜ KAPANDI!', '', k); PG.follow = null; Object.assign(PG.camT, {x: WP[NM + 2][0], y: WP[NM + 2][1], z: WP[NM + 2][2], d: 14, el: .8}); SFX.bad(); await sleep(1500); focus(p) }
   p.items.splice(p.items.indexOf(k), 1); p.aw.it++; hud(); return true
 }
@@ -641,7 +641,7 @@ async function moveSteps(p, v, opt = {}) {
   }
   p.moving = false; p.steps = 0; hud()
 }
-async function moveBack(p, n) { p.aw.back += Math.min(n, p.pos); for (let s = 0; s < n && p.pos > 0; s++) { const to = prevOf(p.pos); await hop(p, WP[to], .26, .5); p.pos = to } p.moving = false; hud() }
+async function moveBack(p, n) { face(p, '😵'); p.aw.back += Math.min(n, p.pos); for (let s = 0; s < n && p.pos > 0; s++) { const to = prevOf(p.pos); await hop(p, WP[to], .26, .5); p.pos = to } p.moving = false; hud() }
 const EVENTS = [
   {t: 'ŞANSLI GÜN', i: 'lucky', s: '+6 altın', f: async p => addCoins(p, 6)},
   {t: 'HIRSIZ', i: 'thief', s: 'En zenginden 5 altın çal', f: async p => { const r = PG.ps.filter(q => q !== p).sort((a, b) => b.coins - a.coins)[0], n = Math.min(5, r.coins); addCoins(r, -n); r.hurt = .9; await sleep(400); addCoins(p, n) }},
@@ -690,8 +690,9 @@ async function turn(p) {
   if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
   if (SPD.quick || PG.round >= late) { v *= 2; pop(p, '×2 = ' + v, '#ffe36b', 1); await sleep(350) }   // quick party: every roll counts double
   { const b = PG.near ? BOOST[rankList().indexOf(p)] : 0; if (b) { v += b; pop(p, '💨 +' + b, '#9fe8ff', 1); await sleep(450) } }
-  await moveSteps(p, v);
+  const was = rankList(); await moveSteps(p, v);
   if (p.pos === END) return 'win';
+  { const now = rankList(); for (const q of now) if (q !== p && now.indexOf(q) > was.indexOf(q)) face(q, now.indexOf(q) === 1 ? '😱' : '😤'); if (now[0] === p && was[0] !== p) face(p, '😎') }
   await land(p); PG.cur = null; hud()
 }
 
@@ -706,11 +707,13 @@ function bump(p) { const e = $('#pl' + p.i); if (e) { e.classList.remove('bump')
 let msgT = 0; function msg(t, ms = 1800) { const e = $('#msg'); e.textContent = t; e.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => e.classList.remove('on'), ms) }
 function banner(t, sub = '', k) { $('#msg').classList.remove('on'); const e = $('#banner'); e.innerHTML = (k ? `<small>${pic(k)}</small>` : sub ? `<small>${sub}</small>` : '') + t; e.classList.toggle('pic', !!k); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
 function pop(p, txt, col, big) { PG.pops.push({x: p.x, y: p.y + 2.2, z: p.z, txt, col, t: 0, big}) }
+/* a round face bubble over a player for a moment; a new one replaces the old */
+function face(p, e) { PG.faces = (PG.faces || []).filter(f => f.p !== p); PG.faces.push({p, e, t: 0}) }
 function spr(i, x, y, z, s = 1.6, d = .8, rise = .6, c) { (PG.spr || (PG.spr = [])).push({i, x, y, z, s, d, rise, c, t: 0}) }
 function burst(x, y, z, c, n = 16) { PG.fx.push({k: 'burst', x, y: y + .3, z, c, t: 0, d: .9, ps: Array.from({length: n}, () => { const a = Math.random() * 6.28, s = 1 + Math.random() * 2; return {vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: 3 + Math.random() * 3} })}); PG.fx.push({k: 'ring', x, y, z, c, t: 0, d: .6}) }
 function flyCoins(p, n, toHud = true) { const e = $('#pl' + p.i); if (!e) return; const r = e.getBoundingClientRect(), [sx, sy] = G3.proj(p.x, p.z, p.y + 1.2); for (let k = 0; k < Math.min(8, Math.abs(n) + 1); k++) PG.coinsF.push({a: toHud ? [sx, sy] : [r.x + r.width * .7, r.y + r.height / 2], b: toHud ? [r.x + r.width * .7, r.y + r.height / 2] : [sx, sy], t: -k * .07, d: .55, h: 40 + Math.random() * 60}) }
 function confetti(n = 120) { for (let k = 0; k < n; k++) PG.conf.push({x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 60, vy: 120 + Math.random() * 140, r: Math.random() * 6, vr: (Math.random() - .5) * 10, c: ['#ff3fd0', '#2fe6ff', '#ffd23f', '#7dff5a', '#ffffff', '#b26bff'][k % 6], w: 5 + Math.random() * 5}) }
-function addCoins(p, n, quiet) { const v = Math.max(-p.coins, n); p.coins += v; if (v > 0) p.aw.coin += v; if (v) flyCoins(p, v, v > 0); if (!quiet) pop(p, (v >= 0 ? '+' : '') + v + ' 💰', v >= 0 ? '#ffe36b' : '#ff5a6a'); if (v > 0) SFX.coin(); else if (v < 0) SFX.bad(); hud(); bump(p) }
+function addCoins(p, n, quiet) { const v = Math.max(-p.coins, n); p.coins += v; if (v > 0) p.aw.coin += v; if (v) flyCoins(p, v, v > 0); if (!quiet) pop(p, (v >= 0 ? '+' : '') + v + ' 💰', v >= 0 ? '#ffe36b' : '#ff5a6a'); if (v >= 6) face(p, '🤑'); else if (v <= -4) face(p, '😭'); if (v > 0) SFX.coin(); else if (v < 0) SFX.bad(); hud(); bump(p) }
 function hop(p, to, d = .3, arc = .7) { return new Promise(res => { p.tw = {a: [p.x, p.y, p.z], b: to, t: 0, d, arc, res}; p.yaw = Math.atan2(to[0] - p.x, to[2] - p.z); p.moving = true; SFX.hop() }) }
 try { SPD.quick = localStorage.getItem('zp:quick') === '0' ? 0 : 1 } catch (e) {}
 const modeUI = () => document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', +b.dataset.q === SPD.quick)); modeUI();
@@ -875,6 +878,7 @@ function frame(ts) { requestAnimationFrame(frame); const t = ts / 1000, dt = Mat
   if (PG.mode === 'party' && !PG.final) for (const p of PG.ps) { const isC = p === PG.cur, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.75); if ((!isC && p.bot) || ZPORTAL.pose(p).s < .6) continue;
     const b = Math.sin(t * 6) * 3, lbl = p.bot || HUM.n > 1 ? p.name : 'SEN'; ctx.font = '900 12px system-ui'; const w = ctx.measureText(lbl).width + 14; ctx.fillStyle = p.col; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 22 + b, w, 18, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - 5, sy - 4 + b); ctx.lineTo(sx + 5, sy - 4 + b); ctx.lineTo(sx, sy + 2 + b); ctx.fill(); ctx.fillStyle = '#1b0c40'; ctx.fillText(lbl, sx, sy - 13 + b);
     if (p.steps > 0) { const [qx, qy] = G3.proj(p.x, p.z, p.y + 2.3); ctx.font = '900 34px system-ui'; ctx.lineWidth = 7; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(p.steps, qx, qy - 30); ctx.fillStyle = '#fff'; ctx.fillText(p.steps, qx, qy - 30) } }
+  if (PG.faces) { PG.faces = PG.faces.filter(f => (f.t += dt) < 2); if (!PG.final) for (const f of PG.faces) { const p = f.p, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.1), hp = Math.abs(G3.proj(p.x, p.z, p.y)[1] - sy), k = Math.min(1, f.t * 6) * (f.t < .25 ? 1 + (.25 - f.t) : 1) * Math.max(1, Math.min(1.5, hp / 80)); ctx.save(); ctx.globalAlpha = Math.min(1, (2 - f.t) * 4); ctx.translate(sx + Math.max(26, hp * .45), sy + 4); ctx.scale(k, k); ctx.rotate(Math.sin(f.t * 9) * .1); ctx.fillStyle = '#fff'; ctx.strokeStyle = p.col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-15, 8); ctx.lineTo(-24, 17); ctx.lineTo(-6, 15); ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.fill(); ctx.stroke(); ctx.font = '24px system-ui'; ctx.fillStyle = '#000'; ctx.fillText(f.e, 0, 2); ctx.restore() } ctx.globalAlpha = 1 }
   PG.nums = PG.nums.filter(n => (n.t += dt) < 1.3); for (const n of PG.nums) { const p = n.p, [sx, sy] = G3.proj(p.x, p.z, p.gy + 2.8), s = n.t < .18 ? n.t / .18 * 1.5 : 1.5 - Math.min(.5, (n.t - .18) * 2); ctx.globalAlpha = Math.min(1, (1.3 - n.t) * 4); ctx.save(); ctx.translate(sx, sy - 20); ctx.scale(s, s); if (n.v < 7 && DIEF.complete && DIEF.naturalWidth) { ctx.save(); ctx.rotate(Math.max(0, .3 - n.t) * 3); ctx.shadowColor = 'rgba(20,5,50,.55)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; ctx.drawImage(DIEF, (n.v - 1) * 128, 0, 128, 128, -38, -38, 76, 76); ctx.restore(); ctx.restore(); ctx.globalAlpha = 1; continue } ctx.font = '900 54px system-ui'; ctx.lineWidth = 10; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(n.v, 0, 0); const gr = ctx.createLinearGradient(0, -24, 0, 24); gr.addColorStop(0, '#fff6a0'); gr.addColorStop(1, '#ffa21f'); ctx.fillStyle = gr; ctx.fillText(n.v, 0, 0); ctx.restore(); ctx.globalAlpha = 1 }
   PG.coinsF = PG.coinsF.filter(c => (c.t += dt) < c.d); for (const c of PG.coinsF) { if (c.t < 0) continue; const k = c.t / c.d, e = k * k * (3 - 2 * k), x = c.a[0] + (c.b[0] - c.a[0]) * e, y = c.a[1] + (c.b[1] - c.a[1]) * e - Math.sin(k * Math.PI) * c.h; ctx.fillStyle = '#c27400'; ctx.beginPath(); ctx.arc(x, y + 1.5, 8, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(x, y, 8 * Math.abs(Math.cos(c.t * 14)) + 1, 8, 0, 0, 7); ctx.fill() }
   if (PG.conf.length) { PG.conf = PG.conf.filter(c => c.y < H + 20); for (const c of PG.conf) { c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt; ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.r); ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -c.w / 4, c.w, c.w / 2 * Math.abs(Math.cos(c.r * 2)) + 1); ctx.restore() } }
