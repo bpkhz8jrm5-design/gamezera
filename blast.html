@@ -121,9 +121,7 @@ let W = null, M = null, STONE = null, CRATE = null, SKULL = null, FIRE = null, P
 let HAND = null, FARM = null, WALLM = null, MIDL = null, LAMPK = 1;
 const D1 = new THREE.Object3D(), C1 = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), SPIN = NODE.map(() => 0), CROT = NODE.map(() => 0), PSC = [1, .9, 1, 1.16, 1.02, 1.04], TINT = NODE.map(() => 1), SQ = NODE.map(() => 1);
 
-/* the ice bomb: a bomb behind a snowflake, painted blue */
-async function iceIcon() { const [b, f] = await Promise.all(['bomb', 'freeze'].map(k => Z.loadImg(IT.icon(k)))), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 128; x.filter = 'hue-rotate(170deg) saturate(1.5) brightness(1.25)'; x.drawImage(b, 0, 0, 128, 128); x.filter = 'none'; x.drawImage(f, 54, 54, 72, 72); return c.toDataURL() }
-let ART = {}; async function preload() { [ART.dial, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/677487b25416.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(2), Z.loadTex('a/24d60ca536f0.webp').then(t => { ART.top = t }), Z.loadTex('a/d26e7f7b5fd5.webp', {repeat: 1}).then(t => { ART.wall = t }), Z.loadTex('a/edbc20b927b6.webp').then(t => { ART.prop = t })]); await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { ICON[k] = a === '*' ? IT.icon(k) : a === 'i' ? await iceIcon() : await Z.gzaURL(a).catch(() => '');
+let ART = {}; async function preload() { [ART.dial, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/677487b25416.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(2), Z.loadTex('a/24d60ca536f0.webp').then(t => { ART.top = t }), Z.loadTex('a/d26e7f7b5fd5.webp', {repeat: 1}).then(t => { ART.wall = t }), Z.loadTex('a/edbc20b927b6.webp').then(t => { ART.prop = t })]); await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { ICON[k] = a === '*' ? IT.icon(k) : a === 'i' ? 'a/c970799fd088.webp' : await Z.gzaURL(a).catch(() => '');
   if (ICON[k]) ITX[k] = await new Promise(r => new THREE.TextureLoader().load(ICON[k], t => { t.colorSpace = THREE.SRGBColorSpace; r(t) }, undefined, () => r(null))) })) }
 
 /* ---------- inside the clock tower ---------- */
