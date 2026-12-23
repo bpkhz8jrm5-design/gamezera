@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zsnowarena.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['ruzgar','cokus','kaygan']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zsnowarena.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -148,7 +148,7 @@ function newMatch() {
 }
 function newRound() {
   M.round++; const ps = M.ps; skipOn = 0; M.ev = M.round > 1 ? M.evs[M.round - 2] : ''; M.pu = []; M.puT = 3; M.slow = 0; M.wind = {t: 3.5, a: Math.random() * 6.283, k: 0, x: 0, y: 0, ox: 0};
-  M.co = 0; M.cx = M.cy = 0; M.drop = []; M.pcs = makePieces(); M.brkT = 0; M.left = TIME;   /* the ice platform is cut into random pieces; random ones crack and drop */
+  if (M.ev) zevent(M.ev, W > H ? 50 : 42, W > H ? 76 : 50); M.co = 0; M.cx = M.cy = 0; M.drop = []; M.pcs = makePieces(); M.brkT = 0; M.left = TIME;   /* the ice platform is cut into random pieces; random ones crack and drop */
   for (const p of M.ps) p.cheer = 0; M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
   ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0, calm: Math.random()}, big: 0, fast: 0, shield: 0, hitT: 0, face: 1, spin: 0, fallT: 0, lastHit: null}) });
   if (M.round === 1) ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0});
@@ -191,7 +191,7 @@ function dash(p, dx, dy) { if (!p.alive || p.dcd > 0 || p.z < -.05) return; cons
 function botThink(p, dt) {
   const D = DIFF[diff], a = p.ai; a.t -= dt; const foes = M.ps.filter(q => q !== p && q.alive);
   if (a.t <= 0 || !foes.length) { a.t = .25 + Math.random() * .35; let tx = 0, ty = 0;
-    if (foes.length) { const val = u => Math.hypot(u.x - p.x, u.y - p.y) + (u.r - p.r) * 2.2 - Math.hypot(u.x, u.y) * .35 + (u.shield > 0 ? 4 : 0), t = foes.sort((u, v) => val(u) - val(v))[0], dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy);
+    if (foes.length) { const val = u => Math.hypot(u.x - p.x, u.y - p.y) + (u.r - p.r) * 2.2 - Math.hypot(u.x, u.y) * .35 + (u.shield > 0 ? 4 : 0) + (u.bot || M.t > 7 ? 0 : (1 - D.aim) * 9 + 1) + foes.filter(q => q.ai && q.ai.foe === u).length * 1.6, t = a.foe = foes.sort((u, v) => val(u) - val(v))[0], dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy);
       tx = dx + (t.x * .4); ty = dy + (t.y * .4); if (Math.random() > D.aim) { tx += (Math.random() - .5) * 6; ty += (Math.random() - .5) * 6 }
       if (d < 3.2 && Math.random() < D.dash && safeAt(p.x + dx * 1.3, p.y + dy * 1.3)) dash(p, dx, dy);
       const u = M.pu.map(u => [Math.hypot(u.x - p.x, u.y - p.y), u]).sort((a, b) => a[0] - b[0])[0]; if (u && u[0] < 5.5 && u[0] < d + 1.5 && Math.random() < D.aim) { tx = u[1].x - p.x; ty = u[1].y - p.y }
@@ -207,7 +207,7 @@ function botThink(p, dt) {
   return [a.tx * D.sp, a.ty * D.sp];
 }
 /* once you are out, one tap runs the rest of the round three times faster */
-let skipOn = 0; const skipB = document.createElement('button'); skipB.textContent = 'Hızlı izle ▶▶'; skipB.style.cssText = 'position:fixed;left:50%;bottom:max(74px,calc(env(safe-area-inset-bottom) + 74px));transform:translateX(-50%);z-index:16;display:none;min-height:46px;padding:8px 24px;border-radius:23px;border:3px solid #fff;background:linear-gradient(#ffe066,#f39a1f);color:#4a2300;font:900 16px system-ui;box-shadow:0 5px 0 #a85a0a'; document.body.appendChild(skipB); skipB.onclick = () => { skipOn = 1 };
+let skipOn = 0; const skipB = document.createElement('button'); skipB.textContent = 'Hızlı izle ▶▶'; skipB.style.cssText = 'position:fixed;left:50%;bottom:max(74px,calc(env(safe-area-inset-bottom) + 74px),min(24vh,60vw - 60px));transform:translateX(-50%);z-index:16;display:none;min-height:46px;padding:8px 24px;border-radius:23px;border:3px solid #fff;background:linear-gradient(#ffe066,#f39a1f);color:#4a2300;font:900 16px system-ui;box-shadow:0 5px 0 #a85a0a'; document.body.appendChild(skipB); skipB.onclick = () => { skipOn = 1 };
 function steps(dt) { const out = M.state === 'play' && !M.ps[0].alive, n = out && skipOn ? 3 : 1; for (let i = 0; i < n && !M.over; i++) step(dt) }
 function skipUI() { const d = M && !M.over && M.state === 'play' && !M.ps[0].alive && !skipOn ? '' : 'none'; if (skipB.style.display !== d) skipB.style.display = d }
 function say(p, txt, c) { M.fx.push({k: 'say', x: p.x, y: p.y, z: p.r * 3.4, t: 0, l: 1.2, txt, c}) }
@@ -356,7 +356,7 @@ function frame(ts) {
   drawNight(t); drawPU(t); drawFX(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSnow(t, dt); drawWind(t);
   $('#dcd').style.transform = `scaleY(${Math.max(0, M.ps[0].dcd / 2.2)})`;
   if (M.state === 'count' && IM.t_tur.naturalWidth) { const w = Math.min(W * .22, 104), h = w * A.t_tur.h / A.t_tur.w, BY = W > H ? H - h * .62 - 58 : Math.max(104, H * .2) + h * .75; ctx.drawImage(IM.t_tur, W / 2 - w * .75, BY - h / 2, w, h); ctx.save(); ctx.font = `900 ${h * .8}px system-ui`; ctx.textAlign = 'left'; ctx.lineWidth = 8; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(M.round, W / 2 + w * .3, BY + h * .3); ctx.fillStyle = '#fff'; ctx.fillText(M.round, W / 2 + w * .3, BY + h * .3); ctx.restore() }
-  if (M.state === 'count' && M.ev) { const [a, b] = EV[M.ev], y = W > H ? H * .3 : H * .58; ctx.save(); ctx.textAlign = 'center'; ctx.font = `900 ${Math.min(34, W * .075)}px system-ui`; ctx.lineWidth = 7; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(a, W / 2, y); ctx.fillStyle = '#ffd23f'; ctx.fillText(a, W / 2, y); ctx.font = `800 ${Math.min(19, W * .045)}px system-ui`; ctx.lineWidth = 5; ctx.strokeText(b, W / 2, y + 28); ctx.fillStyle = '#fff'; ctx.fillText(b, W / 2, y + 28); ctx.restore() }
+  if (M.state === 'count' && M.ev) { const [a, b] = EV[M.ev], y = W > H ? Math.max(H * .3, 148) : H * .58; ctx.save(); ctx.textAlign = 'center'; ctx.font = `900 ${Math.min(34, W * .075)}px system-ui`; ctx.lineWidth = 7; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(a, W / 2, y); ctx.fillStyle = '#ffd23f'; ctx.fillText(a, W / 2, y); ctx.font = `800 ${Math.min(19, W * .045)}px system-ui`; ctx.lineWidth = 5; ctx.strokeText(b, W / 2, y + 28); ctx.fillStyle = '#fff'; ctx.fillText(b, W / 2, y + 28); ctx.restore() }
   if (M.state === 'count') banner(Math.ceil(M.ct) > 3 ? 'HAZIR' : Math.ceil(M.ct) > 0 ? String(Math.ceil(M.ct)) : 'BAŞLA!', '', 1 - (M.ct % 1));
   if (M.state === 'play' && M.t < .8) banner('BAŞLA!', '', M.t / .8);
   if (M.state === 'end' && !M.over) banner(M.win ? (M.win.bot ? M.win.name : 'TUR SENİN!') : M.timeUp ? 'SÜRE DOLDU!' : 'BERABERE', M.win ? (M.win.bot ? 'turu kazandı' : '⭐ +1') : '', 1 - M.et / 3.4);
