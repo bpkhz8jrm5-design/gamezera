@@ -171,7 +171,7 @@ KAPTI!	SNATCHED!	PEGOU!
 Hediyeleri kendi bölgene taşı!	Carry the gifts to your zone!	Leve os presentes para a sua área!
 Hediyeleri kap, kendi bölgene taşı! Boş elle rakip bölgeye gir, hediyesini çal. 💨 ATIL ile taşıyana çarp, hediyesini düşür. Ortaya düşen ✨ ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.	Grab gifts and carry them to your zone! Enter a rival zone empty-handed to steal a gift. 💨 DASH into a carrier to make them drop it. The ✨ GOLDEN GIFT that lands in the middle is worth 3 points but slows you down, and everyone chases it! A gift shower starts in the last 40 seconds.	Pegue os presentes e leve para a sua área! Entre na área rival de mãos vazias para roubar um presente. 💨 AVANCE em quem está carregando para fazer derrubar. O ✨ PRESENTE DOURADO que cai no meio vale 3 pontos, mas deixa você lento e todo mundo vai atrás! Nos últimos 40 segundos começa uma chuva de presentes.
 // ---------- LASER ----------
-Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç, göktaşı halkasında durma. Güçleri topla! 3 canın var, son ayakta kalan kazanır!	Telescopes sweep the deck with lasers! A thin line shows where they will fire. JUMP over the red beams and get away from the blue laser wall, and don't stand in a meteor ring. Grab the power-ups! You have 3 lives, last one standing wins!	Telescópios varrem o convés com lasers! Uma linha fina mostra onde vão atirar. PULE os raios vermelhos e fuja da parede de laser azul e saia do círculo do meteoro. Pegue os poderes! Você tem 3 vidas, o último de pé vence!
+Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç, göktaşı halkasında durma. Güçleri topla! 3 canın var, son ayakta kalan kazanır! UFO gelirse ışık dairesinden kaç, yoksa seni havaya fırlatır!	Telescopes sweep the deck with lasers! A thin line shows where they will fire. JUMP over the red beams and get away from the blue laser wall, and don't stand in a meteor ring. Grab the power-ups! You have 3 lives, last one standing wins! When the UFO comes, stay out of its light or it tosses you up!	Telescópios varrem o convés com lasers! Uma linha fina mostra onde vão atirar. PULE os raios vermelhos e fuja da parede de laser azul e saia do círculo do meteoro. Pegue os poderes! Você tem 3 vidas, o último de pé vence! Quando o UFO vier, fuja da luz ou ele joga você para o alto!
 SON KALAN SENSİN!	YOU'RE THE LAST ONE STANDING!	VOCÊ É O ÚLTIMO DE PÉ!
 Kırmızının üstünden zıpla, maviden kaç!	Jump over red, dodge blue!	Pule o vermelho, fuja do azul!
 son kalan oldu	is the last one standing	é o último de pé
@@ -859,7 +859,7 @@ UÇUR	FLY	VOAR
 Süper Tavuk: uçur, sonra ◀ ▶ ile yönlendir	Super Chicken: launch it, then steer with ◀ ▶	Super Galinha: lance e guie com ◀ ▶
 Arı Kovanı: düştüğü yerden arılar çıkar, rakibi kovalar	Beehive: bees come out where it lands and chase foes	Colmeia: onde cair saem abelhas que perseguem o rival
 Muz Bombası: patlayınca dört muza bölünür	Banana Bomb: splits into four bananas when it blows	Bomba de Banana: ao explodir vira quatro bananas
-DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.	The DJ calls a colour. Run to a tile of that colour before time runs out, the others fall! Sometimes a colour is banned, sometimes the lights go out. SHOVE rivals off the floor. Last dancer standing wins.	O DJ anuncia uma cor. Corra para um piso dessa cor antes do tempo acabar, os outros caem! Às vezes uma cor é proibida, às vezes as luzes apagam. EMPURRE os rivais para fora. O último dançarino vence.
+DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner. Yıldız Kapmaca turunda her yıldız tek kişiliktir. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.	The DJ calls a colour. Run to a tile of that colour before time runs out, the others fall! Sometimes a colour is banned, sometimes the lights go out. In the Star Grab round each star holds one dancer. SHOVE rivals off the floor. Last dancer standing wins.	O DJ anuncia uma cor. Corra para um piso dessa cor antes do tempo acabar, os outros caem! Às vezes uma cor é proibida, às vezes as luzes apagam. Na rodada Pega-Estrela cada estrela é para um só. EMPURRE os rivais para fora. O último dançarino vence.
 YILDIRIM	LIGHTNING	RAIO
 En öndeki 3 kare geri gider	The leader goes back 3 spaces	O líder volta 3 casas
 🛡️ Kalkan yıldırımı durdurdu!	🛡️ The shield stopped the lightning!	🛡️ O escudo parou o raio!
@@ -992,12 +992,12 @@ En çok düşen	Most falls	Mais caiu
 En çok çalan	Biggest thief	Mais roubou
 En büyük vurgun	Biggest haul	Maior ganho
 En sağlam adım	Safest walker	Mais seguro
-En büyük kapatma	Biggest fill	Maior área fechada
+En büyük kapatma	Biggest fill	Maior área
 En çok savrulan	Most spins	Mais rodou
 Dördüncü	Fourth	Quarto
 En çok paslayan	Most passes	Mais passes
-Bomba taşıyıcısı	Bomb carrier	Carregador da bomba
-En uzun dans serisi	Longest dance streak	Maior sequência
+Bomba taşıyıcısı	Bomb carrier	Leva-bomba
+En uzun dans serisi	Best streak	Maior sequência
 En çok iten	Most shoves	Mais empurrou
 En çok koşan	Ran the most	Mais correu
 YILDIZ YAĞMURU	STAR SHOWER	CHUVA DE ESTRELAS
@@ -1017,6 +1017,9 @@ KURTULDU!	SAVED!	SALVO!
 Altın avcısı	Gold hunter	Caça-ouro
 {} ekstra can kazandı	{} won an extra life	{} ganhou uma vida extra
 {} ekstra canını kullandı	{} used the extra life	{} usou a vida extra
+UFO GELDİ!	A UFO IS HERE!	UM UFO CHEGOU!
+Işık dairesinden kaç!	Stay out of its light!	Fuja da luz dele!
+HOOOP!	WHOOSH!	UPA!
 👥 2 Kişi	👥 2 Players	👥 2 Jogadores
 TURUNCU OYNUYOR	ORANGE'S TURN	VEZ DO LARANJA
 MAVİ OYNUYOR	BLUE'S TURN	VEZ DO AZUL
@@ -1036,3 +1039,8 @@ Bu oyunu {} oynuyor, ötekilerin sırası sonra	{} plays this one, the others ge
 Kaç kişi?	Players?	Jogadores?
 # kare kaldı · # 💰	# steps left · # 💰	faltam # casas · # 💰
 ZİRVE · # 💰	TOP · # 💰	TOPO · # 💰
+YILDIZ KAPMACA!	STAR GRAB!	PEGA-ESTRELA!
+Her yıldız tek kişilik	Each star holds one dancer	Cada estrela é para um só
+YILDIZI KAP!	GRAB A STAR!	PEGUE UMA ESTRELA!
+KAPTIRDIN!	TOO LATE!	PERDEU!
+{} + {} elendi	{} and {} are out	{} e {} foram eliminados
