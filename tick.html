@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['dalga','koko','cift','hizli']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! TICK</title><link rel="stylesheet" href="lib/zcore.css">
 <style>
@@ -218,7 +218,7 @@ function newFuse() { const al = M.ps.filter(p => p.alive); M.rounds++; M.ev = ''
   if (M.rounds === 1) { if (!Z.PARTY && S.ls.get('n', 0) > 0 && Math.random() < .35) M.ev = 'cift' } else if (Math.random() < .75) { const L = ['koko', 'hizli', 'dalga'].filter(e => e !== M.lastEv); M.ev = L[Math.random() * L.length | 0] } M.wave.t = 1.4;
   M.lastEv = M.ev; M.fuse0 = M.fuse = (Z.PARTY ? rnd(8, 12) : rnd(11, 17)) * (al.length <= 2 ? .8 : 1); M.cocoT = 1.5; M.bs = []; const pool = al.slice().sort(() => Math.random() - .5);
   for (let k = 0; k < (M.ev === 'cift' ? 2 : 1); k++) { const b = {h: null, last: null, lastT: 0, fly: null}; M.bs.push(b); give(b, pool[k], null); Z.FX.burst(W, pool[k].x, 2, pool[k].z, ['#ffd23f', '#fff'], 18, 3, {add: true}) } M.state = 'play';
-  const mine = !!M.ps[0].bomb, e = EVN[M.ev]; if (e) { Z.SFX.whoosh(); Z.banner(e[0], mine ? 'BOMBA SENDE!' : e[1], 1600) } else if (mine) Z.banner('BOMBA SENDE!', 'Birine çarp!', 1100); else Z.banner('', M.bs[0].h.name + ' bombayı aldı', 1300) }
+  const mine = !!M.ps[0].bomb, e = EVN[M.ev]; if (e) { zevent(M.ev, W.portrait ? 44 : 46); Z.SFX.whoosh(); Z.banner(e[0], mine ? 'BOMBA SENDE!' : e[1], 1600) } else if (mine) Z.banner('BOMBA SENDE!', 'Birine çarp!', 1100); else Z.banner('', M.bs[0].h.name + ' bombayı aldı', 1300) }
 
 /* ---------- pickups: speed, shield, shock wave ---------- */
 function take(p, k) { const me = !p.bot; if (me) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
