@@ -93,8 +93,9 @@ const buzz = p => { try { if (SET().vib !== false) navigator.vibrate && navigato
 /* pickups on the ice (ChatGPT icons): a bigger ball, speed, an anchor shield and a shock wave */
 const PW = {buz: ['a/f458695dfb05.webp', '#5fd0ff', 'DONDUR!'], dev: ['a/d9e10e47bf53.webp', '#8fe4ff', 'DEV TOP!'], hiz: ['a/75f3a2e7d268.webp', '#ffb52e', 'HIZ!'], kalkan: ['a/2d9969c63f69.webp', '#36c6ff', 'KALKAN!'], sok: ['a/9f9557a53ac5.webp', '#ff8a5a', 'ŞOK DALGASI!']}, PWI = {}; for (const k in PW) { PWI[k] = new Image(); PWI[k].src = PW[k][0] } const ICE = PWI.buz;
 /* rounds two and three each get their own trouble */
+const GEY = new Image(); GEY.src = 'a/3001f791feaf.webp';
 const STAR = new Image(); STAR.src = 'a/98c5286e21ab.webp';
-const EV = {yildiz: ['YILDIZ YAĞMURU', 'Topla! Kenardaki büyükler +25'], cig: ['DEV KARTOPU', 'Kırmızı yoldan çekil!'], ruzgar: ['RÜZGARLI TUR', 'Rüzgar seni kenara iter'], cokus: ['ÇÖKEN ADA', 'Buz kenardan başlayarak kırılır'], kaygan: ['CAM GİBİ BUZ', 'Durmak çok zor']};
+const EV = {gayzer: ['BUZ GAYZERİ', 'Kaynayan çatlaklardan uzak dur!'], yildiz: ['YILDIZ YAĞMURU', 'Topla! Kenardaki büyükler +25'], cig: ['DEV KARTOPU', 'Kırmızı yoldan çekil!'], ruzgar: ['RÜZGARLI TUR', 'Rüzgar seni kenara iter'], cokus: ['ÇÖKEN ADA', 'Buz kenardan başlayarak kırılır'], kaygan: ['CAM GİBİ BUZ', 'Durmak çok zor']};
 const DIFF = {easy: {n: 'Kolay', look: .4, sp: .64, aim: .36, dash: .12, g: 1}, normal: {n: 'Normal', look: .65, sp: .88, aim: .75, dash: .5, g: 1.4}, hard: {n: 'Zor', look: .85, sp: 1, aim: 1, dash: .95, g: 1.9}};
 let diff = LS.get('diff', 'normal');
 const COLS = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'];
@@ -152,10 +153,10 @@ function newMatch() {
   show('game'); startMusic(); newRound();
 }
 function newRound() {
-  M.round++; const ps = M.ps; skipOn = 0; M.ev = M.round > 1 ? M.evs[M.round - 2] : ''; M.pu = []; M.puT = 3; M.slow = 0; M.big = null; M.bigT = 2.5; M.wind = {t: 3.5, a: Math.random() * 6.283, k: 0, x: 0, y: 0, ox: 0};
+  M.round++; const ps = M.ps; skipOn = 0; M.ev = M.round > 1 ? M.evs[M.round - 2] : ''; M.pu = []; M.puT = 3; M.slow = 0; M.big = null; M.bigT = 2.5; M.gey = []; M.geyT = 2; M.wind = {t: 3.5, a: Math.random() * 6.283, k: 0, x: 0, y: 0, ox: 0};
   if (M.ev) zevent(M.ev, W > H ? 50 : 42, W > H ? 76 : 50); M.co = 0; M.cx = M.cy = 0; M.drop = []; M.pcs = makePieces(); M.brkT = 0; M.left = TIME;   /* the ice platform is cut into random pieces; random ones crack and drop */
   for (const p of M.ps) p.cheer = 0; M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
-  ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0, calm: Math.random()}, big: 0, fast: 0, shield: 0, hitT: 0, face: 1, spin: 0, fallT: 0, lastHit: null}) });
+  ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0, calm: Math.random()}, big: 0, fast: 0, shield: 0, hitT: 0, air: 0, face: 1, spin: 0, fallT: 0, lastHit: null}) });
   if (M.round === 1) ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0});
   updHud();
 }
@@ -189,7 +190,7 @@ joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', j
 function jmove(e) { const b = joy.getBoundingClientRect(), r = b.width / 2; let dx = (e.clientX - b.left - r) / r, dy = (e.clientY - b.top - r) / r; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l } J.x = dx; J.y = dy; knob.style.transform = `translate(${dx * r * .55}px,${dy * r * .55}px)` }
 $('#dash').addEventListener('pointerdown', e => { e.preventDefault(); ensureAC(); if (M && M.state === 'play') dash(M.ps[0], J.x || M.ps[0].vx, J.y || M.ps[0].vy) });
 const K = {}; addEventListener('keydown', e => { K[e.code] = 1; if (e.code === 'Space' && M && M.state === 'play') dash(M.ps[0], J.x || M.ps[0].vx, J.y || M.ps[0].vy) }); addEventListener('keyup', e => K[e.code] = 0);
-function dash(p, dx, dy) { if (!p.alive || p.dcd > 0 || p.z < -.05) return; const l = Math.hypot(dx, dy) || 1; p.vx += dx / l * 9; p.vy += dy / l * 9; p.dcd = 2.2; p.dashT = .35; if (!p.bot) { SFX.dash(); buzz(25) } M.fx.push({k: 'img', im: 'fx_dash', x: p.x, y: p.y, t: 0, l: .35, s: .9 * p.r});
+function dash(p, dx, dy) { if (!p.alive || p.dcd > 0 || p.z < -.05 || p.air) return; const l = Math.hypot(dx, dy) || 1; p.vx += dx / l * 9; p.vy += dy / l * 9; p.dcd = 2.2; p.dashT = .35; if (!p.bot) { SFX.dash(); buzz(25) } M.fx.push({k: 'img', im: 'fx_dash', x: p.x, y: p.y, t: 0, l: .35, s: .9 * p.r});
   for (let i = 0; i < 8; i++) M.fx.push({k: 'snow', x: p.x, y: p.y, z: .1, vx: -dx / l * (2 + Math.random() * 3) + (Math.random() - .5) * 2, vy: -dy / l * (2 + Math.random() * 3) + (Math.random() - .5) * 2, vz: 2 + Math.random() * 2, t: 0, l: .6}) }
 
 /* ---------- simulation ---------- */
@@ -239,8 +240,26 @@ function boulder(dt) { if (M.ev !== 'cig') return; M.bigT -= dt; const b = M.big
   if (b.z < 1 && b.z > -.5) for (const p of M.ps) if (p.alive && p.z > -.05) { const x = p.x - b.x, y = p.y - b.y, d = Math.hypot(x, y) || 1, rr = p.r + b.r; if (d >= rr) continue; p.x += x / d * (rr - d); p.y += y / d * (rr - d); if (b.hit.has(p)) continue; b.hit.add(p);
     const f = (p.shield > 0 ? .25 : 1) * (1.25 - p.r * .25); p.vx = b.dx * 9 * f + x / d * 5 * f; p.vy = b.dy * 9 * f + y / d * 5 * f; p.hit = .3; SFX.thud(1.2); M.shake = Math.max(M.shake || 0, .6); if (!p.bot) buzz([40, 30, 60]); M.fx.push({k: 'pow', x: p.x - x / d * p.r, y: p.y - y / d * p.r, t: 0, l: .55}) }
   if (b.z < -9) { M.big = null; M.bigT = 2.2 + Math.random() * 2.4 } }
+/* geysers: a crack boils for a moment, then a water column throws whoever stands on it off its centre */
+const GR = 1.5;
+function geysers(dt) { if (M.ev !== 'gayzer') return; M.geyT -= dt;
+  if (M.geyT <= 0 && M.gey.length < 3) { M.geyT = Math.max(.9, 1.9 - M.t * .025) * (.8 + Math.random() * .4); const A = M.ps.filter(p => p.alive && !p.air);
+    for (let n = 0; n < 12; n++) { let x, y; if (A.length && n < 8 && Math.random() < .65) { const p = A[Math.random() * A.length | 0]; x = p.x + p.vx * .8 + (Math.random() - .5) * 2; y = p.y + p.vy * .8 + (Math.random() - .5) * 2 } else { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * (RE - 2); x = Math.cos(a) * d; y = Math.sin(a) * d }
+      if (ZSNOW.inside(RIM, x, y) < 1.7 || !safeAt(x, y) || M.gey.some(g => Math.hypot(g.x - x, g.y - y) < 3.8)) continue;
+      M.gey.push({x, y, q: pieceAt(x, y), w: 1.5, t: 0, a: Math.random() * 6.283, hit: new Set()}); tone(150, 260, .5, .1, 'triangle'); break } }
+  for (const g of M.gey) { g.t += dt; if (!g.q || g.q.st > 1) { g.gone = 1; continue }
+    if (g.w > 0) { g.w -= dt; if (Math.random() < dt * 9) M.fx.push({k: 'snow', x: g.x + (Math.random() - .5) * 2, y: g.y + (Math.random() - .5) * 2, z: .1, vx: 0, vy: 0, vz: 2 + Math.random() * 2, t: 0, l: .5}); if (g.w > 0) continue; g.e = 0; noise(.7, 300, 2600, .3, 'bandpass'); tone(90, 240, .35, .22); M.shake = Math.max(M.shake || 0, .3) }
+    g.e += dt; if (g.e > 1.15) { g.gone = 1; continue }
+    if (g.e < .7) for (let i = 0; i < 2; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3; M.fx.push({k: 'spray', x: g.x + Math.cos(a) * .5, y: g.y + Math.sin(a) * .5, z: Math.random() * 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 3 + Math.random() * 4, t: 0, l: .6 + Math.random() * .3, s: .25 + Math.random() * .35}) }
+    if (g.e < .5) for (const p of M.ps) { if (!p.alive || p.air || p.z < -.05 || g.hit.has(p)) continue; const x = p.x - g.x, y = p.y - g.y, d = Math.hypot(x, y) || .01; if (d > GR + p.r * .4) continue; g.hit.add(p);
+      if (p.shield > 0) { p.vx += x / d * 2; p.vy += y / d * 2; continue }
+      const k = 1.2 - p.r * .15; p.air = 1; p.vz = 7.4 * k; p.vx = p.vx * .4 + x / d * 3.3 * k; p.vy = p.vy * .4 + y / d * 3.3 * k; p.dashT = 0; p.hit = .3; tone(300, 900, .4, .14, 'triangle'); if (!p.bot) buzz([30, 30, 50]) } }
+  M.gey = M.gey.filter(g => !g.gone) }
+/* flight after a geyser; the ball lands wherever it comes down, even past the rim */
+function fly(p, dt) { p.vz -= 13 * dt; p.z += p.vz * dt; if (p.z > 0 || p.vz > 0) return; p.z = 0; p.vz = 0; p.air = 0; if (M.state !== 'play' || !onIsland(p.x, p.y)) return; SFX.thud(.8); M.fx.push({k: 'ring', x: p.x, y: p.y, t: 0, l: .4}); for (let i = 0; i < 8; i++) M.fx.push({k: 'snow', x: p.x, y: p.y, z: .2, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, vz: 2 + Math.random() * 2, t: 0, l: .6}) }
 /* sideways push that takes a bot out of the snowball's lane, or null when it is safe */
-function dodge(p) { const b = M.big; if (!b || b.w > 1 - DIFF[diff].aim * .7) return null; const o = -p.x * b.dy + p.y * b.dx - b.o, s = p.x * b.dx + p.y * b.dy; if (Math.abs(o) > b.r + p.r + .5 || b.s > s + 1) return null; const k = Math.abs(o) < .8 ? (b.o > 0 ? -1 : 1) : Math.sign(o); return [-b.dy * k, b.dx * k] }
+function dodge(p) { for (const g of M.gey) if (g.w > 0 && g.w < .35 + DIFF[diff].aim) { const x = p.x - g.x, y = p.y - g.y, d = Math.hypot(x, y) || .01; if (d < GR + p.r * .5 + .3) { const dx = x / d - p.x * .14, dy = y / d - p.y * .14, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l] } }
+  const b = M.big; if (!b || b.w > 1 - DIFF[diff].aim * .7) return null; const o = -p.x * b.dy + p.y * b.dx - b.o, s = p.x * b.dx + p.y * b.dy; if (Math.abs(o) > b.r + p.r + .5 || b.s > s + 1) return null; const k = Math.abs(o) < .8 ? (b.o > 0 ? -1 : 1) : Math.sign(o); return [-b.dy * k, b.dx * k] }
 /* gusts: one second of warning, then two and a half seconds of push; heavy balls feel it less */
 function gust(dt) { const w = M.wind; if (M.ev !== 'ruzgar') { w.k = 0; return } const was = w.t; w.t -= dt; if (was > 0 && w.t <= 0) { w.a += (Math.random() - .5) * 3.4; w.x = Math.cos(w.a); w.y = Math.sin(w.a); noise(3.2, 500, 1400, .22, 'bandpass') }
   const g = -w.t; w.on = g > 0; w.k = g < 1 ? 0 : g < 3.5 ? Math.sin((g - 1) / 2.5 * Math.PI) ** .6 : 0; w.ox += w.x * w.k * dt * 9; if (g > 3.7) w.t = 2 + Math.random() * 1.5 }
@@ -249,9 +268,9 @@ function step(dt) {
   M.t += dt; for (const f of M.fx) { f.t += dt; if (f.vx != null) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 12 * dt } } M.fx = M.fx.filter(f => f.t < f.l);
   if (ZPORTAL.step(dt)) return;
   if (M.state === 'count') { const p = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== p && M.ct > 0) SFX.beep(0); if (M.ct <= 0) { M.state = 'play'; M.t = 0; SFX.beep(1); buzz(40) } return }
-  if (M.state === 'end') { M.et -= dt; if (M.et <= 0) { const [a, b] = standing(); if (M.round >= ROUNDS || a.pts - b.pts > 105 * (ROUNDS - M.round) + (starsAhead() ? 150 : 0)) results(); else newRound() } return }
+  if (M.state === 'end') { M.et -= dt; for (const p of M.ps) if (p.air) fly(p, dt); if (M.et <= 0) { const [a, b] = standing(); if (M.round >= ROUNDS || a.pts - b.pts > 105 * (ROUNDS - M.round) + (starsAhead() ? 150 : 0)) results(); else newRound() } return }
   M.left -= dt; clock(); const gone = M.ps.filter(p => !p.alive).length;
-  pickups(dt); gust(dt); boulder(dt);
+  pickups(dt); gust(dt); boulder(dt); geysers(dt);
   // random pieces crack (1.2 s warning, shaking + glowing cracks) and then drop away
   const c0 = M.ev === 'cokus' ? 3 : 6; M.crumble = Math.max(0, M.t - c0);
   if (M.t > c0) { M.brkT -= dt; if (M.brkT <= 0) { const solid = M.pcs.filter(q => !q.st), n = M.t > 28 && Math.random() < .5 ? 2 : 1; for (let k = 0; k < n && solid.length > 2; k++) { if (M.ev === 'cokus') solid.sort((a, b) => Math.hypot(b.cx, b.cy) - Math.hypot(a.cx, a.cy)); const q = solid.splice(M.ev === 'cokus' ? Math.random() * Math.min(4, solid.length) | 0 : Math.random() * solid.length | 0, 1)[0]; q.st = 1; q.t = 0 } SFX.crack(); M.brkT = Math.max(.8, (M.ev === 'cokus' ? 1.8 : 2.3) - (M.t - c0) * .05) * (.75 + Math.random() * .5) } }
@@ -260,10 +279,11 @@ function step(dt) {
     if (!p.alive) continue; if (p.dcd > 0) p.dcd -= dt; if (p.dashT > 0) p.dashT -= dt; if (p.hit > 0) p.hit -= dt; if (p.fast > 0) p.fast -= dt; if (p.ice > 0) { p.ice -= dt; if (p.ice <= 0) { noise(.25, 4000, 700, .2, 'highpass'); for (let n = 0; n < 12; n++) M.fx.push({k: 'spark', x: p.x, y: p.y, z: p.r, vx: (Math.random() - .5) * 7, vy: (Math.random() - .5) * 7, vz: 2 + Math.random() * 4, t: 0, l: .6}) } } if (p.shield > 0) p.shield -= dt; if (p.hitT > 0) p.hitT -= dt; if (p.grow > 0) { const g = Math.min(p.grow, dt * 1.2); p.grow -= g; p.r = Math.min(2.1, p.r + g) }
     let ax = 0, ay = 0;
     if (p.z > -.05) { if (p.bot) [ax, ay] = botThink(p, dt); else { ax = J.x + ((K.ArrowRight || K.KeyD) ? 1 : 0) - ((K.ArrowLeft || K.KeyA) ? 1 : 0); ay = J.y + ((K.ArrowDown || K.KeyS) ? 1 : 0) - ((K.ArrowUp || K.KeyW) ? 1 : 0); const l = Math.hypot(ax, ay); if (l > 1) { ax /= l; ay /= l } } }
-    const m = p.r * p.r, acc = p.ice > 0 ? 0 : 11 / Math.sqrt(m) * (p.fast > 0 ? 1.45 : 1); p.vx += ax * acc * dt; p.vy += ay * acc * dt; if (M.wind.k && p.z > -.05) { const g = 4.6 * M.wind.k / p.r * (p.shield > 0 ? .3 : 1); p.vx += M.wind.x * g * dt; p.vy += M.wind.y * g * dt }
-    const fr = p.dashT > 0 ? .4 : M.ev === 'kaygan' ? .55 : 1.05; p.vx -= p.vx * fr * dt; p.vy -= p.vy * fr * dt;
+    const m = p.r * p.r, acc = p.ice > 0 ? 0 : 11 / Math.sqrt(m) * (p.fast > 0 ? 1.45 : 1); p.vx += ax * acc * dt * (p.air ? .5 : 1); p.vy += ay * acc * dt * (p.air ? .5 : 1); if (M.wind.k && p.z > -.05) { const g = 4.6 * M.wind.k / p.r * (p.shield > 0 ? .3 : 1); p.vx += M.wind.x * g * dt; p.vy += M.wind.y * g * dt }
+    const fr = p.air ? .1 : p.dashT > 0 ? .4 : M.ev === 'kaygan' ? .55 : 1.05; p.vx -= p.vx * fr * dt; p.vy -= p.vy * fr * dt;
     const sp = Math.hypot(p.vx, p.vy), mx = (p.fast > 0 ? 9.4 : 7.5) + (p.dashT > 0 ? 6 : 0); if (sp > mx) { p.vx *= mx / sp; p.vy *= mx / sp }
     p.x += p.vx * dt; p.y += p.vy * dt; p.roll += sp * dt / p.r; if (sp > .01) { const ang = sp * dt / p.r, ax = [p.vy / sp, 0, -p.vx / sp], hs = Math.sin(ang / 2), dq = [ax[0] * hs, 0, ax[2] * hs, Math.cos(ang / 2)], q = p.q || [0, 0, 0, 1]; p.q = [dq[3] * q[0] + dq[0] * q[3] + dq[1] * q[2] - dq[2] * q[1], dq[3] * q[1] - dq[0] * q[2] + dq[1] * q[3] + dq[2] * q[0], dq[3] * q[2] + dq[0] * q[1] - dq[1] * q[0] + dq[2] * q[3], dq[3] * q[3] - dq[0] * q[0] - dq[1] * q[1] - dq[2] * q[2]]; const l = Math.hypot(...p.q); p.q = p.q.map(v => v / l) } p.ux = (p.ux || 0) + p.vx * dt / (p.r * 2.6) * 1.3; p.uy = (p.uy || 0) + p.vy * dt / (p.r * 2.6) * 1.3 * TILT; if (Math.abs(p.vx) > .3) p.face = Math.sign(p.vx);
+    if (p.air) { fly(p, dt); continue }
     if (p.z > -.05 && sp > .5) { p.r = Math.min(1.9, p.r + sp * dt * .014); { const n = sp * dt * (p.dashT > 0 ? 14 : 7), bx = -p.vx / sp, by = -p.vy / sp; for (let q = 0; q < n + (Math.random() < n % 1 ? 1 : 0) - n % 1; q++) { const side = (Math.random() - .5) * 1.6, kk = .35 + Math.random() * .5; M.fx.push({k: 'spray', x: p.x + bx * p.r * .85 - by * side * p.r * .6, y: p.y + by * p.r * .85 + bx * side * p.r * .6, z: .05, vx: bx * sp * kk + -by * side * 2.2, vy: by * sp * kk + bx * side * 2.2, vz: 1.4 + Math.random() * 2.6 + sp * .15, t: 0, l: .4 + Math.random() * .4, s: (.14 + Math.random() * .22) * p.r}) } }
       if (Math.random() < sp * dt * 1.6) M.fx.push({k: 'snow', x: p.x - p.vx / sp * p.r, y: p.y - p.vy / sp * p.r, z: .05, vx: (Math.random() - .5), vy: (Math.random() - .5), vz: 1 + Math.random(), t: 0, l: .5}) }
     // falling
@@ -271,7 +291,7 @@ function step(dt) {
     if (p.z <= -.05) { if (p.fallT === 0) M.fx.push({k: 'txt', im: 't_fall', t: 0, l: 1.3}); p.vz = Math.max(p.vz - 9 * dt, -5); p.z += p.vz * dt; p.fallT += dt; if (p.z < -7) { p.alive = 0; ZPOD.n(p, 'drop'); p.pts += 25 * gone; { const k = p.lastHit; if (k && k !== p && p.hitT > 0 && k.alive && k.z > -.05) { k.pts += 10; ZPOD.n(k, 'ko'); if (!k.bot) { say(k, 'DÜŞÜRDÜN! +10', '#7dff5a'); tone(660, 990, .14, .14, 'triangle') } } } if (M.ps.filter(q => q.alive).length === 1) M.slow = .5; SFX.splash(); if (!p.bot) buzz([60, 40, 60]); updHud() } }
   }
   // collisions (mass ~ r^2)
-  const A = M.ps.filter(p => p.alive && p.z > -.6);
+  const A = M.ps.filter(p => p.alive && p.z > -.6 && !p.air);
   for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i], b = A[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), rr = a.r + b.r; if (d >= rr || d < 1e-4) continue;
     const nx = dx / d, ny = dy / d, ov = rr - d, ma = a.r * a.r * (a.shield > 0 ? 6 : 1), mb = b.r * b.r * (b.shield > 0 ? 6 : 1); a.x -= nx * ov * mb / (ma + mb); a.y -= ny * ov * mb / (ma + mb); b.x += nx * ov * ma / (ma + mb); b.y += ny * ov * ma / (ma + mb);
     const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv > 0) continue; const e = 1.55, jimp = -(1 + e) * rv / (1 / ma + 1 / mb); a.vx -= jimp * nx / ma; a.vy -= jimp * ny / ma; b.vx += jimp * nx / mb; b.vy += jimp * ny / mb;
@@ -350,6 +370,7 @@ function drawPU(t) { for (const u of M.pu) { if (u.k === 'star') { if (u.t < 9 |
   for (const p of M.ps) if (p.alive && p.ice > 0 && p.z > -.05 && ICE.complete && ICE.naturalWidth) { const [x, y, kp] = P(p.x, p.y, p.r + .75), q = (p.r * 2 + 1.9) * S * kp * Math.min(1, (2.2 - p.ice) * 6 + .4), sh = p.ice < .5 ? Math.sin(t * 60) * 3 : 0; ctx.globalAlpha = .72; ctx.drawImage(ICE, x - q / 2 + sh, y - q / 2, q, q); ctx.globalAlpha = 1 }
   for (const p of M.ps) { if (!p.alive || p.z < -.05) continue; if (p.shield > 0 && (p.shield > 1.2 || Math.sin(t * 20) > 0)) { const [x, y, kp] = P(p.x, p.y, p.r), q = p.r * 1.32 * S * kp, g = ctx.createRadialGradient(x, y, q * .6, x, y, q); g.addColorStop(0, 'rgba(90,216,255,0)'); g.addColorStop(.85, 'rgba(90,216,255,.45)'); g.addColorStop(1, 'rgba(230,250,255,.85)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, q, 0, 7); ctx.fill() }
     if (p.fast > 0 && Math.random() < .5) M.fx.push({k: 'spark', x: p.x + (Math.random() - .5) * p.r * 2, y: p.y + (Math.random() - .5) * p.r, z: Math.random() * p.r * 2, vx: 0, vy: 0, vz: 2, t: 0, l: .45}) } }
+function drawGey(t) { if (!GEY.naturalWidth) return; for (const g of M.gey) { if (g.w > 0) continue; const up = Math.min(1, g.e / .14), dn = g.e > .7 ? 1 - (g.e - .7) / .45 : 1, h = (1 - (1 - up) ** 2) * dn * (1 + .05 * Math.sin(t * 40)), [x, y, kp] = P(g.x, g.y, 0), w = 3.1 * S * kp * (.85 + .15 * dn), hh = 5.2 * S * kp * h; if (hh < 4) continue; ctx.globalAlpha = Math.min(.94, dn * 1.6); ctx.drawImage(GEY, x - w / 2, y - hh + w * .14, w, hh); ctx.globalAlpha = 1 } }
 const STR = Array.from({length: 26}, () => ({x: Math.random(), y: Math.random(), l: .5 + Math.random(), v: .7 + Math.random() * .6}));
 function drawWind(t) { const w = M.wind; if (M.state !== 'play' || M.ev !== 'ruzgar') return;
   if (w.k > .02) { ctx.lineCap = 'round'; for (const s of STR) { const d = t * s.v * 1.6, x = (((s.x + w.x * d) % 1) + 1) % 1 * W, y = (((s.y + w.y * d) % 1) + 1) % 1 * H, L = 90 * s.l * w.k; ctx.strokeStyle = `rgba(235,248,255,${.5 * w.k * s.l})`; ctx.lineWidth = 1.5 + s.l; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - w.x * L, y - w.y * L); ctx.stroke() } }
@@ -392,7 +413,7 @@ function frame(ts) {
   const fallen = M.ps.filter(p => p.alive && p.z < -.05).sort((a, b) => a.y - b.y); for (const p of fallen) if (p.y < 0) drawBall(p, t);
   drawIsland(t);
   const up = M.ps.filter(p => p.alive && p.z >= -.05).concat(fallen.filter(p => p.y >= 0)).sort((a, b) => a.y - b.y); for (const p of up) drawBall(p, t) }
-  drawNight(t); drawPU(t); drawFX(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSnow(t, dt); drawWind(t);
+  drawNight(t); drawGey(t); drawPU(t); drawFX(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSnow(t, dt); drawWind(t);
   $('#dcd').style.transform = `scaleY(${Math.max(0, M.ps[0].dcd / 2.2)})`;
   if (M.state === 'count' && IM.t_tur.naturalWidth) { const w = Math.min(W * .22, 104), h = w * A.t_tur.h / A.t_tur.w, BY = W > H ? H - h * .62 - 58 : Math.max(104, H * .2) + h * .75; ctx.drawImage(IM.t_tur, W / 2 - w * .75, BY - h / 2, w, h); ctx.save(); ctx.font = `900 ${h * .8}px system-ui`; ctx.textAlign = 'left'; ctx.lineWidth = 8; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(M.round, W / 2 + w * .3, BY + h * .3); ctx.fillStyle = '#fff'; ctx.fillText(M.round, W / 2 + w * .3, BY + h * .3); ctx.restore() }
   if (M.state === 'count' && M.ev) { const [a, b] = EV[M.ev], y = W > H ? Math.max(H * .3, 148) : H * .58; ctx.save(); ctx.textAlign = 'center'; ctx.font = `900 ${Math.min(34, W * .075)}px system-ui`; ctx.lineWidth = 7; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(a, W / 2, y); ctx.fillStyle = '#ffd23f'; ctx.fillText(a, W / 2, y); ctx.font = `800 ${Math.min(19, W * .045)}px system-ui`; ctx.lineWidth = 5; ctx.strokeText(b, W / 2, y + 28); ctx.fillStyle = '#fff'; ctx.fillText(b, W / 2, y + 28); ctx.restore() }
@@ -595,6 +616,11 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   function lane(b, t) { const e = Math.sqrt(Math.max(0, RP * RP - b.o * b.o)) - .3, w = b.r, y = .05, at = (s, o) => [b.dx * s - b.dy * (b.o + o), y, b.dy * s + b.dx * (b.o + o)], o = {P: [], N: [], U: []}, c = {P: [], N: [], U: []}, uv = [0, 0, 1, 1], up = [0, 1, 0], s0 = Math.max(-e, b.w > 0 ? -e : b.s); if (s0 >= e) return;
     quad(o, at(s0, -w), at(e, -w), at(e, w), at(s0, w), up, uv); for (let i = -1; i < 12; i++) { const s = -e + ((i * 1.9 + t * 5) % 19 + 19) % 19; if (s < s0 || s > e - 1) continue; for (const k of [-1, 1]) quad(c, at(s, k * w * .75), at(s + .55, k * w * .75), at(s + 1.35, 0), at(s + .8, 0), up, uv) }
     const f = .5 + .5 * Math.sin(t * 14); gl.depthMask(false); gl.disable(gl.CULL_FACE); drawTris(o.P, o.N, o.U, T.white, 1, [1, .16, .2, .26 + .16 * f]); if (c.P.length) drawTris(c.P, c.N, c.U, T.white, 1, [1, .85, .85, .75]); gl.depthMask(true) }
+  /* the boiling crack on the ice; a red ring closes in until it bursts */
+  let GTX = null;
+  function vent(g, t) { if (!GTX) { GTX = tex('a/5c9cfdb32027.webp', 0); GTX.i = 1 } const w = g.w > 0, k = w ? Math.min(1, (1.5 - g.w) * 3) : Math.min(1, (1.15 - g.e) * 3), h = GR * 1.5 * k * (w ? 1 + .035 * Math.sin(t * 22) : 1.06), up = [0, 1, 0], o = {P: [], N: [], U: []}, q = {P: [], N: [], U: []}, c = Math.cos(g.a) * h, s = Math.sin(g.a) * h, y = .05;
+    quad(o, [g.x - c + s, y, g.y - s - c], [g.x + c + s, y, g.y + s - c], [g.x + c - s, y, g.y + s + c], [g.x - c - s, y, g.y - s + c], up, [0, 0, 1, 1]); gl.depthMask(false); gl.disable(gl.CULL_FACE); drawTris(o.P, o.N, o.U, GTX, 1, [1, 1, 1, 1]);
+    if (w) { const r = GR * (1 + g.w * .75), n = 40, at = (a, r) => [g.x + Math.cos(a) * r, .07, g.y + Math.sin(a) * r]; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; quad(q, at(a, r + .13), at(b, r + .13), at(b, r - .05), at(a, r - .05), up, [0, 0, 1, 1]) } drawTris(q.P, q.N, q.U, T.white, 1, [1, .22, .22, .9]) } gl.depthMask(true) }
   let CANO = '';   // the canyon shown now: sky, screen shape and round
   /* painted canyons [upright, wide, colour below the upright one]: blue, violet dusk, turquoise. One sky per match; the 3D canyon steps in until a picture is loaded */
   const SKIES = [['a/612b629610af.webp', 'a/a85e39cc3f37.webp', '#1c3a8e'], ['a/833ab6aa2447.webp', 'a/fea809a461d6.webp', '#593580'], ['a/851a39bb54bc.webp', 'a/c070aea0ad5f.webp', '#0a445f']], CPIC = {};
@@ -614,7 +640,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     if (HI()) { FXS.add(); const R = R0 * .5;
       for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + .5) / 22) * R * 1.5, s = Math.max(0, Math.sin(t * 1.7 + i * 1.9)) ** 6; if (s > .02 && (!M || onIsland(Math.cos(a) * r, Math.sin(a) * r))) FXS.glint(Math.cos(a) * r, .1, Math.sin(a) * r, .1 + .16 * s, s) }
       if (!CANO) SC.lamps.forEach(([x, y, z], i) => FXS.glint(x, y, z, 1.5 + .12 * Math.sin(t * 7 + i * 2) + .08 * Math.sin(t * 17 + i), .55, [1, .66, .28])); FXS.end() }
-    if (M && M.big) lane(M.big, t);
+    if (M && M.big) lane(M.big, t); if (M) for (const g of M.gey) vent(g, t);
     PRT.floor();
     // snowballs with their shadow and colour ring
     SC.on(); for (const p of ps) { if (!p.alive || ZPORTAL.pose(p).s < .02) continue; if (!p.q) p.q = [0, 0, 0, 1]; const c = PC(p), dk = Math.max(0, Math.min(1, 1 + (p.z + .3) / 9)); SC.ball(new Float32Array(ZPORTAL.mat(p, qmat(p.q, p.r, [p.x, p.z + p.r, p.y]), p.x, 0, p.y)), c.map(v => (.88 + .12 * v) * dk).concat(1), p.z > -.2) }

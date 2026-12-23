@@ -39,7 +39,7 @@ const {THREE, $, rnd, clamp} = Z;
 // ChatGPT "ZERA! TICK" pack: sunset sea, sand, palms, tikis, torches, rope fence, lava rocks, hut, bomb sprites, blast
 const TART = {"deniz": "a/418532587767.webp", "kum": "a/31a734584d0f.webp", "palmiye": "a/2af1c1cebf26.webp", "tiki": "a/4c9567f84dc3.webp", "mesale": "a/dd1be65f0808.webp", "cit": "a/156d5a32b279.webp", "kaya": "a/d9d8e8533f6f.webp", "kulube": "a/0f5dd844cd23.webp", "bomba": "a/2c27a223ba25.webp", "altin": "a/dcfa5c4599fc.webp", "bombak": "a/2939ddf5fa7f.webp", "patlama": "a/6ab80d6baa47.webp", "gecis": "a/f86a1023c4ef.webp"};
 const TTX = {};
-const ART = {logo: 'a/c266e858da6c.webp', card: 'a/2a6f705cee7d.webp', bomb: 'as:5a3281aeb323'};
+const ART = {logo: 'a/c266e858da6c.webp', card: 'a/2a6f705cee7d.webp'};
 const CHEV = '<svg viewBox="0 0 34 20"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
 const S = Z.shell({key: 'ztk', title: 'ZERA! TICK', logo: ART.logo, menuBg: 'a/5bf8e902fb68.webp',
   help: 'Bomba kimdeyse ona dokunan bombayı alır. Bomba sendeyse birine çarp ve kurtul! Süre bitince bombayı tutan elenir. ATILMA ile hızlan. Son kalan kazanır.',
@@ -51,18 +51,15 @@ for (const id of ['tomenu', 'pmenu', 'again', 'prs']) $('#' + id).addEventListen
 const AR = 9.5, SC = 1.22;   // arena radius, character scale (bigger runners like the key art)
 // the four runners of the key art: Zera keeps his orange hair, the bots get purple, turquoise and red
 const PCOL = ['#ff8a1f', '#b05cff', '#2fd8f0', '#ff4848'], PHUE = [0, 250, 157, -26];
-let W = null, M = null, bombG = null, seaM = null, PK = null;
+let W = null, M = null, seaM = null, PK = null;
 const BS = [];   // two bomb models with their danger rings, the second one only for double rounds
 // barrel clusters to juke around
 const OBS = [0, 1, 2, 3].map(k => [Math.cos(k * Math.PI / 2) * 5.1, Math.sin(k * Math.PI / 2) * 5.1, .92]);
 const clear = (x, z, r = 0) => Math.hypot(x, z) < AR - 1 && OBS.every(o => Math.hypot(x - o[0], z - o[1]) > o[2] + .9 + r);
 const SKIP = skipper(() => M && !M.over && M.state !== 'end' && M.ps[0] && !M.ps[0].alive);
-// Tripo 3D props modelled from the ChatGPT designs (toy-like party style)
-const T3 = {tiki: 'a/c1f03eec9062.glb', palmiye: 'a/e0ecbbf7cc40.glb', mesale: 'a/6af9f1288acb.glb', kulube: 'a/eaf3ab6840a3.glb'}, TG = {};
 const at = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
 let seed = 11; const srnd = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-async function preload() { const ks = Object.keys(T3); const r = await Promise.all([Z.loadGLB(ART.bomb).catch(() => null), ...ks.map(k => Z.loadGLB(T3[k]).catch(() => null))]); bombG = r[0]; ks.forEach((k, i) => TG[k] = r[i + 1]) }
 
 /* ---------- sea: shallow turquoise around the island to deep blue, moving ripples, sun glitter, shore foam ---------- */
 function seaMat() {
@@ -104,6 +101,13 @@ function shell(x, z, s) { const m = new THREE.Mesh(new THREE.ConeGeometry(.5, 1,
 function barrel(x, z) { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .9, 14), mat('wood', {color: '#8a5a32', roughness: .8})); b.position.y = .45; b.castShadow = true; g.add(b);
   { const l = new THREE.Mesh(new THREE.CylinderGeometry(.31, .31, .03, 14), mat('lid', {color: '#d09a5c', roughness: .8})); l.position.y = .905; g.add(l) } for (const y of [.18, .72]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.4, .04, 6, 18), mat('hoop', {color: '#d9a441', metalness: .6, roughness: .4})); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r) } g.position.set(x, 0, z); W.scene.add(g) }
 
+/* the winter island: the same island under snow. Its pictures are fetched the first time its turn comes; until then the match starts on sand */
+const ISL = {}, WIN = {floor: 'd6e99ecc30ae', deniz: '35ddf3943061', kum: 'de587fcf85ae', palmiye: '8e4f092a2707', kulube: '988b969da253', tiki: 'f93f71301604', kaya: 'a796c6e2acbb'}; let winT = null, winOn = false;
+function winter(on) { if (on && !winT) { winT = {}; const TL = new THREE.TextureLoader(), ks = Object.keys(WIN); Promise.all(ks.map(k => new Promise(ok => TL.load(`a/${WIN[k]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (k === 'kum') { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6) } winT[k] = t; ok() }, undefined, ok)))).then(() => { winT.ok = 1; if (SKY.win) winter(true) }); return }
+  if (on && !winT.ok || on === winOn) return; winOn = on;
+  for (const k in ISL) for (const m of ISL[k]) { if (!m.userData.sum) m.userData.sum = {map: m.map, col: m.color.clone()}; const w = on && winT[k]; m.map = w || m.userData.sum.map; if (w) m.color.set('#ffffff'); else m.color.copy(m.userData.sum.col); m.needsUpdate = true }
+  for (const [k, c, w] of [['leaf', '#2f8a3a', '#cfe9fb'], ['rock', '#5e555c', '#b9cbe2'], ['petal', '#ff2f3d', '#7fc4ff'], ['rope', '#d1a866', '#eef6ff'], ['postTop', '#b98250', '#ffffff'], ['wet', '#b88350', '#9cc4e6']]) if (MAT[k]) MAT[k].color.set(on ? w : c);
+  if (TTX.deniz && winT.deniz) W.scene.background = on ? winT.deniz : TTX.deniz }
 async function scenery(w) { W = w; seed = 11;
   const TL = new THREE.TextureLoader(), ld = u => new Promise(r => TL.load(u, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; r(t) }, undefined, () => r(null)));
   const ks = Object.keys(TART), tx = await Promise.all(ks.map(k => ld(TART[k]))); ks.forEach((k, i) => TTX[k] = tx[i]);
@@ -111,10 +115,10 @@ async function scenery(w) { W = w; seed = 11;
   W.scene.fog = null; W.hemi.color.set('#ffe6c8'); W.hemi.groundColor.set('#d08a5a'); W.hemi.intensity = 1.05; W.sun.color.set('#ffd2a0'); W.sun.intensity = 2.9;
   const kum = TTX.kum; if (kum) { kum.wrapS = kum.wrapT = THREE.RepeatWrapping; kum.repeat.set(6, 6) }
   // sandy island: flat arena top, a beach slope down into the sea
-  const sand = new THREE.Mesh(new THREE.CylinderGeometry(AR + 1.9, AR + 4.2, 1.3, 96, 1), new THREE.MeshStandardMaterial({color: kum ? '#ffe9cc' : '#f4d79a', map: kum, roughness: .95})); sand.position.y = -.65; sand.receiveShadow = true; W.scene.add(sand);
-  const wet = new THREE.Mesh(new THREE.RingGeometry(AR + 1.85, AR + 3, 96), new THREE.MeshStandardMaterial({color: '#b88350', roughness: .5, transparent: true, opacity: .45, depthWrite: false})); wet.rotation.x = -Math.PI / 2; wet.position.y = -.3; W.scene.add(wet);
+  const sand = new THREE.Mesh(new THREE.CylinderGeometry(AR + 1.9, AR + 4.2, 1.3, 96, 1), new THREE.MeshStandardMaterial({color: kum ? '#ffe9cc' : '#f4d79a', map: kum, roughness: .95})); sand.position.y = -.65; sand.receiveShadow = true; ISL.kum = [sand.material]; W.scene.add(sand);
+  const wet = new THREE.Mesh(new THREE.RingGeometry(AR + 1.85, AR + 3, 96), new THREE.MeshStandardMaterial({color: '#b88350', roughness: .5, transparent: true, opacity: .45, depthWrite: false})); MAT.wet = wet.material; wet.rotation.x = -Math.PI / 2; wet.position.y = -.3; W.scene.add(wet);
   // the arena floor: painted sand with a carved stone ring (ChatGPT)
-  { const ft = await ld('a/624519fb73e8.webp'); if (ft) { ft.anisotropy = 8; const fr = (AR + .35) / .485 / 2, m = new THREE.Mesh(new THREE.CircleGeometry(fr, 72), new THREE.MeshStandardMaterial({map: ft, color: '#fff1dc', roughness: .95, transparent: true, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.position.y = .008; m.receiveShadow = true; m.renderOrder = -1; W.scene.add(m) } }
+  { const ft = await ld('a/624519fb73e8.webp'); if (ft) { ft.anisotropy = 8; const fr = (AR + .35) / .485 / 2, m = new THREE.Mesh(new THREE.CircleGeometry(fr, 72), new THREE.MeshStandardMaterial({map: ft, color: '#fff1dc', roughness: .95, transparent: true, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.position.y = .008; m.receiveShadow = true; m.renderOrder = -1; W.scene.add(m); ISL.floor = [m.material] } }
   // the sea, with a shader that does the shallows, glitter and foam
   const sea = new THREE.Mesh(new THREE.CircleGeometry(80, 96), seaMat()); sea.rotation.x = -Math.PI / 2; sea.position.y = -.33; sea.renderOrder = -1; W.scene.add(sea);
   W.upd.push((dt, t) => { sea.material.uniforms.t.value = t }); seaM = sea.material;
@@ -131,8 +135,7 @@ async function scenery(w) { W = w; seed = 11;
   for (const [a, r, s, c] of [[2.2, AR - .9, .26, '#f2742a'], [-.4, AR - 1.1, .2, '#ff5a7a'], [1.1, AR - .7, .22, '#f2742a'], [3.7, AR - 1, .2, '#ffb02e'], [4.8, AR - .8, .24, '#f2742a']]) { const [x, z] = at(a, r); starfish(x, z, s, c) }
   for (const [a, r] of [[2.6, AR - .7], [1.4, AR - 1.2], [.4, AR - .8], [3.2, AR - .9], [5.6, AR - 1]]) { const [x, z] = at(a, r); shell(x, z, .28) }
   // landmarks placed like the key art (screen-up is -z): tikis left and right, hut top-right, palms, torches all round, lava rocks
-  const spr = (k, h, x, z, y = 0) => { const t = TTX[k]; if (!t) return null; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, alphaTest: .05})); m.scale.set(h * t.image.width / t.image.height, h, 1); m.center.set(.5, .02); m.position.set(x, y, z); W.scene.add(m); return m };
-  const p3 = (k, h, x, z, face = 1) => { if (!TG[k]) return spr(k, h, x, z); const m = Z.propFrom(TG[k], h); m.position.set(x, 0, z); m.rotation.y = face ? Math.atan2(-x, -z) : srnd(0, 6.28); W.scene.add(m); return m };
+  const spr = (k, h, x, z, y = 0) => { const t = TTX[k]; if (!t) return null; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, alphaTest: .05})); m.scale.set(h * t.image.width / t.image.height, h, 1); m.center.set(.5, .02); m.position.set(x, y, z); W.scene.add(m); (ISL[k] = ISL[k] || []).push(m.material); return m };
   const flames = [];
   for (const a of [-2.75, -1.95, -1.15, -.3, .55, 2.15, 2.95, 3.75]) { const [x, z] = at(a, AR + 1.05); if (spr('mesale', 1.9, x, z)) flames.push([x, 1.78, z]) }
   for (const [a, k, h, r] of [[-2.2, 'tiki', 2.9, 2.4], [-.05, 'tiki', 2.6, 2.6], [-.78, 'kulube', 3.6, 3.6], [-2.55, 'palmiye', 4.2, 2.3], [-1.75, 'palmiye', 3.8, 2.6], [-1.32, 'palmiye', 4.1, 3.4], [-.42, 'palmiye', 4, 3.3], [.62, 'palmiye', 3.1, 3], [2.55, 'palmiye', 3.2, 2.9], [3.3, 'palmiye', 3.3, 2.6]]) { const [x, z] = at(a, AR + r); spr(k, k === 'palmiye' ? h * 1.05 : h, x, z) }
@@ -146,6 +149,8 @@ async function scenery(w) { W = w; seed = 11;
     const tu = put('kaplumbaga', 1.15, 0, 7), tw = tu && tu.scale.x; if (tu) { tu.material.alphaTest = .02; W.upd.push((dt, t) => { const a = t * .09, [x, z] = at(a, AR + 5.4 + Math.sin(t * .2) * .8); tu.position.set(x, -.5 + Math.sin(t * 1.6) * .07, z); tu.material.rotation = Math.sin(t * 1.6) * .07; tu.scale.x = tw }) } }
   // fireflies drift over the lagoon at night
   W.upd.push((dt, t) => { if (SKY.bio && !Z.LO() && Math.random() < dt * 9) { const a = rnd(0, 6.28), d = rnd(3, AR + 4); Z.FX.add(W, {x: Math.cos(a) * d, y: rnd(.6, 2.6), z: Math.sin(a) * d, c: Math.random() < .5 ? '#d8ff6a' : '#8affd8', vx: rnd(-.5, .5), vz: rnd(-.5, .5), vy: rnd(.05, .4), g: 0, s: .16, s1: .05, l: rnd(1.4, 2.6), add: true}) } });
+  // snowfall on the winter island
+  W.upd.push(dt => { if (winOn && Math.random() < dt * (Z.LO() ? 14 : 40)) { const a = rnd(0, 6.28), d = rnd(0, AR + 5); Z.FX.add(W, {x: Math.cos(a) * d, y: rnd(5, 8), z: Math.sin(a) * d, c: '#ffffff', vx: rnd(-.8, .2), vz: rnd(-.3, .3), vy: rnd(-2.2, -1.4), g: 0, s: rnd(.1, .2), s1: .1, l: rnd(3, 4)}) } });
   // torches: flickering glow + flame sparks
   const glows = flames.map(([x, y, z]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex(), color: '#ffa040', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); s.position.set(x, y + .1, z); s.scale.setScalar(1.6); W.scene.add(s); return s });
   W.upd.push((dt, t) => { glows.forEach((s, i) => { const k = .8 + Math.sin(t * 11 + i * 2) * .1 + Math.sin(t * 23 + i) * .08; s.scale.setScalar(1.5 * k); s.material.opacity = .55 + k * .3 });
@@ -173,7 +178,7 @@ async function scenery(w) { W = w; seed = 11;
   prints.init();
   // the bombs: the ChatGPT sprite, swapped to the red one when the fuse is almost out, each with a red danger ring
   for (let k = 0; k < 2; k++) { let g, spr = null; if (TTX.bomba) { g = new THREE.Group(); spr = new THREE.Sprite(new THREE.SpriteMaterial({map: TTX.bomba, transparent: true, alphaTest: .05})); const h = .95; spr.scale.set(h * TTX.bomba.image.width / TTX.bomba.image.height, h, 1); spr.center.set(.5, .32); g.add(spr) }
-    else g = bombG ? Z.propFrom(bombG, .7, {shadow: true}) : new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 14), new THREE.MeshStandardMaterial({color: '#222', roughness: .3}));
+    else g = new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 14), new THREE.MeshStandardMaterial({color: '#222', roughness: .3}));
     const ring = new THREE.Mesh(new THREE.RingGeometry(.62, .82, 40), new THREE.MeshBasicMaterial({color: '#ff3a1f', transparent: true, opacity: .8, depthWrite: false})); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; W.scene.add(g, ring); g.visible = ring.visible = false; BS.push({g, spr, ring}) }
   // a warm lamp that travels with the bomb, so the late rounds at night glow around the holder
   lamp = new THREE.PointLight('#ff8a3a', 0, 9, 1.6); lamp.userData.extra = 1; W.scene.add(lamp);
@@ -185,9 +190,10 @@ async function scenery(w) { W = w; seed = 11;
 let lamp = null, base = null, night = 0; const COCO = [], NH = new THREE.Color('#7a96ff'), NS = new THREE.Color('#9fb6ff');
 /* every bomb that goes off pulls the evening further into night */
 /* the match starts at another time of day each game: bright noon, a pink sunset or a moonlit lagoon whose water glows */
-const SKIES = [{}, {hc: '#ffc6d8', sc: '#ff9a5c', hi: .95, si: 3.1, exp: 1, cs: [.95, .4, .2], cm: [.5, .14, .22], cd: [.15, .05, .2]}, {hc: '#8fb0ff', sc: '#c4d4ff', hi: .95, si: 1.35, exp: .88, cs: [.03, .36, .55], cm: [.008, .07, .25], cd: [.004, .02, .11], bio: 1, nk: .3}];
+const SKIES = [{}, {hc: '#ffc6d8', sc: '#ff9a5c', hi: .95, si: 3.1, exp: 1, cs: [.95, .4, .2], cm: [.5, .14, .22], cd: [.15, .05, .2]}, {hc: '#8fb0ff', sc: '#c4d4ff', hi: .95, si: 1.35, exp: .88, cs: [.03, .36, .55], cm: [.008, .07, .25], cd: [.004, .02, .11], bio: 1, nk: .3},
+  {win: 1, hc: '#dcebff', sc: '#fff1dc', hi: 1, si: 2.1, exp: .92, cs: [.55, .85, .95], cm: [.16, .5, .74], cd: [.04, .2, .42], nk: .6}];
 let SKY = SKIES[0], noon = null;
-function sky(i) { if (!base) return; noon = noon || base; SKY = SKIES[i]; const c = (k, d) => SKY[k] ? new THREE.Color(SKY[k]) : d; base = {exp: SKY.exp || noon.exp, hc: c('hc', noon.hc), sc: c('sc', noon.sc), hi: SKY.hi || noon.hi, si: SKY.si || noon.si};
+function sky(i) { if (!base) return; noon = noon || base; SKY = SKIES[i]; winter(!!SKY.win); const c = (k, d) => SKY[k] ? new THREE.Color(SKY[k]) : d; base = {exp: SKY.exp || noon.exp, hc: c('hc', noon.hc), sc: c('sc', noon.sc), hi: SKY.hi || noon.hi, si: SKY.si || noon.si};
   if (seaM) { const u = seaM.uniforms; u.cs.value.set(...(SKY.cs || [.25, .9, .82])); u.cm.value.set(...(SKY.cm || [.05, .62, .74])); u.cd.value.set(...(SKY.cd || [.03, .33, .55])); u.bio.value = SKY.bio || 0 } }
 function mood(k) { if (!base) return; night = k; k *= SKY.nk || 1; W.r.toneMappingExposure = base.exp * (1 - .3 * k); W.hemi.color.copy(base.hc).lerp(NH, k); W.sun.color.copy(base.sc).lerp(NS, k); W.hemi.intensity = base.hi * (1 - .25 * k); W.sun.intensity = base.si * (1 - .55 * k); W.scene.backgroundIntensity = 1 - .55 * k; if (seaM) seaM.uniforms.nt.value = k }
 let GT = null; function glowTex() { if (GT) return GT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); GT = new THREE.CanvasTexture(c); return GT }
@@ -217,7 +223,7 @@ function dressRunner(p, gltf) { p.col = PCOL[p.i];
   p.hand = p.av.model.getObjectByName('mixamorigRightHand') || null; p.stepD = 0; p.foot = 0 }
 
 const C = Z.runner({world: {bg: '#ffb27a', sky: '#ffe6c8', ground: '#d08a5a', sunC: '#ffd2a0', sunI: 2.9, camOff: [0, 12, 17.5], shadowSize: 15, exposure: 1.08, grad: ['#4a6fe0', '#ffb07a', '#2bb8c8', '#fff1b0']},
-  preload, scenery, onStart: newMatch, step, draw});
+  scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, order: [], state: 'count', ct: 3.2, t: 0, bs: [], fuse: 0, fuse0: 1, rounds: 0, ev: '', slow: 0, cocoT: 0, flyers: [], wave: {on: 0, t: 1.4, s: 0, a: 0}}; for (const o of OBS) { o[0] = o.hx; o.back = o.drop = 0; if (o.g) { o.g.visible = true; o.g.position.y = 0 } } PK.clear(); SKIP.reset(); { const i = (S.ls.get('sky', -1) + 1) % SKIES.length; S.ls.set('sky', i); sky(i) } mood(0); for (const o of PADS) o.cd = o.k = o.v = 0; for (const c of COCO) { c.on = 0; c.m.visible = c.sh.visible = false };
   ps.forEach((p, k) => { dressRunner(p, c.GL); const a = k / 4 * Math.PI * 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * 4.5, z: Math.sin(a) * 4.5, y: 0, dcd: 0, dt: 0, stun: 0, ai: {t: 0, tx: 0, tz: 0}, held: 0, n: {}, life: 0, bomb: null, fast: 0, shield: 0, air: 0, ground: true}); p.yaw = Math.atan2(-p.x, -p.z) });
@@ -399,5 +405,5 @@ function rivals(me) { const on = M.state === 'play' && me.alive;
 // running dust kicked up behind the feet + footprints in the sand
 function runFx(p, dt) { const sp = Math.hypot(p.vx, p.vz); if (sp < 2.2 || p.stun > 0 || p.air > 0) return; p.stepD += sp * dt;
   if (p.stepD > .62) { p.stepD = 0; p.foot ^= 1; const sx = Math.cos(p.yaw) * (p.foot ? .14 : -.14), sz = -Math.sin(p.yaw) * (p.foot ? .14 : -.14); prints.add(p.x + sx, p.z + sz, p.yaw);
-    if (!Z.LO() || Math.random() < .4) Z.FX.add(W, {x: p.x - p.vx / sp * .3 + rnd(-.1, .1), y: .15, z: p.z - p.vz / sp * .3 + rnd(-.1, .1), c: '#efcf9a', vx: -p.vx * .05 + rnd(-.3, .3), vz: -p.vz * .05 + rnd(-.3, .3), vy: rnd(.3, .9), g: .5, s: .25, s1: .7, l: .55, tex: 'puff', a: .8}) } }
+    if (!Z.LO() || Math.random() < .4) Z.FX.add(W, {x: p.x - p.vx / sp * .3 + rnd(-.1, .1), y: .15, z: p.z - p.vz / sp * .3 + rnd(-.1, .1), c: winOn ? '#ffffff' : '#efcf9a', vx: -p.vx * .05 + rnd(-.3, .3), vz: -p.vz * .05 + rnd(-.3, .3), vy: rnd(.3, .9), g: .5, s: .25, s1: .7, l: .55, tex: 'puff', a: .8}) } }
 </script></body></html>
