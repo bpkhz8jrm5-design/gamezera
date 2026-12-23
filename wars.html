@@ -150,7 +150,7 @@ const WEAP = [
   {n: 'Jetpack', ic: 'w7', type: 'jet', ammo: 1},
 ];
 const BAR = [0, 2, 1, 3, 4, 6, 7, 5];
-const DIFF = {easy: {n: 'Kolay', ang: 10, pow: .12, think: 1.2, g: 1}, normal: {n: 'Normal', ang: 4.5, pow: .06, think: 1, g: 1.4}, hard: {n: 'Zor', ang: 1.6, pow: .025, think: .8, g: 1.9}};
+const DIFF = {easy: {n: 'Kolay', ang: 8, pow: .09, think: .9, g: 1}, normal: {n: 'Normal', ang: 4.5, pow: .06, think: .6, g: 1.4}, hard: {n: 'Zor', ang: 1.6, pow: .025, think: .5, g: 1.9}};
 let diff = LS.get('diff', 'normal'), tsize = LS.get('size', 3);
 const SKINS = {klasik: {n: 'Klasik', p: 0, f: ''}, altin: {n: '✨ Altın', p: 300, f: 'sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(1.12)'}, buz: {n: '❄️ Buz', p: 400, f: 'hue-rotate(185deg) saturate(1.3) brightness(1.1)'}, zehir: {n: '☣️ Zehir', p: 500, f: 'hue-rotate(80deg) saturate(1.8)'}, neon: {n: '💜 Neon', p: 700, f: 'hue-rotate(250deg) saturate(2) brightness(1.15)'}};
 let skin = LS.get('skin', 'klasik'), skinsOwned = LS.get('skins', ['klasik']);
@@ -303,6 +303,7 @@ function newGame() {
 }
 function alive(t) { return G.units.filter(u => u.alive && u.team === t) }
 function nextTurn(first) {
+  if (first) G.missRow = [0, 0]; else G.missRow[G.turnTeam] = G.hitThisTurn ? 0 : G.missRow[G.turnTeam] + 1;
   if (!first) G.turnTeam = 1 - G.turnTeam;
   for (const v of G.units) { if (v.rope) releaseRope(v); v.jetOn = 0 } G.hook = null;
   if (!first && G.turnN % 3 === 2 && G.items.filter(i => i.k === 'chest').length < 3) spawnChest();
@@ -310,7 +311,7 @@ function nextTurn(first) {
   G.ui[G.turnTeam] = (G.ui[G.turnTeam] + (first ? 0 : 1)) % al.length; G.cur = al[G.ui[G.turnTeam] % al.length];
   G.wind = Math.round((Math.random() * 2 - 1) * 10) / 10; G.timer = 30; G.state = 'banner'; G.t = 0; G.shots = 0; G.target = null; G.robot = null; G.power = 0; G.charging = 0;
   G.aim = G.cur.face > 0 ? -40 : -140; G.turnN++;
-  if (G.turnN > 10) { G.water = Math.max(560, G.water - 24); if (G.turnN === 11) pop('t_water', 1) }
+  if (G.turnN > 9) { G.waterTo = Math.max(560, (G.waterTo || G.water) - 28); if (G.turnN === 10) pop('t_water', 1) }
   G.weapon = G.turnTeam === 0 && G.myW != null && WEAP[G.myW].type !== 'jet' && WEAP[G.myW].type !== 'hook' ? G.myW : 0; if (G.ammo[G.turnTeam][G.weapon] <= 0) G.weapon = 0;
   G.cur.hopT = .45; say(G.cur, 'turn', .6); pop(G.turnTeam === 0 ? 't_you' : 't_enemy', 1); updUI();
 }
@@ -398,8 +399,9 @@ function stepUnit(u, dt) {
   }
   if (u.y > G.water + 10 && u.alive) { u.alive = 0; u.hp = 0; u.drown = 1; SFX.splash(); pop('t_water', .9); if (u.team === 0) G.stats.lost++; else G.stats.kills++; G.fx.push({k: 'splash', x: u.x, y: G.water, t: 0}) }
 }
+const WALK = 104;
 function walk(u, dir, dt) {
-  u.face = dir; if (!solid(u.x, u.y + 3)) return; const nx = u.x + dir * 72 * dt; let ny = u.y;
+  u.face = dir; if (!solid(u.x, u.y + 3)) return; const nx = u.x + dir * WALK * dt; let ny = u.y;
   if (solid(nx, ny)) { let k = 0; while (solid(nx, ny) && k < 14) { ny -= 1; k++ } if (k >= 14) return }
   else { let k = 0; while (!solid(nx, ny + 1) && k < 14) { ny += 1; k++ } }
   if (!solid(nx, ny - 40)) { u.x = nx; u.y = ny; const p0 = (u.walkT || 0) * 13 / Math.PI | 0; u.walkT = (u.walkT || 0) + dt; u.walking = .12; if (((u.walkT * 13 / Math.PI) | 0) !== p0) dust(u.x - dir * 8, u.y, 2) }
@@ -409,7 +411,17 @@ const LINES = {fire: ['Al bunu!', 'Dans et!', 'Bas gelsin!', 'Sürpriz!', 'Hop!'
 function say(u, k, ch) { if (!u || !u.alive || (ch != null && Math.random() > ch)) return; const L = LINES[k]; u.say = {txt: L[Math.random() * L.length | 0], t: 0} }
 function dust(x, y, n) { for (let i = 0; i < (n || 3); i++) G.fx.push({k: 'dust', x: x + (Math.random() - .5) * 16, y: y - 2, vx: (Math.random() - .5) * 40, t: Math.random() * .1}) }
 function hurt(u, d, by) { if (!u.alive || d <= 0) return; if (u.shield) d = Math.max(1, Math.round(d * .5)); u.hp -= d; u.hurtT = .55; if (d >= 8) say(u, 'ouch', .7); if (u.team !== G.turnTeam && G.units) for (const v of G.units) if (v.alive && v.team === G.turnTeam && v !== u && Math.random() < .6) { v.cheerT = 1.3; say(v, 'cheer', .45) } u.dmgShow.push({v: d, t: 0}); if (by === 0 && u.team === 1) G.stats.dmg += d; G.hitThisTurn = (G.hitThisTurn || 0) + (u.team !== G.turnTeam ? 1 : 0) }
+/* soft round sprites, tinted once and reused */
+const SOFT = {}; function soft(col) { if (SOFT[col]) return SOFT[col]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, `rgba(${col},1)`); g.addColorStop(.35, `rgba(${col},.6)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return SOFT[col] = c }
+const puff = (col, x, y, r, a) => { if (a <= 0 || r <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(soft(col), x - r, y - r, r * 2, r * 2) };
+const LOW = () => SET().gfx === 'lo';
+function blastFx(x, y, r) {
+  const n = LOW() ? .4 : 1, R = Math.random; G.fx.push({k: 'flash', x, y, t: 0, r: r * 3.2, life: .22}, {k: 'ring', x, y, t: 0, r: r * 2.3, life: .42});
+  for (let i = 0; i < 9 * n; i++) { const a = R() * 6.28, d = R() * r * .6; G.fx.push({k: 'smoke', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * 34 + G.wind * 40, vy: -36 - R() * 60, r: r * (.35 + R() * .35), t: -R() * .18, life: 1.5 + R() * .7, c: R() < .5 ? '92,58,66' : '140,96,92'}) }
+  for (let i = 0; i < 16 * n; i++) { const a = -Math.PI * (R() * 1.2 - .1), v = 180 + R() * 420; G.fx.push({k: 'ember', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: .5 + R() * .7, r: 2 + R() * 3.5}) }
+  G.punch = Math.min(1, r / 60) }
 function explode(x, y, r, dmg, holy) {
+  blastFx(x, y, r);
   carve(x, y, r); SFX.boom(r > 80); for (let i = 0; i < 6 + r / 6; i++) { const a = -Math.PI * Math.random(), sp = 160 + Math.random() * 320; G.fx.push({k: 'rock', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, t: 0, r: 3 + Math.random() * 5, c: Math.random() < .3 ? '#e8b060' : Math.random() < .5 ? '#c4503c' : '#8a2e26', sp: (Math.random() - .5) * 14}) } if (holy) SFX.holy(); G.shake = Math.min(1, r / 60); G.fx.push({k: holy ? 'fx3' : 'fx1', x, y, t: 0, s: r / 50}); G.fx.push({k: 'fx2', x, y: y - r * .3, t: -.15, s: r / 60});
   let killed = 0;
   for (const u of G.units) { if (!u.alive) continue; const cx = u.x, cy = u.y - 28, d = Math.hypot(cx - x, cy - y); if (d > r + 26) continue;
@@ -453,36 +465,47 @@ function fire(power, ang) {
   else if (w.type === 'tele') { if (w.jet) { for (let i = 0; i < 6; i++) G.fx.push({k: 'fx0', x: u.x + (G.target.x - u.x) * i / 5, y: u.y - 30 + (G.target.y - u.y) * i / 5 - Math.sin(i / 5 * Math.PI) * 120, t: -i * .06, s: .9}) } u.x = G.target.x; u.y = G.target.y; u.vx = u.vy = 0; SFX.tele(); G.fx.push({k: 'fx0', x: u.x, y: u.y - 30, t: 0, s: 1.4}) }
   else if (w.type === 'shield') { u.shield = 1; SFX.tele(); say(u, 'cheer', .6) }
   if (G.ammo[G.turnTeam][G.weapon] < 50) G.ammo[G.turnTeam][G.weapon]--;
-  G.state = 'retreat'; G.t = 0; G.target = null; updUI();
+  G.state = 'retreat'; G.t = 0; G.quiet = 0; G.target = null; updUI();
 }
 
 /* ---------- bot ---------- */
-function simShot(u, wi, ang, power, tgt) {
+/* flies one shot and says where it lands; units in the way stop it just like in the real game */
+function simShot(u, wi, ang, power) {
   const w = WEAP[wi], a = ang * Math.PI / 180, sp = 250 + 900 * power;
   const p = {w: wi, x: u.x + Math.cos(a) * 26, y: u.y - 30 + Math.sin(a) * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: 0, age: 0, fuse: w.fuse != null ? w.fuse : null};
-  for (let i = 0; i < 1800; i++) { const r = stepProj(p, DT, 1); if (r === 'gone') return {d: 9999}; if (r === 'boom') break;
-    for (const v of G.units) if (v.alive && v.team === u.team && Math.hypot(v.x - p.x, v.y - 28 - p.y) < w.r * .8 && p.age > .1) { if (w.fuse == null || r === 'boom') return {d: 9999} } }
-  let self = 0; for (const v of G.units) if (v.alive && v.team === u.team && Math.hypot(v.x - p.x, v.y - 28 - p.y) < w.r + 20) self++;
-  return {d: Math.hypot(tgt.x - p.x, tgt.y - 28 - p.y) + self * 400, x: p.x, y: p.y};
+  for (let i = 0; i < 600; i++) { const r = stepProj(p, DT * 2, 2); if (r === 'gone') return null; if (r === 'boom') return p }
+  return null;
 }
-function botPlan() {
-  const u = G.cur, D = DIFF[diff], foes = G.units.filter(v => v.alive && v.team !== u.team).sort((a, b) => Math.abs(a.x - u.x) - Math.abs(b.x - u.x)); if (!foes.length) return null;
-  const tgt = foes[0], dist = Math.abs(tgt.x - u.x);
-  if (dist < 150 && Math.abs(tgt.y - u.y) < 60) { const a = Math.atan2(tgt.y - 28 - (u.y - 30), tgt.x - u.x) * 180 / Math.PI; return {wi: 3, ang: a + (Math.random() - .5) * D.ang, pow: 1} }
-  const am = G.ammo[u.team]; if (am[5] > 0 && Math.random() < .22 && diff !== 'easy') return {wi: 5, tgt};
-  if (am[4] > 0 && u.hp < 45 && Math.random() < .35) return {wi: 4};
-  let best = null; const wis = Math.abs(G.wind) > .6 ? [1, 0] : [0, 1, 2], tg = foes.slice(0, 3).map(f => ({x: f.x, y: f.y, k: 0}));
-  for (const it of G.items) if (it.k === 'tnt' && it.lit == null && foes.some(f => Math.hypot(f.x - it.x, f.y - it.y) < 70) && !G.units.some(v => v.alive && v.team === u.team && Math.hypot(v.x - it.x, v.y - it.y) < 120)) tg.push({x: it.x, y: it.y + 12, k: -20});
-  for (const T of tg) for (const wi of wis) for (let ang = -175; ang <= -5; ang += 5) for (let pw = .2; pw <= 1.001; pw += .08) { const r = simShot(u, wi, ang, pw, T); const d = r.d + T.k; if (!best || d < best.d) best = {wi, ang, pow: pw, d} }
-  if (best) { best.ang += (Math.random() - .5) * 2 * D.ang; best.pow = Math.max(.15, Math.min(1, best.pow + (Math.random() - .5) * 2 * D.pow)); best.walk = best.d > 160 && (G.bot ? (G.bot.walks || 0) < 3 : 1) }
-  return best;
+const blastAt = (v, x, y, r, dmg) => { const d = Math.hypot(v.x - x, v.y - 28 - y); return d > r + 26 ? 0 : Math.round(dmg * (.35 + .65 * (1 - d / (r + 26)))) };
+/* how good is an explosion here for the bot: damage and knock-outs on foes, minus twice what its own team takes */
+function shotScore(u, x, y, r, dmg) {
+  const B = [[x, y, r, dmg]]; for (const it of G.items) if (it.k === 'tnt' && Math.hypot(it.x - x, it.y - 16 - y) < r + 24) B.push([it.x, it.y - 16, 66, 44]);
+  let s = 0, near = 1e9; for (const v of G.units) { if (!v.alive) continue; let d = 0; for (const b of B) d += blastAt(v, ...b); if (v.shield) d *= .5; if (v.team === u.team) { s -= d * 2 + (d >= v.hp ? 60 : 0); continue } s += Math.min(d, v.hp) + (d >= v.hp ? 45 : 0); near = Math.min(near, Math.hypot(v.x - x, v.y - 28 - y)) }
+  return s - near * .02;
+}
+function botPlan(b) {   // null while it is still thinking
+  const u = G.cur, D = DIFF[diff], foes = G.units.filter(v => v.alive && v.team !== u.team).sort((a, c) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(c.x - u.x, c.y - u.y)); if (!foes.length) return {none: 1};
+  const tgt = foes[0], am = G.ammo[u.team];
+  if (!b.q) {
+    if (Math.hypot(tgt.x - u.x, tgt.y - u.y) < 150) { const a = Math.atan2(tgt.y - u.y, tgt.x - u.x) * 180 / Math.PI; return {wi: 3, ang: a + (Math.random() - .5) * D.ang, pow: 1, s: 50} }
+    if (am[5] > 0 && Math.random() < .2 && diff !== 'easy') { const open = foes.filter(f => surfaceY(f.x, 0) > f.y - 60); if (open.length) return {wi: 5, tgt: open[Math.random() * open.length | 0], s: 50} }
+    if (am[4] > 0 && u.hp < 45 && Math.random() < .16) return {wi: 4, s: 50};
+    b.q = []; for (const wi of [0, 1, 2]) for (let ang = -175; ang <= 0; ang += 5) for (let pw = .2; pw <= 1.001; pw += .08) b.q.push([wi, ang, pw]); b.top = []; b.fine = 0;
+  }
+  const t0 = performance.now(); while (b.q.length && performance.now() - t0 < 4) { const [wi, ang, pow] = b.q.pop(), e = simShot(u, wi, ang, pow); if (!e) continue; const s = shotScore(u, e.x, e.y, WEAP[wi].r, WEAP[wi].dmg); if (b.top.length < 4 || s > b.top[3].s) { b.top.push({wi, ang, pow, s}); b.top.sort((x, y) => y.s - x.s); b.top.length = Math.min(4, b.top.length) } }
+  if (b.q.length) return null;
+  if (!b.fine) { b.fine = 1; for (const c of b.top) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i || j) b.q.push([c.wi, c.ang + i * 1.5, Math.max(.08, Math.min(1, c.pow + j * .02))]); return null }
+  const best = b.top[0]; b.q = null; if (!best) return {wi: 0, ang: u.face > 0 ? -45 : -135, pow: .6, s: -99, walk: (b.walks || 0) < 2};
+  // every miss in a row makes the next shot of that team steadier
+  const k = 1 / (1 + (G.missRow[u.team] || 0) * .45); best.ang += (Math.random() + Math.random() - 1) * 2 * D.ang * k; best.pow = Math.max(.08, Math.min(1, best.pow + (Math.random() + Math.random() - 1) * 2 * D.pow * k));
+  best.walk = best.s < 10 && (b.walks || 0) < 2; return best;
 }
 function botUpdate(dt) {
   const u = G.cur, b = G.bot || (G.bot = {t: 0, plan: null, phase: 'think', walk: 0});
   b.t += dt;
-  if (b.phase === 'think' && b.t > DIFF[diff].think && !b.chest) { b.chest = 1; const c = G.items.find(i => i.k === 'chest' && Math.abs(i.x - u.x) < 280 && Math.abs(i.y - u.y) < 24); if (c) { b.phase = 'walk'; b.walk = Math.abs(c.x - u.x) / 72 + .15; b.dir = Math.sign(c.x - u.x) || 1 } }
-  if (b.phase === 'think' && b.t > DIFF[diff].think) { b.plan = botPlan(); if (!b.plan) { G.state = 'retreat'; G.t = 0; return } if (b.plan.d > 380 && G.ammo[u.team][7] > 0 && !b.jetUsed && G.timer > 12 && diff !== 'easy') { const f = G.units.filter(v => v.alive && v.team !== u.team).sort((a, c) => Math.abs(a.x - u.x) - Math.abs(c.x - u.x))[0]; b.phase = 'jet'; b.jetT = 0; b.jetUsed = 1; b.fx = f ? f.x : WW / 2; u.jetOn = 1; u.fuel = 3.6; G.ammo[u.team][7]--; SFX.tele() }
-    else if (b.plan.walk && (b.walks || 0) < 3 && G.timer > 8) { b.phase = 'walk'; b.walk = b.plan.d > 500 ? 2 + Math.random() * 1.5 : .8 + Math.random(); b.dir = Math.sign((G.units.find(v => v.alive && v.team !== u.team) || u).x - u.x) || 1 } else { b.phase = 'aim'; b.t = 0; G.weapon = b.plan.wi } }
+  if (b.phase === 'think' && b.t > DIFF[diff].think && !b.chest) { b.chest = 1; const c = G.items.find(i => i.k === 'chest' && Math.abs(i.x - u.x) < 280 && Math.abs(i.y - u.y) < 24); if (c) { b.phase = 'walk'; b.walk = Math.abs(c.x - u.x) / WALK + .15; b.dir = Math.sign(c.x - u.x) || 1 } }
+  if (b.phase === 'think' && b.t > DIFF[diff].think) { b.plan = botPlan(b); if (!b.plan) return; if (b.plan.none) { G.state = 'retreat'; G.t = 0; return } if (b.plan.s < 0 && G.ammo[u.team][7] > 0 && !b.jetUsed && G.timer > 12 && diff !== 'easy') { const f = G.units.filter(v => v.alive && v.team !== u.team).sort((a, c) => Math.abs(a.x - u.x) - Math.abs(c.x - u.x))[0]; b.phase = 'jet'; b.jetT = 0; b.jetUsed = 1; b.fx = f ? f.x : WW / 2; u.jetOn = 1; u.fuel = 3.6; G.ammo[u.team][7]--; SFX.tele() }
+    else if (b.plan.walk && (b.walks || 0) < 2 && G.timer > 8) { b.phase = 'walk'; b.walk = 1.4 + Math.random(); b.dir = Math.sign((G.units.find(v => v.alive && v.team !== u.team) || u).x - u.x) || 1 } else { b.phase = 'aim'; b.t = 0; G.weapon = b.plan.wi } }
   if (b.phase === 'jet') { b.jetT += dt; const over = surfaceY(u.x, u.y - 10) > G.water - 30, near = Math.abs(u.x - b.fx) < 220; u.botDir = near ? 0 : Math.sign(b.fx - u.x); const blk = u.botDir && (solid(u.x + u.botDir * 16, u.y - 30) || solid(u.x + u.botDir * 16, u.y - 6)); u.botThr = u.fuel > 0 && (b.jetT < 1.1 || over || blk || u.vy > 260 || (!near && u.vy > 60)); if (b.jetT > 1.3 && solid(u.x, u.y + 3) || u.fuel <= 0 && solid(u.x, u.y + 3) || b.jetT > 7) { u.jetOn = 0; u.botThr = 0; u.botDir = 0; b.phase = 'think'; b.t = 0; b.walks = 3 } return }
   if (b.phase === 'walk') { const ah = surfaceY(u.x + b.dir * 26, u.y - 30); if (ah > u.y + 110 || ah > G.water - 30) b.walk = 0; else walk(u, b.dir, dt); if (Math.random() < .01 && surfaceY(u.x + b.dir * 60, u.y - 30) < u.y + 60) jump(u); b.walk -= dt; if (b.walk <= 0) { b.walks = (b.walks || 0) + 1; b.phase = 'think'; b.t = DIFF[diff].think * .6 } }
   if (b.phase === 'aim') { const p = b.plan, w = WEAP[p.wi];
@@ -542,18 +565,19 @@ function update(dt) {
   // the camera shows the whole canyon while both teams arrive, then moves in
   const arr = ZPORTAL.step(dt); $('#ui').classList.toggle('arr', arr);
   if (arr) { G.wave += dt; S = Math.min(SB, Math.max(SB * .5, W / WW)); G.cam.x = WW / 2; G.cam.y = WH - H / 2 / S; return }
-  if (S < SB) S = SB - S < .004 ? SB : S + (SB - S) * Math.min(1, dt * 4);
+  { const p = G.proj[G.proj.length - 1], z = p && p.kind !== 'robot' ? .84 : G.turnTeam === 0 && G.state === 'aim' ? .94 : 1, to = SB * Math.max(z, W / WW / SB, H / WH / SB); S = Math.abs(to - S) < .002 ? to : S + (to - S) * Math.min(1, dt * (S < SB * .8 ? 4 : 2.2)) }
   G.t += dt; G.wave += dt;
   for (const p of G.pops) p.t += dt; G.pops = G.pops.filter(p => p.t < 1.3);
-  for (const f of G.fx) f.t += dt; G.fx = G.fx.filter(f => f.t < (f.k === 'ray' ? .25 : .9));
+  for (const f of G.fx) f.t += dt; G.fx = G.fx.filter(f => f.t < (f.life || (f.k === 'ray' ? .25 : .9))); if (G.waterTo && G.water > G.waterTo) G.water = Math.max(G.waterTo, G.water - 24 * dt); if (G.punch > 0) G.punch = Math.max(0, G.punch - dt * 3.2);
   for (const u of G.units) { for (const d of u.dmgShow) d.t += dt; u.dmgShow = u.dmgShow.filter(d => d.t < 1.4) }
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 1.6);
   if (G.over) return;
   let n = Math.round(dt / DT); while (n-- > 0) { for (const u of G.units) stepUnit(u, DT); stepHook(DT); stepItems(DT);
     for (const p of G.proj.slice()) { const r = stepProj(p, DT, 0); if (r) { G.proj.splice(G.proj.indexOf(p), 1); if (p === G.robot) { G.robot = null; if (G.state === 'aim') { G.state = 'retreat'; G.t = 0; updUI() } } if (r === 'boom') { const w = WEAP[p.w]; explode(p.x, p.y, w.r, w.dmg, w.holy) } else if (r === 'gone' && p.y > G.water - 5) { SFX.splash(); G.fx.push({k: 'splash', x: p.x, y: G.water, t: 0}) } } } }
   const u = G.cur;
+  for (const p of G.proj) if (p.kind !== 'robot' && !LOW()) { p.tr = (p.tr || 0) + dt; if (p.tr > .024) { p.tr = 0; const hot = p.w === 0 || p.w === 5; G.fx.push({k: 'trail', x: p.x - p.vx * .012, y: p.y - p.vy * .012 - (p.w === 5 ? 20 : 0), r: hot ? 11 : 6, t: hot ? 0 : .16, life: hot ? .6 : .5}) } }
   frameExtras(dt);
-  if (G.state === 'banner') { if (G.t > 1.1) { G.state = 'aim'; G.t = 0; G.hitThisTurn = 0; G.bot = null; updUI() } }
+  if (G.state === 'banner') { if (G.t > .9) { G.state = 'aim'; G.t = 0; G.hitThisTurn = 0; G.bot = null; updUI() } }
   else if (G.state === 'aim') {
     G.timer -= dt; if (G.timer <= 0 && (!G.proj.length || G.timer < -8)) { if (u.rope) releaseRope(u); u.jetOn = 0; G.hook = null; G.state = 'settle'; G.t = 0; G.settle = 0; G.robot = null; G.charging = 0 }
     if (G.turnTeam === 1 || window.DBG_AUTO) botUpdate(dt);
@@ -561,7 +585,7 @@ function update(dt) {
     if (!u.alive) { G.state = 'settle'; G.t = 0 }
   } else if (G.state === 'retreat') {
     if (G.turnTeam === 0) { if (held.l) walk(u, -1, dt); if (held.r) walk(u, 1, dt) }
-    if (G.t > 3 && !G.proj.length || G.t > 12) { G.state = 'settle'; G.t = 0; G.settle = 0 }
+    if (G.proj.length) G.quiet = 0; else G.quiet = (G.quiet || 0) + dt; if (G.quiet > (G.turnTeam ? .9 : 1.7) || G.t > 12) { G.state = 'settle'; G.t = 0; G.settle = 0 }
   } else if (G.state === 'settle') {
     const moving = G.proj.length || G.items.some(i => i.lit != null || Math.abs(i.vy || 0) > 5) || G.units.some(v => v.alive && (Math.abs(v.vy) > 5 || Math.abs(v.vx) > 5 || !solid(v.x, v.y + 3)));
     G.settle += dt; if (moving && G.settle < 5) G.t = 0; else if (G.t > .6 || G.settle >= 5) { if (G.settle >= 5) { G.proj = []; G.robot = null; for (const v of G.units) { v.vx = v.vy = 0 } } G.settle = 0;
@@ -627,14 +651,22 @@ function drawWorldExtras() {
 const HERO = u => { try { return ZG && ZG.heroes && ZG.heroes[{zor: 0, zpu: 1, zcy: 2, zrd: 3}[u.id]] || null } catch (e) { return null } }, a0 = () => G.aim * Math.PI / 180;
 function drawFoam() { const wl = G.water; ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let x = 0; x < WW; x += 10) { const a = solid(x, wl - 4), b = solid(x + 10, wl - 4); if (a !== b) { const fx = x + 5; for (let i = 0; i < 5; i++) { const ph = G.wave * 2.4 + i * 1.3 + x, r = 4 + 3 * Math.sin(ph); ctx.globalAlpha = .55 + .35 * Math.sin(ph * 1.3); ctx.beginPath(); ctx.arc(fx + (a ? 1 : -1) * (i * 7 + 2 * Math.sin(ph)), wl + Math.sin(x / 90 + G.wave * 1.5) * 6 - 1, Math.max(1.5, r), 0, 7); ctx.fill() } } } ctx.globalAlpha = 1 }
 const LV = window.ZLIVE ? [ZLIVE.balloon({x: .2, y: .2, s: 15}), ZLIVE.flock({n: 7, y0: .16, y1: .34, size: 6, col: 'rgba(90,35,95,.65)'}), ZLIVE.flock({n: 3, y0: .1, y1: .3, size: 9, every: 29, seed: 4, col: 'rgba(80,30,80,.7)'})] : [];
+/* foes (and friends) outside the picture: a bubble on the edge with their health, pointing at them */
+function edgePointers(ox, oy) {
+  const m = 26, top = 78, bot = H - Math.max(96, H * .2), used = [];
+  for (const v of G.units) { if (!v.alive || v === G.cur) continue; const x = v.x * S + ox, y = (v.y - 34) * S + oy; if (x > -8 && x < W + 8 && y > 0 && y < H) continue;
+    const foe = v.team === 1, r = foe ? 15 : 11, px = Math.max(m, Math.min(W - m, x)); let py = Math.max(top, Math.min(bot, y)); for (const q of used) if (Math.abs(q[0] - px) < 34 && Math.abs(q[1] - py) < 34) py = q[1] + (q[1] > (top + bot) / 2 ? -36 : 36); used.push([px, py]);
+    const a = Math.atan2(y - py, x - px); ctx.save(); ctx.translate(px, py); ctx.globalAlpha = foe ? .95 : .7; ctx.save(); ctx.rotate(a); ctx.fillStyle = TCOL[v.team]; ctx.beginPath(); ctx.moveTo(r + 9, 0); ctx.lineTo(r - 2, -8); ctx.lineTo(r - 2, 8); ctx.fill(); ctx.restore();
+    ctx.fillStyle = 'rgba(14,29,56,.9)'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, 7); ctx.stroke(); ctx.strokeStyle = TCOL[v.team]; ctx.beginPath(); ctx.arc(0, 0, r - 1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, v.hp) / 100); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `900 ${foe ? 12 : 9}px system-ui`; ctx.textAlign = 'center'; ctx.fillText(Math.max(0, Math.ceil(v.hp)), 0, foe ? 4 : 3); ctx.restore() } }
 function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const bg = IM.bg; if (bg.naturalWidth) { const s = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * 1.12, w = bg.naturalWidth * s, h = bg.naturalHeight * s, px = G ? (G.cam.x / WW - .5) * (w - W) : 0; ctx.drawImage(bg, (W - w) / 2 - px, (H - h) / 2, w, h);
     if (window.ZLIVE) { const X = (W - w) / 2 - px, Y = (H - h) / 2, t = performance.now() / 1000; ZLIVE.train(ctx, X + w * .345, Y + h * .4215, X + w * .93, Y + h * .391, w * .0062, t); LV.forEach(f => f(ctx, W, H, t)) } }
   if (G) { const D = G.dust || (G.dust = Array.from({length: 34}, () => ({x: Math.random(), y: Math.random(), s: .4 + Math.random() * .8, p: Math.random() * 6}))), sp = G.wind * .09 + .006; ctx.fillStyle = '#ffe2c0'; for (const d of D) { d.x += sp * d.s / 60; d.p += .02; if (d.x > 1.05) d.x = -.05; if (d.x < -.05) d.x = 1.05; const x = d.x * W, y = (d.y + Math.sin(d.p) * .015) * H * .8; ctx.globalAlpha = .18 + .25 * d.s * Math.min(1, Math.abs(G.wind) + .3); ctx.beginPath(); ctx.ellipse(x, y, 1.2 + d.s * 2.2 * (1 + Math.abs(G.wind) * 2), 1 + d.s, 0, 0, 7); ctx.fill() } ctx.globalAlpha = 1 }
   if (!G) return;
-  const sk = G.shake * 10, ox = W / 2 - G.cam.x * S + (Math.random() - .5) * sk, oy = H / 2 - G.cam.y * S + (Math.random() - .5) * sk;
-  ctx.setTransform(DPR * S, 0, 0, DPR * S, DPR * ox, DPR * oy);
+  const sk = G.shake * 10, Z = S * (1 + .035 * (G.punch || 0)), ox = W / 2 - G.cam.x * Z + (Math.random() - .5) * sk, oy = H / 2 - G.cam.y * Z + (Math.random() - .5) * sk;
+  ctx.setTransform(DPR * Z, 0, 0, DPR * Z, DPR * ox, DPR * oy);
   // water back
   ctx.fillStyle = 'rgba(10,90,120,.5)'; ctx.fillRect(-400, G.water - 6, WW + 800, 600);
   ctx.drawImage(bcv, 0, 0, WW, WH); ctx.drawImage(tcv, 0, 0, WW, WH);
@@ -680,7 +712,7 @@ function draw() {
       const sw = (bw - (segs - 1) * 2) / segs; for (let i = 0; i < segs; i++) { const f = Math.max(0, Math.min(1, hp / 100 * segs - i)); if (f <= 0) continue; const g = ctx.createLinearGradient(0, y0, 0, y0 + bh); g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x0 + i * (sw + 2), y0, sw * f, bh, 2.5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0 + i * (sw + 2) + 1, y0 + 1, sw * f - 2, 2.5) } }
     if (isCur) { const ay = ty - 46 + Math.sin(G.wave * 6) * 5; ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#8a4a00'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(u.x - 12, ay); ctx.lineTo(u.x + 12, ay); ctx.lineTo(u.x, ay + 15); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(u.x - 7, ay + 2); ctx.lineTo(u.x + 2, ay + 2); ctx.lineTo(u.x - 2, ay + 7); ctx.fill() }
     if (u.say) { const k = u.say.t, al = k < .15 ? k / .15 : k > 1.5 ? (1.8 - k) / .3 : 1, by = ty - 40 - (isCur ? 18 : 0); ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.font = '800 14px system-ui'; const tw = ctx.measureText(u.say.txt).width + 18, bx = u.x + u.face * 18; ctx.fillStyle = '#fff'; ctx.strokeStyle = TCOL[u.team]; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(bx - tw / 2, by - 24, tw, 24, 12); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(bx - 5, by - 1); ctx.lineTo(bx + 5, by - 1); ctx.lineTo(u.x, by + 8); ctx.fill(); ctx.fillStyle = '#2a0a3a'; ctx.textAlign = 'center'; ctx.fillText(u.say.txt, bx, by - 7); ctx.restore() }
-    for (const d of u.dmgShow) { ctx.globalAlpha = 1 - d.t / 1.4; ctx.font = '900 22px system-ui'; ctx.strokeText('-' + d.v, u.x, ty - 30 - d.t * 40); ctx.fillStyle = '#ffd23f'; ctx.fillText('-' + d.v, u.x, ty - 30 - d.t * 40); ctx.globalAlpha = 1 }
+    for (const d of u.dmgShow) { ctx.globalAlpha = 1 - d.t / 1.4; ctx.font = `900 ${(d.v >= 40 ? 34 : d.v >= 20 ? 27 : 21) * (d.t < .12 ? 1.5 - d.t * 4 : 1)}px system-ui`; ctx.strokeText('-' + d.v, u.x, ty - 30 - d.t * 40); ctx.fillStyle = d.v >= 40 ? '#ff5a4a' : '#ffd23f'; ctx.fillText('-' + d.v, u.x, ty - 30 - d.t * 40); ctx.globalAlpha = 1 }
     if (ent) { ctx.restore(); ZPORTAL.air(ctx, u, u.x, u.y + 3, 40, .34) } }
   // aim
   const u = G.cur, w = WEAP[G.weapon];
@@ -702,6 +734,11 @@ function draw() {
     else { drawImg(k, p.x, p.y, p.w === 7 ? 46 : 36, p.rot); if (p.fuse != null) { ctx.font = '900 16px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(Math.ceil(p.fuse), p.x, p.y - 26); ctx.fillText(Math.ceil(p.fuse), p.x, p.y - 26) } } }
   for (const f of G.fx) { if (f.t < 0) continue;
     if (f.k === 'ray') { ctx.strokeStyle = `rgba(255,210,63,${1 - f.t * 4})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x2, f.y2); ctx.stroke(); continue }
+    if (f.k === 'flash') { const k = f.t / f.life; ctx.save(); ctx.globalCompositeOperation = 'lighter'; puff('255,214,150', f.x, f.y, f.r * (.6 + k * .4), (1 - k) * .9); ctx.restore(); continue }
+    if (f.k === 'ring') { const k = f.t / f.life, e = 1 - (1 - k) * (1 - k); ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff3d0'; ctx.lineWidth = 10 * (1 - k) + 1; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * e, 0, 7); ctx.stroke(); ctx.restore(); continue }
+    if (f.k === 'smoke') { const k = f.t / f.life; ctx.save(); puff(f.c, f.x + f.vx * f.t, f.y + f.vy * f.t * (1 - k * .35), f.r * (.6 + k * 1.1), .62 * (1 - k) * Math.min(1, k * 8)); ctx.restore(); continue }
+    if (f.k === 'trail') { const k = f.t / f.life; ctx.save(); if (k < .3) { ctx.globalCompositeOperation = 'lighter'; puff('255,170,60', f.x, f.y, f.r * 1.2, 1 - k * 3) } else puff('235,222,226', f.x, f.y - k * 10, f.r * (.8 + k * 1.3), .5 * (1 - k)); ctx.restore(); continue }
+    if (f.k === 'ember') { const k = f.t / f.life, x = f.x + f.vx * f.t * (1 - k * .3), y = f.y + f.vy * f.t + 420 * f.t * f.t; if (y > G.water) continue; ctx.save(); ctx.globalCompositeOperation = 'lighter'; puff(k < .4 ? '255,220,120' : '255,120,40', x, y, f.r * 2.4 * (1 - k * .6), 1 - k); ctx.restore(); continue }
     if (f.k === 'rock') { const k = f.t / .9, px = f.x + f.vx * f.t, py = f.y + f.vy * f.t + 450 * f.t * f.t; if (py > G.water) continue; ctx.save(); ctx.globalAlpha = k > .75 ? (1 - k) * 4 : 1; ctx.translate(px, py); ctx.rotate(f.sp * f.t); ctx.fillStyle = f.c; ctx.fillRect(-f.r, -f.r * .8, f.r * 2, f.r * 1.6); ctx.fillStyle = 'rgba(255,230,180,.45)'; ctx.fillRect(-f.r, -f.r * .8, f.r * 2, f.r * .5); ctx.restore(); continue }
     if (f.k === 'flame') { const k = f.t / .45; if (k > 1) continue; ctx.fillStyle = `rgba(255,${200 - k * 150 | 0},60,${1 - k})`; ctx.beginPath(); ctx.arc(f.x + f.vx * f.t, f.y + f.t * 120, 6 * (1 - k) + 2, 0, 7); ctx.fill(); continue }
     if (f.k === 'dust') { const k = f.t / .9; ctx.fillStyle = `rgba(200,170,255,${.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(f.x + f.vx * f.t, f.y - k * 10, 3 + k * 9, 0, 7); ctx.fill(); continue }
@@ -720,9 +757,10 @@ function draw() {
   { const top = tmb.top + 4, bw = Math.min(150, W * .15); for (let t = 0; t < 2; t++) { const tot = G.units.filter(v => v.team === t).reduce((s, v) => s + Math.max(0, v.alive ? v.hp : 0), 0), max = tsize * 100, n = G.units.filter(v => v.team === t && v.alive).length, x = t ? tmb.right + 26 + Math.min(60, W * .06) : tmb.left - 26 - bw - Math.min(60, W * .06), X = t ? x : x;
       ctx.fillStyle = 'rgba(14,29,56,.85)'; ctx.beginPath(); ctx.roundRect(X, top + 14, bw, 12, 6); ctx.fill(); ctx.strokeStyle = '#f0ae2e'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = TCOL[t]; ctx.beginPath(); ctx.roundRect(X + 2, top + 16, (bw - 4) * tot / max, 8, 4); ctx.fill();
       ctx.font = '900 12px system-ui'; ctx.textAlign = t ? 'left' : 'right'; ctx.strokeStyle = 'rgba(10,20,40,.85)'; ctx.lineWidth = 3; ctx.textAlign = 'left'; const lb = t ? 'RAKİP' : 'SEN', lx = X + 2; ctx.strokeText(lb, lx, top + 9); ctx.fillStyle = '#fff'; ctx.fillText(lb, lx, top + 9); const lw = ctx.measureText(lb).width, nx = lx + lw + 6; ctx.fillStyle = TCOL[t]; ctx.strokeText('×' + n, nx, top + 9); ctx.fillText('×' + n, nx, top + 9) } ctx.textAlign = 'center' }
+  if (!G.over && !ZPORTAL.busy()) edgePointers(ox, oy);
   if (G.conf) for (const c of G.conf) { c.x += (c.vx + Math.sin(c.y / 30) * 30) / 60; c.y += c.vy / 60; c.r += c.vr / 60; if (c.y > H + 20) continue; ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.r); ctx.scale(1, Math.abs(Math.cos(c.r * 2)) + .2); ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -3, c.w, 6); ctx.restore() }
   // pops
-  if (!ZPORTAL.busy()) for (const p of G.pops) { const a = A[p.k]; if (!a) continue; const k = p.t / 1.3, w = Math.min(W * .42, 300) * p.s * (k < .12 ? .5 + k / .12 * .6 : 1.1 - (k - .12) * .1), h = w * a.h / a.w; ctx.save(); ctx.globalAlpha = k > .75 ? 1 - (k - .75) / .25 : 1; ctx.drawImage(IM[p.k], W / 2 - w / 2, H * .3 - h / 2, w, h); ctx.restore() }
+  if (!ZPORTAL.busy()) for (const p of G.pops) { const a = A[p.k]; if (!a) continue; const k = p.t / 1.3, w = Math.min(W * .42, 300) * p.s * (k < .12 ? .5 + k / .12 * .6 : 1.1 - (k - .12) * .1), h = w * a.h / a.w; ctx.save(); ctx.globalAlpha = k > .75 ? 1 - (k - .75) / .25 : 1; { const im = IM[p.k], iw = im.naturalWidth, ih = im.naturalHeight; if (iw) ctx.drawImage(im, 4, 4, iw - 8, ih - 8, W / 2 - w / 2, H * .3 - h / 2, w, h) } ctx.restore() }
 }
 let last = performance.now();
 function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts - last) / 1000); last = ts; if (G && !paused) { let d = dt; if (G.slow > 0) { G.slow -= dt; d *= .35 } update(Math.round(d / DT) * DT || DT) } draw() }
