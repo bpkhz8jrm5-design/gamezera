@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['don']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! DISCO</title><link rel="stylesheet" href="lib/zcore.css">
-<style>#call{--tx:-50%;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(var(--tx));z-index:6;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(20,8,40,.72);border:3px solid var(--c,#fff);box-shadow:0 0 22px var(--c,#fff);font:900 20px system-ui,sans-serif;color:#fff;letter-spacing:.5px}
+<style>#cn{white-space:nowrap}#call{--tx:-50%;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(var(--tx));z-index:6;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(20,8,40,.72);border:3px solid var(--c,#fff);box-shadow:0 0 22px var(--c,#fff);font:900 20px system-ui,sans-serif;color:#fff;letter-spacing:.5px}
 #call.on{display:flex}#call i{width:34px;height:34px;border-radius:9px;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#call b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 #call::after{content:'';position:absolute;left:16px;right:16px;bottom:-7px;height:4px;border-radius:2px;background:var(--c);transform:scaleX(var(--k,1));transform-origin:left;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 #call em{display:none;width:34px;height:34px;border-radius:9px;background:var(--c2);order:-1;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#call.two em{display:block}#call.not i{position:relative}#call.not i::after{content:'';position:absolute;inset:-3px;border-radius:9px;background:linear-gradient(45deg,transparent 43%,#ff1f3a 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#ff1f3a 43% 57%,transparent 57%)}#call.not{border-color:#ff1f3a}
@@ -39,7 +39,7 @@ let DTX = {}, PK = null, LASER = [];
 const SKIP = skipper(() => M && !M.over && M.state !== 'end' && M.ps[0] && !M.ps[0].alive);
 for (const id of ['tomenu', 'pmenu', 'again', 'prs']) $('#' + id).addEventListener('click', () => SKIP.reset());
 /* which pads hold when the beat drops: the called color, either of two colors, or everything except the banned one */
-const safe = t => M.mode === 'not' ? t.nc !== M.col : t.nc === M.col || (M.mode === 'two' && t.nc === M.col2);
+const safe = t => M.mode === 'don' ? true : M.mode === 'not' ? t.nc !== M.col : t.nc === M.col || (M.mode === 'two' && t.nc === M.col2);
 let W = null, M = null, tiles = [], imTop = null, imBase = null, aG = null;
 const tileAt = (x, z) => { const i = Math.floor((x + HALF) / TS), j = Math.floor((z + HALF) / TS); return i < 0 || j < 0 || i >= N || j >= N ? null : tiles[j * N + i] };
 const solid = t => t && (t.st === 0 || (t.st === 1 && t.t < .1) || t.st === 3); // a pad rising back up already carries you
@@ -83,7 +83,7 @@ function paint(callIdx, wave = 1) {
     while (cnt > most) { const t = live[Math.floor(Math.random() * live.length)]; if (t.nc === callIdx) { t.nc = (callIdx + 1 + Math.floor(Math.random() * (nc - 1))) % nc; cnt-- } } }
   if (callIdx >= 0 && M && M.mode === 'two') { let c2 = live.filter(t => t.nc === M.col2).length; for (let n = 0; c2 < 2 && n < 200; n++) { const t = live[Math.floor(Math.random() * live.length)]; if (t.nc !== M.col && t.nc !== M.col2) { t.nc = M.col2; c2++ } } }
   for (const t of live) { t.cd = wave ? .02 + (t.z + HALF) / (2 * HALF) * .32 : 0; if (!wave) t.c = t.nc } }
-const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color(), _w = new THREE.Color('#fff'), _red = new THREE.Color('#ff2a1a'), _dk = new THREE.Color('#2a2740');
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color(), _w = new THREE.Color('#fff'), _red = new THREE.Color('#ff2a1a'), _dk = new THREE.Color('#2a2740'), _ic = new THREE.Color('#bdf3ff');
 function syncTiles() { const tm = W.tm, beat = Math.pow(Math.max(0, Math.cos(tm * Math.PI * 2 * BPM / 60)), 6), call = M && M.state === 'call', dark = call && M.mode === 'dark' ? clamp((M.ct0 * .62 - M.ct) * 4, 0, 1) : 0, warn = call && !dark && M.ct < 1.05;
   for (const t of tiles) { const gone = t.st === 2, k = gone ? 0 : t.st === 1 ? clamp(1 - t.t * .9, 0, 1) : 1; let y = t.y + t.bump * .14, g = .26, jx = 0, jz = 0;
     if (call && !gone) { if (dark > .5) g = .05; else if (safe(t)) g = .34 + beat * .4; else if (warn) { const f = Math.sin(tm * 38 + t.i) > 0; g = f ? 0 : .2; if (!RM) { jx = rnd(-.03, .03); jz = rnd(-.03, .03) } } else g = .18 }
@@ -91,7 +91,7 @@ function syncTiles() { const tm = W.tm, beat = Math.pow(Math.max(0, Math.cos(tm 
     if (t.crack && !gone) { const f = .5 + .5 * Math.sin(tm * 16); g = .1 + f * .5; if (!RM) { jx = rnd(-.025, .025); jz = rnd(-.025, .025) } }
     else if (t.lit > 0 && !gone) g += t.lit * .35;
     _p.set(t.x + jx, y, t.z + jz); _q.setFromEuler(_e.set(t.rx, 0, t.rz)); _s.set(k, k, k); _m.compose(_p, _q, _s); imTop.setMatrixAt(t.i, _m); imBase.setMatrixAt(t.i, _m);
-    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .5); if (dark) _c.lerp(_dk, dark); if (t.crack) _c.lerp(_red, .35 + .35 * Math.sin(tm * 16)); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
+    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .5); if (dark) _c.lerp(_dk, dark); if (M && M.ice > .01) _c.lerp(_ic, M.ice * .72); if (t.crack) _c.lerp(_red, .35 + .35 * Math.sin(tm * 16)); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
   imTop.instanceMatrix.needsUpdate = imBase.instanceMatrix.needsUpdate = imTop.instanceColor.needsUpdate = aG.needsUpdate = true }
 
 /* ---------- riders in the key-art tracksuit ---------- */
@@ -188,19 +188,28 @@ const C = Z.runner({world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', he
 function newMatch(c) {
   W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
   ps.forEach((p, k) => { dressRider(p, k) });
-  M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0, mode: '', slow: 0}; PK.clear(); SKIP.reset();
+  M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0, mode: '', slow: 0, frz: 0, ice: 0}; PK.clear(); SKIP.reset();
   for (const t of tiles) Object.assign(t, {lit: 0, crack: 0, st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
   const sp = [[1, 4], [4, 1], [1, 1], [4, 4]];
   ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, fast: 0, wing: 0, save: null, combo: 0, arr: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
   for (const p of ps) { p.ai.tx = p.x; p.ai.tz = p.z }
   Z.hud(ps); hudArt(ps); for (const p of ps) { p.score = 0; Z.hudSet(p, '0'); const h = document.getElementById('hp' + p.i); if (h) h.style.setProperty('--c', p.col) } Z.show('game'); $('#call').classList.remove('on');
-  Z.music({bpm: BPM, root: 57, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', clap: 1, offhat: 1, stabs: 1, arp: 1, busy: .6, seed: 23, lead: 'sawtooth'});
+  tune();
   Z.banner('HAZIR', 'Rengi bekle!', 1500) }
+const tune = () => Z.music({bpm: BPM, root: 57, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', clap: 1, offhat: 1, stabs: 1, arp: 1, busy: .6, seed: 23, lead: 'sawtooth'});
 const callTime = () => Math.max(1.4, 4.2 * Math.pow(.9, M.calls));
 function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); M.mode = '';
-  if (M.calls > 2 && M.lastMode !== 'x' && Math.random() < .55) { const L = ['not', 'two', 'dark', 'kay'].filter(m => m !== M.lastM); M.mode = M.lastM = L[Math.floor(Math.random() * L.length)] } M.lastMode = M.mode ? 'x' : '';
+  if (M.calls > 2 && M.lastMode !== 'x' && Math.random() < .55) { const L = ['not', 'two', 'dark', 'kay', 'don', 'don'].filter(m => m !== M.lastM); M.mode = M.lastM = L[Math.floor(Math.random() * L.length)] } M.lastMode = M.mode ? 'x' : ''; if (M.mode === 'don') return statues();
   M.col2 = (M.col + 1 + Math.floor(Math.random() * (NCOL() - 1))) % NCOL(); paint(M.col); M.state = 'call'; M.ct = callTime() * (M.mode === 'two' ? .85 : M.mode === 'dark' ? 1.15 : M.mode === 'kay' ? 1.35 : 1) + .35; M.sh = .9; for (const p of M.ps) p.arr = 0; M.sdir = Math.random() * 4 | 0; M.ct0 = M.ct; M.twist = !M.mode && M.calls >= 6 && Math.random() < .35;
   showCall(); Z.SFX.whoosh(); { const n = PAL[M.col][0], md = {not: [n + ' YASAK!', 'Diğer renklere kaç'], two: [n + ' + ' + PAL[M.col2][0], 'İki renk de güvenli'], kay: [n + '!', 'Renkler kayıyor, takip et'], dark: [n + '!', 'Işıklar sönecek, yerini aklında tut']}[M.mode]; if (md) { if (W.H > 520) Z.banner(md[0], md[1], 1300); Z.SFX.beep(1) } else if (W.H > 520) Z.banner(n + '!', '', 800) } Z.flash(.22); $('#flash').style.background = PAL[M.col][1] }
+/* musical statues: keep moving while the music plays (a pad under somebody who stands still gives way), then freeze; whoever moves drops through */
+function statues() { M.frz = 0; M.ice = 0; M.state = 'call'; M.twist = false; M.ct = M.ct0 = rnd(2.4, 4.2); paint(-1); for (const p of M.ps) { p.arr = 0; p.still = 0; p.slip = p.bot ? rnd(.1, .35) + (Math.random() > .45 + S.D().smart * .55 ? .6 : 0) : 0; p.ai.t = 0 } pill('DANS ET!', '#ff4fb8'); zevent('don', W.portrait ? 44 : 48); Z.SFX.whoosh(); Z.banner('HEYKEL!', 'Dans et, müzik durunca kıpırdama', 1700) }
+function pill(txt, c) { const e = $('#call'); e.style.setProperty('--c', c); $('#call i').style.background = c; $('#cn').textContent = txt; e.classList.remove('not', 'two', 'on'); void e.offsetWidth; e.classList.add('on') }
+function statueStep(dt) { if (!M.frz && M.ct <= 0) { M.frz = 1; M.ct = M.ct0 = 2.3; pill('KIPIRDAMA!', '#7fe6ff'); Z.stopMusic(); Z.banner('DUR!', '', 800); Z.SFX.crack(); Z.tone(1400, 500, .35, .16, 'triangle'); Z.flash(.4); $('#flash').style.background = '#9fefff'; Z.buzz(40) }
+  M.ice += ((M.frz ? 1 : 0) - M.ice) * Math.min(1, dt * 9); for (const p of M.ps) { if (!p.alive || !p.ground || p.save) continue; const sp = Math.hypot(p.vx, p.vz), t = tileAt(p.x, p.z); if (!t || t.st !== 0) continue; let bad = 0;
+    if (!M.frz) { p.still = sp < 1.3 && M.ct0 - M.ct > .9 ? p.still + dt : Math.max(0, p.still - dt * 3); if (p.still > .55) t.bump = .3 + .3 * Math.sin(M.t * 40); bad = p.still > 1.25 } else bad = M.ct0 - M.ct > .55 && M.ct > .1 && sp > 1.5;
+    if (bad) { p.still = 0; fall(t); Z.SFX.crack(); Z.FX.burst(W, t.x, 0, t.z, ['#9fefff', '#ffffff'], 12, 3, {tex: 'rect', s: .14, s1: .1, l: .8, g: 16, up: .6}); if (!p.bot) { W.shake(.4); Z.banner(M.frz ? 'KIPIRDADIN!' : 'DURDUN!', '', 1000) } } }
+  if (M.frz && M.ct <= 0) { M.mode = ''; M.frz = 0; for (const p of M.ps) if (p.alive && p.ground) { p.state = 'cheer'; p.cheerT = 1.1 } tune(); $('#call').classList.remove('on'); pickCracks(); restore(); M.ct = 1.6 } }
 function showCall() {
   const [n, c] = PAL[M.col]; $('#call').style.setProperty('--c', c); $('#call i').style.background = DART['r' + M.col] ? `${c} center/112% url(${DART['r' + M.col]})` : c; $('#cn').textContent = M.mode === 'not' ? n + ' YASAK' : M.mode === 'two' ? '' : n; const e = $('#call'); e.classList.toggle('not', M.mode === 'not'); e.classList.toggle('two', M.mode === 'two'); e.style.setProperty('--c2', PAL[M.col2] ? PAL[M.col2][1] : '#fff'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') } // short phones in landscape skip the banner: the pill is enough, the banner would hide the floor
 /* late-game twist: halfway through a call the DJ switches to another color that is already on the floor */
@@ -229,9 +238,10 @@ function restore() {
   Z.SFX.whoosh(); M.state = 'wait'; M.ct = 1.15 }
 
 function botThink(p, dt) {
-  const D = S.D(), a = p.ai; a.t -= dt; if (p.stun > 0) return [0, 0];
+  const D = S.D(), a = p.ai; a.t -= dt; if (p.stun > 0 || (M.mode === 'don' && M.frz && M.ct0 - M.ct > p.slip)) return [0, 0];
   if (a.t <= 0) { a.t = D.react * rnd(.7, 1.4);
-    if (M.state === 'call') { let best = null, bd = 1e9; for (const t of tiles) { if (!safe(t) || t.dead || t.st !== 0) continue; let d = Math.hypot(t.x - p.x, t.z - p.z) + rnd(0, 2.5) * (1 - D.smart); for (const o of M.ps) if (o !== p && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 1.2) d += 1.5; if (d < bd) { bd = d; best = t } }
+    if (M.state === 'call' && M.mode === 'don') { const L = tiles.filter(t => !t.dead && t.st === 0 && Math.hypot(t.x - p.x, t.z - p.z) > 1.2 && Math.hypot(t.x - p.x, t.z - p.z) < 4.6), t = L[Math.random() * L.length | 0]; if (t) { a.tx = t.x; a.tz = t.z } a.t = .45 }
+    else if (M.state === 'call') { let best = null, bd = 1e9; for (const t of tiles) { if (!safe(t) || t.dead || t.st !== 0) continue; let d = Math.hypot(t.x - p.x, t.z - p.z) + rnd(0, 2.5) * (1 - D.smart); for (const o of M.ps) if (o !== p && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 1.2) d += 1.5; if (d < bd) { bd = d; best = t } }
       // weak bots sometimes misread the call
       if (best && Math.random() > .12 + D.smart * .85 && M.ct0 - M.ct < .5) best = tiles[Math.floor(Math.random() * tiles.length)];
       if (best) { a.tx = best.x + rnd(-.45, .45); a.tz = best.z + rnd(-.45, .45) } }
@@ -239,7 +249,7 @@ function botThink(p, dt) {
     else if (PK.live().length && M.ct > .3 && Math.random() < D.smart) { const u = PK.live()[0], t = tileAt(u.x, u.z), me = Math.hypot(u.x - p.x, u.z - p.z); if (solid(t) && me < 5.5) { a.tx = u.x; a.tz = u.z } }
     else { const t = tileAt(p.x, p.z); if (t && !t.dead) { a.tx = t.x + rnd(-.5, .5); a.tz = t.z + rnd(-.5, .5) } } // between calls: groove in the middle of my own pad
     // shove a rival that stands on a safe tile next to me
-    if (p.dcd <= 0 && M.state === 'call' && M.ct < M.ct0 * .6 && Math.random() < D.smart * .6) for (const o of M.ps) { if (o === p || !o.alive) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < 2.2 && d > .5) { p.vx = (o.x - p.x) / d; p.vz = (o.z - p.z) / d; Z.dash(p, 14, 1.4); break } } }
+    if (p.dcd <= 0 && M.state === 'call' && M.mode !== 'don' && M.ct < M.ct0 * .6 && Math.random() < D.smart * .6) for (const o of M.ps) { if (o === p || !o.alive) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < 2.2 && d > .5) { p.vx = (o.x - p.x) / d; p.vz = (o.z - p.z) / d; Z.dash(p, 14, 1.4); break } } }
   let dx = a.tx - p.x, dz = a.tz - p.z; const l = Math.hypot(dx, dz); if (l < .25) return [0, 0]; const k = Math.min(1, l / .8) * D.sp; return [dx / l * k, dz / l * k] }
 
 function take(p, k) { if (!p.bot) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
@@ -252,7 +262,7 @@ function rescue(p) { let b = null, bd = 1e9; for (const t of tiles) { if (t.st !
 function step(dt) { const n = SKIP.times(); for (let i = 0; i < n && !M.over; i++) sim(dt) }
 function sim(dt) {
   if (M.slow > 0) { M.slow -= dt; dt *= .35 }
-  M.t += dt; if (M.state === 'call' || M.state === 'wait') PK.step(dt, M.ps);
+  M.t += dt; if (M.mode !== 'don' && M.ice > 0) M.ice = Math.max(0, M.ice - dt * 3); if (M.state === 'call' || M.state === 'wait') PK.step(dt, M.ps);
   for (const t of tiles) {
     if (t.cd > 0) { t.cd -= dt; if (t.cd <= 0) { t.cd = 0; if (t.c !== t.nc) { t.c = t.nc; t.bump = 1 } } }
     if (t.bump > 0) t.bump = Math.max(0, t.bump - dt * 5);
@@ -260,7 +270,7 @@ function sim(dt) {
     if (t.st === 1) { t.t += dt; if (t.t < 0) continue; t.vy -= 30 * dt; t.y += t.vy * dt; t.x += t.vx * dt; t.z += t.vz * dt; t.rx += t.wx * dt; t.rz += t.wz * dt; if (t.y < -16) { t.st = 2; t.x = -HALF + TS * (t.gi + .5); t.z = -HALF + TS * (t.gj + .5); t.rx = t.rz = 0 } }
     else if (t.st === 3) { t.t += dt; const k = clamp(t.t / .5, 0, 1), c1 = 1.9, e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); t.y = t.t < 0 ? -5 : -5 * (1 - e); if (k >= 1) { t.st = 0; t.y = 0 } } }
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { Z.SFX.beep(1); newCall() } }
-  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (M.twist && M.ct < M.ct0 * .5) twist(); if (M.mode === 'kay') { M.sh -= dt; if (M.sh <= 0 && M.ct > 1.15) { M.sh = .72; slide() } } if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0) drop() }
+  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (M.twist && M.ct < M.ct0 * .5) twist(); if (M.mode === 'don') statueStep(dt); if (M.mode === 'kay') { M.sh -= dt; if (M.sh <= 0 && M.ct > 1.15) { M.sh = .72; slide() } } if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0 && M.state === 'call') drop() }
   else if (M.state === 'drop') { M.ct -= dt; if (M.ct <= 0) restore() }
   else if (M.state === 'wait') { M.ct -= dt; if (M.ct <= 0) newCall() }
   else if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results() }
