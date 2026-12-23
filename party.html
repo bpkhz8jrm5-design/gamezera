@@ -590,7 +590,7 @@ function slotPos(p) { const same = PG.ps.filter(q => q.pos === p.pos && !q.tw), 
 /* one to four people on the same phone; computers fill the empty places */
 const HUM = {n: 1, names: ['TURUNCU', 'MOR', 'MAVİ', 'KIRMIZI']};
 function newBoard() {
-  PG.round = 1; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null; PG.gstar = null; PG.near = false; PG.faces = [];
+  PG.round = 1; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null; PG.gstar = null; PG.flags = []; PG.near = false; PG.faces = [];
   PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: HUM.n > 1 && k < HUM.n ? HUM.names[k] : k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k >= HUM.n, pos: 0, coins: 10, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, aw: {coin: 0, roll: 0, n: 0, back: 0, it: 0, six: 0, q: 0}, steps: 0, frozen: false, shield: false} });
   buildHud()
 }
@@ -628,10 +628,10 @@ async function botItems(p) { if (!p.items.length) return; const L = leaderOf(p),
   if (pick) { msg(`${p.name}: ${ITEMS[pick].e} ${ITEMS[pick].n}`, 1500); await sleep(600); await useItem(p, pick) } }
 /* the magic die: every face shows the square it leads to, on its button and on the board */
 const TILEI = {c: '💰', r: '💥', q: '❓', ava: '🏔️', tele: '🌀', shop: '🛒', stop: '⭐', bridge: '🌉', end: '🏆', chest: '🎁'};
-function pickPlan(p, v) { let n = p.pos, st = 0, fork = 0, k = v * (SPD.quick || PG.round >= late ? 2 : 1) + (p.rk || 0) + (PG.near ? BOOST[rankList().indexOf(p)] : 0); for (; k > 0 && n !== END; k--) { if (n === FORK) fork = 1; n = nextOf(n, 'l'); if (PG.gstar && PG.gstar.n === n) st = 1 } return {n, st, fork, i: fork ? '🔀' : TILEI[PG.tiles[n]] || '💰'} }
+function pickPlan(p, v) { let n = p.pos, st = 0, fork = 0, k = v * (SPD.quick || PG.round >= late ? 2 : 1) + (p.rk || 0) + (PG.near ? BOOST[rankList().indexOf(p)] : 0); for (; k > 0 && n !== END; k--) { if (n === FORK) fork = 1; n = nextOf(n, 'l'); if (PG.gstar && PG.gstar.n === n) st = 1 } return {n, st, fork, fl: PG.flags.find(f => f.n === n), i: fork ? '🔀' : PG.flags.some(f => f.n === n && f.p !== p) ? '🚩' : TILEI[PG.tiles[n]] || '💰'} }
 async function pickDie(p) {
   const L = [1, 2, 3, 4, 5, 6].map(v => pickPlan(p, v));
-  if (p.bot) { const W = {c: 3, r: -3, q: 1, ava: -5, stop: 4, end: 99}, sc = L.map((q, i) => (q.st ? STARG : 0) + (q.fork ? 0 : W[PG.tiles[q.n]] || 0) + i * .7); return 1 + sc.indexOf(Math.max(...sc)) }
+  if (p.bot) { const W = {c: 3, r: -3, q: 1, ava: -5, stop: 4, end: 99}, sc = L.map((q, i) => (q.st ? STARG : 0) + (q.fork ? 0 : q.fl ? (q.fl.p === p ? TOLL : -TOLL) : W[PG.tiles[q.n]] || 0) + i * .7); return 1 + sc.indexOf(Math.max(...sc)) }
   if (!p.dbl) PG.pk = L; PG.follow = null; const b = WP[L[5].n]; Object.assign(PG.camT, {x: (p.x + b[0]) / 2, y: p.gy + .5, z: (p.z + b[2]) / 2 + 1.5, d: Math.min(24, 11 + Math.hypot(b[0] - p.x, b[2] - p.z) * .75) * (W < H ? 1.7 : 1), el: .95});
   const e = $('#pick'); e.innerHTML = '<b>Kaç gelsin?</b><div>' + L.map((q, i) => `<button data-v="${i + 1}" aria-label="${i + 1}"><i style="background-position:${i * 20}% 0"></i>${p.dbl ? '' : `<span>${q.i}${q.st ? '🌟' : ''}</span>`}</button>`).join('') + '</div>'; e.classList.add('on');
   return new Promise(res => { e.onclick = ev => { const t = ev.target.closest('[data-v]'); if (!t) return; e.onclick = null; e.classList.remove('on'); PG.pk = null; focus(p); res(+t.dataset.v) } }) }
@@ -720,9 +720,18 @@ async function crash(p) {
   const [x, y, z] = WP[p.pos]; p.moving = false; q.yaw = Math.atan2(p.x - q.x, p.z - q.z); SFX.hit(); buzz(60); burst(x, y + .6, z, [1, .75, .2], 18); spr(1, x, y + 1, z, 2.8, .6, .3); face(p, '😈'); banner('ÇARPIŞMA!', p.name + ' ⚔️ ' + q.name); await sleep(700);
   if (q.shield) { q.shield = false; msg('🛡️ Kalkan çarpışmayı durdurdu!'); await sleep(1000); return }
   q.hurt = 1; msg(`💥 ${q.name}: 2 kare geri`); const n = Math.min(2, q.coins); if (n) { addCoins(q, -n); addCoins(p, n) } await moveBack(q, 2); await sleep(500) }
+/* a gold square belongs to the first who stops on it: a flag goes up, rivals who stop there pay the owner */
+const TOLL = 4;
+async function flagTile(p) {
+  const f = PG.flags.find(f => f.n === p.pos), [x, y, z] = WP[p.pos];
+  if (!f) { PG.flags.push({n: p.pos, p, t: 0}); gainTag(p, '🚩'); SFX.hit(); return false }
+  f.t = 0; if (f.p === p) { burst(x, y, z, [1, .85, .25], 14); msg(`🚩 ${p.name}: kendi bayrağın, +${TOLL} altın`); face(p, '😎'); addCoins(p, TOLL); await sleep(1000); return true }
+  if (p.shield) { p.shield = false; msg('🛡️ Kalkan sayesinde ödeme yok!'); await sleep(1000); return true }
+  const n = Math.min(TOLL, p.coins); p.hurt = .7; banner('BAYRAK!'); msg(`🚩 ${p.name}, ${f.p.name} oyuncusuna ${n} altın verdi`, 1800); SFX.bad(); addCoins(p, -n); face(p, '😤'); await sleep(500); addCoins(f.p, n); face(f.p, '🤑'); await sleep(900); return true }
 async function land(p) {
   const ty = PG.tiles[p.pos], [x, y, z] = WP[p.pos];
   if (p.pos === END) return;
+  if (ty === 'c' && await flagTile(p)) return;
   if (ty === 'c') { burst(x, y, z, [1, .85, .25], 8); spr(2, x, y + .8, z, 1.8, .9, 1); addCoins(p, PG.near ? 6 : 3) }
   else if (ty === 'r') { burst(x, y, z, [1, .25, .3], 8); spr(0, x, y + .3, z, 1.9, .8, .4, [1, .55, .6]); p.hurt = .9; addCoins(p, PG.near ? -6 : -3); buzz(60) }
   else if (ty === 'q') { p.aw.q++; PG.hl = p.pos; spr(5, x, y + .9, z, 2, .7, .5); SFX.hit(); let ev = EVBAG[rnd(EVBAG.length)]; const rk = rankList(); if (rk[3] === p && ['back', 'trapd'].includes(ev.i) || rk[0] === p && ['rainbow', 'comet', 'wind'].includes(ev.i)) ev = EVBAG[rnd(EVBAG.length)]; await sleep(350); banner(ev.t, '', ev.i); msg(ev.s, 2000); await sleep(1100); PG.hl = null; if (await ev.f(p) === 'again') return land(p) }
@@ -943,6 +952,9 @@ function frame(ts) { requestAnimationFrame(frame); const t = ts / 1000, dt = Mat
   if (PG.mode === 'party' && !PG.final) for (const p of PG.ps) { const isC = p === PG.cur, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.75); if ((!isC && p.bot) || ZPORTAL.pose(p).s < .6) continue;
     const b = Math.sin(t * 6) * 3, lbl = p.bot || HUM.n > 1 ? p.name : 'SEN'; ctx.font = '900 12px system-ui'; const w = ctx.measureText(lbl).width + 14; ctx.fillStyle = p.col; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 22 + b, w, 18, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - 5, sy - 4 + b); ctx.lineTo(sx + 5, sy - 4 + b); ctx.lineTo(sx, sy + 2 + b); ctx.fill(); ctx.fillStyle = '#1b0c40'; ctx.fillText(lbl, sx, sy - 13 + b);
     if (p.steps > 0) { const [qx, qy] = G3.proj(p.x, p.z, p.y + 2.3); ctx.font = '900 34px system-ui'; ctx.lineWidth = 7; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(p.steps, qx, qy - 30); ctx.fillStyle = '#fff'; ctx.fillText(p.steps, qx, qy - 30) } }
+  if (PG.mode === 'party' && !PG.final) for (const f of PG.flags) { f.t += dt; const [x, y, z] = WP[f.n], [sx, sy] = G3.proj(x, z, y + .05), [, s2] = G3.proj(x, z, y + 1.5), h = sy - s2; if (h < 5 || sx < -40 || sx > W + 40 || sy < -20 || sy > H + 60) continue; const w = h * .62, pop = Math.min(1, f.t * 4), X = sx + h * .42, Y = sy - h * .05, sw = Math.sin(t * 4 + f.n) * h * .06;
+    ctx.save(); ctx.translate(X, Y); ctx.scale(pop, pop * (1 + Math.max(0, .5 - f.t) * .6)); ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#2a1050'; ctx.lineWidth = Math.max(3, h * .13); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h); ctx.stroke(); ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = Math.max(1.5, h * .06); ctx.stroke();
+    ctx.fillStyle = f.p.col; ctx.strokeStyle = '#2a1050'; ctx.lineWidth = Math.max(1.5, h * .05); ctx.beginPath(); ctx.moveTo(0, -h); ctx.quadraticCurveTo(w * .5, -h * 1.05 + sw, w, -h * .9 + sw); ctx.lineTo(w * .74, -h * .74 + sw); ctx.lineTo(w, -h * .55 + sw); ctx.quadraticCurveTo(w * .5, -h * .6 + sw, 0, -h * .5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore() }
   if (PG.gstar && !PG.final && PG.mode === 'party') { const [x, y, z] = WP[PG.gstar.n], [sx, sy] = G3.proj(x, z, y + .9), k = Math.max(9, Math.min(26, Math.abs(G3.proj(x, z, y)[1] - sy) * .75)), b = Math.sin(t * 3) * k * .22; PG.gstar.t += dt; ctx.save(); ctx.translate(sx, sy - k * .4 + b);
     const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, k * 2.4); gl.addColorStop(0, 'rgba(255,225,90,.75)'); gl.addColorStop(1, 'rgba(255,200,40,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, k * 2.4, 0, 7); ctx.fill(); ctx.rotate(Math.sin(t * 2) * .18); ctx.scale(Math.min(1, PG.gstar.t * 3), Math.min(1, PG.gstar.t * 3)); ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? k * .5 : k; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) } ctx.closePath(); const g = ctx.createLinearGradient(0, -k, 0, k); g.addColorStop(0, '#fff6a0'); g.addColorStop(1, '#ff9d1f'); ctx.lineWidth = k * .28; ctx.strokeStyle = '#7a3a00'; ctx.stroke(); ctx.fillStyle = g; ctx.fill(); ctx.restore() }
   if (PG.faces) { PG.faces = PG.faces.filter(f => (f.t += dt) < 2); if (!PG.final) for (const f of PG.faces) { const p = f.p, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.1), hp = Math.abs(G3.proj(p.x, p.z, p.y)[1] - sy), k = Math.min(1, f.t * 6) * (f.t < .25 ? 1 + (.25 - f.t) : 1) * Math.max(1, Math.min(1.5, hp / 80)); ctx.save(); ctx.globalAlpha = Math.min(1, (2 - f.t) * 4); ctx.translate(sx + Math.max(26, hp * .45), sy + 4); ctx.scale(k, k); ctx.rotate(Math.sin(f.t * 9) * .1); ctx.fillStyle = '#fff'; ctx.strokeStyle = p.col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-15, 8); ctx.lineTo(-24, 17); ctx.lineTo(-6, 15); ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.fill(); ctx.stroke(); ctx.font = '24px system-ui'; ctx.fillStyle = '#000'; ctx.fillText(f.e, 0, 2); ctx.restore() } ctx.globalAlpha = 1 }
