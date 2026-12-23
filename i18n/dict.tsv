@@ -1343,3 +1343,11 @@ Köpükleri patlat, altındaki parçayı bul	Pop the bubbles to find the pieces	
 GÖK TAŞLARI!	FALLING ROCKS!	CHUVA DE ROCHAS!
 ŞİFA YAĞMURU!	HEALING RAIN!	CHUVA DE CURA!
 İşaretli yerlere sıra bitince gök taşı düşer, uzak dur!	Rocks hit the marked spots when the turn ends, stay away!	Rochas caem nos pontos marcados ao fim da vez, afaste-se!
+ÜÇ SANDIK	THREE CHESTS	TRÊS BAÚS
+Birini seç: ikisinde ödül var	Pick one: two of them hold a prize	Escolha um: dois têm prêmio
+Bir sandık seç	Pick a chest	Escolha um baú
+TAŞ KAĞIT MAKAS	ROCK PAPER SCISSORS	PEDRA PAPEL TESOURA
+Kazanan # altın alır	The winner takes # gold	Quem ganhar leva # moedas
+{}: taş, kağıt, makas	{}: rock, paper, scissors	{}: pedra, papel, tesoura
+⚔️ {} ve {} karşı karşıya!	⚔️ {} and {} face off!	⚔️ {} e {} frente a frente!
+Berabere! Bir daha	A tie! Once more	Empate! De novo
