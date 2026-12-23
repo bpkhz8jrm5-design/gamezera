@@ -81,12 +81,13 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 
 /* round 2 look: table from above, powers, paint splats, album */
 #game::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(40,16,6,.12),rgba(40,16,6,.3)),url(a/95c37508a024.webp) center/cover no-repeat}#game{z-index:1}
-.tile{transform:rotate(var(--r,0deg));transition:left .2s cubic-bezier(.3,1.4,.5,1),top .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,transform .18s cubic-bezier(.3,1.5,.5,1),border-color .3s;border-radius:6px;border-color:rgba(40,20,8,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25);will-change:left,top}
-.tile.sel{transform:rotate(var(--r,0deg)) scale(1.06);box-shadow:0 0 0 4px #ffd23f,0 6px 14px rgba(0,0,0,.5)}
-.tile.drag{transition:none;transform:rotate(var(--r,0deg)) scale(1.1);box-shadow:0 12px 24px rgba(0,0,0,.6)}
+.tile{transform:rotate(var(--r,0deg)) scaleX(var(--f,1));transition:left .2s cubic-bezier(.3,1.4,.5,1),top .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,transform .18s cubic-bezier(.3,1.5,.5,1),border-color .3s;border-radius:6px;border-color:rgba(40,20,8,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25);will-change:left,top}
+.tile.sel{transform:rotate(var(--r,0deg)) scaleX(var(--f,1)) scale(1.06);box-shadow:0 0 0 4px #ffd23f,0 6px 14px rgba(0,0,0,.5)}
+.tile.mir:after{content:'';position:absolute;inset:0;border-radius:5px;background:linear-gradient(115deg,transparent 30%,rgba(180,240,255,.55) 42%,transparent 50%,rgba(180,240,255,.4) 58%,transparent 66%)}
+.tile.drag{transition:none;transform:rotate(var(--r,0deg)) scaleX(var(--f,1)) scale(1.1);box-shadow:0 12px 24px rgba(0,0,0,.6)}
 .tile.drop{box-shadow:0 0 0 3px #fff}
 .tile.mag{z-index:6;transition-duration:.42s;box-shadow:0 0 0 4px #ff9cf2,0 0 26px #ff5fe0}
-#hint{position:absolute;z-index:4;pointer-events:none;border:4px dashed #ffe36b;border-radius:8px;box-sizing:border-box;box-shadow:0 0 16px #ffd23f;animation:hnt .5s ease-in-out infinite alternate}.tile.hnt{z-index:4;box-shadow:0 0 0 4px #ffe36b,0 0 18px #ffd23f;animation:hnp .5s ease-in-out infinite alternate}@keyframes hnt{from{opacity:.45}}@keyframes hnp{to{transform:rotate(var(--r,0deg)) scale(1.07)}}
+#hint{position:absolute;z-index:4;pointer-events:none;border:4px dashed #ffe36b;border-radius:8px;box-sizing:border-box;box-shadow:0 0 16px #ffd23f;animation:hnt .5s ease-in-out infinite alternate}.tile.hnt{z-index:4;box-shadow:0 0 0 4px #ffe36b,0 0 18px #ffd23f;animation:hnp .5s ease-in-out infinite alternate}@keyframes hnt{from{opacity:.45}}@keyframes hnp{to{transform:rotate(var(--r,0deg)) scaleX(var(--f,1)) scale(1.07)}}
 #board.done .tile{border-color:transparent;border-radius:0;box-shadow:none}
 #board .shine{position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none}#board .shine::after{content:"";position:absolute;inset:-40% auto -40% -60%;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(18deg);animation:shn .9s .15s ease-in forwards}@keyframes shn{to{left:130%}}
 #board.ice{filter:saturate(.35) brightness(1.15)}
@@ -312,14 +313,14 @@ function drawArrival(on) { if (!AR) return; if (!on) { const a = AR; AR = null; 
   M.ps.forEach((p, i) => { const x = two ? W * (i % 2 ? .75 : .25) : W / 2 + (i - 1.5) * cw, y = two ? H * (i < 2 ? .44 : .8) : H * .72, im = FACES[i]; ZPORTAL.ground(c, p, x, y, R, .4); if (ZPORTAL.enter2d(c, p, x, y, h * .4, true)) { if (im && im.naturalWidth) { const w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - h, w, h) } c.restore() } ZPORTAL.air(c, p, x, y, R, .4); if (ZPORTAL.pose(p).pop > .5) { c.font = '900 16px system-ui'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#06203f'; c.strokeText(p.name, x, y + 26); c.fillStyle = p.col; c.fillText(p.name, x, y + 26) } }) }
 // queue: pictures missing from the album first; the next one loads while the current round is played
 function nextPic() { if (!M.pq || !M.pq.length) { const own = album(); M.pq = PZI.map((_, i) => i).sort((a, b) => own.includes(b) - own.includes(a) || Math.random() - .5) } const id = M.pq.pop(); M.nx = {id, im: loadImg(PZI[id][0])} }
-const SPR = {mem: ['EZBERLE!', 'Resme iyi bak, birazdan kaybolacak'], dark: ['KARANLIK!', 'Parmağının olduğu yer aydınlanır']}, cue = R => R.rot ? 'Dokun: döndür · Sürükle: yer değiştir' : M.sp ? SPR[M.sp][1] : PZI[M.pid][1];
+const SPR = {mem: ['EZBERLE!', 'Resme iyi bak, birazdan kaybolacak'], dark: ['KARANLIK!', 'Parmağının olduğu yer aydınlanır'], mir: ['AYNA!', 'Dokun: aynala · Sürükle: yer değiştir']}, cue = R => R.rot ? 'Dokun: döndür · Sürükle: yer değiştir' : M.sp ? SPR[M.sp][1] : PZI[M.pid][1];
 async function newRound() {
   const m = M, R = {...ROUNDS[M.round]};
-  { const k = M.round && Math.random() * 6 | 0; M.sp = ''; if (M.round === 1 && k > 1) { R.rot = 0; M.sp = k > 3 ? 'mem' : 'dark' } else if (M.round === 2 && k > 3) M.sp = k > 4 ? 'mem' : 'dark' }   // round 2 is turned, by heart or in the dark; the last one sometimes
-  M.round++; M.n = R.n; M.rot = R.rot; M.left = R.t; M.dur = R.t; M.state = 'load'; M.sel = null; $('#ban').classList.remove('on');
+  { const k = M.round && Math.random() * 8 | 0; M.sp = ''; if (M.round === 1 && k > 1) { R.rot = 0; M.sp = k > 5 ? 'mir' : k > 3 ? 'mem' : 'dark' } else if (M.round === 2 && k > 4) M.sp = ['dark', 'mem', 'mir'][k - 5] }   // round 2 is turned, by heart or in the dark; the last one sometimes
+  M.round++; M.n = R.n; M.rot = R.rot || M.sp === 'mir'; M.left = R.t; M.dur = R.t; M.state = 'load'; M.sel = null; $('#ban').classList.remove('on');
   let nx = M.nx; for (let k = 0; k < 3 && !await nx.im; k++) { nextPic(); nx = M.nx } if (M !== m) return; M.pid = nx.id; M.pic = PZI[nx.id][0]; if (M.round < 3) nextPic();
   $('#target').style.backgroundImage = `url(${M.pic})`; $('#rnd').textContent = 'TUR ' + M.round + '/3';
-  for (const p of M.ps) { p.b = shuffled(M.n); p.r = p.b.map(() => R.rot && Math.random() < .75 ? 1 + (Math.random() * 3 | 0) : 0); p.next = .8 + Math.random() * DIFF[diff].iv; p.best = correct(p); p.en = p === M.ps[0] ? 1 : 0; p.ice = p.ink = p.safe = 0 }
+  for (const p of M.ps) { p.b = shuffled(M.n); p.r = p.b.map(() => M.sp === 'mir' ? Math.random() < .6 ? 2 : 0 : R.rot && Math.random() < .75 ? 1 + (Math.random() * 3 | 0) : 0); p.next = .8 + Math.random() * DIFF[diff].iv; p.best = correct(p); p.en = p === M.ps[0] ? 1 : 0; p.ice = p.ink = p.safe = 0 }
   { const far = M.ps[0].b.map((v, i) => i).filter(v => !M.ps.some(p => okAt(p, v))); M.gp = far.length ? far[Math.random() * far.length | 0] : null; for (const p of M.ps) p.gg = 0 }
   $('#target').classList.remove('hid'); buildBoard(); if (M.gp != null) tiles[M.gp].classList.add('gold'); if (M.sp === 'dark') { const d = document.createElement('div'); d.id = 'dark'; board.appendChild(d) } for (const p of M.ps.slice(1)) drawMini(p); updInfo();
   M.state = 'count'; M.ct = 3.2; if (!ZPORTAL.busy()) banner(R.rot ? 'DÖNDÜR!' : M.sp ? SPR[M.sp][0] : 'TUR ' + M.round, cue(R));
@@ -369,11 +370,11 @@ function unhint() { const h = $('#hint'); if (h) h.remove(); document.querySelec
 function hintStep(p, dt) { if (M.solo || !HINT[diff]) return; const c = correct(p); if (c !== M.hc) { M.hc = c; M.ht = 0; unhint() } if (drag || p.ice > 0) return; M.ht += dt; if (M.ht < HINT[diff]) return; M.ht = 0; unhint();
   const n = M.n, bad = p.b.map((v, i) => i).filter(i => !okAt(p, i)); if (!bad.length) return; const s = bad[Math.random() * bad.length | 0], t = tiles[s]; t.classList.add('hnt'); SFX.sel();
   if (p.b[s] !== s) { const d = document.createElement('div'); d.id = 'hint'; d.style.cssText = `width:${100 / n}%;height:${100 / n}%;left:${(s % n) * 100 / n}%;top:${Math.floor(s / n) * 100 / n}%`; board.appendChild(d) } setTimeout(unhint, 4200) }
-function drawMini(p) { const n = M.n, e = $('#mn' + p.i); if (!e) return; e.style.gridTemplateColumns = `repeat(${n},1fr)`; e.innerHTML = p.b.map(v => `<div style="background-image:url(${M.pic});background-size:${n * 100}% ${n * 100}%;background-position:${(v % n) / (n - 1) * 100}% ${Math.floor(v / n) / (n - 1) * 100}%;transform:rotate(${p.r[v] * 90}deg)"></div>`).join('') }
+function drawMini(p) { const n = M.n, e = $('#mn' + p.i); if (!e) return; e.style.gridTemplateColumns = `repeat(${n},1fr)`; e.innerHTML = p.b.map(v => `<div style="background-image:url(${M.pic});background-size:${n * 100}% ${n * 100}%;background-position:${(v % n) / (n - 1) * 100}% ${Math.floor(v / n) / (n - 1) * 100}%;transform:${M.sp === 'mir' ? `scaleX(${p.r[v] % 4 ? -1 : 1})` : `rotate(${p.r[v] * 90}deg)`}"></div>`).join('') }
 /* player board */
 const board = $('#board'); let tiles = [];
 function buildBoard() { const n = M.n; board.innerHTML = ''; board.classList.remove('done', 'ice'); tiles = []; for (let v = 0; v < n * n; v++) { const d = document.createElement('div'); d.className = 'tile'; d.style.width = d.style.height = (100 / n) + '%'; d.style.backgroundImage = `url(${M.pic})`; d.style.backgroundSize = `${n * 100}% ${n * 100}%`; d.style.backgroundPosition = `${(v % n) / (n - 1) * 100}% ${Math.floor(v / n) / (n - 1) * 100}%`; d.dataset.v = v; board.appendChild(d); tiles[v] = d } layout() }
-function layout() { const n = M.n, b = M.ps[0].b; b.forEach((v, slot) => { const d = tiles[v]; d.style.left = (slot % n) * 100 / n + '%'; d.style.top = Math.floor(slot / n) * 100 / n + '%'; d.style.setProperty('--r', M.ps[0].r[v] * 90 + 'deg') }) }
+function layout() { const n = M.n, b = M.ps[0].b; b.forEach((v, slot) => { const d = tiles[v]; d.style.left = (slot % n) * 100 / n + '%'; d.style.top = Math.floor(slot / n) * 100 / n + '%'; const q = M.ps[0].r[v] % 4, mir = M.sp === 'mir'; d.style.setProperty('--r', (mir ? 0 : M.ps[0].r[v] * 90) + 'deg'); d.style.setProperty('--f', mir && q ? -1 : 1); d.classList.toggle('mir', !!(mir && q && diff === 'easy')) }) }
 function swap(p, a, c) { [p.b[a], p.b[c]] = [p.b[c], p.b[a]] }
 // after a move of the player: sparkles and energy for every piece that just became right
 function moved(slots, was) { const p = M.ps[0]; layout(); buzz(10); const now = slots.filter(s => okAt(p, s) && !was.has(s)); for (const s of now) spark(s);
@@ -386,7 +387,7 @@ function combo(p, s, n) {
   const k = r.width / M.n; FX.burst(r.left + (s % M.n + .5) * k, r.top + ((s / M.n | 0) + .5) * k, n > 7 ? ['#ff4fc3', '#35d6ff', '#ffd23f'] : ['#ff9a3d', '#ffd23f'], Math.min(40, 8 + n * 4), k * (1.6 + Math.min(1.4, n * .15))) }
 const right = p => new Set(p.b.map((v, i) => i).filter(i => okAt(p, i)));
 function playerSwap(a, c) { const p = M.ps[0]; if (a === c) return; const was = right(p); swap(p, a, c); SFX.swap(); moved([a, c], was) }
-function playerTurn(s) { const p = M.ps[0], was = right(p); p.r[p.b[s]]++; SFX.turn(); moved([s], was) }
+function playerTurn(s) { const p = M.ps[0], was = right(p); p.r[p.b[s]] += M.sp === 'mir' ? 2 : 1; SFX.turn(); moved([s], was) }
 function slotAt(e) { const r = board.getBoundingClientRect(), n = M.n, cx = Math.floor((e.clientX - r.left) / r.width * n), cy = Math.floor((e.clientY - r.top) / r.height * n); if (cx < 0 || cy < 0 || cx >= n || cy >= n) return -1; return cy * n + cx }
 let drag = null;
 function dropDrag() { if (drag) { drag.d.classList.remove('drag'); drag = null } if (M.sel != null) { tiles[M.ps[0].b[M.sel]].classList.remove('sel'); M.sel = null } layout() }
@@ -411,7 +412,7 @@ function botMove(p) { const b = p.b, wrong = []; b.forEach((v, i) => { if (!okAt
 const GPG = 5;
 function goldPiece(p) { const v = M.gp; if (v == null || p.gg || M.state !== 'play' || !okAt(p, v)) return; p.gg = 1; p.en = Math.min(EMAX, p.en + 3);
   if (p.bot) return react(p, '🤩'); const d = tiles[v]; d.classList.remove('gold'); const r = d.getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height / 2, ['#ffd23f', '#fff6a8', '#ffb01f'], 34, r.width * 2.4); SFX.mag(); buzz([20, 30, 20]); try { ZG && ZG.addGold && ZG.addGold(GPG) } catch (e) {} M.gg = (M.gg || 0) + GPG;
-  const t = document.createElement('div'); t.className = 'gpt'; t.textContent = `+${GPG} 🪙 +3 ⚡`; t.style.cssText = `left:${Math.max(90, Math.min(innerWidth - 90, r.left + r.width / 2))}px;top:${r.top}px`; document.body.appendChild(t); setTimeout(() => t.remove(), 1500); drawPw() }
+  const t = document.createElement('div'); t.className = 'gpt'; t.textContent = `+${GPG} 🪙 +3 ⚡`; t.style.cssText = `left:${Math.max(90, Math.min(innerWidth - 90, r.left + r.width / 2))}px;top:${r.top + ($('#cmb') ? r.height * .55 : 0)}px`; document.body.appendChild(t); setTimeout(() => t.remove(), 1500); drawPw() }
 function checkWin(p) { goldPiece(p); if (M.state !== 'play' || correct(p) !== M.n * M.n) return; if (M.race) return endRacePic(); if (M.solo) return endSolo(); endRound(p) }
 function endRound(w) { M.state = 'end'; M.combo = M.ct0 = 0; unhint(); $('#target').classList.remove('hid'); { const d = $('#dark'); if (d) d.classList.add('gone') } dropDrag(); clearInk(); board.classList.remove('ice'); document.querySelectorAll('.op').forEach(e => e.classList.remove('ice', 'ink'));
   const me = M.ps[0], full = correct(me) === M.n * M.n; if (full) { board.classList.add('done'); const d = document.createElement('div'); d.className = 'shine'; board.appendChild(d); FX.rain(); const own = album(); if (!own.includes(M.pid)) { LS.set('album', [...own, M.pid]); M.got.push(M.pid) } }
@@ -433,7 +434,7 @@ function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts 
     const best = Math.max(...M.ps.map(p => correct(p))), top = M.ps.filter(p => correct(p) === best); endRound(top.length === 1 ? top[0] : null); return }
   { const p = M.ps[0]; hintStep(p, dt); p.safe -= dt; if (p.ice > 0 && (p.ice -= dt) <= 0) board.classList.remove('ice'); if (p.ink > 0 && (p.ink -= dt) <= 0) clearInk() }
   for (const p of M.ps.slice(1)) { p.safe -= dt; if (p.ice > 0 || p.ink > 0) { if (p.ice > 0 && (p.ice -= dt) <= 0) $('#op' + p.i).classList.remove('ice'); if (p.ink > 0 && (p.ink -= dt) <= 0) $('#op' + p.i).classList.remove('ink'); continue }
-    p.next -= dt; if (p.next <= 0) { p.next = DIFF[diff].iv * HABIT[p.i].iv * (M.rot || M.n > 3 ? 1.3 : 1) * (M.sp ? M.n > 3 ? 1.25 : 1.8 : 1) * (.6 + Math.random() * .8); botMove(p); if (M.state !== 'play') return } }
+    p.next -= dt; if (p.next <= 0) { p.next = DIFF[diff].iv * HABIT[p.i].iv * (M.rot || M.n > 3 ? 1.3 : 1) * (M.sp && M.sp !== 'mir' ? M.n > 3 ? 1.25 : 1.8 : 1) * (.6 + Math.random() * .8); botMove(p); if (M.state !== 'play') return } }
 }
 function results() {
   stopMusic(); M.over = 1; const order = [...M.ps].sort((a, b) => b.wins - a.wins), me = M.ps[0], won = order[0] === me && me.wins > (order[1] || {wins: -1}).wins;
