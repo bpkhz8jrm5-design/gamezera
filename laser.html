@@ -34,11 +34,12 @@ body{background:#0b0a14}
    deck. Red beams are low: jump them. Blue ones are a wall: get out of the way. Three lives, last one standing wins.
    Everything in the scene is modelled in code. The beams light the deck and the players inside the materials' own
    shaders, so there are no extra lights to pay for. */
-import * as Z from './lib/zcore.js?v=196';
-const {THREE, $, rnd, clamp} = Z;
+import * as Z from './lib/zcore.js?v=198';
+import {items} from './lib/zitems.js?v=198';
+const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const JUMPI = '<svg viewBox="0 0 40 40"><path fill="#fff" d="M20 4l13 14h-8v9H15v-9H7z"/><path d="M9 34h22" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 const S = Z.shell({key: 'zlz', title: 'ZERA! LASER', logo: 'a/e5655e79b0fa.webp', menuBg: 'a/ff5c7ff976e1.webp',
-  help: 'Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç. 3 canın var, son ayakta kalan kazanır!',
+  help: 'Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç, göktaşı halkasında durma. Güçleri topla! 3 canın var, son ayakta kalan kazanır!',
   buttons: [{id: 'jump', icon: JUMPI, label: 'ZIPLA', big: 1}]});
 Z.initInput([{id: 'jump', keys: ['Space', 'KeyK', 'KeyJ']}]);
 
@@ -102,12 +103,13 @@ function ribbons() { const g = new THREE.InstancedBufferGeometry(); g.setAttribu
       gl_FragColor = vec4(c * vb.z * far, 1.);\n#include <colorspace_fragment>\n}`});
   RIB = new THREE.Mesh(g, m); RIB.frustumCulled = false; RIB.renderOrder = 7; W.scene.add(RIB); W.upd.push((dt, t) => { m.uniforms.t.value = t }) }
 function ribbon(x, y, z, a, len, w, al, dash, c) { if (rn >= RN) return; const G = RIB.geometry.attributes; G.a.setXYZW(rn, x, y, z, a); G.b.setXYZW(rn, len, w, al, dash); G.c.setXYZW(rn++, c.r, c.g, c.b, 1) }
+const MR = 2.1; let ROCK = null;   // MR: how far a meteor reaches
 const RED = col('#ff2f3c'), BLUE = col('#2f86ff'), WARN = col('#ffb02e');
 
 let W = null, M = null, HEAD = [], WALLS = [], HALO = [];
-const C = Z.runner({world: {bg: '#0c0a16', sky: '#c9cfe6', ground: '#5a4a52', hemiI: 1.35, sunC: '#fff0da', sunI: 2.1, exposure: 1.05, shadowSize: 13}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw});
+const C = Z.runner({world: {bg: '#0c0a16', sky: '#c9cfe6', ground: '#5a4a52', hemiI: 1.35, sunC: '#fff0da', sunI: 2.1, exposure: 1.05, shadowSize: 13}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); if (ROCK) ROCK.o.visible = ROCK.w.visible = false }});
 
-const BALL = new THREE.IcosahedronGeometry(.55, 1); let ART = {}; async function preload() { ART.deck = await Z.loadTex('a/5e36f61dace9.webp') }
+const BALL = new THREE.IcosahedronGeometry(.55, 1); let ART = {}; async function preload() { [ART.deck] = await Promise.all([Z.loadTex('a/5e36f61dace9.webp'), IT.load(), Z.loadTex('a/d0593db4a642.webp').then(t => { ART.med = t })]) }
 /* ---------- the scene: an observatory among the stars ---------- */
 function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(); space(lo);
   { const s = W.sun.shadow; Object.assign(s.camera, {left: -12.5, right: 12.5, top: 11, bottom: -11, near: 4, far: 45}); s.camera.updateProjectionMatrix(); s.bias = -.0006; s.normalBias = .04 } W.sun.position.set(-8, 22, -7); W.sun.target.position.set(0, 0, 0);
@@ -126,6 +128,7 @@ function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(); space(
   for (const [x, z] of GUN) { for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + Math.PI / 4, c = Math.cos(a), s = Math.sin(a); box(G, x + c * .62, .17, z + s * .62, .86, .13, .27, vary(STEEL, .1), -a, 0, -.28); box(G, x + c * .98, .05, z + s * .98, .36, .1, .42, vary(DARK, .1), -a) } G.add(new THREE.CylinderGeometry(.36, .5, .34, 8), mtx(x, .22, z), n => n.y > .8 ? DARK : vary(STEEL, .1)) }
   const steel = lit(new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true})), hull = new THREE.Mesh(G.geo(), steel); hull.castShadow = hull.receiveShadow = !lo; W.scene.add(hull);
   const k = lo ? 44 : 84, deck = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2, HZ * 2).rotateX(-Math.PI / 2), lit(new THREE.MeshLambertMaterial({map: canvasTex(Math.round(HX * 2 * k), Math.round(HZ * 2 * k), deckArt)}))); deck.receiveShadow = !lo; W.scene.add(deck);
+  if (ART.med) { const o = new THREE.Mesh(new THREE.CircleGeometry(2.45, 48).rotateX(-Math.PI / 2), lit(new THREE.MeshLambertMaterial({map: ART.med, transparent: true, depthWrite: false}))); o.position.y = .012; o.receiveShadow = !lo; W.scene.add(o); W.upd.push(dt => { o.rotation.y += dt * .12 }) }
 
   // turret heads: a stout brass telescope on a yoke, pointing along +x
   const H = new Geo(), tube = (x, r0, r1, l, c) => H.add(new THREE.CylinderGeometry(r1, r0, l, 12), mtx(x, .04, 0, 0, 0, -Math.PI / 2), c); H.add(new THREE.CylinderGeometry(.22, .3, .24, 8), mtx(-.05, -.25, 0), DARK); for (const m of [-1, 1]) box(H, -.05, 0, m * .33, .34, .5, .08, vary(IRON, .06));
@@ -136,7 +139,9 @@ function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(); space(
   const cg = new THREE.PlaneGeometry(40, 1).translate(20, .5, 0); WALLS = GUN.map(() => { const o = new THREE.Mesh(cg, new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: {t: {value: 0}, k: {value: 0}}, vertexShader: 'varying vec2 u; void main(){ u = vec2(position.x, uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 u; uniform float t, k; void main(){ float l = .5 + .5 * sin(u.y * 26. - t * 22.); gl_FragColor = vec4(vec3(.1, .42, 1.) * (.2 + .22 * l) * k * smoothstep(40., 24., u.x) * smoothstep(-.1, 1.4, u.x), 1.); }'})); o.scale.y = 1.75; o.visible = false; o.renderOrder = 6; o.frustumCulled = false; W.scene.add(o); return o });
   // thruster glow under the hull
   for (const m of [-1, 1]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#ff7a3a', transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending})); s.position.set(m * 4.6, -1.7, HZ + .5); s.scale.set(6, 2.2, 1); W.scene.add(s) }
-  ribbons(); W.upd.push(gear) }
+  ribbons(); W.upd.push(gear); IT.attach(W);
+  // a crystal meteor and the circle that warns where it lands
+  { const g = new Geo(); g.add(rockGeo(1, 3), null, () => vary(sr() < .35 ? col('#ff8a5c') : col('#7a4a8c'), .16)); const o = new THREE.Mesh(g.geo(), new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true, emissive: '#5a1c10'})); o.castShadow = !lo; o.visible = false; o.scale.setScalar(.95); const w = new THREE.Group(), mm = (a, map = null) => new THREE.MeshBasicMaterial({color: '#ff6a3a', map, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide}); w.add(new THREE.Mesh(new THREE.RingGeometry(MR - .12, MR, 48).rotateX(-Math.PI / 2), mm(1)), new THREE.Mesh(new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), mm(.9)), new THREE.Mesh(new THREE.PlaneGeometry(MR * 3, MR * 3).rotateX(-Math.PI / 2), mm(.6, soft))); w.position.y = .05; w.visible = false; w.children.forEach(c => { c.renderOrder = 3 }); W.scene.add(o, w); ROCK = {o, w} } }
 
 /* nebula and stars are painted once into a cube texture; crystals are one instanced mesh, dust is one point cloud */
 function space(lo) { const n = lo ? 384 : 768, rt = new THREE.WebGLCubeRenderTarget(n, {type: THREE.HalfFloatType}), cc = new THREE.CubeCamera(.1, 10, rt), sc = new THREE.Scene();
@@ -176,9 +181,9 @@ function camera(dt, snap) { const me = M && M.ps[0], por = W.portrait, sm = !por
   const D = CT.d * (1 + (1 - e) * .3), a = (1 - e) * .6; W.cam.position.set(CT.x + sx + Math.sin(a) * Math.cos(el) * D, Math.sin(el) * D + sy, CT.z + Math.cos(a) * Math.cos(el) * D); W.cam.lookAt(CT.x, 0, CT.z) }
 
 /* ---------- match ---------- */
-function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, left: DUR, next: .3, hum: 0, last: -1, win: null, shots: 0, gun: GUN.map(([x, z], i) => ({i, x, z, a: Math.atan2(-z, -x), st: 'idle', t: 0, kind: 'sweep', seen: {}}))};
+function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, left: DUR, next: .3, itT: Z.PARTY ? 5 : 8, off: 0, met: null, metT: 15, hum: 0, last: -1, win: null, shots: 0, gun: GUN.map(([x, z], i) => ({i, x, z, a: Math.atan2(-z, -x), st: 'idle', t: 0, kind: 'sweep', seen: {}}))};
   ps.forEach((p, k) => { p.col = PCOL[k]; p.name = NAMES[k]; p.lab.textContent = p.name; p.lab.style.setProperty('--c', p.col); p.av.ring.material.color.set(p.col); p.av.halo.visible = false; p.av.root.scale.setScalar(SC); p.labH = (p.av.topY + .5) * SC; p.av.model.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) lit(o.material) });
-    Object.assign(p, {x: START[k][0], z: START[k][1], y: 0, hp: 3, inv: 0, stun: 0, deadT: 0, fly: null, ai: {t: 0, wt: 0, hx: 0, hz: 0, g: [...START[k]]}}); p.yaw = Math.atan2(-p.x, -p.z) });
+    Object.assign(p, {x: START[k][0], z: START[k][1], y: 0, hp: 3, fast: 0, shield: 0, inv: 0, stun: 0, deadT: 0, fly: null, ai: {t: 0, wt: 0, hx: 0, hz: 0, g: [...START[k]]}}); p.yaw = Math.atan2(-p.x, -p.z) });
   Z.hud(ps, String(DUR)); for (const p of ps) { Z.hudSet(p, '♥ 3'); const im = $('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game'); camera(0, true);
   Z.music({bpm: 124, root: 59, scale: 'min', prog: [0, 5, 2, 6], drums: 'four', offhat: 1, busy: .4, seed: 53, lead: 'sawtooth', stabs: 1, arp: 1}); Z.banner('HAZIR', 'Kırmızının üstünden zıpla, maviden kaç!', 1500) }
 
@@ -200,18 +205,30 @@ function guns(dt) { const lvl = clamp(M.t / 48, 0, 1), cap = M.t < 5 ? 1 : M.t <
     else { hum = 1; if (T.kind === 'sweep') T.a = T.a0 + T.dir * T.w * turn(T.t); if (T.t >= T.dur) { T.st = 'idle'; T.t = 0 } } }
   M.hum -= dt; if (hum && M.hum <= 0) { M.hum = .24; Z.tone(96, 92, .27, .035, 'sawtooth') } }
 
+/* ---------- power-ups and meteors ---------- */
+const PNAME = {speed: 'HIZLI AYAKKABI!', heart: '+1 CAN!', freeze: 'LAZERLER DONDU!', shield: 'KALKAN!'};
+const freeSpot = () => { let x = 0, z = 0; for (let i = 0; i < 40; i++) { x = rnd(-1, 1) * (HX - 1.6); z = rnd(-1, 1) * (HZ - 1.6); if (GUN.every(([a, b]) => Math.hypot(a - x, b - z) > 2.4) && M.ps.every(p => !p.alive || Math.hypot(p.x - x, p.z - z) > 2.2)) break } return [x, z] };
+function extras(dt) { M.itT -= dt; if (M.itT <= 0 && IT.list.length < 2) { M.itT = rnd(7, 10); const hurt = M.ps.some(p => p.alive && p.hp < 3), k = ['speed', 'freeze', 'shield', hurt ? 'heart' : 'speed', hurt ? 'heart' : 'shield'][Math.random() * 5 | 0], [x, z] = freeSpot(); IT.add(k, x, 0, z, {fly: {x: x + rnd(-6, 6), y: 13, z: z - 6, T: 1.1, top: 0}, life: 11}); Z.tone(1200, 500, .5, .05, 'triangle') }
+  for (const p of M.ps) { if (p.fast > 0) p.fast -= dt; if (p.shield > 0) p.shield -= dt; if (!p.alive || p.stun > 0) continue; const k = IT.touch(p, 1.1); if (!k) continue; if (k === 'speed') p.fast = 7; if (k === 'shield') p.shield = 10; if (k === 'heart') { p.hp = Math.min(3, p.hp + 1); Z.hudSet(p, '♥ ' + p.hp) } if (k === 'freeze') { M.off = 3.2; for (const T of M.gun) { T.st = 'idle'; T.t = 0; Z.FX.burst(W, T.x, 1, T.z, ['#bff0ff', '#fff'], 14, 3, {add: true}) } }
+    if (!p.bot || k === 'freeze') IT.sound(k); if (!p.bot) Z.buzz(25); Z.pop(W, p.x, 3, p.z, PNAME[k], p.bot ? p.col : '#ffd23f') }
+  // a meteor every now and then: the circle fills up, then it hits
+  M.metT -= dt; if (!M.met && M.metT <= 0) { const al = M.ps.filter(p => p.alive), q = al[Math.random() * al.length | 0]; M.met = {x: clamp(q.x + rnd(-1, 1), -HX + 1.5, HX - 1.5), z: clamp(q.z + rnd(-1, 1), -HZ + 1.5, HZ - 1.5), t: 0}; M.metT = rnd(8, 12) - clamp(M.t / 20, 0, 3); Z.tone(1500, 260, 1.5, .06, 'sine') }
+  const m = M.met; if (m) { m.t += dt; const u = m.t / 1.7, h = Math.max(0, 1 - u); ROCK.o.visible = ROCK.w.visible = true; ROCK.o.position.set(m.x + h * 9, .5 + h * 24, m.z - h * 9); ROCK.o.rotation.set(m.t * 5, m.t * 4, 0); ROCK.w.position.set(m.x, .05, m.z); ROCK.w.children[1].scale.setScalar(Math.max(.02, u * MR)); if (u > .3) Z.FX.add(W, {x: ROCK.o.position.x, y: ROCK.o.position.y, z: ROCK.o.position.z, vy: 1, g: 0, s: 1.1, s1: .15, l: .5, c: Math.random() < .5 ? '#ff8a3a' : '#ffd07a', add: true});
+    if (u >= 1) { M.met = null; ROCK.o.visible = ROCK.w.visible = false; Z.SFX.boom(); W.shake(.8); Z.FX.burst(W, m.x, .4, m.z, ['#ff8a5c', '#7a4a8c', '#ffd07a'], 26, 7, {tex: 'rect', s: .34, g: 16}); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; Z.FX.add(W, {x: m.x + Math.cos(a) * .6, y: .25, z: m.z + Math.sin(a) * .6, vx: Math.cos(a) * 6, vz: Math.sin(a) * 6, vy: .5, g: 0, s: .5, s1: 1.4, l: .45, tex: 'puff', c: '#d8b8c8', a: .7}) } Z.FX.add(W, {x: m.x, y: .8, z: m.z, g: 0, s: 1, s1: 7, l: .22, c: '#ffb46a', add: true});
+      for (const p of M.ps) { const d = Math.hypot(p.x - m.x, p.z - m.z); if (p.alive && p.inv <= 0 && d < MR + PR * .5 && p.y < 1) hit(p, {a: Math.atan2(p.z - m.z, p.x - m.x) - Math.PI / 2, x: m.x, z: m.z, kind: 'sweep', dir: 1}) } } } }
+
 /* ---------- players ---------- */
 function jump(p) { if (!p.ground || p.stun > 0) return; p.vy = JUMPV; p.ground = false; p.av.play('jump', {speed: 1.05, force: true}); if (!p.bot) { Z.SFX.jump(); Z.buzz(12) } }
-function hit(p, T) { const c = Math.cos(T.a), s = Math.sin(T.a), side = (p.x - T.x) * -s + (p.z - T.z) * c >= 0 ? 1 : -1, push = T.kind === 'sweep' ? T.dir : side; p.hp--; p.inv = 1.7; p.stun = .4; p.vx = -s * push * 6; p.vz = c * push * 6; Z.hudSet(p, '♥ ' + p.hp, p.hp <= 0);
+function hit(p, T) { if (p.shield > 0) { p.shield = 0; p.inv = 1.2; Z.FX.burst(W, p.x, 1.1, p.z, ['#4fe0d0', '#fff'], 18, 4, {add: true}); Z.pop(W, p.x, 3, p.z, 'KALKAN!', '#4fe0d0'); Z.SFX.bonk(); return } const c = Math.cos(T.a), s = Math.sin(T.a), side = (p.x - T.x) * -s + (p.z - T.z) * c >= 0 ? 1 : -1, push = T.kind === 'sweep' ? T.dir : side; p.hp--; p.inv = 1.7; p.stun = .4; p.vx = -s * push * 6; p.vz = c * push * 6; Z.hudSet(p, '♥ ' + p.hp, p.hp <= 0);
   const h = $('#hp' + p.i); if (h) { h.classList.remove('hurt'); void h.offsetWidth; h.classList.add('hurt') } if (!p.bot) { Z.SFX.bonk(); Z.buzz([40, 30, 40]); W.shake(.6); Z.flash(.25) } else Z.noise(.16, 1500, 200, .2);
   Z.FX.burst(W, p.x, 1.1, p.z, [T.kind === 'wall' ? '#7fc0ff' : '#ff8a7a', '#ffe08a'], 9, 4, {add: true, s: .24});
   if (p.hp > 0) { p.av.play('hit', {speed: 1.3, force: true}); Z.pop(W, p.x, 3, p.z, '-1 ♥', p.col); return }
   p.alive = false; p.deadT = M.t; p.hideLab = 1; const o = Math.hypot(p.x, p.z) > 1 ? Math.atan2(p.z, p.x) : rnd(0, TAU); p.fly = {vx: Math.cos(o) * 7, vz: Math.sin(o) * 7 - 2, vy: 8, t: 0}; p.av.play('fall', {speed: .8, force: true}); Z.SFX.fall(); Z.pop(W, p.x, 2.4, p.z, p.bot ? 'ELENDİ!' : 'ELENDİN!', p.col) }
 
 /* bots walk to a quiet spot, step out of aimed shots and jump the sweeping beams */
-function risk(p, x, z) { let r = 0; for (const T of M.gun) { const d = Math.hypot(x - T.x, z - T.z); if (d < 2.6) r += (2.6 - d) * .9; if (T.st === 'idle' || T.kind === 'sweep') continue; const o = off(T, T.a0, x, z); if (o < 1.3) r += (1.3 - o) * (T.kind === 'wall' ? 7 : 4) } for (const q of M.ps) if (q !== p && q.alive) { const d = Math.hypot(q.x - x, q.z - z); if (d < 1.8) r += (1.8 - d) * .3 } return r + Math.max(0, Math.abs(x) - HX + 1.2) + Math.max(0, Math.abs(z) - HZ + 1.2) }
-function bot(p, dt) { const D = S.D(), a = p.ai; a.t -= dt; a.wt -= dt; if (a.wt <= 0) { a.wt = rnd(1.6, 4.5); a.hx = rnd(-1, 1) * (HX - 1.6); a.hz = rnd(-1, 1) * (HZ - 1.6) }
-  if (a.t <= 0) { a.t = .12 + D.react * rnd(.4, 1); let b = [p.x, p.z], bs = risk(p, p.x, p.z) + Math.hypot(p.x - a.hx, p.z - a.hz) * .06; for (const r of [1, 2.2]) for (let k = 0; k < 12; k++) { const t = k / 12 * TAU, x = p.x + Math.cos(t) * r, z = p.z + Math.sin(t) * r; if (Math.abs(x) > HX - .6 || Math.abs(z) > HZ - .6) continue; const v = risk(p, x, z) + Math.hypot(x - a.hx, z - a.hz) * .06; if (v < bs) { bs = v; b = [x, z] } } a.g = b }
+function risk(p, x, z) { let r = 0; for (const T of M.gun) { const d = Math.hypot(x - T.x, z - T.z); if (d < 2.6) r += (2.6 - d) * .9; if (T.st === 'idle' || T.kind === 'sweep') continue; const o = off(T, T.a0, x, z); if (o < 1.3) r += (1.3 - o) * (T.kind === 'wall' ? 7 : 4) } for (const q of M.ps) if (q !== p && q.alive) { const d = Math.hypot(q.x - x, q.z - z); if (d < 1.8) r += (1.8 - d) * .3 } if (M.met) { const d = Math.hypot(M.met.x - x, M.met.z - z); if (d < MR + 1) r += (MR + 1 - d) * 4 } return r + Math.max(0, Math.abs(x) - HX + 1.2) + Math.max(0, Math.abs(z) - HZ + 1.2) }
+function bot(p, dt) { const D = S.D(), a = p.ai; a.t -= dt; a.wt -= dt; if (a.wt <= 0) { a.wt = rnd(1.6, 4.5); a.hx = rnd(-1, 1) * (HX - 1.6); a.hz = rnd(-1, 1) * (HZ - 1.6) } { const it = IT.near(p.x, p.z, 4 + D.smart * 6); if (it) { a.hx = it.x; a.hz = it.z } }
+  if (a.t <= 0) { a.t = .12 + D.react * rnd(.4, 1); let b = [p.x, p.z], hw = IT.list.length ? .16 : .06, bs = risk(p, p.x, p.z) + Math.hypot(p.x - a.hx, p.z - a.hz) * hw; for (const r of [1, 2.2]) for (let k = 0; k < 12; k++) { const t = k / 12 * TAU, x = p.x + Math.cos(t) * r, z = p.z + Math.sin(t) * r; if (Math.abs(x) > HX - .6 || Math.abs(z) > HZ - .6) continue; const v = risk(p, x, z) + Math.hypot(x - a.hx, z - a.hz) * hw; if (v < bs) { bs = v; b = [x, z] } } a.g = b }
   const skill = BD[S.diff()].jump * (M.ps[0].alive ? 1 : .6);
   if (p.ground && p.stun <= 0) for (const T of M.gun) { if (T.kind === 'wall' || T.st === 'idle') continue; const now = angAt(T, 0), n = angAt(T, .15); if (now != null && off(T, now, p.x, p.z) > 1.7) T.seen[p.i] = 0; if (n == null || T.seen[p.i] || off(T, n, p.x + p.vx * .15, p.z + p.vz * .15) > PR + .2) continue; T.seen[p.i] = 1; if (Math.random() < skill) { jump(p); break } }
   const dx = a.g[0] - p.x, dz = a.g[1] - p.z, l = Math.hypot(dx, dz); return l < .15 ? [0, 0] : [dx / l * D.sp, dz / l * D.sp] }
@@ -223,20 +240,22 @@ function step(dt) {
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), 'Kırmızının üstünden zıpla, maviden kaç!', 800) } if (M.ct <= 0) { M.state = 'play'; Z.took('jump'); Z.SFX.beep(1); Z.buzz(40); Z.banner('BAŞLA!', '', 800) } return }
   if (M.state === 'end') { for (const p of M.ps) if (p.alive) { p.vx *= .85; p.vz *= .85; fallDown(p, dt) } M.et -= dt; if (M.et <= 0 && !M.over) finish(); return }
   M.t += dt * (M.ps[0].alive ? 1 : 2.5); const pl = Math.ceil(M.left); M.left -= dt; const nl = Math.max(0, Math.ceil(M.left)); if (nl !== pl) { Z.hudTime(String(nl), nl <= 10); if (nl === 10) Z.banner('SON 10 SANİYE!', '', 1000); if (nl <= 10 && nl > 0) Z.SFX.beep(nl < 4) }
-  guns(dt);
+  if (M.off > 0) { M.off -= dt; if (Math.random() < dt * 14) { const T = GUN[Math.random() * 4 | 0]; Z.FX.add(W, {x: T[0] + rnd(-.7, .7), y: rnd(.6, 1.6), z: T[1] + rnd(-.7, .7), vy: .3, g: 0, s: .3, s1: .05, l: .8, tex: 'star', c: '#bff0ff', add: true}) } } else guns(dt); extras(dt);
   for (const p of M.ps) { if (!p.alive) continue; if (p.inv > 0) p.inv -= dt; let ax = 0, az = 0;
     if (p.stun > 0) { p.stun -= dt; if (!p.bot) Z.took('jump') } else if (p.bot) [ax, az] = bot(p, dt); else { [ax, az] = Z.stick(); if (Z.took('jump')) p.want = .14; if (p.want > 0) { p.want -= dt; if (p.ground) { p.want = 0; jump(p) } } }
-    if (p.stun > 0) { const k = Math.exp(-dt * 4); p.vx *= k; p.vz *= k } else Z.steer(p, ax, az, dt, 6.2, p.ground ? 10 : 5);
+    if (p.stun > 0) { const k = Math.exp(-dt * 4); p.vx *= k; p.vz *= k } else Z.steer(p, ax, az, dt, p.fast > 0 ? 8.4 : 6.2, p.ground ? 10 : 5);
     p.x += p.vx * dt; p.z += p.vz * dt; fallDown(p, dt); solid(p);
     if (p.inv <= 0) for (const T of M.gun) { if (T.st !== 'fire' || T.t < .04 || (T.kind !== 'wall' && p.y > CLEAR) || off(T, T.a, p.x, p.z) > PR * .72) continue; hit(p, T); break } }
   for (const [a, b] of [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]].map(([i, j]) => [M.ps[i], M.ps[j]])) if (a.alive && b.alive) Z.collide([a, b], PR * 2);
   for (const p of M.ps) if (p.alive) solid(p);
   const al = M.ps.filter(p => p.alive); if (al.length > 1 && M.left > 0) return;
-  M.state = 'end'; M.et = 3.4; for (const T of M.gun) { T.st = 'idle'; T.t = 0 } const mx = Math.max(0, ...al.map(p => p.hp)), top = al.filter(p => p.hp === mx); M.win = top.length === 1 ? top[0] : null; for (const p of al) { p.inv = 0; p.state = p === M.win ? 'win' : M.win ? 'sad' : null }
+  IT.clear(); M.met = null; ROCK.o.visible = ROCK.w.visible = false; M.state = 'end'; M.et = 3.4; for (const T of M.gun) { T.st = 'idle'; T.t = 0 } const mx = Math.max(0, ...al.map(p => p.hp)), top = al.filter(p => p.hp === mx); M.win = top.length === 1 ? top[0] : null; for (const p of al) { p.inv = 0; p.state = p === M.win ? 'win' : M.win ? 'sad' : null }
   if (M.win) { M.win.yaw = 0; Z.FX.confetti(W, M.win.x, 2.5, M.win.z, 50) } Z.banner(M.win ? (M.win.bot ? M.win.name : 'KAZANDIN!') : 'BERABERE', M.win ? (M.win.bot ? 'son kalan oldu' : 'Son kalan sensin!') : '', 3000) }
 function fallDown(p, dt) { if (p.ground) return; p.vy -= GRAV * dt; p.y += p.vy * dt; if (p.y <= 0) { p.y = 0; p.vy = 0; p.ground = true } }
 
 function draw(dt) { const d = C.paused ? 0 : dt, t = W.tm; for (const p of M.ps) { if (p.fly) { const r = p.av.root, f = p.fly; r.position.set(p.x, p.y, p.z); r.rotation.set(f.t * 3.2, p.yaw + f.t * 2, 0); p.av.tick(d, t); p.av.ring.visible = p.av.shadow.visible = false; r.visible = f.t < 5 } else { Z.animate(p, d, t); if (p._pz == null) p.av.root.visible = !(p.inv > 0 && Math.sin(t * 32) > .35); if (!p.ground) { p.av.shadow.visible = true; p.av.shadow.position.y = .02 - p.y / SC } else p.av.shadow.position.y = .02 } Z.placeLabel(W, p) }
+  for (const p of M.ps) { if (!p.alive) continue; if (p.shield > 0 && Math.random() < d * 40) Z.FX.add(W, {x: p.x + Math.cos(t * 5) * .85, y: p.y + 1, z: p.z + Math.sin(t * 5) * .85, g: 0, s: .28, s1: .03, l: .4, c: '#4fe0d0', add: true}); if (p.fast > 0 && Math.random() < d * 26) Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + rnd(.1, .8), z: p.z + rnd(-.2, .2), vx: -p.vx * .2, vz: -p.vz * .2, g: 0, s: .3, s1: .05, l: .4, c: '#ffb45a', add: true}) }
+  { const p = M.ps[0], L = []; if (p.alive) { if (p.fast > 0) L.push(['speed', p.fast / 7]); if (p.shield > 0) L.push(['shield', p.shield / 10]) } if (M.off > 0) L.push(['freeze', M.off / 3.2]); IT.bar(L) }
   Z.cooldown('jump', M.ps[0].ground ? 0 : 1); const tm = $('#tm'); if (tm) tm.style.setProperty('--k', clamp(M.left / DUR, 0, 1).toFixed(3)); camera(d); W.render(d) }
 function finish() { M.over = 1; const me = M.ps[0], won = M.win === me, order = [...M.ps].sort((a, b) => (b === M.win) - (a === M.win) || b.hp - a.hp || b.deadT - a.deadT || b.i - a.i), place = order.indexOf(me); if (won) S.ls.set('wins', S.ls.get('wins', 0) + 1);
   Z.results({order, title: won ? 'SON KALAN SENSİN!' : M.win ? M.win.name + ' kazandı!' : 'BERABERE', gold: (won ? 25 : 5 + (3 - place) * 5) * S.D().g, scoreTxt: p => '♥ ' + Math.max(0, p.hp), wins: S.ls.get('wins', 0), game: 'l'});
