@@ -87,15 +87,21 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 </style><style>body:has(#pause.on) #tut{display:none}</style><style>.gzrb{margin-top:18px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:8px 16px;font:800 15px system-ui;cursor:pointer}</style><style>@media (max-height:430px){.logo{width:min(30vw,190px,30vh)}}</style><style>.go.wait{animation:gow .5s infinite alternate;pointer-events:none}@keyframes gow{to{opacity:.55;transform:scale(.96)}}#menu .help{display:none}#menu .logo{width:min(70vw,360px,44vh)}
 @media (orientation:landscape){#menu.scr{justify-content:safe center;gap:clamp(6px,2vh,14px);padding-left:calc(50vw + 10px);padding-right:max(2vw,env(safe-area-inset-right));background:linear-gradient(90deg,rgba(40,16,8,.05) 40%,rgba(40,16,8,.72) 60%,#1f0c06 80%),url(a/cc3297b26edb.webp) right 14vw center/max(100vw,178vh) auto no-repeat #1f0c06}#menu .logo{width:min(26vw,340px,38vh)}@media (max-height:380px){#menu .logo{width:min(24vw,31vh)}#menu.scr{gap:5px}#menu .lbl{font-size:11px;line-height:1}#menu .row{gap:6px;margin:0}#menu .chip{padding:5px 10px;font-size:12.5px}#menu .go{padding:7px 26px;font-size:18px}#menu #mb{flex-wrap:nowrap}#menu #mb .chip{white-space:nowrap;font-size:11.5px;padding:5px 8px}}
 @media (min-width:1000px) and (min-height:600px){#menu.scr>*:not(#back):not(.logo){zoom:1.35}#look .card{zoom:1.35}#menu .logo{width:min(28vw,440px,42vh)}}}
-@media (orientation:portrait){#menu.scr{justify-content:flex-start;padding-bottom:max(6vh,env(safe-area-inset-bottom));background:linear-gradient(rgba(26,13,5,.2),rgba(26,13,5,0) 40%,rgba(26,13,5,.9) 80%),url(a/cc3297b26edb.webp) center/cover no-repeat}#menu .logo{margin:max(54px,7vh) 0 auto}}</style></head><body>
+@media (orientation:portrait){#menu.scr{justify-content:flex-start;padding-bottom:max(6vh,env(safe-area-inset-bottom));background:linear-gradient(rgba(26,13,5,.2),rgba(26,13,5,0) 40%,rgba(26,13,5,.9) 80%),url(a/cc3297b26edb.webp) center/cover no-repeat}#menu .logo{margin:max(54px,7vh) 0 auto}}
+#gorow{flex-wrap:nowrap}.go.cmp{background:linear-gradient(#c58cff,#7a2fe0);color:#fff;box-shadow:0 5px 0 #431a86;white-space:nowrap}#start{white-space:nowrap}
+#camp .card{width:min(94vw,560px);max-height:94vh;overflow:auto;gap:8px}#cinfo{width:100%;text-align:center;font:700 14px/1.35 system-ui}#cinfo b{font-size:18px;color:#ffe066}#cinfo .go{margin-top:6px;padding:8px 26px;font-size:18px}#cinfo .go2{opacity:.85;font-size:13px}
+#cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%}.lv{position:relative;aspect-ratio:1/1;border:3px solid rgba(255,255,255,.28);border-radius:13px;background:url(a/d5955cf14e23.webp) 0 0/1080% auto;color:#fff;font:900 20px system-ui;text-shadow:0 2px 4px #000,0 0 7px #000;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.lv em{font:900 11px system-ui;font-style:normal;letter-spacing:-1px;min-height:13px}.lv.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ff8a2a}.lv.no{filter:grayscale(.9) brightness(.5)}
+@media (orientation:portrait){#cgrid{grid-template-columns:repeat(3,1fr)}.lv{aspect-ratio:16/9}}
+@media (orientation:landscape){#camp .card{width:min(94vw,680px);padding:10px 14px}#cgrid{grid-template-columns:repeat(9,1fr)}.lv{font-size:17px}#menu #gorow .go{padding-left:20px;padding-right:20px}}
+</style></head><body>
 <canvas id="cv"></canvas>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>
   <img class="logo" id="mlogo" alt="ZERA! WARS">
   <div class="lbl">Rakip</div><div class="row" id="diffs"></div>
   <div class="lbl">Takım</div><div class="row" id="sizes"></div>
-  <button class="go" id="start">▶ SAVAŞ!</button>
-  <div class="row" id="mb"><button class="chip" id="mlook">🗺️ Harita / Görünüm</button><button class="chip" id="howto">❓ Nasıl oynanır</button></div>
+  <div class="row" id="gorow"><button class="go" id="start">▶ SAVAŞ!</button><button class="go cmp" id="campb">🗺️ MACERA</button></div>
+  <div class="row" id="mb"><button class="chip" id="mlook">🎨 Harita / Görünüm</button><button class="chip" id="howto">❓ Nasıl oynanır</button></div>
   <div class="help">Kanyonda merdivenlerden, madenlerden ve ip köprüden geç. Kancayla sallan, jetpack ile uç, sandıkları topla, TNT fıçılarını patlat. Suya düşen elenir, rüzgâra dikkat!</div>
 </div>
 <div id="ui">
@@ -108,6 +114,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
   <div id="hint"></div>
 </div>
 <div id="look" class="ov"><div class="card"><div class="lbl">Harita</div><div class="row" id="maps"></div><div class="lbl">Görünüm (Mağaza)</div><div class="row" id="skins"></div><button class="btn2" id="lookx">Tamam</button></div></div>
+<div id="camp" class="ov"><div class="card"><div id="cinfo"></div><div id="cgrid"></div><button class="btn2" id="campx">Kapat</button></div></div>
 <div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo">▶ Devam et</button><button class="btn2" id="pmenu">⌂ Menüye dön</button></div></div>
 <div id="res" class="scr"><img class="ti" id="rti" alt=""><div class="stat" id="rstat"></div><div class="row"><button class="go" id="again">TEKRAR</button><button class="go" id="tomenu" style="background:linear-gradient(#c58cff,#7a2fe0);color:#fff;box-shadow:0 5px 0 #6a3010">MENÜ</button></div></div>
 <script>
@@ -155,12 +162,28 @@ const SKINS = {klasik: {n: 'Klasik', p: 0, f: ''}, altin: {n: '✨ Altın', p: 3
 let skin = LS.get('skin', 'klasik'), skinsOwned = LS.get('skins', ['klasik']);
 const goldNow = () => { try { return ZG && ZG.gold ? ZG.gold() : LS.get('gold', 0) } catch (e) { return 0 } };
 function menu() {
+  if (CAMP != null) { CAMP = null; diff = LS.get('diff', 'normal') } $('#campb').style.display = PARTY ? 'none' : '';
   $('#diffs').innerHTML = Object.keys(DIFF).map(k => `<button class="chip ${k === diff && !DUO ? 'on' : ''}" data-d="${k}">${DIFF[k].n}</button>`).join('') + (PARTY ? '' : `<button class="chip ${DUO ? 'on' : ''}" data-d="duo">👥 2 Kişi</button>`);
   $('#sizes').innerHTML = [2, 3, 4].map(n => `<button class="chip ${n === tsize ? 'on' : ''}" data-s="${n}">${n} vs ${n}</button>`).join('');
   $('#maps').innerHTML = [['rnd', '🎲 Sürpriz'], ...Object.keys(MAPS).map(k => [k, MAPS[k].n])].map(([k, n]) => `<button class="pick ${k === mapPick ? 'on' : ''}" data-m="${k}"><i ${k === 'rnd' ? '>?' : `style="background-position:${Object.keys(MAPS).indexOf(k) * 20}% 0">`}</i>${n.replace(/^\S+ /, '')}</button>`).join('');
   $('#skins').innerHTML = Object.keys(SKINS).map(k => { const o = skinsOwned.includes(k); return `<button class="pick ${k === skin ? 'on' : ''}" data-k="${k}"><i class="gun"><img alt="" src="${A.w0.src}" style="filter:${SKINS[k].f || 'none'}"></i>${SKINS[k].n.replace(/^\W+ /, '')}${o ? '' : '<b>🪙' + SKINS[k].p + '</b>'}</button>` }).join('') + `<div style="width:100%;font:700 12px system-ui;opacity:.8;margin-top:2px">Silah ve patlama görünümü · Altının: 🪙 ${goldNow()}</div>`;
   show('menu');
 }
+/* ---------- adventure: 18 matches with their own rules, up to three stars each ---------- */
+const CRULE = {one: '🎯 Tek rakip, ısınma maçı', eq: '⚔️ Eşit takımlar', basic: '🧨 Sürpriz silah yok', boss: '👑 Dev rakip: canı çok, boyu büyük', wind: '💨 Fırtına: rüzgâr hep güçlü', few: '🔥 Rakip senden kalabalık', boom: '🎁 Bütün silahlar açık', flood: '🌊 Su çok erken yükseliyor'};
+// m map, a yours, b rivals, d level of the rivals, k rules, h health of a rival, big health of the giant
+const LEVELS = [
+  {m: 'kanyon', a: 2, b: 1, d: 'easy', k: ['one']}, {m: 'kanyon', a: 2, b: 2, d: 'easy', k: ['eq']}, {m: 'kanyon', a: 2, b: 1, d: 'easy', k: ['boss'], big: 170},
+  {m: 'orman', a: 3, b: 3, d: 'easy', k: ['eq']}, {m: 'orman', a: 2, b: 3, d: 'easy', k: ['few'], h: 60}, {m: 'orman', a: 3, b: 2, d: 'easy', k: ['boss'], big: 200},
+  {m: 'col', a: 3, b: 3, d: 'normal', k: ['wind'], h: 80}, {m: 'col', a: 3, b: 3, d: 'normal', k: ['basic'], h: 90}, {m: 'col', a: 3, b: 2, d: 'normal', k: ['boss'], big: 200},
+  {m: 'seker', a: 3, b: 3, d: 'normal', k: ['boom'], h: 80}, {m: 'seker', a: 3, b: 4, d: 'normal', k: ['few'], h: 70}, {m: 'seker', a: 3, b: 2, d: 'normal', k: ['boss', 'boom'], big: 240},
+  {m: 'buz', a: 3, b: 3, d: 'normal', k: ['flood']}, {m: 'buz', a: 3, b: 4, d: 'normal', k: ['few', 'wind'], h: 80}, {m: 'buz', a: 3, b: 2, d: 'normal', k: ['boss', 'wind'], big: 210},
+  {m: 'gece', a: 3, b: 3, d: 'hard', k: ['eq'], h: 65}, {m: 'gece', a: 4, b: 4, d: 'hard', k: ['flood', 'boom'], h: 80}, {m: 'gece', a: 4, b: 3, d: 'hard', k: ['boss'], big: 220, h: 45}];
+let CAMP = null, cSel = 0; const cStars = () => LS.get('camp', []), cRule = k => CAMP != null && LEVELS[CAMP].k.includes(k), starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+function openCamp(i) { const st = cStars(), open = Math.min(LEVELS.length - 1, st.length), L = LEVELS[cSel = Math.max(0, Math.min(open, i == null ? open : i))];
+  $('#cinfo').innerHTML = `<b>Bölüm ${cSel + 1}</b> · ${MAPS[L.m].n}<br>${L.k.map(k => CRULE[k]).join('<br>')}<br><span class="go2">${L.a} vs ${L.b} · Rakip: ${DIFF[L.d].n}</span><br><span class="go2">⭐ Kazan ⭐ En çok 1 kayıp ⭐ Hiç kayıp verme</span><br><button class="go" id="cgo">▶ OYNA</button>`;
+  $('#cgrid').innerHTML = LEVELS.map((l, k) => `<button class="lv ${k === cSel ? 'on' : ''} ${k > open ? 'no' : ''}" data-l="${k}" style="background-position:${Object.keys(MAPS).indexOf(l.m) * 18.37 + 4.08}% 50%"><span>${k > open ? '🔒' : l.k.includes('boss') ? '👑' + (k + 1) : k + 1}</span><em>${k < st.length ? starTxt(st[k]) : ''}</em></button>`).join('');
+  $('#cgo').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); DUO = false; CAMP = cSel; diff = L.d; startGame() }; $('#camp').classList.add('on') }
 const PARTY = !!(ZG && ZG.prank), HP = PARTY ? 70 : 100;   // on the ZERA! PARTY board a match has to be short
 function show(id) { if (id === 'game') $('#ui').classList.remove('over'); for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#ui').classList.toggle('on', id === 'game') }
 $('#diffs').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { DUO = b.dataset.d === 'duo'; if (!DUO) { diff = b.dataset.d; LS.set('diff', diff) } menu() } };
@@ -168,10 +191,11 @@ $('#sizes').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { ts
 $('#maps').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { mapPick = b.dataset.m; LS.set('map', mapPick); menu(); if (mapPick !== 'rnd') loadMap(mapPick) } };
 $('#skins').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; if (!skinsOwned.includes(k)) { const g = goldNow(); if (g < SKINS[k].p) { b.textContent = 'Yetersiz altın'; setTimeout(menu, 900); return } try { if (ZG && ZG.save) ZG.save(g - SKINS[k].p, []); else LS.set('gold', g - SKINS[k].p) } catch (e) {} skinsOwned.push(k); LS.set('skins', skinsOwned) } skin = k; LS.set('skin', k); menu() }; $('#back').onclick = () => { musicStop(); if (ZG && ZG.close) ZG.close(); else history.back() };
 $('#start').onclick = () => { ensureAC(); startGame() };
+$('#campb').onclick = () => { menu(); openCamp() }; $('#campx').onclick = () => $('#camp').classList.remove('on'); $('#cgrid').onclick = e => { const b = e.target.closest('[data-l]'); if (b && !b.classList.contains('no')) openCamp(+b.dataset.l) };
 $('#mlook').onclick = () => { menu(); $('#look').classList.add('on') }; $('#lookx').onclick = () => $('#look').classList.remove('on');
 $('#howto').onclick = () => { LS.set('tut', 0); ensureAC(); startGame() };
-$('#again').onclick = () => { ensureAC(); startGame() };
-$('#tomenu').onclick = () => { G = null; musicStop(); menu() };
+$('#again').onclick = () => { ensureAC(); if (CAMP != null && G && G.won === 0 && CAMP < LEVELS.length - 1) { CAMP++; diff = LEVELS[CAMP].d } startGame() };
+$('#tomenu').onclick = () => { const c = CAMP; G = null; musicStop(); menu(); if (c != null) openCamp() };
 $('#q').onclick = () => { if (G && !G.over) { paused = true; $('#pause').classList.add('on') } };
 $('#pgo').onclick = () => { paused = false; $('#pause').classList.remove('on') };
 $('#pmenu').onclick = () => { paused = false; $('#pause').classList.remove('on'); G = null; musicStop(); menu() };
@@ -331,7 +355,7 @@ function charList() {
   return ids;
 }
 let starting = 0;
-async function startGame() { if (starting) return; starting = 1; const L = Object.keys(MAPS), id = window.DBG_MAP || (mapPick !== 'rnd' && !PARTY ? mapPick : L.filter(k => k !== lastMap)[Math.random() * (L.length - (lastMap ? 1 : 0)) | 0]); $('#start').classList.add('wait'); try { await Promise.race([Promise.all([loadMap(id), !PARTY && ZG && ZG.heroesP]), new Promise(r => setTimeout(r, 15000))]) } finally { starting = 0; $('#start').classList.remove('wait') } mapId = MAPS[id] && IM[MAPS[id].bg].naturalWidth && IM[MAPS[id].rock].naturalWidth ? id : 'kanyon'; lastMap = mapId; newGame() }
+async function startGame() { if (starting) return; starting = 1; const L = Object.keys(MAPS), id = window.DBG_MAP || (CAMP != null ? LEVELS[CAMP].m : mapPick !== 'rnd' && !PARTY ? mapPick : L.filter(k => k !== lastMap)[Math.random() * (L.length - (lastMap ? 1 : 0)) | 0]); $('#start').classList.add('wait'); try { await Promise.race([Promise.all([loadMap(id), !PARTY && ZG && ZG.heroesP]), new Promise(r => setTimeout(r, 15000))]) } finally { starting = 0; $('#start').classList.remove('wait') } mapId = MAPS[id] && IM[MAPS[id].bg].naturalWidth && IM[MAPS[id].rock].naturalWidth ? id : 'kanyon'; lastMap = mapId; newGame() }
 /* each team gets two surprise weapons per match, chests bring more */
 const SPECIAL = [5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], deal = () => { const a = WEAP.map((w, i) => SPECIAL.includes(i) ? 0 : w.ammo), q = [...SPECIAL].sort(() => Math.random() - .5); a[q[0]] += WEAP[q[0]].ammo; a[q[1]] += WEAP[q[1]].ammo; a[q[2]] += WEAP[q[2]].ammo; return a };
 function newGame() {
@@ -340,14 +364,16 @@ function newGame() {
   const pool = ids.length < 3 ? Array(8).fill(ids[0] || 'blaze') : ids.filter(i => i !== mine).sort(() => Math.random() - .5);
   const units = [];
   const sides = [info.sideA, info.sideB];
-  for (let i = 0; i < tsize * 2; i++) {
+  const LV = CAMP != null ? LEVELS[CAMP] : null, cnt = LV ? [LV.a, LV.b] : [tsize, tsize];
+  for (let i = 0; i < Math.max(...cnt) * 2; i++) { if (i >> 1 >= cnt[i % 2]) continue;
     const team = i % 2, sp = sides[team][i >> 1], x = sp[0] + (Math.random() - .5) * 30, tn0 = units.filter(u => u.team === team).length, id = team === 0 ? (tn0 === 0 ? 'zor' : 'zpu') : (tn0 % 2 ? 'zrd' : 'zcy');
-    const tn = units.filter(u => u.team === team).length; let nm = team === 0 ? (tn === 0 ? 'SEN' : 'Dost ' + tn) : 'Rakip ' + (tn + 1); if (DUO) nm = TN[team] + ' ' + (tn + 1);
+    const tn = units.filter(u => u.team === team).length; let nm = team === 0 ? (tn === 0 ? 'SEN' : 'Dost ' + tn) : 'Rakip ' + (tn + 1); if (DUO) nm = TN[team] + ' ' + (tn + 1); const big = LV && team === 1 && tn === 0 && LV.big ? 1 : 0, hp = big ? LV.big : LV && team === 1 && LV.h || HP; if (big) nm = 'DEV';
     let art = null; try { if (id && ZG.art) { art = new Image(); art.src = ZG.art('blaze') } } catch (e) {}
-    units.push({me: team === 0 && tn0 === 0, id, team, x, y: surfaceY(x, sp[1] - 40) - 1, vx: 0, vy: 0, hp: HP, alive: 1, face: (WW / 2 > x) ? 1 : -1, nm, art, air: 0, dmgShow: [], idx: i, bob: Math.random() * 6});
+    units.push({me: team === 0 && tn0 === 0, id, team, x, y: surfaceY(x, sp[1] - 40) - 1, vx: 0, vy: 0, hp, mx: hp, big, alive: 1, face: (WW / 2 > x) ? 1 : -1, nm, art, air: 0, dmgShow: [], idx: i, bob: Math.random() * 6});
   }
   G = {units, proj: [], fx: [], pops: [], graves: [], turnTeam: Math.random() < .5 ? 0 : 1, ui: [0, 0], cur: null, state: 'banner', t: 0, timer: 30, wind: 0, aim: -45, power: 0, charging: 0, weapon: 0,
     ammo: [deal(), deal()], fires: [], shots: 0, target: null, robot: null, water: 880, items: info.items, crane: info.crane, lamps: info.lamps, hook: null, lastPow: .55, gains: [], turnN: 0, over: 0, stats: {dmg: 0, kills: 0, lost: 0}, cam: {x: 0, y: 300}, shake: 0, wave: 0, settle: 0, msg: ''};
+  if (cRule('basic')) for (const a of G.ammo) for (const i of SPECIAL) a[i] = 0; if (cRule('boom')) for (const a of G.ammo) for (const i of SPECIAL) a[i] = Math.max(1, a[i]);
   G.cam.x = WW / 2; ZPORTAL.open(units, {ac: AC, vol: SET().sfx === false ? 0 : 1}); show('game'); buildBar(); nextTurn(true); musicStart(); if (!LS.get('tut', 0)) { const g = G, w = setInterval(() => { if (G !== g) return clearInterval(w); if (G.state !== 'banner') { clearInterval(w); tutorial() } }, 150) };
 }
 function alive(t) { return G.units.filter(u => u.alive && u.team === t) }
@@ -358,9 +384,9 @@ function nextTurn(first) {
   if (!first && G.turnN % 3 === 2 && G.items.filter(i => i.k === 'chest').length < 3) spawnChest();
   const al = alive(G.turnTeam); if (!al.length) return endCheck(true); if (!first) for (const v of al) v.shield = 0;
   G.ui[G.turnTeam] = (G.ui[G.turnTeam] + (first ? 0 : 1)) % al.length; G.cur = al[G.ui[G.turnTeam] % al.length];
-  G.wind = Math.round((Math.random() * 2 - 1) * 10) / 10; G.timer = PARTY ? 20 : 30; G.lead = [0, 1].map(t => alive(t).reduce((k, v) => k + v.hp, 0)); G.state = 'banner'; G.t = 0; G.shots = 0; G.target = null; G.robot = null; G.power = 0; G.charging = 0;
+  G.wind = Math.round((Math.random() * 2 - 1) * 10) / 10; if (cRule('wind')) G.wind = (Math.random() < .5 ? -1 : 1) * (.7 + Math.round(Math.random() * 3) / 10); G.timer = PARTY ? 20 : 30; G.lead = [0, 1].map(t => alive(t).reduce((k, v) => k + v.hp, 0)); G.state = 'banner'; G.t = 0; G.shots = 0; G.target = null; G.robot = null; G.power = 0; G.charging = 0;
   G.aim = G.cur.face > 0 ? -40 : -140; G.turnN++;
-  if (G.turnN > (PARTY ? 3 : 9)) { G.waterTo = Math.max(G.turnN > (PARTY ? 9 : 24) ? 120 : PARTY ? 440 : 560, (G.waterTo || G.water) - (PARTY ? 60 : 34)); if (G.turnN === (PARTY ? 4 : 10)) pop('t_water', 1) }
+  const w1 = PARTY || cRule('flood') ? 3 : 9; if (G.turnN > w1) { G.waterTo = Math.max(G.turnN > (PARTY ? 9 : 24) ? 120 : PARTY ? 440 : 560, (G.waterTo || G.water) - (PARTY ? 60 : 34)); if (G.turnN === w1 + 1) pop('t_water', 1) }
   if (DUO) G.myW = null; G.weapon = G.turnTeam === 0 && G.myW != null && WEAP[G.myW].type !== 'jet' && WEAP[G.myW].type !== 'hook' ? G.myW : 0; if (G.ammo[G.turnTeam][G.weapon] <= 0) G.weapon = 0;
   G.cur.hopT = .45; say(G.cur, 'turn', .6); if (DUO) pop(0, 1, TN[G.turnTeam] + ' OYNUYOR', TCOL[G.turnTeam]); else pop(G.turnTeam === 0 ? 't_you' : 't_enemy', 1); updUI();
 }
@@ -627,7 +653,7 @@ function stepItems(dt) { for (const it of G.items) { if (!solid(it.x, it.y + 1) 
   for (const it of G.items) if (it.y > G.water + 4 && !it.gone) { it.gone = 1; SFX.splash(); G.fx.push({k: 'splash', x: it.x, y: G.water, t: 0}) } G.items = G.items.filter(i => !i.gone) }
 function spawnChest() { for (let k = 0; k < 40; k++) { const x = 380 + Math.random() * (WW - 760), y = surfaceY(x, 0); if (y < G.water - 60 && !G.units.some(v => v.alive && Math.abs(v.x - x) < 60)) { G.items.push({k: 'chest', x, y: Math.max(-60, G.cam.y - 420), vy: 0, para: 1}); return } } }
 const REW = [{t: '+40 ❤️', hp: 40}, {t: '+40 ❤️', hp: 40}, {t: 'Jetpack +1', w: 7}, {t: 'Kanca +2', w: 6, n: 2}, {t: 'Meteor +1', w: 5}, {t: 'Üçlü Roket +1', w: 8}, {t: 'Matkap +1', w: 9}, {t: 'Acı Sos +1', w: 10}, {t: 'Kurmalı Koyun +1', w: 11}, {t: 'Örs +1', w: 12}, {t: 'Arı Kovanı +1', w: 13}, {t: 'Muz Bombası +1', w: 14}, {t: 'Süper Tavuk +1', w: 15}, {t: 'Boya Topu +1', w: 16}, {t: 'Dev Mıknatıs +1', w: 17}, {t: 'Kalkan +1', w: 4}];
-function collect(u, it) { const r = REW[Math.random() * REW.length | 0]; if (r.hp) u.hp = Math.min(HP, u.hp + r.hp); else G.ammo[u.team][r.w] += r.n || 1; G.gains.push({x: it.x, y: it.y - 60, txt: r.t, t: 0, col: TCOL[u.team]}); G.fx.push({k: 'fx3', x: it.x, y: it.y - 10, t: 0, s: .7}); tone(520, 1300, .3, .22, 'triangle'); setTimeout(() => tone(780, 1560, .25, .18, 'triangle'), 90); u.cheerT = .8; say(u, 'cheer', .8); updUI() }
+function collect(u, it) { const r = REW[Math.random() * REW.length | 0]; if (r.hp) u.hp = Math.min(Math.max(u.mx, u.hp), u.hp + r.hp); else G.ammo[u.team][r.w] += r.n || 1; G.gains.push({x: it.x, y: it.y - 60, txt: r.t, t: 0, col: TCOL[u.team]}); G.fx.push({k: 'fx3', x: it.x, y: it.y - 10, t: 0, s: .7}); tone(520, 1300, .3, .22, 'triangle'); setTimeout(() => tone(780, 1560, .25, .18, 'triangle'), 90); u.cheerT = .8; say(u, 'cheer', .8); updUI() }
 /* hot sauce: burning drops that fall, stick to the ground and hurt whoever stands in them for two turns */
 /* painted rivals take double damage from the next hit */
 const INK = ['#ff4fc3', '#35d6ff', '#ffd23f', '#7be04a'];
@@ -705,9 +731,19 @@ function endCheck(force) {
   const d = a && !b ? 1 : !a && b ? -1 : G.lead ? Math.sign(G.lead[0] - G.lead[1]) : 0; G.over = 1; const res = d > 0 ? 'win' : d < 0 ? 'lose' : 'draw'; G.won = d > 0 ? 0 : d < 0 ? 1 : -1; G.slow = 1.1; $('#hint').textContent = ''; $('#ui').classList.add('over'); if (G.won === 0 || DUO && G.won === 1) { const C = ['#ffd23f', '#ff4f6d', '#2fe6ff', '#9cf05a', '#c58cff', '#ff8a2a']; G.conf = Array.from({length: 140}, (_, i) => ({x: Math.random() * W, y: -Math.random() * H * .8 - 10, vx: (Math.random() - .5) * 60, vy: 90 + Math.random() * 120, r: Math.random() * 6, vr: (Math.random() - .5) * 8, c: C[i % C.length], w: 5 + Math.random() * 5})) } if (DUO && res !== 'draw') pop(0, 1.2, TN[G.won] + ' KAZANDI!', TCOL[G.won]); else pop(res === 'win' ? 't_win' : res === 'lose' ? 't_lose' : 't_draw', 1.3);
   setTimeout(() => results(res), 1800); return true;
 }
-function results(res) {
+function campResults(res) {
+  const st = cStars(), n = res === 'win' ? 1 + (G.stats.lost < 2) + (G.stats.lost < 1) : 0, was = st[CAMP] || 0, more = Math.max(0, n - was), last = CAMP === LEVELS.length - 1;
+  if (more) { st[CAMP] = n; LS.set('camp', st) } const gold = 4 + G.stats.kills * 2 + more * 12 + (more && last ? 60 : 0);
+  try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {} if (res === 'win') LS.set('wins', LS.get('wins', 0) + 1);
+  try { if (ZG && ZG.mission) { if (res === 'win') ZG.mission('wwin', 1); if (G.stats.kills) ZG.mission('wko', G.stats.kills) } } catch (e) {}
+  $('#rti').src = A[res === 'win' ? 't_win' : res === 'lose' ? 't_lose' : 't_draw'].src;
+  $('#rstat').innerHTML = `<div style="justify-content:center"><span>Bölüm ${CAMP + 1} / ${LEVELS.length}</span></div><div style="justify-content:center;font-size:34px;line-height:1.1;color:#ffd23f;letter-spacing:4px">${starTxt(n)}</div><div><span>Elediğin rakip</span><b>${G.stats.kills}</b></div><div><span>Kaybettiğin karakter</span><b>${G.stats.lost}</b></div><div><span>Toplam yıldız</span><b>${st.reduce((a, b) => a + b, 0)} / ${LEVELS.length * 3}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`;
+  $('#again').textContent = res === 'win' && !last ? 'SONRAKİ ▶' : 'TEKRAR'; show('res');
+}
+function results(res) { $('#again').textContent = 'TEKRAR';
   musicStop(); $('#rti').style.display = DUO && res !== 'draw' ? 'none' : '';
   if (DUO) { const g = 8, row = t => `<div><span style="color:${TCOL[t]}">${TN[t]}</span><b>${G.units.filter(u => u.team === t && u.alive).length} / ${tsize} ❤️</b></div>`; try { if (ZG && ZG.addGold) ZG.addGold(g) } catch (e) {} $('#rti').src = A.t_draw.src; $('#rstat').innerHTML = (res === 'draw' ? '' : `<div style="font-size:26px;justify-content:center"><b style="color:${TCOL[G.won]}">${TN[G.won]} KAZANDI!</b></div>`) + row(0) + row(1) + `<div class="gold"><span>Kazandığın altın</span><b>+${g} 🪙</b></div>`; return show('res') }
+  if (CAMP != null) return campResults(res);
   const gold = Math.round((res === 'win' ? 24 : res === 'draw' ? 12 : 6) * DIFF[diff].g + G.stats.kills * 2);
   try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {}
   if (res === 'win') LS.set('wins', LS.get('wins', 0) + 1);
@@ -788,7 +824,7 @@ function draw() {
       if (won) { lift = Math.abs(Math.sin(G.wave * 8 + u.bob)) * 22; tilt = Math.sin(G.wave * 8 + u.bob) * .12 }
       if (aiming && !hasSp) tilt += u.face * .06; if (air && u.air === 1) tilt += u.spin; else if (air) tilt += u.face * .12; if (u.hurtT > 0) tilt += Math.sin(u.hurtT * 60) * .12;
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(u.x, gy - 2, 18 - lift * .4, 5, slope, 0, 7); ctx.fill(); ctx.restore(); if (u.jetOn) drawImg('w7', u.x - u.face * 11, gy - lift - 40, 30, -u.face * .12);
-      ctx.save(); ctx.translate(u.x - fireK * fireK * 7 * u.face, gy - lift); ctx.translate(0, -8); ctx.rotate(tilt + slope); ctx.translate(0, 8); ctx.scale(sx * (u.face < 0 ? -1 : 1), sy);
+      ctx.save(); ctx.translate(u.x - fireK * fireK * 7 * u.face, gy - lift); ctx.translate(0, -8); ctx.rotate(tilt + slope); ctx.translate(0, 8); ctx.scale(sx * (u.face < 0 ? -1 : 1), sy); if (u.big) ctx.scale(1.5, 1.5);
       if (HF) { u.rigged = 0; const F = HF.fr, k = 86 / HF.body, hw = HF.fw * k, hh = HF.fh * k, fy = HF.foot * k, ang = Math.atan2(Math.sin(a0()), Math.abs(Math.cos(a0()))), pick = (a, v) => a[Math.max(0, Math.min(a.length - 1, v | 0))]; let f, aim = -1;
         if (u.hurtT > 0 && !air) f = pick(F.hit, 1 + (1 - Math.min(1, u.hurtT / .5)) * 3); else if (air && u.air === 1) f = F.fly[0]; else if (air) f = pick(F.jump, u.vy < -60 ? 1 : u.vy < 90 ? 3 : 4); else if (won || u.cheerT > 0) f = F.win[(G.wave * 12 + u.bob * 3 | 0) % F.win.length]; else if (u.fearT > 0) f = F.fear[(G.wave * 8 | 0) % F.fear.length];
         else if (wk) f = F.run[(ph / 6.2832 * F.run.length | 0) % F.run.length]; else if (aiming || fireK > 0) { aim = Math.max(0, Math.min(F.aim.length - 1, Math.round((-ang + .95) / 2.2 * F.aim.length))); f = F.aim[aim] } else f = F.idle[(G.wave * 4 + u.bob | 0) % F.idle.length];
@@ -805,10 +841,10 @@ function draw() {
       if (!air && tcv && !ent) { const sx = (u.x - 26) * RES, sy = (gy - 10) * RES; ctx.drawImage(tcv, sx, sy, 52 * RES, 13 * RES, u.x - 26, gy - 10, 52, 13) }
       if (aiming && !u.rigged && !SPI[u.id]) { const wd = w0(), a = G.aim * Math.PI / 180, hx = u.x + u.face * 14 + Math.cos(a) * 12, hy = gy - 38 - lift + Math.sin(a) * 6 + Math.sin(a) * 16, flip = Math.cos(a) < 0;
         ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); if (flip) ctx.scale(1, -1); const k = wd.pr || 'p_rocket', im = IM[k]; if (im && im.naturalWidth) { const L = wd.type === 'shot' ? 46 : k === 'p_rocket' ? 52 : 24, hh = L * A[k].h / A[k].w; if (k === 'p_rocket') { ctx.drawImage(im, -L * .35, -hh / 2, L, hh) } else if (wd.type === 'shot') { ctx.drawImage(IM.w3, -10, -22, 44, 44) } else ctx.drawImage(im, -4, -hh / 2, L, hh) } ctx.restore() } }
-    ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,2,25,.9)'; let ty = u.y - 98 - (G.over && G.won === u.team ? Math.abs(Math.sin(G.wave * 8 + u.bob)) * 22 : 0) - (u.rope ? 0 : 0); ty -= 26 * G.units.filter((v, j) => j < G.units.indexOf(u) && v.alive && Math.abs(v.x - u.x) < 70 && Math.abs(v.y - u.y) < 50).length;
+    ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,2,25,.9)'; let ty = u.y - (u.big ? 142 : 98) - (G.over && G.won === u.team ? Math.abs(Math.sin(G.wave * 8 + u.bob)) * 22 : 0) - (u.rope ? 0 : 0); ty -= 26 * G.units.filter((v, j) => j < G.units.indexOf(u) && v.alive && Math.abs(v.x - u.x) < 70 && Math.abs(v.y - u.y) < 50).length;
     if (u.me || isCur) { ctx.font = '800 12px system-ui'; ctx.lineWidth = 3.5; ctx.strokeText(u.nm, u.x, ty - 14); ctx.fillStyle = TCOL[u.team]; ctx.fillText(u.nm, u.x, ty - 14) }
-    { const hp = Math.max(0, u.hp), segs = 5, bw = 50, bh = 10, x0 = u.x - bw / 2, y0 = ty - 8, col = hp > 50 ? ['#9cf05a', '#4fbf24'] : hp > 25 ? ['#ffe066', '#e0a516'] : ['#ff7a6a', '#d8302a']; ctx.fillStyle = 'rgba(12,20,30,.9)'; ctx.beginPath(); ctx.roundRect(x0 - 2, y0 - 2, bw + 4, bh + 4, 5); ctx.fill(); ctx.strokeStyle = TCOL[u.team]; ctx.lineWidth = 1.5; ctx.stroke();
-      const sw = (bw - (segs - 1) * 2) / segs; for (let i = 0; i < segs; i++) { const f = Math.max(0, Math.min(1, hp / HP * segs - i)); if (f <= 0) continue; const g = ctx.createLinearGradient(0, y0, 0, y0 + bh); g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x0 + i * (sw + 2), y0, sw * f, bh, 2.5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0 + i * (sw + 2) + 1, y0 + 1, sw * f - 2, 2.5) } }
+    { const hp = Math.max(0, u.hp), segs = 5, bw = 50, bh = 10, x0 = u.x - bw / 2, y0 = ty - 8, col = hp > u.mx * .5 ? ['#9cf05a', '#4fbf24'] : hp > u.mx * .25 ? ['#ffe066', '#e0a516'] : ['#ff7a6a', '#d8302a']; ctx.fillStyle = 'rgba(12,20,30,.9)'; ctx.beginPath(); ctx.roundRect(x0 - 2, y0 - 2, bw + 4, bh + 4, 5); ctx.fill(); ctx.strokeStyle = TCOL[u.team]; ctx.lineWidth = 1.5; ctx.stroke();
+      const sw = (bw - (segs - 1) * 2) / segs; for (let i = 0; i < segs; i++) { const f = Math.max(0, Math.min(1, hp / u.mx * segs - i)); if (f <= 0) continue; const g = ctx.createLinearGradient(0, y0, 0, y0 + bh); g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x0 + i * (sw + 2), y0, sw * f, bh, 2.5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0 + i * (sw + 2) + 1, y0 + 1, sw * f - 2, 2.5) } }
     if (isCur) { const ay = ty - 46 + Math.sin(G.wave * 6) * 5; ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#8a4a00'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(u.x - 12, ay); ctx.lineTo(u.x + 12, ay); ctx.lineTo(u.x, ay + 15); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(u.x - 7, ay + 2); ctx.lineTo(u.x + 2, ay + 2); ctx.lineTo(u.x - 2, ay + 7); ctx.fill() }
     if (u.say) { const k = u.say.t, al = k < .15 ? k / .15 : k > 1.5 ? (1.8 - k) / .3 : 1, by = ty - 40 - (isCur ? 18 : 0); ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.font = '800 14px system-ui'; const tw = ctx.measureText(u.say.txt).width + 18, bx = u.x + u.face * 18; ctx.fillStyle = '#fff'; ctx.strokeStyle = TCOL[u.team]; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(bx - tw / 2, by - 24, tw, 24, 12); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(bx - 5, by - 1); ctx.lineTo(bx + 5, by - 1); ctx.lineTo(u.x, by + 8); ctx.fill(); ctx.fillStyle = '#2a0a3a'; ctx.textAlign = 'center'; ctx.fillText(u.say.txt, bx, by - 7); ctx.restore() }
     for (const d of u.dmgShow) { ctx.globalAlpha = 1 - d.t / 1.4; ctx.font = `900 ${(d.v >= 40 ? 34 : d.v >= 20 ? 27 : 21) * (d.t < .12 ? 1.5 - d.t * 4 : 1)}px system-ui`; ctx.strokeText('-' + d.v, u.x, ty - 30 - d.t * 40); ctx.fillStyle = d.v >= 40 ? '#ff5a4a' : '#ffd23f'; ctx.fillText('-' + d.v, u.x, ty - 30 - d.t * 40); ctx.globalAlpha = 1 }
@@ -858,7 +894,7 @@ function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const tmb = G.tmb && G.tmbN-- > 0 ? G.tmb : (G.tmbN = 20, G.tmb = $('#tm').getBoundingClientRect()), ww = Math.min(92, Math.max(72, W * .11)), wx = W / 2 - ww / 2, wy = tmb.bottom + 4, wh = ww * A.u_wind.h / A.u_wind.w; ctx.save(); if (G.wind < 0) { ctx.translate(W / 2, 0); ctx.scale(-1, 1); ctx.translate(-W / 2, 0) } ctx.globalAlpha = Math.abs(G.wind) < .05 ? .45 : 1; if (IM.u_wind.naturalWidth) ctx.drawImage(IM.u_wind, wx, wy, ww, wh); ctx.restore();
   ctx.font = '900 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,20,40,.8)'; const wt = G.wind === 0 ? 'RÜZGÂR YOK' : 'RÜZGÂR ' + Math.round(Math.abs(G.wind) * 10); ctx.strokeText(wt, W / 2, wy + wh + 11); ctx.fillStyle = '#fff'; ctx.fillText(wt, W / 2, wy + wh + 11);
-  { const top = tmb.top + 4, up = H > W, bw = up ? Math.min(150, tmb.left - 26) : Math.min(150, W * .15); for (let t = 0; t < 2; t++) { const tot = G.units.filter(v => v.team === t).reduce((s, v) => s + Math.max(0, v.alive ? v.hp : 0), 0), max = tsize * HP, n = G.units.filter(v => v.team === t && v.alive).length, x = up ? (t ? tmb.right + 14 : 12) : t ? tmb.right + 26 + Math.min(60, W * .06) : tmb.left - 26 - bw - Math.min(60, W * .06), X = t ? x : x;
+  { const top = tmb.top + 4, up = H > W, bw = up ? Math.min(150, tmb.left - 26) : Math.min(150, W * .15); for (let t = 0; t < 2; t++) { const tot = G.units.filter(v => v.team === t).reduce((s, v) => s + Math.max(0, v.alive ? v.hp : 0), 0), max = G.units.reduce((s, v) => s + (v.team === t ? v.mx : 0), 0), n = G.units.filter(v => v.team === t && v.alive).length, x = up ? (t ? tmb.right + 14 : 12) : t ? tmb.right + 26 + Math.min(60, W * .06) : tmb.left - 26 - bw - Math.min(60, W * .06), X = t ? x : x;
       ctx.fillStyle = 'rgba(14,29,56,.85)'; ctx.beginPath(); ctx.roundRect(X, top + 14, bw, 12, 6); ctx.fill(); ctx.strokeStyle = '#f0ae2e'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = TCOL[t]; ctx.beginPath(); ctx.roundRect(X + 2, top + 16, (bw - 4) * tot / max, 8, 4); ctx.fill();
       ctx.font = '900 12px system-ui'; ctx.textAlign = t ? 'left' : 'right'; ctx.strokeStyle = 'rgba(10,20,40,.85)'; ctx.lineWidth = 3; ctx.textAlign = 'left'; const lb = DUO ? TN[t] : t ? 'RAKİP' : 'SEN', lx = X + 2; ctx.strokeText(lb, lx, top + 9); ctx.fillStyle = '#fff'; ctx.fillText(lb, lx, top + 9); const lw = ctx.measureText(lb).width, nx = lx + lw + 6; ctx.fillStyle = TCOL[t]; ctx.strokeText('×' + n, nx, top + 9); ctx.fillText('×' + n, nx, top + 9) } ctx.textAlign = 'center' }
   if (!G.over && !ZPORTAL.busy()) edgePointers(ox, oy);
