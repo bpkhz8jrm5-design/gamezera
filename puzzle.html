@@ -3,7 +3,8 @@
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}</style>
+@media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}#mfoot button{white-space:nowrap} @media (max-width:760px) and (orientation:landscape){#mfoot .go{padding:10px 20px;font-size:18px} #mfoot .alb{padding:10px 12px;font-size:14px}}
+</style>
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
@@ -158,7 +159,7 @@ const ZG = (() => { try { return window.parent !== window && window.parent.ZG ||
 const SET = () => { try { return (ZG && ZG.settings && ZG.settings()) || {} } catch (e) { return {} } };
 const buzz = p => { try { if (SET().vib !== false) navigator.vibrate && navigator.vibrate(p) } catch (e) {} };
 // bots: seconds per move, chance a move is a correct placement
-const DIFF = {easy: {n: 'Kolay', iv: 3.6, ok: .5, g: 1}, normal: {n: 'Normal', iv: 2.6, ok: .62, g: 1.4}, hard: {n: 'Zor', iv: 1.75, ok: .74, g: 1.9}};
+const DIFF = {easy: {n: 'Kolay', iv: 4.6, ok: .5, g: 1}, normal: {n: 'Normal', iv: 2.6, ok: .62, g: 1.4}, hard: {n: 'Zor', iv: 1.75, ok: .74, g: 1.9}};
 let diff = LS.get('diff', 'normal'), DUO = false;
 const COLS = ZHUE.COLS;
 // rot: the pieces also come turned, a tap turns one
