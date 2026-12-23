@@ -321,10 +321,10 @@ Kırılan köprüde elmasları topla!	Collect gems on the breaking bridge!	Pegue
 Bombalardan kaç, son ayakta kalan ol!	Dodge the bombs, be the last one standing!	Fuja das bombas, seja o último de pé!
 Sırayla atış yap, rakip takımı yık!	Take turns shooting, wipe out the rival team!	Atire na sua vez, derrube o time rival!
 Bulmacayı herkesten hızlı çöz!	Solve the puzzle faster than everyone!	Resolva o quebra-cabeça mais rápido que todos!
-KARLI KÖY	SNOWY VILLAGE	VILA NEVADA
-NEON ŞEHİR	NEON CITY	CIDADE NEON
-ORMAN TAPINAĞI	JUNGLE TEMPLE	TEMPLO DA SELVA
-ALTIN MEYDAN	GOLDEN SQUARE	PRAÇA DOURADA
+BUZ KOYU	ICE BAY	BAÍA DO GELO
+NEON LUNAPARK	NEON FUNFAIR	PARQUE NEON
+DİNO ADASI	DINO ISLAND	ILHA DOS DINOS
+YILDIZ SARAYI	STAR PALACE	PALÁCIO DAS ESTRELAS
 Çift Zar	Double Dice	Dado Duplo
 İki zar atarsın	You roll two dice	Você joga dois dados
 Bir tuzaktan ya da saldırıdan korur	Protects you from one trap or attack	Protege de uma armadilha ou ataque
@@ -357,7 +357,7 @@ Köprü kapalı! Uzun yoldan devam	Bridge closed! Taking the long way	Ponte fech
 {}: köprü	{}: bridge	{}: ponte
 {}: uzun yol	{}: long way	{}: caminho longo
 YOL AYRIMI	FORK IN THE ROAD	BIFURCAÇÃO
-Köprü: 12 kare kısa ama çökebilir, altın yok.  🌴 Uzun yol: güvenli, bol altın, dükkân ve hazine sandığı.	Bridge: 12 tiles shorter but it can collapse, no gold.  🌴 Long way: safe, lots of gold, a shop and a treasure chest.	Ponte: 12 casas mais curta, mas pode desabar, sem ouro.  🌴 Caminho longo: seguro, muito ouro, loja e baú do tesouro.
+Köprü: 11 kare kısa ama çökebilir, altın yok.  🌴 Uzun yol: güvenli, bol altın, dükkân ve hazine sandığı.	Bridge: 11 tiles shorter but it can collapse, no gold.  🌴 Long way: safe, lots of gold, a shop and a treasure chest.	Ponte: 11 casas mais curta, mas pode desabar, sem ouro.  🌴 Caminho longo: seguro, muito ouro, loja e baú do tesouro.
 Köprü	Bridge	Ponte
 Uzun yol	Long way	Caminho longo
 Kalkan bombayı engelledi!	The shield blocked the bomb!	O escudo bloqueou a bomba!
@@ -1362,3 +1362,5 @@ BAYRAK!	FLAG!	BANDEIRA!
 🚩 {}, {} oyuncusuna # altın verdi	🚩 {} paid {}: # gold	🚩 {} pagou {}: # moedas
 BÜYÜK FİNAL!	GRAND FINAL!	GRANDE FINAL!
 # parçalık dev resim	A giant picture with # pieces	Uma imagem gigante de # peças
+TOP ATIŞI!	CANNON SHOT!	TIRO DE CANHÃO!
+{} # kare ileri fırlıyor!	{}: # tiles forward!	{}: # casas para frente!
