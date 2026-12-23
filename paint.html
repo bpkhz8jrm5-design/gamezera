@@ -7,6 +7,7 @@
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
+addEventListener('pagehide',e=>{if(!e.persisted)for(const c of L)try{c.close()}catch(_){}});   // leaving the game frees its sound engine
 const D=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');let blk=false;
 if(D&&D.get)Object.defineProperty(document,'hidden',{configurable:true,get(){return D.get.call(document)||blk}});
 const vis=r=>!!r&&getComputedStyle(r).display!=='none';
@@ -205,7 +206,7 @@ function spawnPower() { for (let n = 0; n < 30; n++) { const u = 2.2 + Math.rand
 function paintBlob(p, x, z, R) { const k = p.i + 1, o = M.own, sc = M.score, v = z * SN; for (let y = Math.max(0, Math.floor((v - R) * PG)); y <= Math.min(GH - 1, Math.ceil((v + R) * PG)); y++) for (let cx = Math.max(0, Math.floor((x - R) * PG)); cx <= Math.min(GW - 1, Math.ceil((x + R) * PG)); cx++) { const i = y * GW + cx; if (!MASK[i] || o[i] === k) continue; if (Math.hypot((cx + .5) / PG - x, (y + .5) / PG / SN - z) > R) continue; if (o[i]) sc[o[i] - 1]--; o[i] = k; sc[p.i]++ }
   const X = PCX; X.fillStyle = COLS[p.i]; X.save(); X.translate(x, v); X.scale(1, SN); X.beginPath(); for (let a = 0; a <= 24; a++) { const t = a / 24 * 6.2832, r = R * (1 + Math.sin(t * 5 + p.i) * .04); a ? X.lineTo(Math.cos(t) * r, Math.sin(t) * r) : X.moveTo(r, 0) } X.fill(); X.restore(); PDIRTY = 1;
   for (let n = 0; n < 9; n++) { const a = Math.random() * 6.28, d = R * (.95 + Math.random() * .3); splash(p, x + Math.cos(a) * d, v + Math.sin(a) * d * SN, 0); X.fillStyle = COLS[p.i]; X.beginPath(); X.arc(x + Math.cos(a) * d, v + Math.sin(a) * d * SN, .06 + Math.random() * .08, 0, 6.29); X.fill() } }
-function power(p, u) { const d = PW[u.k]; M.fx.push({k: 'txt', x: p.x, z: p.z, y: 1.9, t: 0, l: 1.3, c: d.c, txt: d.n}); const me = !p.bot;
+function power(p, u) { ZPOD.n(p, 'pw'); const d = PW[u.k]; M.fx.push({k: 'txt', x: p.x, z: p.z, y: 1.9, t: 0, l: 1.3, c: d.c, txt: d.n}); const me = !p.bot;
   if (u.k === 'bomb') { paintBlob(p, p.x, p.z, 1.75); M.fx.push({k: 'ring', x: p.x, z: p.z, R: 1.9, t: 0, l: .5, c: COLS[p.i]}); if (sfxOn()) { noise(.5, 1200, 80, .4); tone(160, 40, .4, .3) } buzz(me ? [40, 30, 60] : 0) }
   else if (u.k === 'flood') { p.flood = 6; if (sfxOn()) noise(.5, 700, 2400, .2, 'bandpass') }
   else if (u.k === 'wide') { p.wide = 7; tone(440, 880, .3, .12, 'triangle') }
@@ -220,7 +221,7 @@ function closeLoops(p) { const k = p.i + 1, o = M.own, sc = M.score; SEEN.fill(0
   for (let s = 0; s < o.length; s++) { if (SEEN[s] || !MASK[s] || o[s] === k) continue; let h = 0, t = 0, open = false; QUE[t++] = s; SEEN[s] = 1;
     while (h < t) { const i = QUE[h++], x = i % GW, y = i / GW | 0; if (x === 0 || y === 0 || x === GW - 1 || y === GH - 1) { open = true; continue } for (const j of [i - 1, i + 1, i - GW, i + GW]) { if (SEEN[j] || o[j] === k) continue; if (!MASK[j]) { if (!TMASK[j]) open = true; continue } SEEN[j] = 1; QUE[t++] = j } }
     if (open || t > TOTAL * FILLMAX) continue; for (let q = 0; q < t; q++) { const i = QUE[q]; if (o[i]) sc[o[i] - 1]--; o[i] = k; sc[p.i]++; all.push(i); bx += i % GW; by += i / GW | 0 } got += t }
-  if (!got) return; bx /= got; by /= got; all.sort((a, b) => Math.hypot(a % GW - bx, (a / GW | 0) - by) - Math.hypot(b % GW - bx, (b / GW | 0) - by)); M.fills.push({p, all, n: 0, t: 0, l: got > 90 ? .45 : .12});
+  if (!got) return; ZPOD.n(p, 'fill', got / TOTAL * 100, 1); bx /= got; by /= got; all.sort((a, b) => Math.hypot(a % GW - bx, (a / GW | 0) - by) - Math.hypot(b % GW - bx, (b / GW | 0) - by)); M.fills.push({p, all, n: 0, t: 0, l: got > 90 ? .45 : .12});
   if (got > 90) { const u = (bx + .5) / PG, z = (by + .5) / PG / SN; M.fx.push({k: 'txt', x: u, z, y: .6, t: 0, l: 1.5, c: '#fff', s: 26, txt: 'KAPTIN! +' + Math.max(1, Math.round(got / TOTAL * 100)) + '%'}, {k: 'ring', x: u, z, R: Math.sqrt(got / PG / PG / 3) + .6, t: 0, l: .6, c: COLS[p.i]}); if (!p.bot) { SFX.splat(); tone(440, 990, .3, .14, 'triangle'); buzz([20, 20, 40]) } } }
 function drawFills(dt) { const X = PCX; for (const f of M.fills) { f.t += dt; const e = Math.min(f.all.length, Math.ceil(f.all.length * f.t / f.l)); X.fillStyle = COLS[f.p.i]; X.beginPath(); for (; f.n < e; f.n++) { const i = f.all[f.n]; if (M.own[i] !== f.p.i + 1) continue; X.rect(i % GW / PG - .035, (i / GW | 0) / PG - .035, 1 / PG + .07, 1 / PG + .07) } X.fill(); PDIRTY = 1 } M.fills = M.fills.filter(f => f.n < f.all.length) }
 /* ---------- two surprises in every match ---------- */
@@ -340,7 +341,7 @@ function step(dt) {
     for (const [ax, az, ar] of circles(a)) for (const [bx, bz, br] of circles(b)) { const dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz), rr = ar + br; if (d >= rr || d < 1e-4) continue; const o = (rr - d) / 2; a.x -= dx / d * o; a.z -= dz / d * o; b.x += dx / d * o; b.z += dz / d * o; nx += dx / d; nz += dz / d; hit = 1 }
     if (!hit) continue; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
     if (rv < 0) { a.vx += rv * nx * .9; a.vz += rv * nz * .9; b.vx -= rv * nx * .9; b.vz -= rv * nz * .9;
-      const sha = a.shield > 0, shb = b.shield > 0; if (rv < -2.2 || (sha !== shb && rv < -.8)) { const sa = Math.hypot(a.vx, a.vz) * (a.boost > 0 ? 2 : 1), sb = Math.hypot(b.vx, b.vz) * (b.boost > 0 ? 2 : 1), v = sha !== shb ? (sha ? b : a) : sa < sb ? a : b; if (v.spin <= 0 && !(v.shield > 0)) { v.spin = .75; v.sp *= .3; v.hit = .3; M.fx.push({k: 'txt', x: v.x, z: v.z, y: 1.4, t: 0, l: 1, c: '#fff', txt: 'PAT!'}) } if (!a.bot || !b.bot) { SFX.bonk(); buzz(40) } } }
+      const sha = a.shield > 0, shb = b.shield > 0; if (rv < -2.2 || (sha !== shb && rv < -.8)) { const sa = Math.hypot(a.vx, a.vz) * (a.boost > 0 ? 2 : 1), sb = Math.hypot(b.vx, b.vz) * (b.boost > 0 ? 2 : 1), v = sha !== shb ? (sha ? b : a) : sa < sb ? a : b; if (v.spin <= 0 && !(v.shield > 0)) { ZPOD.n(v === a ? b : a, 'hit'); ZPOD.n(v, 'spun'); v.spin = .75; v.sp *= .3; v.hit = .3; M.fx.push({k: 'txt', x: v.x, z: v.z, y: 1.4, t: 0, l: 1, c: '#fff', txt: 'PAT!'}) } if (!a.bot || !b.bot) { SFX.bonk(); buzz(40) } } }
     walls(a); walls(b) }
   stepEvent(dt); stepHazards(dt); M.lt = (M.lt || 0) + dt; if (M.lt > .1) { M.lt = 0; closeLoops(M.ps[M.li = ((M.li || 0) + 1) % 4]) } drawFills(dt); if (M.ban) { M.ban.t += dt; if (M.ban.t > 2.4) M.ban = null }
   M.pt -= dt; M.pu = M.pu.filter(u => !u.got); for (const u of M.pu) u.t += dt; if (M.pt <= 0) { M.pt = 3.5 + Math.random() * 2.5; if (M.pu.length < 3) spawnPower() }
@@ -353,7 +354,7 @@ function results() {
   if (won) LS.set('wins', LS.get('wins', 0) + 1);
   $('#rt').textContent = won ? 'KAZANDIN!' : M.win ? M.win.name + ' kazandı!' : 'BERABERE';
   $('#pod').innerHTML = [order[1], order[0], order[2]].filter(Boolean).map((p, k) => `<div style="--c:${p.col}"><b style="font-size:${k === 1 ? 30 : 20}px">${k === 1 ? '🥇' : k === 0 ? '🥈' : '🥉'}</b>${p.art ? `<img alt="" src="${p.art.src}" style="${k === 1 ? 'width:80px;height:80px' : ''}">` : ''}<span>${p.name} · ${Math.round(pct(p.i))}%</span></div>`).join('');
-  if (G3 && G3.stage) ZPOD.open(order, p => `${Math.round(pct(p.i))}%`); /*pod*/
+  if (G3 && G3.stage) ZPOD.open(order, p => `${Math.round(pct(p.i))}%`, [['fill', '🎨', 'En büyük kapatma', '%'], ['hit', '💥', 'En çok çarpan'], ['pw', '⚡', 'Güç avcısı'], ['spun', '🌀', 'En çok savrulan']]);
   $('#rank').innerHTML = order.map((p, k) => `<span class="${p.bot ? '' : 'me'}" style="--c:${p.col}">${k + 1}. ${p.name} · ${Math.round(pct(p.i))}%</span>`).join('');
   $('#rg').textContent = `+${gold} 🪙  ·  Toplam galibiyet: ${LS.get('wins', 0)}`; show('res');
 }
