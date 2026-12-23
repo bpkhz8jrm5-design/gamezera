@@ -20,11 +20,12 @@ body{background:#0b1730}
 /* ZERA! GIFT: a moonlit snow hollow seen from above. Four fenced yards, each with a lit Christmas tree in its
    player's colour, face the middle, where a blue portal tosses out glowing presents. Carry them to your own tree,
    raid the others, dash into a carrier to take what they hold. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=196';
-const {THREE, $, rnd, clamp} = Z;
+import * as Z from './lib/zcore.js?v=198';
+import {items} from './lib/zitems.js?v=198';
+const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
 const S = Z.shell({key: 'zgf', title: 'ZERA! GIFT', logo: 'a/417b67c2246f.webp', menuBg: 'a/a2a941830ae0.webp',
-  help: 'Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.',
+  help: 'Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Posta zeplini güç atar. Son 40 saniyede hediye yağmuru başlar.',
   buttons: [{id: 'dash', icon: CHEV, label: 'ATIL', big: 1}]});
 Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
 
@@ -102,7 +103,7 @@ const glowSprite = (c, x, y, z, s, a) => { const o = new THREE.Sprite(new THREE.
 let W = null, M = null, KIND = [], POOLS = null, HALO = [], STEPS = null, PADS = [], VORT = null, ARROW = null, pulse = 0;
 const KCOL = [['#1f8a55', '#ffd23f', '#ff3b3b'], ['#17807a', '#ffe08a', '#ff4a3a'], ['#c62f3c', '#ffd23f', '#2fae5e'], ['#ffc21f', '#fff3c0', '#ff3b3b']];
 
-let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/61de0dbc7780.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS)]) }
+let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/61de0dbc7780.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load()]) }
 /* ---------- the flying post office ---------- */
 function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
   W.r.toneMappingExposure = 1.08; W.hemi.color.set('#9aa0f2'); W.hemi.groundColor.set('#56408c'); W.hemi.intensity = .95; W.sun.color.set('#ffd2b8'); W.sun.intensity = 1.25;
@@ -161,7 +162,17 @@ function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
   // which way home, shown only while you carry something
   { const s = new THREE.Shape(); s.moveTo(0, .55); s.lineTo(.5, -.15); s.lineTo(.2, -.05); s.lineTo(0, -.12); s.lineTo(-.2, -.05); s.lineTo(-.5, -.15); ARROW = flat(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({color: '#ffd23f', transparent: true, opacity: .95, depthWrite: false, fog: false, toneMapped: false}), 0, 0, .07, 4); ARROW.visible = false }
   snowfall(lo ? 160 : 520); if (!lo) mist();
-  W.upd.push(actors) }
+  airship(lo); IT.attach(W); W.upd.push(actors) }
+
+/* the mail airship: crosses the hollow now and then and throws a power-up out of its hatch */
+let SHIP = null;
+function airship(lo) { const G = new Geo(), g = new THREE.SphereGeometry(1, 16, 10), CR = col('#f1e2c4'), RD = col('#c23a3f'), TL = col('#1f7d80'), GD = col('#e0a83c'), BX = new THREE.BoxGeometry(1, 1, 1), CY = new THREE.CylinderGeometry(1, 1, 1, 10);
+  G.add(g, mtx(0, 1.5, 0, 0, 0, 0, 2.5, 1.02, 1.02), (n, v) => vary(Math.floor((v.x + 9.05) / .62) % 2 ? RD : CR, .05)); for (const x of [-1.15, 1.15]) G.add(new THREE.TorusGeometry(.93, .05, 6, 20), mtx(x, 1.5, 0, 0, Math.PI / 2), GD);
+  G.add(BX, mtx(.1, .12, 0, 0, 0, 0, 1.7, .5, .8), () => vary(WOOD, .12)); G.add(BX, mtx(.1, .4, 0, 0, 0, 0, 1.85, .1, .95), GD); for (const s of [-1, 1]) { for (const x of [-.5, .1, .7]) G.add(CY, mtx(x, .16, s * .41, Math.PI / 2, 0, 0, .15, .04, .15), col('#ffe08a')); G.add(BX, mtx(-2.15, 1.5, s * .7, 0, s * .3, 0, .8, .08, .7), TL) } for (const s of [-1, 1]) G.add(BX, mtx(-2.15, 1.5 + s * .7, 0, 0, 0, s * -.3, .8, .7, .08), TL);
+  const m = new THREE.Mesh(G.geo(), new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true})), P = new Geo(); for (let i = 0; i < 3; i++) P.add(BX, mtx(0, 0, 0, i * Math.PI * 2 / 3).multiply(mtx(0, .32, 0, 0, .5, 0, .05, .6, .16)), GD); const pr = new THREE.Mesh(P.geo(), m.material); pr.position.set(-.95, .12, 0); m.castShadow = !lo; const o = new THREE.Group(); o.add(m, pr); o.scale.setScalar(1.15); o.visible = false; W.scene.add(o); SHIP = {o, pr} }
+function ship(dt, t) { const s = M && M.ship; SHIP.o.visible = !!s; if (!s) return; s.t += dt; const u = s.t / 7.5, x = s.d * (u * 44 - 22); SHIP.o.position.set(x, 5.4 + Math.sin(t * 1.4) * .25, s.z); SHIP.o.rotation.set(Math.sin(t * 1.1) * .05, s.d > 0 ? 0 : Math.PI, Math.sin(t * 1.4) * .04); SHIP.pr.rotation.x = t * 22;
+  if (Math.random() < dt * 9) Z.FX.add(W, {x: x - s.d * 1.4, y: 5.6, z: s.z, vx: -s.d * .8, vy: .5, g: 0, s: .3, s1: 1, l: 1.1, tex: 'puff', c: '#e8e2ff', a: .45});
+  if (!s.done && x * s.d > s.x * s.d) { s.done = 1; IT.add(s.k, s.x, 0, s.gz, {fly: {x, y: 5.2, z: s.z, T: .9, top: .6}, life: 14}); Z.SFX.whoosh() } if (u > 1) M.ship = null }
 
 function snowfall(n) { const P = new Float32Array(n * 3), K = new Float32Array(n); for (let i = 0; i < n; i++) { P[i * 3] = Math.random() * 34; P[i * 3 + 1] = Math.random() * 13; P[i * 3 + 2] = Math.random() * 26; K[i] = Math.random() } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('k', new THREE.BufferAttribute(K, 1));
   const m = new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {t: {value: 0}, s: {value: 1}}, vertexShader: `attribute float k; uniform float t, s; varying float a; void main(){ vec3 p = position; p.y = mod(p.y - t * (.7 + k * .9), 13.); p.x = mod(p.x + t * (.5 + k * .4) + sin(t * .8 + k * 40.) * .5, 34.) - 17.; p.z = mod(p.z + t * .15, 26.) - 13.; a = smoothstep(0., 1.2, p.y) * (.45 + k * .5); vec4 v = modelViewMatrix * vec4(p, 1.); gl_PointSize = s * (.05 + k * .07) / -v.z; gl_Position = projectionMatrix * v; }`,
@@ -194,13 +205,13 @@ function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math
   const go = me && M.state !== 'end', tx = go ? me.x * lean : 0, tz = (go ? me.z * lean * (W.portrait ? .9 : .8) : 0) + .45, k = snap ? 1 : Math.min(1, dt * 3.5); CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
   W.cam.position.set(CT.x + sx, Math.sin(el) * CT.d + sy, CT.z + Math.cos(el) * CT.d); W.cam.lookAt(CT.x, 0, CT.z) }
 
-const C = Z.runner({world: {bg: '#241a4c', sky: '#9aa0f2', ground: '#56408c', sunC: '#ffd2b8', sunI: 1.75, exposure: 1.12, fog: ['#2a1e55', 26, 50], shadowSize: 17}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw});
+const C = Z.runner({world: {bg: '#241a4c', sky: '#9aa0f2', ground: '#56408c', sunC: '#ffd2b8', sunI: 1.75, exposure: 1.12, fog: ['#2a1e55', 26, 50], shadowSize: 17}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw, onEnd: () => IT.clear()});
 
 /* ---------- match ---------- */
-function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, left: DUR, gifts: [], toss: [], base: [0, 0, 0, 0], spawnT: 0, goldT: 10, rain: 0, win: null, wind: 3};
+function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, left: DUR, gifts: [], toss: [], base: [0, 0, 0, 0], spawnT: 0, goldT: 10, rain: 0, win: null, wind: 3, shipT: Z.PARTY ? 5 : 8, ship: null};
   ps.forEach((p, k) => { const y = YARD[k]; p.col = PCOL[k]; p.name = NAMES[k]; p.lab.textContent = p.name; p.lab.style.setProperty('--c', p.col); p.av.ring.material.color.set(p.col); p.av.halo.visible = false; p.av.root.scale.setScalar(SC); p.labH = (p.av.topY + .5) * SC;
     const find = n => { let r = null; p.av.model.traverse(o => { if (o.isBone && o.name.replace(/^mixamorig:?/, '') === n) r = o }); return r }; p.bones = {L: ['LeftArm', 'LeftForeArm', 'LeftHand'].map(find), R: ['RightArm', 'RightForeArm', 'RightHand'].map(find)};
-    Object.assign(p, {x: y.b[0] - y.d[0] * .9, z: y.b[1] - y.d[1] * .9, y: 0, carry: null, stun: 0, dcd: 0, dt: 0, stealT: 0, cw: 0, ai: {t: 0, goal: [0, 0], w: null}}); p.yaw = Math.atan2(-y.d[0], -y.d[1]) });
+    Object.assign(p, {x: y.b[0] - y.d[0] * .9, z: y.b[1] - y.d[1] * .9, y: 0, carry: null, stun: 0, dcd: 0, dt: 0, stealT: 0, fast: 0, mag: 0, shield: 0, cw: 0, ai: {t: 0, goal: [0, 0], w: null}}); p.yaw = Math.atan2(-y.d[0], -y.d[1]) });
   for (const [x, z] of [[-2, -3.4], [2, -3.4], [0, -3.9], [-8.4, 5.4], [8.4, 5.4], [-7.4, -5.9], [7.4, -5.9]]) M.gifts.push(mk(x, z));
   Z.hud(ps, '⏱ ' + DUR); for (const p of ps) { Z.hudSet(p, '🎁 0'); const im = $('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game'); camera(0, true);
   Z.music({bpm: 126, root: 60, scale: 'maj', prog: [0, 5, 3, 4], drums: 'four', offhat: 1, busy: .5, seed: 24, lead: 'triangle', arp: 1}); Z.banner('HAZIR', 'Hediyeleri balonuna taşı!', 1500) }
@@ -212,9 +223,10 @@ function dash(p, dx, dz) { if (p.dcd > 0 || p.stun > 0) return; const l = Math.h
 
 /* ---------- bots ---------- */
 function botThink(p, dt) { const D = S.D(), a = p.ai, home = YARD[p.i].b; a.t -= dt; const smart = D.smart, dk = D === undefined ? .5 : .3 + smart * .65;
-  if (a.t <= 0) { a.t = .14 + D.react * rnd(.2, .8); const hunt = 4 + smart * 6; let prey = null, ps = 1e9;
+  if (a.t <= 0) { a.t = .14 + D.react * rnd(.2, .8); const hunt = 4 + smart * 6; let it = null, prey = null, ps = 1e9;
     if (!p.carry) for (const q of M.ps) { if (q === p || q.stun > 0) continue; const d = Math.hypot(q.x - p.x, q.z - p.z), thief = !q.carry && M.base[p.i] > 0 && Math.hypot(q.x - home[0], q.z - home[1]) < BR + 2; if (!q.carry && !thief) continue; const s = d - (q.carry && q.carry.k === 3 ? 4 : 0) - (thief ? 5 : 0); if (d < hunt + (thief ? 6 : 0) && s < ps) { ps = s; prey = q } }
     if (p.carry) { a.goal = home; for (const q of M.ps) { if (q === p || q.carry || q.stun > 0) continue; const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz); if (d < 2.8 && d > .1 && q.dcd <= .2 && Math.random() < smart * .45) { const s = p.i & 1 ? 1 : -1, g = [p.x + (-dz / d * s) * 2 + (home[0] - p.x) * .15, p.z + (dx / d * s) * 2 + (home[1] - p.z) * .15]; if (open(...g)) { a.goal = g; a.t = .22 } break } } }
+    else if ((it = IT.near(p.x, p.z, 3 + smart * 5)) && open(it.x, it.z)) a.goal = [it.x, it.z];
     else if (prey && Math.random() < .3 + smart * .5) a.goal = [prey.x + prey.vx * .3, prey.z + prey.vz * .3];
     else { let best = null, bs = 1e9; for (const g of M.gifts) { if (g.fly && g.y > 2.5) continue; const T = g.fly ? .5 : 0, d = Math.hypot(g.x + g.vx * T - p.x, g.z + g.vz * T - p.z) - (g.k === 3 ? 7 : 0); if (d < bs) { bs = d; best = [g.x + g.vx * T, g.z + g.vz * T] } }
       let rich = -1, rv = 0; for (let k = 0; k < 4; k++) if (k !== p.i && M.base[k] > rv) { rv = M.base[k]; rich = k } if (rich >= 0 && Math.random() < smart * .4) { const b = YARD[rich].b, d = Math.hypot(b[0] - p.x, b[1] - p.z); if (!best || d * .85 < bs || M.gifts.length < 2) best = b } a.goal = best || [rnd(-2, 2), rnd(-2, 2)] }
@@ -236,23 +248,31 @@ function step(dt) { M.t += dt;
   if (M.state === 'end') { for (const p of M.ps) { p.vx *= .85; p.vz *= .85 } M.et -= dt; if (M.et <= 0 && !M.over) finish(); return }
   M.wind -= dt; if (M.wind <= 0) { M.wind = rnd(5, 9); Z.noise(3.2, 380, 700, .05, 'bandpass') }
   const pl = Math.ceil(M.left); M.left -= dt; const nl = Math.max(0, Math.ceil(M.left)); if (nl !== pl) { Z.hudTime('⏱ ' + nl, nl <= 10); if (nl === 10) Z.banner('SON 10 SANİYE!', '', 1000); if (nl <= 10 && nl > 0) Z.SFX.beep(nl < 4) }
-  if (M.left <= 0) { M.state = 'end'; M.et = 3; for (const p of M.ps) p.carry = null; const mx = Math.max(...M.base); M.win = M.base.filter(v => v === mx).length === 1 ? M.ps[M.base.indexOf(mx)] : null; for (const p of M.ps) p.state = p === M.win ? 'win' : M.win ? 'sad' : null; if (M.win) { M.win.yaw = 0; Z.FX.confetti(W, M.win.x, 2.5, M.win.z, 70) } Z.banner('SÜRE BİTTİ!', M.win ? (M.win.bot ? M.win.name + ' önde' : 'Sen kazandın!') : 'Berabere', 2600); return }
+  if (M.left <= 0) { IT.clear(); M.ship = null; SHIP.o.visible = false; M.state = 'end'; M.et = 3; for (const p of M.ps) p.carry = null; const mx = Math.max(...M.base); M.win = M.base.filter(v => v === mx).length === 1 ? M.ps[M.base.indexOf(mx)] : null; for (const p of M.ps) p.state = p === M.win ? 'win' : M.win ? 'sad' : null; if (M.win) { M.win.yaw = 0; Z.FX.confetti(W, M.win.x, 2.5, M.win.z, 70) } Z.banner('SÜRE BİTTİ!', M.win ? (M.win.bot ? M.win.name + ' önde' : 'Sen kazandın!') : 'Berabere', 2600); return }
   M.spawnT -= dt; const want = 6 + (M.left < 25 ? 2 : 0); if (M.spawnT <= 0 && M.gifts.length < want) { launch(...spot()); M.spawnT = 1 }
   M.goldT -= dt; if (M.goldT <= 0 && !M.gifts.some(g => g.k === 3) && !M.ps.some(p => p.carry && p.carry.k === 3)) { const a = rnd(0, 6.283), [x, z] = nearOpen(Math.cos(a) * 3, PORTAL[1] + Math.sin(a) * 2.8); launch(x, z, 3, 1.35); M.goldT = 15; Z.SFX.coin(); Z.buzz(30); W.shake(.25); Z.pop(W, 0, 2.4, PORTAL[1], 'ALTIN HEDİYE! +3', '#ffd23f') }
   if (!M.rain && M.left < 40) { M.rain = 9; M.rt = 0; Z.banner('HEDİYE YAĞMURU!', '', 1300); Z.SFX.whoosh(); W.shake(.3) } if (M.rain > 1) { M.rt -= dt; if (M.rt <= 0) { M.rt = .17; M.rain--; launch(...spot(), undefined, rnd(1, 1.5)) } }
-  for (const p of M.ps) { if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.stun > 0) { p.stun -= dt; if (p.stun <= 0) p.state = null; else if (p.stun < .45) p.state = 'dizzy' }
+  M.shipT -= dt; if (M.shipT <= 0 && !M.ship) { const [x, z] = spot(), d = Math.random() < .5 ? 1 : -1; M.ship = {t: 0, d, z: z * .5 - 1.5, x, gz: z, k: ['speed', 'magnet', 'freeze', 'shield'][Math.random() * 4 | 0]}; M.shipT = 13; Z.tone(392, 392, .18, .07, 'triangle'); Z.tone(523, 523, .3, .07, 'triangle', .18) } if (M.ship || SHIP.o.visible) ship(dt, W.tm);
+  for (const p of M.ps) { if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.fast > 0) p.fast -= dt; if (p.shield > 0) p.shield -= dt; if (p.stun > 0) { p.stun -= dt; if (p.stun <= 0) { p.state = null; IT.thaw(p) } else if (p.stun < .45 && !p._ice) p.state = 'dizzy' }
+    if (p.stun <= 0) { const k = IT.touch(p, 1.1); if (k) power(p, k) }
+    if (p.mag > 0) { p.mag -= dt; if (!p.carry && p.stun <= 0) { let b = null, bd = 5.5; for (const g of M.gifts) { const d = Math.hypot(g.x - p.x, g.z - p.z); if (!g.fly && d < bd) { bd = d; b = g } } if (b) { const k = dt * 7.5 / Math.max(.3, bd); b.x += (p.x - b.x) * k; b.z += (p.z - b.z) * k; if (Math.random() < dt * 24) Z.FX.add(W, {x: b.x, y: .5, z: b.z, g: 0, vx: (p.x - b.x) * 2, vz: (p.z - b.z) * 2, vy: .6, s: .22, s1: .03, l: .4, c: '#c77dff', add: true}) } } }
     let ax = 0, az = 0; if (p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); ax = sx; az = sy; if (Z.took('dash')) { const m = Math.hypot(ax, az) > .1; dash(p, m ? ax : Math.sin(p.yaw), m ? az : Math.cos(p.yaw)) } } } else if (!p.bot) Z.took('dash');
-    const top = p.carry ? (p.carry.k === 3 ? 4.3 : 5.2) : 6.4; if (p.dt > 0 || p.stun > 0) { const k = Math.exp(-dt * (p.stun > 0 ? 4 : 2)); p.vx *= k; p.vz *= k } else Z.steer(p, ax, az, dt, top, p.carry ? 6.5 : 9);
+    const top = (p.carry ? (p.carry.k === 3 ? 4.3 : 5.2) : 6.4) * (p.fast > 0 ? 1.4 : 1); if (p.dt > 0 || p.stun > 0) { const k = Math.exp(-dt * (p.stun > 0 ? 4 : 2)); p.vx *= k; p.vz *= k } else Z.steer(p, ax, az, dt, top, p.carry ? 6.5 : 9);
     if (p.dt > 0) Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: rnd(.3, 1.5), z: p.z + rnd(-.2, .2), g: 0, s: .3, s1: .05, l: .3, c: p.col, add: true, a: .8});
     for (let i = 0; i < 2; i++) { p.x += p.vx * dt / 2; p.z += p.vz * dt / 2; solid(p, PR) }
     if (!p.carry && p.stun <= 0) for (let i = 0; i < M.gifts.length; i++) { const g = M.gifts[i]; if (g.y > 1.3 || (g.fly && g.vy > 0) || Math.hypot(g.x - p.x, g.z - p.z) > 1.05) continue; M.gifts.splice(i, 1); grab(p, g, [g.x, g.y, g.z]); if (!p.bot) { Z.SFX.pick(); Z.buzz(15) } break }
     for (let k = 0; k < 4; k++) { const b = YARD[k].b; if (Math.hypot(b[0] - p.x, b[1] - p.z) > BR) continue;
       if (k === p.i && p.carry) { const g = p.carry, v = g.k === 3 ? 3 : 1, a = p.gp || [p.x, 1.3, p.z]; p.carry = null; for (let i = 0; i < v; i++) M.toss.push({b: k, k: g.k, a, c: pilePos(k, Math.min(17, M.base[k] + i)), t: -i * .08}); M.base[k] += v; score(); p.av.play('throw', {speed: 1.6, force: true}); Z.pop(W, b[0], 2.6, b[1], '+' + v, v > 1 ? '#ffd23f' : p.col); Z.FX.burst(W, b[0], 1, b[1], [p.col, '#ffe48a'], 14, 4, {add: true, tex: 'star', s: .26}); if (!p.bot) { Z.SFX.coin(); Z.buzz([20, 30, 20]) } }
       else if (k !== p.i && !p.carry && M.base[k] > 0 && p.stun <= 0 && p.stealT <= M.t) { const [gx, gy, gz] = pilePos(k, Math.min(17, M.base[k] - 1)); M.base[k]--; score(); grab(p, mk(gx, gz), [gx, gy, gz]); p.stealT = M.t + .6; if (!p.bot || k === 0) { Z.tone(880, 330, .25, .12, 'square'); Z.buzz(30); Z.pop(W, b[0], 2.6, b[1], k === 0 ? 'ÇALINDI!' : 'ÇALDIN!', k === 0 ? '#ff5a5a' : '#7dff5a') } } } }
-  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = M.ps[i], b = M.ps[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d >= PR * 2 || d < 1e-4) continue; const nx = dx / d, nz = dz / d, o = (PR * 2 - d) / 2; a.x -= nx * o; a.z -= nz * o; b.x += nx * o; b.z += nz * o; for (const [p, v, s] of [[a, b, 1], [b, a, -1]]) if (p.dt > 0 && v.stun <= 0) { tackle(p, v, nx * s, nz * s); break } solid(a, PR); solid(b, PR) } }
-function tackle(p, v, nx, nz) { v.stun = .9; v.state = null; v.dt = 0; v.vx = nx * 9; v.vz = nz * 9; p.dt = 0; v.av.play('hit', {speed: 1.3, force: true}); const near = !p.bot || !v.bot; if (near) { Z.SFX.bonk(); Z.buzz(45); W.shake(.5) } Z.FX.burst(W, v.x, 1.3, v.z, ['#fff', '#ffe08a'], 9, 3.5, {tex: 'star', s: .3, add: true}); Z.FX.puff(W, v.x, 0, v.z, 6, '#e6f1ff');
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = M.ps[i], b = M.ps[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d >= PR * 2 || d < 1e-4) continue; const nx = dx / d, nz = dz / d, o = (PR * 2 - d) / 2; a.x -= nx * o; a.z -= nz * o; b.x += nx * o; b.z += nz * o; for (const [p, v, s] of [[a, b, 1], [b, a, -1]]) if (p.dt > 0 && (v.stun <= 0 || v._ice)) { tackle(p, v, nx * s, nz * s); break } solid(a, PR); solid(b, PR) } }
+/* a power-up is used the moment it is picked up */
+const PNAME = {speed: 'HIZLI AYAKKABI!', magnet: 'HEDİYE MIKNATISI!', freeze: 'DONDUR!', shield: 'KALKAN!'};
+function power(p, k) { if (k === 'speed') p.fast = 7; if (k === 'magnet') p.mag = 8; if (k === 'shield') p.shield = 12; if (k === 'freeze') for (const q of M.ps) if (q !== p) { if (q.shield > 0) { q.shield = 0; continue } q.stun = 2.2; q.state = null; q.vx = q.vz = 0; q.dt = 0; q.av.play('idle'); IT.freeze(q); if (!q.bot) { Z.buzz([40, 30, 60]); Z.banner('DONDUN!', '', 900) } }
+  if (!p.bot || k === 'freeze') IT.sound(k); Z.pop(W, p.x, 2.9, p.z, PNAME[k], p.bot ? p.col : '#ffd23f'); if (!p.bot) Z.buzz(25) }
+function tackle(p, v, nx, nz) { if (v.shield > 0) { v.shield = 0; p.dt = 0; p.vx = -nx * 9; p.vz = -nz * 9; p.stun = .5; Z.SFX.bonk(); Z.FX.burst(W, v.x, 1.2, v.z, ['#4fe0d0', '#fff'], 16, 4, {add: true}); Z.pop(W, v.x, 2.9, v.z, 'KALKAN!', '#4fe0d0'); return } IT.thaw(v); v.stun = .9; v.state = null; v.dt = 0; v.vx = nx * 9; v.vz = nz * 9; p.dt = 0; v.av.play('hit', {speed: 1.3, force: true}); const near = !p.bot || !v.bot; if (near) { Z.SFX.bonk(); Z.buzz(45); W.shake(.5) } Z.FX.burst(W, v.x, 1.3, v.z, ['#fff', '#ffe08a'], 9, 3.5, {tex: 'star', s: .3, add: true}); Z.FX.puff(W, v.x, 0, v.z, 6, '#e6f1ff');
   const g = v.carry; if (!g) return; v.carry = null; if (!p.carry && p.stun <= 0) { grab(p, g, v.gp || [v.x, 1.3, v.z]); Z.pop(W, p.x, 2.9, p.z, 'KAPTI!', p.col) } else drop(g, v.x, 1.4, v.z, nx * 4, nz * 4) }
-function draw(dt) { const d = C.paused ? 0 : dt; for (const p of M.ps) { Z.animate(p, d, W.tm); Z.placeLabel(W, p) } Z.cooldown('dash', M.ps[0].dcd / 1.6); camera(d); W.render(d) }
+function draw(dt) { const d = C.paused ? 0 : dt; for (const p of M.ps) { Z.animate(p, d, W.tm); Z.placeLabel(W, p); if (p.shield > 0 && Math.random() < d * 40) Z.FX.add(W, {x: p.x + Math.cos(W.tm * 5) * .85, y: 1, z: p.z + Math.sin(W.tm * 5) * .85, g: 0, s: .28, s1: .03, l: .4, c: '#4fe0d0', add: true}); if (p.fast > 0 && Math.random() < d * 26) Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: rnd(.1, .8), z: p.z + rnd(-.2, .2), vx: -p.vx * .2, vz: -p.vz * .2, g: 0, s: .3, s1: .05, l: .4, c: '#ffb45a', add: true}) }
+  { const p = M.ps[0], L = []; if (p.fast > 0) L.push(['speed', p.fast / 7]); if (p.mag > 0) L.push(['magnet', p.mag / 8]); if (p.shield > 0) L.push(['shield', p.shield / 12]); IT.bar(L) } Z.cooldown('dash', M.ps[0].dcd / 1.6); camera(d); W.render(d) }
 function finish() { M.over = 1; const me = M.ps[0], won = M.win === me, order = [...M.ps].sort((a, b) => M.base[b.i] - M.base[a.i] || (a === M.win ? -1 : 0)); if (!won && order[0] === me) { const i = order.findIndex(p => p !== me); [order[0], order[i]] = [order[i], order[0]] } if (won) S.ls.set('wins', S.ls.get('wins', 0) + 1);
   Z.results({order, title: won ? 'KAZANDIN!' : M.win ? M.win.name + ' kazandı!' : 'BERABERE', gold: (won ? 25 : 5 + M.base[0] * 2) * S.D().g, scoreTxt: p => '🎁 ' + M.base[p.i], wins: S.ls.get('wins', 0), game: 'g'});
   document.querySelectorAll('#pod img').forEach((im, i) => { const p = [order[1], order[0], order[2]][i]; if (p.i && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, u => { im.src = u }).src }) }
