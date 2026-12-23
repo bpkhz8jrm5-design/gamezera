@@ -66,8 +66,11 @@ function banner(e,w,h){var txt=e.t[IX[L]],lines=upper(txt).split('|'),cv=documen
   x.fillStyle=g;x.fillText(lines[i],0,0);
   x.lineWidth=Math.max(1,fs*0.03);x.strokeStyle='rgba(255,255,255,.55)';x.strokeText(lines[i],0,-fs*0.03);x.restore()}
  return cv.toDataURL('image/png')}
-function imgSwap(v,el){if(typeof v!=='string'||v.length<2000||v.charCodeAt(0)!==100||v.slice(0,11)!=='data:image/')return v;
- var fp=v.length+':'+v.slice(-48,-8),e=IMGS[fp];if(!e||e.o===IX[L])return v;
+/* the loader hands pictures over as blob URLs and remembers what each one was */
+function blobFp(v){try{return (window.GZFP||{})[v]||(window.parent!==window&&(window.parent.GZFP||{})[v])||''}catch(e){return ''}}
+function imgSwap(v,el){if(typeof v!=='string')return v;var fp='';
+ if(v.slice(0,5)==='blob:')fp=blobFp(v);else{if(v.length<2000||v.charCodeAt(0)!==100||v.slice(0,11)!=='data:image/')return v;fp=v.length+':'+v.slice(-48,-8)}
+ var e=IMGS[fp];if(!e||e.o===IX[L])return v;
  var ck=fp+L;if(IMC[ck])return IMC[ck];
  return IMC[ck]=banner(e,e.w,e.h)}
 var IP=window.HTMLImageElement&&HTMLImageElement.prototype,ID=IP&&Object.getOwnPropertyDescriptor(IP,'src'),origSet=ID&&ID.set;
@@ -75,7 +78,7 @@ if(ID&&ID.configurable){Object.defineProperty(IP,'src',{configurable:true,enumer
 /* ---------- DOM ---------- */
 var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,CODE:1,NOSCRIPT:1,SVG:0};var last=new WeakMap(),ATTR=['placeholder','title','aria-label'];
 function tNode(n){var v=n.data;if(last.get(n)===v)return;var o=tr(v);last.set(n,o);if(o!==v)n.data=o}
-function tEl(el){if(el.tagName==='IMG'){var sv=el.getAttribute('src');if(sv&&sv.length>2000){var sr=imgSwap(sv);if(sr!==sv)el.setAttribute('src',sr)}}
+function tEl(el){if(el.tagName==='IMG'){var sv=el.getAttribute('src');if(sv&&(sv.length>2000||sv.slice(0,5)==='blob:')){var sr=imgSwap(sv);if(sr!==sv)el.setAttribute('src',sr)}}
  for(var i=0;i<ATTR.length;i++){var a=el.getAttribute&&el.getAttribute(ATTR[i]);if(a){var o=tr(a);if(o!==a)el.setAttribute(ATTR[i],o)}}
  if((el.tagName==='INPUT'||el.tagName==='BUTTON')&&/^(button|submit)$/i.test(el.type||'')&&el.value){var ov=tr(el.value);if(ov!==el.value)el.value=ov}}
 function walk(root){if(!root)return;if(root.nodeType===3){var pe=root.parentNode;if(!pe||!SKIP[pe.nodeName])tNode(root);return}
