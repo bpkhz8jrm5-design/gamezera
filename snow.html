@@ -145,7 +145,7 @@ function art(id, k) { id = 'blaze'; try { if (ZG && ZG.art) { const i = new Imag
 function nm(id, i) { return 'Bot ' + i; try { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot' } catch (e) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] } }
 let SKY = 0; /* which canyon this match is played over */
 function newMatch() {
-  SKY = (LS.get('sky', 2) + 1) % 3; LS.set('sky', SKY);
+  SKY = (LS.get('sky', 3) + 1) % 4; LS.set('sky', SKY);
   const {ids, mine} = charInfo(), pool = ['blaze', 'blaze', 'blaze'];
   const ps = []; for (let i = 0; i < 4; i++) { const id = i === 0 ? mine : pool[i - 1] || null; ps.push({i, id, bot: i > 0, col: COLS[i], hue: HUES[i], name: i === 0 ? 'SEN' : nm(id, i), art: id ? art(id, i) : null, wins: 0, pts: 0}) }
   M = {ps, round: 0, over: 0, evs: Object.keys(EV).sort(() => Math.random() - .5)}; skipOn = 0; $('#hud').innerHTML = ps.map(p => `<div class="p" style="--c:${p.col}" id="hp${p.i}"><img alt=""><span>0</span></div>`).join('');
@@ -633,7 +633,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     if (w) { const r = GR * (1 + g.w * .75), n = 40, at = (a, r) => [g.x + Math.cos(a) * r, .07, g.y + Math.sin(a) * r]; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; quad(q, at(a, r + .13), at(b, r + .13), at(b, r - .05), at(a, r - .05), up, [0, 0, 1, 1]) } drawTris(q.P, q.N, q.U, T.white, 1, [1, .22, .22, .9]) } gl.depthMask(true) }
   let CANO = '';   // the canyon shown now: sky, screen shape and round
   /* painted canyons [upright, wide, colour below the upright one]: blue, violet dusk, turquoise. One sky per match; the 3D canyon steps in until a picture is loaded */
-  const SKIES = [['a/612b629610af.webp', 'a/a85e39cc3f37.webp', '#1c3a8e'], ['a/833ab6aa2447.webp', 'a/fea809a461d6.webp', '#593580'], ['a/851a39bb54bc.webp', 'a/c070aea0ad5f.webp', '#0a445f']], CPIC = {};
+  const SKIES = [['a/612b629610af.webp', 'a/a85e39cc3f37.webp', '#1c3a8e'], ['a/833ab6aa2447.webp', 'a/fea809a461d6.webp', '#593580'], ['a/851a39bb54bc.webp', 'a/c070aea0ad5f.webp', '#0a445f'], ['a/8799f4fc23c2.webp', 'a/203ecaeeed14.webp', '#a65169']], CPIC = {};
   const ready = i => i.complete && i.naturalWidth > 0, cpic = f => { if (!CPIC[f]) { CPIC[f] = new Image(); CPIC[f].src = f } return CPIC[f] };
   function canyon(up) { let k = SKY, i = cpic(SKIES[k][up ? 0 : 1]); if (k && !ready(i)) i = cpic(SKIES[k = 0][up ? 0 : 1]); return [i, k] }
   let IDLE = null;   // ice shown behind the menu
