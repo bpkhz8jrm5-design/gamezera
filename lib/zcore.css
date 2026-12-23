@@ -108,3 +108,4 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 #ems.on{display:flex}
 #ems button{width:44px;height:44px;padding:0;border:0;background-color:transparent;background-size:300% 300%;cursor:pointer}
 #ems button:active{transform:scale(.88)}
+@media (orientation:landscape) and (max-height:380px){#menu{gap:6px!important;padding-top:6px!important;padding-bottom:6px!important}#menu .mlogo{width:min(30vw,42vh)!important}#menu>*{margin-top:0!important;margin-bottom:0!important}#menu .chip{min-height:38px;padding:4px 16px}}
