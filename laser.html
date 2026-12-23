@@ -34,7 +34,7 @@ body{background:#0b0a14}
    deck. Red beams are low: jump them. Blue ones are a wall: get out of the way. Three lives, last one standing wins.
    Everything in the scene is modelled in code. The beams light the deck and the players inside the materials' own
    shaders, so there are no extra lights to pay for. */
-import * as Z from './lib/zcore.js?v=198';
+import * as Z from './lib/zcore.js?v=206';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const JUMPI = '<svg viewBox="0 0 40 40"><path fill="#fff" d="M20 4l13 14h-8v9H15v-9H7z"/><path d="M9 34h22" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
@@ -50,6 +50,7 @@ const PCOL = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'], NAMES = ['SEN', 'Mor'
 const GUN = [[-5.3, -5.1], [5.3, -5.1], [-5.6, 4.1], [5.6, 4.1]];
 // jump: how often a bot clears a beam, rate: how fast the turrets work
 const BD = {easy: {jump: .74, rate: .84}, normal: {jump: .86, rate: 1}, hard: {jump: .95, rate: 1.16}};
+let LX = HX, LZ = HZ;   // the free deck; the energy fence makes it smaller late in the match
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* ---------- low-poly building: every static thing goes into one mesh, coloured per face ---------- */
@@ -103,11 +104,11 @@ function ribbons() { const g = new THREE.InstancedBufferGeometry(); g.setAttribu
       gl_FragColor = vec4(c * vb.z * far, 1.);\n#include <colorspace_fragment>\n}`});
   RIB = new THREE.Mesh(g, m); RIB.frustumCulled = false; RIB.renderOrder = 7; W.scene.add(RIB); W.upd.push((dt, t) => { m.uniforms.t.value = t }) }
 function ribbon(x, y, z, a, len, w, al, dash, c) { if (rn >= RN) return; const G = RIB.geometry.attributes; G.a.setXYZW(rn, x, y, z, a); G.b.setXYZW(rn, len, w, al, dash); G.c.setXYZW(rn++, c.r, c.g, c.b, 1) }
-const MR = 2.1; let ROCK = null;   // MR: how far a meteor reaches
+const MR = 2.1; let ROCK = null, FNC = null;   // MR: how far a meteor reaches
 const RED = col('#ff2f3c'), BLUE = col('#2f86ff'), WARN = col('#ffb02e');
 
 let W = null, M = null, HEAD = [], WALLS = [], HALO = [];
-const C = Z.runner({world: {bg: '#0c0a16', sky: '#c9cfe6', ground: '#5a4a52', hemiI: 1.35, sunC: '#fff0da', sunI: 2.1, exposure: 1.05, shadowSize: 13}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); if (ROCK) ROCK.o.visible = ROCK.w.visible = false }});
+const C = Z.runner({world: {bg: '#0c0a16', sky: '#c9cfe6', ground: '#5a4a52', hemiI: 1.35, sunC: '#fff0da', sunI: 2.1, exposure: 1.05, shadowSize: 13}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); if (ROCK) ROCK.o.visible = ROCK.w.visible = FNC.g.visible = false }});
 
 const BALL = new THREE.IcosahedronGeometry(.55, 1); let ART = {}; async function preload() { [ART.deck] = await Promise.all([Z.loadTex('a/5e36f61dace9.webp'), IT.load(), Z.loadTex('a/d0593db4a642.webp').then(t => { ART.med = t })]) }
 /* ---------- the scene: an observatory among the stars ---------- */
@@ -141,7 +142,13 @@ function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(); space(
   for (const m of [-1, 1]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#ff7a3a', transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending})); s.position.set(m * 4.6, -1.7, HZ + .5); s.scale.set(6, 2.2, 1); W.scene.add(s) }
   ribbons(); W.upd.push(gear); IT.attach(W);
   // a crystal meteor and the circle that warns where it lands
-  { const g = new Geo(); g.add(rockGeo(1, 3), null, () => vary(sr() < .35 ? col('#ff8a5c') : col('#7a4a8c'), .16)); const o = new THREE.Mesh(g.geo(), new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true, emissive: '#5a1c10'})); o.castShadow = !lo; o.visible = false; o.scale.setScalar(.95); const w = new THREE.Group(), mm = (a, map = null) => new THREE.MeshBasicMaterial({color: '#ff6a3a', map, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide}); w.add(new THREE.Mesh(new THREE.RingGeometry(MR - .12, MR, 48).rotateX(-Math.PI / 2), mm(1)), new THREE.Mesh(new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), mm(.9)), new THREE.Mesh(new THREE.PlaneGeometry(MR * 3, MR * 3).rotateX(-Math.PI / 2), mm(.6, soft))); w.position.y = .05; w.visible = false; w.children.forEach(c => { c.renderOrder = 3 }); W.scene.add(o, w); ROCK = {o, w} } }
+  { const g = new Geo(); g.add(rockGeo(1, 3), null, () => vary(sr() < .35 ? col('#ff8a5c') : col('#7a4a8c'), .16)); const o = new THREE.Mesh(g.geo(), new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true, emissive: '#5a1c10'})); o.castShadow = !lo; o.visible = false; o.scale.setScalar(.95); const w = new THREE.Group(), mm = (a, map = null) => new THREE.MeshBasicMaterial({color: '#ff6a3a', map, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide}); w.add(new THREE.Mesh(new THREE.RingGeometry(MR - .12, MR, 48).rotateX(-Math.PI / 2), mm(1)), new THREE.Mesh(new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), mm(.9)), new THREE.Mesh(new THREE.PlaneGeometry(MR * 3, MR * 3).rotateX(-Math.PI / 2), mm(.6, soft))); w.position.y = .05; w.visible = false; w.children.forEach(c => { c.renderOrder = 3 }); W.scene.add(o, w); ROCK = {o, w} }
+  // the energy fence: four shimmering curtains and a hot floor behind them
+  { const g = new THREE.Group(), u = {t: {value: 0}, k: {value: 1}}, cm = new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 u; varying float l; void main(){ u = uv; l = length(modelMatrix[0].xyz); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 u; varying float l; uniform float t, k; void main(){ float x = u.x * l, h = 1. - u.y, d = smoothstep(.42, .5, abs(fract(x * .9 + u.y * 1.5 - t * .5) - .5)) + smoothstep(.42, .5, abs(fract(x * .9 - u.y * 1.5 + t * .5) - .5)); gl_FragColor = vec4(vec3(1., .32, .62) * (h * .5 + d * .45 * h + smoothstep(.93, 1., h) * 1.2) * k, 1.); }'}), pg = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), fm = new THREE.MeshBasicMaterial({color: '#ff2a6a', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending}), fg = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    const c = [0, 1, 2, 3].map(i => { const o = new THREE.Mesh(pg, cm); if (i > 1) o.rotation.y = Math.PI / 2; o.renderOrder = 6; g.add(o); return o }), f = [0, 1, 2, 3].map(() => { const o = new THREE.Mesh(fg, fm); o.position.y = .03; o.renderOrder = 2; g.add(o); return o }); g.visible = false; W.scene.add(g); FNC = {g, c, f, u} } }
+function fence(dt) { const s = clamp((M.t - 34) / 22, 0, 1), on = M.t > 34 && M.state === 'play'; LX = HX * (1 - .4 * s); LZ = HZ * (1 - .38 * s); if (on && !M.fnc) { M.fnc = 1; Z.banner('ENERJİ ÇİTİ!', 'Alan daralıyor, içeri kaç!', 1600); Z.tone(180, 720, .7, .1, 'sawtooth'); W.shake(.3) } FNC.g.visible = on; if (!on) return; FNC.u.t.value = W.tm; [[0, -LZ, LX * 2], [0, LZ, LX * 2], [-LX, 0, LZ * 2], [LX, 0, LZ * 2]].forEach(([x, z, l], i) => { FNC.c[i].position.set(x, 0, z); FNC.c[i].scale.set(l, 1.5, 1) });
+  [[-(HX + LX) / 2, 0, HX - LX, HZ * 2], [(HX + LX) / 2, 0, HX - LX, HZ * 2], [0, -(HZ + LZ) / 2, LX * 2, HZ - LZ], [0, (HZ + LZ) / 2, LX * 2, HZ - LZ]].forEach(([x, z, a, b], i) => { FNC.f[i].position.set(x, .03, z); FNC.f[i].scale.set(Math.max(.01, a), 1, Math.max(.01, b)) });
+  for (const p of M.ps) if (p.alive && p.inv <= 0 && (Math.abs(p.x) > LX + .1 || Math.abs(p.z) > LZ + .1)) { const l = Math.hypot(p.x, p.z) || 1; hit(p, {a: Math.atan2(p.x / l, -p.z / l), x: 0, z: 0, kind: 'sweep', dir: 1}) } }
 
 /* nebula and stars are painted once into a cube texture; crystals are one instanced mesh, dust is one point cloud */
 function space(lo) { const n = lo ? 384 : 768, rt = new THREE.WebGLCubeRenderTarget(n, {type: THREE.HalfFloatType}), cc = new THREE.CubeCamera(.1, 10, rt), sc = new THREE.Scene();
@@ -207,7 +214,7 @@ function guns(dt) { const lvl = clamp(M.t / 48, 0, 1), cap = M.t < 5 ? 1 : M.t <
 
 /* ---------- power-ups and meteors ---------- */
 const PNAME = {speed: 'HIZLI AYAKKABI!', heart: '+1 CAN!', freeze: 'LAZERLER DONDU!', shield: 'KALKAN!'};
-const freeSpot = () => { let x = 0, z = 0; for (let i = 0; i < 40; i++) { x = rnd(-1, 1) * (HX - 1.6); z = rnd(-1, 1) * (HZ - 1.6); if (GUN.every(([a, b]) => Math.hypot(a - x, b - z) > 2.4) && M.ps.every(p => !p.alive || Math.hypot(p.x - x, p.z - z) > 2.2)) break } return [x, z] };
+const freeSpot = () => { let x = 0, z = 0; for (let i = 0; i < 40; i++) { x = rnd(-1, 1) * (LX - 1.6); z = rnd(-1, 1) * (LZ - 1.6); if (GUN.every(([a, b]) => Math.hypot(a - x, b - z) > 2.4) && M.ps.every(p => !p.alive || Math.hypot(p.x - x, p.z - z) > 2.2)) break } return [x, z] };
 function extras(dt) { M.itT -= dt; if (M.itT <= 0 && IT.list.length < 2) { M.itT = rnd(7, 10); const hurt = M.ps.some(p => p.alive && p.hp < 3), k = ['speed', 'freeze', 'shield', hurt ? 'heart' : 'speed', hurt ? 'heart' : 'shield'][Math.random() * 5 | 0], [x, z] = freeSpot(); IT.add(k, x, 0, z, {fly: {x: x + rnd(-6, 6), y: 13, z: z - 6, T: 1.1, top: 0}, life: 11}); Z.tone(1200, 500, .5, .05, 'triangle') }
   for (const p of M.ps) { if (p.fast > 0) p.fast -= dt; if (p.shield > 0) p.shield -= dt; if (!p.alive || p.stun > 0) continue; const k = IT.touch(p, 1.1); if (!k) continue; if (k === 'speed') p.fast = 7; if (k === 'shield') p.shield = 10; if (k === 'heart') { p.hp = Math.min(3, p.hp + 1); Z.hudSet(p, '♥ ' + p.hp) } if (k === 'freeze') { M.off = 3.2; for (const T of M.gun) { T.st = 'idle'; T.t = 0; Z.FX.burst(W, T.x, 1, T.z, ['#bff0ff', '#fff'], 14, 3, {add: true}) } }
     if (!p.bot || k === 'freeze') IT.sound(k); if (!p.bot) Z.buzz(25); Z.pop(W, p.x, 3, p.z, PNAME[k], p.bot ? p.col : '#ffd23f') }
@@ -226,8 +233,8 @@ function hit(p, T) { if (p.shield > 0) { p.shield = 0; p.inv = 1.2; Z.FX.burst(W
   p.alive = false; p.deadT = M.t; p.hideLab = 1; const o = Math.hypot(p.x, p.z) > 1 ? Math.atan2(p.z, p.x) : rnd(0, TAU); p.fly = {vx: Math.cos(o) * 7, vz: Math.sin(o) * 7 - 2, vy: 8, t: 0}; p.av.play('fall', {speed: .8, force: true}); Z.SFX.fall(); Z.pop(W, p.x, 2.4, p.z, p.bot ? 'ELENDİ!' : 'ELENDİN!', p.col) }
 
 /* bots walk to a quiet spot, step out of aimed shots and jump the sweeping beams */
-function risk(p, x, z) { let r = 0; for (const T of M.gun) { const d = Math.hypot(x - T.x, z - T.z); if (d < 2.6) r += (2.6 - d) * .9; if (T.st === 'idle' || T.kind === 'sweep') continue; const o = off(T, T.a0, x, z); if (o < 1.3) r += (1.3 - o) * (T.kind === 'wall' ? 7 : 4) } for (const q of M.ps) if (q !== p && q.alive) { const d = Math.hypot(q.x - x, q.z - z); if (d < 1.8) r += (1.8 - d) * .3 } if (M.met) { const d = Math.hypot(M.met.x - x, M.met.z - z); if (d < MR + 1) r += (MR + 1 - d) * 4 } return r + Math.max(0, Math.abs(x) - HX + 1.2) + Math.max(0, Math.abs(z) - HZ + 1.2) }
-function bot(p, dt) { const D = S.D(), a = p.ai; a.t -= dt; a.wt -= dt; if (a.wt <= 0) { a.wt = rnd(1.6, 4.5); a.hx = rnd(-1, 1) * (HX - 1.6); a.hz = rnd(-1, 1) * (HZ - 1.6) } { const it = IT.near(p.x, p.z, 4 + D.smart * 6); if (it) { a.hx = it.x; a.hz = it.z } }
+function risk(p, x, z) { let r = 0; for (const T of M.gun) { const d = Math.hypot(x - T.x, z - T.z); if (d < 2.6) r += (2.6 - d) * .9; if (T.st === 'idle' || T.kind === 'sweep') continue; const o = off(T, T.a0, x, z); if (o < 1.3) r += (1.3 - o) * (T.kind === 'wall' ? 7 : 4) } for (const q of M.ps) if (q !== p && q.alive) { const d = Math.hypot(q.x - x, q.z - z); if (d < 1.8) r += (1.8 - d) * .3 } if (M.met) { const d = Math.hypot(M.met.x - x, M.met.z - z); if (d < MR + 1) r += (MR + 1 - d) * 4 } const w = LX < HX ? 5 : 1; return r + w * (Math.max(0, Math.abs(x) - LX + 1.2) + Math.max(0, Math.abs(z) - LZ + 1.2)) }
+function bot(p, dt) { const D = S.D(), a = p.ai; a.t -= dt; a.wt -= dt; if (a.wt <= 0) { a.wt = rnd(1.6, 4.5); a.hx = rnd(-1, 1) * (LX - 1.6); a.hz = rnd(-1, 1) * (LZ - 1.6) } { const it = IT.near(p.x, p.z, 4 + D.smart * 6); if (it) { a.hx = it.x; a.hz = it.z } }
   if (a.t <= 0) { a.t = .12 + D.react * rnd(.4, 1); let b = [p.x, p.z], hw = IT.list.length ? .16 : .06, bs = risk(p, p.x, p.z) + Math.hypot(p.x - a.hx, p.z - a.hz) * hw; for (const r of [1, 2.2]) for (let k = 0; k < 12; k++) { const t = k / 12 * TAU, x = p.x + Math.cos(t) * r, z = p.z + Math.sin(t) * r; if (Math.abs(x) > HX - .6 || Math.abs(z) > HZ - .6) continue; const v = risk(p, x, z) + Math.hypot(x - a.hx, z - a.hz) * hw; if (v < bs) { bs = v; b = [x, z] } } a.g = b }
   const skill = BD[S.diff()].jump * (M.ps[0].alive ? 1 : .6);
   if (p.ground && p.stun <= 0) for (const T of M.gun) { if (T.kind === 'wall' || T.st === 'idle') continue; const now = angAt(T, 0), n = angAt(T, .15); if (now != null && off(T, now, p.x, p.z) > 1.7) T.seen[p.i] = 0; if (n == null || T.seen[p.i] || off(T, n, p.x + p.vx * .15, p.z + p.vz * .15) > PR + .2) continue; T.seen[p.i] = 1; if (Math.random() < skill) { jump(p); break } }
@@ -240,7 +247,7 @@ function step(dt) {
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), 'Kırmızının üstünden zıpla, maviden kaç!', 800) } if (M.ct <= 0) { M.state = 'play'; Z.took('jump'); Z.SFX.beep(1); Z.buzz(40); Z.banner('BAŞLA!', '', 800) } return }
   if (M.state === 'end') { for (const p of M.ps) if (p.alive) { p.vx *= .85; p.vz *= .85; fallDown(p, dt) } M.et -= dt; if (M.et <= 0 && !M.over) finish(); return }
   M.t += dt * (M.ps[0].alive ? 1 : 2.5); const pl = Math.ceil(M.left); M.left -= dt; const nl = Math.max(0, Math.ceil(M.left)); if (nl !== pl) { Z.hudTime(String(nl), nl <= 10); if (nl === 10) Z.banner('SON 10 SANİYE!', '', 1000); if (nl <= 10 && nl > 0) Z.SFX.beep(nl < 4) }
-  if (M.off > 0) { M.off -= dt; if (Math.random() < dt * 14) { const T = GUN[Math.random() * 4 | 0]; Z.FX.add(W, {x: T[0] + rnd(-.7, .7), y: rnd(.6, 1.6), z: T[1] + rnd(-.7, .7), vy: .3, g: 0, s: .3, s1: .05, l: .8, tex: 'star', c: '#bff0ff', add: true}) } } else guns(dt); extras(dt);
+  if (M.off > 0) { M.off -= dt; if (Math.random() < dt * 14) { const T = GUN[Math.random() * 4 | 0]; Z.FX.add(W, {x: T[0] + rnd(-.7, .7), y: rnd(.6, 1.6), z: T[1] + rnd(-.7, .7), vy: .3, g: 0, s: .3, s1: .05, l: .8, tex: 'star', c: '#bff0ff', add: true}) } } else guns(dt); fence(dt); extras(dt);
   for (const p of M.ps) { if (!p.alive) continue; if (p.inv > 0) p.inv -= dt; let ax = 0, az = 0;
     if (p.stun > 0) { p.stun -= dt; if (!p.bot) Z.took('jump') } else if (p.bot) [ax, az] = bot(p, dt); else { [ax, az] = Z.stick(); if (Z.took('jump')) p.want = .14; if (p.want > 0) { p.want -= dt; if (p.ground) { p.want = 0; jump(p) } } }
     if (p.stun > 0) { const k = Math.exp(-dt * 4); p.vx *= k; p.vz *= k } else Z.steer(p, ax, az, dt, p.fast > 0 ? 8.4 : 6.2, p.ground ? 10 : 5);
@@ -249,7 +256,7 @@ function step(dt) {
   for (const [a, b] of [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]].map(([i, j]) => [M.ps[i], M.ps[j]])) if (a.alive && b.alive) Z.collide([a, b], PR * 2);
   for (const p of M.ps) if (p.alive) solid(p);
   const al = M.ps.filter(p => p.alive); if (al.length > 1 && M.left > 0) return;
-  IT.clear(); M.met = null; ROCK.o.visible = ROCK.w.visible = false; M.state = 'end'; M.et = 3.4; for (const T of M.gun) { T.st = 'idle'; T.t = 0 } const mx = Math.max(0, ...al.map(p => p.hp)), top = al.filter(p => p.hp === mx); M.win = top.length === 1 ? top[0] : null; for (const p of al) { p.inv = 0; p.state = p === M.win ? 'win' : M.win ? 'sad' : null }
+  IT.clear(); M.met = null; ROCK.o.visible = ROCK.w.visible = FNC.g.visible = false; M.state = 'end'; M.et = 3.4; for (const T of M.gun) { T.st = 'idle'; T.t = 0 } const mx = Math.max(0, ...al.map(p => p.hp)), top = al.filter(p => p.hp === mx); M.win = top.length === 1 ? top[0] : null; for (const p of al) { p.inv = 0; p.state = p === M.win ? 'win' : M.win ? 'sad' : null }
   if (M.win) { M.win.yaw = 0; Z.FX.confetti(W, M.win.x, 2.5, M.win.z, 50) } Z.banner(M.win ? (M.win.bot ? M.win.name : 'KAZANDIN!') : 'BERABERE', M.win ? (M.win.bot ? 'son kalan oldu' : 'Son kalan sensin!') : '', 3000) }
 function fallDown(p, dt) { if (p.ground) return; p.vy -= GRAV * dt; p.y += p.vy * dt; if (p.y <= 0) { p.y = 0; p.vy = 0; p.ground = true } }
 
