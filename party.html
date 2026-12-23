@@ -52,6 +52,8 @@ canvas#gl3{position:fixed;inset:0}
 #shopl button i{grid-row:1/4;font-style:normal;font-size:28px;align-self:center}#shopl b{font:900 13px system-ui}#shopl small{font:700 10px/1.2 system-ui;opacity:.8}#shopl em{font-style:normal;font:900 12px system-ui;color:#ffe36b}
 @media (max-width:680px){#shop .card{max-width:96vw;max-height:92vh;overflow:auto;box-sizing:border-box}#shopl{grid-template-columns:repeat(2,minmax(0,1fr))}#shopl button{width:auto}}
 #shopl button[disabled]{opacity:.35}
+@media (orientation:landscape) and (max-height:430px){#shop .card{padding:10px 14px;gap:7px;width:min(96vw,720px);box-sizing:border-box}#shop h2{font-size:19px}#shopl{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}#shopl button{width:auto;padding:5px 6px}#shopl .pi{font-size:34px}#shopl b{font-size:12px}#shopx{padding:7px 26px}}
+@media (orientation:landscape) and (max-height:345px){#shop .card{padding:6px 12px;gap:4px}#shop h2{font-size:16px}#shopf{font-size:11px!important}#shopl{gap:4px}#shopl button{padding:3px 5px}#shopl .pi{font-size:28px}#shopl b{font-size:11px}#shopl small{font-size:9px}#shopx{padding:4px 22px;font-size:14px}}
 .chips{display:none!important}
 .ci{width:15px;height:15px;vertical-align:-2px;margin-right:2px}
 #hud{padding:0 108px 0 62px!important;gap:6px!important}.pl{padding:3px 9px 3px 3px!important}
@@ -628,7 +630,7 @@ async function moveSteps(p, v, opt = {}) {
     if (ob && ob.k === 'bar') { PG.objs.splice(PG.objs.indexOf(ob), 1); p.moving = false; SFX.land(); spr(0, p.x, p.gy + .3, p.z, 2, .6, .4); p.hurt = .8; msg(`🧱 ${p.name} barikata takıldı!`); await sleep(1100); break }
     if (opt.quiet) continue;
     const ty = PG.tiles[to];
-    if (ty === 'shop' && p.steps > 0) { p.moving = false; if (p.bot || await ask('🛒 DÜKKÂN', `Uğramak ister misin? (Altının: ${p.coins})`, 'Uğra', 'Geç')) await shopVisit(p); }
+    if (ty === 'shop' && p.steps > 0) { p.moving = false; if (p.bot || p.items.length < 3 && p.coins >= Math.min(...IK.map(k => ITEMS[k].p)) && await ask('🛒 DÜKKÂN', `Uğramak ister misin? (Altının: ${p.coins})`, 'Uğra', 'Geç')) await shopVisit(p); }
     else if (ty === 'chest' && PG.chest) { PG.chest = false; p.moving = false; banner('HAZİNE SANDIĞI!', '', 'chest'); spr(1, p.x, p.gy + 1, p.z, 2.6, 1, 1); await sleep(800); giveItem(p, IK[rnd(IK.length)]); await sleep(900) }
     else if (ty === 'stop') { p.moving = false; addCoins(p, 5); spr(1, p.x, p.gy + 1, p.z, 2, .7, .6); msg(`⭐ ${ZNAME[ZONE[to + 1]] || ''} bölgesine girildi! +5`); await sleep(700) }
   }
