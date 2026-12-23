@@ -35,7 +35,7 @@ body{background:#0b0a14}
    Everything in the scene is modelled in code. The beams light the deck and the players inside the materials' own
    shaders, so there are no extra lights to pay for. */
 import * as Z from './lib/zcore.js?v=229';
-import {items} from './lib/zitems.js?v=198';
+import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const JUMPI = '<svg viewBox="0 0 40 40"><path fill="#fff" d="M20 4l13 14h-8v9H15v-9H7z"/><path d="M9 34h22" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 const S = Z.shell({key: 'zlz', title: 'ZERA! LASER', logo: 'a/e5655e79b0fa.webp', menuBg: 'a/ff5c7ff976e1.webp',
@@ -110,7 +110,7 @@ const RED = col('#ff2f3c'), BLUE = col('#2f86ff'), WARN = col('#ffb02e');
 let W = null, M = null, HEAD = [], WALLS = [], HALO = [];
 const C = Z.runner({world: {bg: '#0c0a16', sky: '#c9cfe6', ground: '#5a4a52', hemiI: 1.35, sunC: '#fff0da', sunI: 2.1, exposure: 1.05, shadowSize: 13}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); if (ROCK) ROCK.o.visible = ROCK.w.visible = FNC.g.visible = false }});
 
-const BALL = new THREE.IcosahedronGeometry(.55, 1); let ART = {}; async function preload() { [ART.deck] = await Promise.all([Z.loadTex('a/5e36f61dace9.webp'), IT.load(), Z.loadTex('a/d0593db4a642.webp').then(t => { ART.med = t }), Z.loadTex('a/469f2e5ce54f.webp').then(t => { ART.space = t })]) }
+const BALL = new THREE.IcosahedronGeometry(.55, 1); let ART = {}; async function preload() { [ART.deck] = await Promise.all([Z.loadTex('a/5e36f61dace9.webp'), IT.load().then(() => IT.skin('shield', 'a/71aec7129b87.webp')), Z.loadTex('a/d0593db4a642.webp').then(t => { ART.med = t }), Z.loadTex('a/469f2e5ce54f.webp').then(t => { ART.space = t })]) }
 /* ---------- the scene: an observatory among the stars ---------- */
 function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(); space(lo);
   { const s = W.sun.shadow; Object.assign(s.camera, {left: -12.5, right: 12.5, top: 11, bottom: -11, near: 4, far: 45}); s.camera.updateProjectionMatrix(); s.bias = -.0006; s.normalBias = .04 } W.sun.position.set(-8, 22, -7); W.sun.target.position.set(0, 0, 0);
@@ -233,7 +233,7 @@ function lowGrav(dt) { if (M.lgT > 0 && M.t > M.lgT) { M.lgT = 0; M.lg = 8; Z.ba
   if (M.lg <= 0) return; M.lg -= dt; if (M.lg <= 0) { Z.tone(900, 120, .6, .12, 'sine'); W.shake(.4); return } for (let i = 0; i < 2; i++) if (Math.random() < dt * 45) Z.FX.add(W, {x: rnd(-HX, HX), y: .1, z: rnd(-HZ, HZ), vy: rnd(1.5, 3.5), g: 0, s: rnd(.14, .34), s1: .04, l: rnd(1.2, 2.2), tex: Math.random() < .3 ? 'star' : undefined, c: Math.random() < .5 ? '#b79bff' : '#8fe8ff', add: true}) }
 
 /* ---------- power-ups and meteors ---------- */
-const PNAME = {speed: 'HIZLI AYAKKABI!', heart: '+1 CAN!', freeze: 'LAZERLER DONDU!', shield: 'KALKAN!'};
+const PNAME = {speed: 'HIZLI AYAKKABI!', heart: '+1 CAN!', freeze: 'LAZERLER DONDU!', shield: 'AYNA KALKAN!'};
 const freeSpot = () => { let x = 0, z = 0; for (let i = 0; i < 40; i++) { x = rnd(-1, 1) * (LX - 1.6); z = rnd(-1, 1) * (LZ - 1.6); if (GUN.every(([a, b]) => Math.hypot(a - x, b - z) > 2.4) && M.ps.every(p => !p.alive || Math.hypot(p.x - x, p.z - z) > 2.2)) break } return [x, z] };
 function extras(dt) { M.itT -= dt; if (M.itT <= 0 && IT.list.length < 2) { M.itT = rnd(7, 10); const hurt = M.ps.some(p => p.alive && p.hp < 3), k = ['speed', 'freeze', 'shield', hurt ? 'heart' : 'speed', hurt ? 'heart' : 'shield'][Math.random() * 5 | 0], [x, z] = freeSpot(); IT.add(k, x, 0, z, {fly: {x: x + rnd(-6, 6), y: 13, z: z - 6, T: 1.1, top: 0}, life: 11}); Z.tone(1200, 500, .5, .05, 'triangle') }
   for (const p of M.ps) { if (p.fast > 0) p.fast -= dt; if (p.shield > 0) p.shield -= dt; if (!p.alive || p.stun > 0) continue; const k = IT.touch(p, 1.1); if (!k) continue; if (k === 'speed') p.fast = 7; if (k === 'shield') p.shield = 10; if (k === 'heart') { p.hp = Math.min(3, p.hp + 1); Z.hudSet(p, '♥ ' + p.hp) } if (k === 'freeze') { M.off = 3.2; M.whl = []; if (M.wh) M.wh.t = 0; for (const T of M.gun) { T.st = 'idle'; T.t = 0; Z.FX.burst(W, T.x, 1, T.z, ['#bff0ff', '#fff'], 14, 3, {add: true}) } }
