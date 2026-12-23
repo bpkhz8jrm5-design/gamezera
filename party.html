@@ -2,7 +2,8 @@
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}</style>
+@media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}@media (max-width:359px) and (orientation:portrait){.pl{gap:2px!important;padding:3px 2px!important}#hud .pl .av{width:17px!important;height:17px!important}.pl .v{font-size:9.5px!important;gap:2px!important;letter-spacing:-.4px}}
+</style>
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
@@ -693,13 +694,18 @@ async function land(p) {
 async function hitDie(p, human) { const D = {p, s: Math.random() * 9, sc: .01}; PG.dice.push(D); const spin = human ? setInterval(SFX.roll, 160) : 0;
   if (human) await waitRoll(); else await sleep(900 + Math.random() * 500);
   clearInterval(spin); const v = 1 + rnd(6); p.jump = .5; await sleep(230); PG.dice = PG.dice.filter(d => d !== D); SFX.hit(); burst(p.x, p.gy + 2.6, p.z, [1, 1, 1], 8); spr(1, p.x, p.gy + 2.3, p.z, 1.6, .5, .3); buzz(30); PG.nums.push({v, t: 0, p}); if (v === 6 && !PG.line) p.aw.six++; return v }
+const ONEC = 3; // coins for rolling a one
 async function turn(p) {
   PG.cur = p; $('#ff').classList.toggle('on', p.bot); hud(); focus(p); await sleep(SPD.quick && p.bot ? 350 : 650);
   if (p.frozen) { p.frozen = false; banner(`${p.name} DONMUŞ!`, '', 'freeze'); spr(3, p.x, p.gy + 1, p.z, 2.4, 1, .3); await sleep(1600); PG.cur = null; hud(); return }
   msg(p.bot ? `${p.name} oynuyor` : HUM.n > 1 ? `${p.name} oynuyor` : 'Senin sıran! Eşya kullan ya da zar at 🎲', 1600);
   if (!p.bot) { banner(HUM.n > 1 ? p.name + ' OYNUYOR' : 'SENİN SIRAN!', `TUR ${PG.round}`); await sleep(900); itemBar(p, true) } else await botItems(p);
   let v = await hitDie(p, !p.bot); p.aw.roll += v; p.aw.n++; itemBar(p, false); await sleep(650);
-  if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
+  const one = v; if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
+  else if (one === 6) {   // a six gives one more roll, a one gives a few coins
+    banner('BİR ZAR DAHA!', '🎲 6 geldi!'); SFX.star(); burst(p.x, p.gy + 1.6, p.z, [1, .8, .2], 22); buzz([30, 30, 60]); await sleep(1000); face(p, '🤩');
+    const v2 = await hitDie(p, !p.bot); p.aw.roll += v2; p.aw.n++; await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
+  else if (one === 1) { face(p, '😅'); msg(`🍀 ${p.name}: 1 geldi, teselli +${ONEC} altın`, 1600); gainTag(p, `🍀 +${ONEC}💰`); addCoins(p, ONEC, true); await sleep(700) }
   if (SPD.quick || PG.round >= late) { v *= 2; pop(p, '×2 = ' + v, '#ffe36b', 1); await sleep(350) }   // quick party: every roll counts double
   { const b = PG.near ? BOOST[rankList().indexOf(p)] : 0; if (b) { v += b; pop(p, '💨 +' + b, '#9fe8ff', 1); await sleep(450) } }
   const was = rankList(); await moveSteps(p, v);
