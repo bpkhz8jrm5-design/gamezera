@@ -18,7 +18,7 @@
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
 import * as Z from './lib/zcore.js?v=196';
-import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=1';
+import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=2';
 const {THREE, $, rnd, clamp} = Z;
 const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp', booth: 'a/aa141d770d42.glb', spk2: 'a/83c65473d466.glb'}; // booth/spk2: Tripo 3D from the ChatGPT designs
 // ChatGPT "ZERA! DISCO" pack: rooftop city backdrop (with the stage terrace and side lounges), DJ, mirror ball, color badges
@@ -195,12 +195,14 @@ function newMatch(c) {
   Z.banner('HAZIR', 'Rengi bekle!', 1500) }
 const callTime = () => Math.max(1.4, 4.2 * Math.pow(.9, M.calls));
 function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); M.mode = '';
-  if (M.calls > 2 && M.lastMode !== 'x' && Math.random() < .55) { const L = ['not', 'two', 'dark'].filter(m => m !== M.lastM); M.mode = M.lastM = L[Math.floor(Math.random() * L.length)] } M.lastMode = M.mode ? 'x' : '';
-  M.col2 = (M.col + 1 + Math.floor(Math.random() * (NCOL() - 1))) % NCOL(); paint(M.col); M.state = 'call'; M.ct = callTime() * (M.mode === 'two' ? .85 : M.mode === 'dark' ? 1.15 : 1) + .35; M.ct0 = M.ct; M.twist = !M.mode && M.calls >= 6 && Math.random() < .35;
-  showCall(); Z.SFX.whoosh(); { const n = PAL[M.col][0], md = {not: [n + ' YASAK!', 'Diğer renklere kaç'], two: [n + ' + ' + PAL[M.col2][0], 'İki renk de güvenli'], dark: [n + '!', 'Işıklar sönecek, yerini aklında tut']}[M.mode]; if (md) { if (W.H > 520) Z.banner(md[0], md[1], 1300); Z.SFX.beep(1) } else if (W.H > 520) Z.banner(n + '!', '', 800) } Z.flash(.22); $('#flash').style.background = PAL[M.col][1] }
+  if (M.calls > 2 && M.lastMode !== 'x' && Math.random() < .55) { const L = ['not', 'two', 'dark', 'kay'].filter(m => m !== M.lastM); M.mode = M.lastM = L[Math.floor(Math.random() * L.length)] } M.lastMode = M.mode ? 'x' : '';
+  M.col2 = (M.col + 1 + Math.floor(Math.random() * (NCOL() - 1))) % NCOL(); paint(M.col); M.state = 'call'; M.ct = callTime() * (M.mode === 'two' ? .85 : M.mode === 'dark' ? 1.15 : M.mode === 'kay' ? 1.35 : 1) + .35; M.sh = .9; M.sdir = Math.random() * 4 | 0; M.ct0 = M.ct; M.twist = !M.mode && M.calls >= 6 && Math.random() < .35;
+  showCall(); Z.SFX.whoosh(); { const n = PAL[M.col][0], md = {not: [n + ' YASAK!', 'Diğer renklere kaç'], two: [n + ' + ' + PAL[M.col2][0], 'İki renk de güvenli'], kay: [n + '!', 'Renkler kayıyor, takip et'], dark: [n + '!', 'Işıklar sönecek, yerini aklında tut']}[M.mode]; if (md) { if (W.H > 520) Z.banner(md[0], md[1], 1300); Z.SFX.beep(1) } else if (W.H > 520) Z.banner(n + '!', '', 800) } Z.flash(.22); $('#flash').style.background = PAL[M.col][1] }
 function showCall() {
   const [n, c] = PAL[M.col]; $('#call').style.setProperty('--c', c); $('#call i').style.background = DART['r' + M.col] ? `${c} center/112% url(${DART['r' + M.col]})` : c; $('#cn').textContent = M.mode === 'not' ? n + ' YASAK' : M.mode === 'two' ? '' : n; const e = $('#call'); e.classList.toggle('not', M.mode === 'not'); e.classList.toggle('two', M.mode === 'two'); e.style.setProperty('--c2', PAL[M.col2] ? PAL[M.col2][1] : '#fff'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') } // short phones in landscape skip the banner: the pill is enough, the banner would hide the floor
 /* late-game twist: halfway through a call the DJ switches to another color that is already on the floor */
+/* sliding colors: every row (or column) moves one pad over until shortly before the drop */
+function slide() { const d = M.sdir, col = d > 1, back = d & 1, L = tiles.map(t => t.nc); for (let r = 0; r < N; r++) { const line = tiles.filter(t => !t.dead && (col ? t.gi : t.gj) === r).sort((a, b) => col ? a.gj - b.gj : a.gi - b.gi); if (back) line.reverse(); line.forEach((t, k) => { t.nc = L[line[(k + line.length - 1) % line.length].i]; t.cd = .01 + k * .025 }) } Z.SFX.whoosh(); for (const p of M.ps) p.ai.t = Math.min(p.ai.t, .12 + Math.random() * .2) }
 function twist() { M.twist = false; const live = tiles.filter(t => !t.dead && t.st === 0), cnt = PAL.map((_, k) => live.filter(t => t.nc === k).length), opts = PAL.map((_, k) => k).filter(k => k !== M.col && cnt[k] >= 3); if (!opts.length) return;
   M.col = opts[Math.floor(Math.random() * opts.length)]; M.ct += 1.1; M.ct0 = M.ct; showCall(); Z.SFX.whoosh(); Z.SFX.beep(1); Z.banner('DJ fikrini değiştirdi!', PAL[M.col][0] + '!', 1100); Z.flash(.3); $('#flash').style.background = PAL[M.col][1]; W.shake(.25) }
 function fall(t, dead) { t.st = 1; t.t = -rnd(0, .14); t.dead = dead ? 1 : t.dead; const ox = t.x / HALF, oz = t.z / HALF; t.vy = rnd(.5, 2); t.vx = ox * rnd(.4, 1.2) + rnd(-.3, .3); t.vz = oz * rnd(.4, 1.2) + rnd(-.3, .3); const w = RM ? .3 : 1; t.wx = (oz || rnd(-1, 1)) * rnd(.8, 2) * w; t.wz = -(ox || rnd(-1, 1)) * rnd(.8, 2) * w }
@@ -253,7 +255,7 @@ function sim(dt) {
     if (t.st === 1) { t.t += dt; if (t.t < 0) continue; t.vy -= 30 * dt; t.y += t.vy * dt; t.x += t.vx * dt; t.z += t.vz * dt; t.rx += t.wx * dt; t.rz += t.wz * dt; if (t.y < -16) { t.st = 2; t.x = -HALF + TS * (t.gi + .5); t.z = -HALF + TS * (t.gj + .5); t.rx = t.rz = 0 } }
     else if (t.st === 3) { t.t += dt; const k = clamp(t.t / .5, 0, 1), c1 = 1.9, e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); t.y = t.t < 0 ? -5 : -5 * (1 - e); if (k >= 1) { t.st = 0; t.y = 0 } } }
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { Z.SFX.beep(1); newCall() } }
-  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (M.twist && M.ct < M.ct0 * .5) twist(); if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0) drop() }
+  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (M.twist && M.ct < M.ct0 * .5) twist(); if (M.mode === 'kay') { M.sh -= dt; if (M.sh <= 0 && M.ct > 1.15) { M.sh = .72; slide() } } if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0) drop() }
   else if (M.state === 'drop') { M.ct -= dt; if (M.ct <= 0) restore() }
   else if (M.state === 'wait') { M.ct -= dt; if (M.ct <= 0) newCall() }
   else if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results() }
