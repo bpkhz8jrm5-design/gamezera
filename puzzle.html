@@ -99,6 +99,7 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 #pw button s{position:absolute;left:0;right:0;bottom:1px;font:900 10px system-ui;text-decoration:none;text-shadow:0 1px 2px #000}
 #pw button.no{filter:grayscale(.85) brightness(.62)}#pw button.no s{opacity:.8}#pw button:active{transform:translateY(3px)}
 #pw button:not(.no){animation:pwr .8s ease-in-out infinite alternate}@keyframes pwr{to{box-shadow:0 4px 0 #2a0f63,0 0 16px #ffd23f}}
+#cmb{position:fixed;z-index:7;transform:translate(-50%,-80%) rotate(-3deg);pointer-events:none;white-space:nowrap;padding:5px 16px 8px;border-radius:18px;background:linear-gradient(#ffb53d,#f2711c);border:3px solid #fff;color:#fff;font:900 18px/1.1 system-ui;text-shadow:0 2px 0 #0005;box-shadow:0 5px 14px #0007;animation:cmb .3s cubic-bezier(.3,1.9,.5,1),cmo .3s 3.7s forwards}#cmb i{font-style:normal;font-size:25px}#cmb em{font-style:normal;margin-left:8px;color:#fff6a8}#cmb.c2{background:linear-gradient(#ff6fb0,#d92a86)}#cmb.c3{background:linear-gradient(100deg,#ff4fc3,#8b5cff,#1fb6ff)}#cmb u{position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:#fff;transform-origin:left;animation:cmt 4s linear forwards}@keyframes cmb{from{transform:translate(-50%,-80%) rotate(-3deg) scale(.4)}}@keyframes cmo{to{opacity:0}}@keyframes cmt{to{transform:scaleX(0)}}
 #en{display:flex;align-items:center;gap:3px;background:rgba(40,16,6,.7);border-radius:14px;padding:4px 8px}#en u{width:8px;height:16px;border-radius:3px;background:rgba(255,255,255,.2)}#en u.f{background:linear-gradient(#fff3a0,#ffb21f);box-shadow:0 0 6px #ffb21f}#en .ic{width:22px;height:22px;background-position:60% 0}
 #me{background:rgba(40,16,6,.7);border-radius:12px;padding:3px 12px}#left .lbl{background:rgba(40,16,6,.7);border-radius:10px;padding:2px 8px}
 #target{cursor:zoom-in;transition:transform .18s;transform-origin:0 0}#target.big{position:relative;z-index:20;transform:scale(2.3)}
@@ -175,7 +176,7 @@ const COLS = ZHUE.COLS;
 const ROUNDS = [{n: 3, t: 60}, {n: 3, t: 75, rot: 1}, {n: 4, t: 95}];
 $('#mlogo').src = A.logo.src; document.body.style.background = '#5a2c14';
 function menu() { $('#diffs').innerHTML = Object.keys(DIFF).map(k => `<button class="chip ${k === diff && !DUO ? 'on' : ''}" data-d="${k}">${DIFF[k].n}</button>`).join('') + `<button class="chip ${DUO ? 'on' : ''}" data-d="duo">👥 2 Kişi</button>`; $('#alb').textContent = `🖼️ Albüm ${album().length}/${PZI.length}`; $('#alb').classList.toggle('gift', aready()); dayMenu(); show('menu') }
-function show(id) { if (id !== 'game') document.body.classList.remove('calm'); for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#game').classList.toggle('on', id === 'game'); $('#duel').classList.toggle('on', id === 'duel') }
+function show(id) { { const c = $('#cmb'); if (c) c.remove() } if (id !== 'game') document.body.classList.remove('calm'); for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#game').classList.toggle('on', id === 'game'); $('#duel').classList.toggle('on', id === 'duel') }
 $('#diffs').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { DUO = b.dataset.d === 'duo'; if (!DUO) { diff = b.dataset.d; LS.set('diff', diff) } menu() } };
 $('#back').onclick = () => { stopMusic(); if (ZG && ZG.close) ZG.close(); else history.back() };
 $('#start').onclick = $('#again').onclick = () => { ensureAC(); DUO ? duelMatch() : newMatch() };
@@ -376,7 +377,13 @@ function layout() { const n = M.n, b = M.ps[0].b; b.forEach((v, slot) => { const
 function swap(p, a, c) { [p.b[a], p.b[c]] = [p.b[c], p.b[a]] }
 // after a move of the player: sparkles and energy for every piece that just became right
 function moved(slots, was) { const p = M.ps[0]; layout(); buzz(10); const now = slots.filter(s => okAt(p, s) && !was.has(s)); for (const s of now) spark(s);
-  if (now.length) { const q = performance.now(); M.combo = q - (M.ct0 || 0) < 4000 ? (M.combo || 0) + 1 : 0; M.ct0 = q; SFX.ok(Math.min(6, M.combo)) } gain(p); updInfo(); checkWin(p) }
+  if (now.length) { const q = performance.now(); M.combo = q - (M.ct0 || -1e9) < 4000 ? (M.combo || 0) + 1 : 0; M.ct0 = q; SFX.ok(Math.min(6, M.combo)); if (M.combo) combo(p, now[now.length - 1], M.combo + 1) } gain(p); updInfo(); checkWin(p) }
+/* quick right pieces in a row: the count is shown, and every third new one gives energy (or a second in the race) */
+function combo(p, s, n) {
+  M.cbn = correct(p) > p.best ? (M.combo > 1 ? M.cbn || 0 : 1) + 1 : M.cbn || 0; const gift = M.cbn >= 3 && !(M.solo && !M.race) && correct(p) > p.best; if (gift) { M.cbn = 0; if (M.race) M.left += 1, raceClock(); else p.en = Math.min(EMAX, p.en + 1), drawPw(); SFX.mag() }
+  let d = $('#cmb'); if (d) d.remove(); d = document.createElement('div'); d.id = 'cmb'; d.className = n > 7 ? 'c3' : n > 4 ? 'c2' : ''; d.innerHTML = `<b>KOMBO</b> <i>×${n}</i>${gift ? `<em>${M.race ? '+1 ⏱️' : '+1 ⚡'}</em>` : ''}<u></u>`;
+  const r = board.getBoundingClientRect(); d.style.left = r.left + r.width / 2 + 'px'; d.style.top = Math.max(36, r.top) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+  const k = r.width / M.n; FX.burst(r.left + (s % M.n + .5) * k, r.top + ((s / M.n | 0) + .5) * k, n > 7 ? ['#ff4fc3', '#35d6ff', '#ffd23f'] : ['#ff9a3d', '#ffd23f'], Math.min(40, 8 + n * 4), k * (1.6 + Math.min(1.4, n * .15))) }
 const right = p => new Set(p.b.map((v, i) => i).filter(i => okAt(p, i)));
 function playerSwap(a, c) { const p = M.ps[0]; if (a === c) return; const was = right(p); swap(p, a, c); SFX.swap(); moved([a, c], was) }
 function playerTurn(s) { const p = M.ps[0], was = right(p); p.r[p.b[s]]++; SFX.turn(); moved([s], was) }
@@ -406,7 +413,7 @@ function goldPiece(p) { const v = M.gp; if (v == null || p.gg || M.state !== 'pl
   if (p.bot) return react(p, '🤩'); const d = tiles[v]; d.classList.remove('gold'); const r = d.getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height / 2, ['#ffd23f', '#fff6a8', '#ffb01f'], 34, r.width * 2.4); SFX.mag(); buzz([20, 30, 20]); try { ZG && ZG.addGold && ZG.addGold(GPG) } catch (e) {} M.gg = (M.gg || 0) + GPG;
   const t = document.createElement('div'); t.className = 'gpt'; t.textContent = `+${GPG} 🪙 +3 ⚡`; t.style.cssText = `left:${Math.max(90, Math.min(innerWidth - 90, r.left + r.width / 2))}px;top:${r.top}px`; document.body.appendChild(t); setTimeout(() => t.remove(), 1500); drawPw() }
 function checkWin(p) { goldPiece(p); if (M.state !== 'play' || correct(p) !== M.n * M.n) return; if (M.race) return endRacePic(); if (M.solo) return endSolo(); endRound(p) }
-function endRound(w) { M.state = 'end'; unhint(); $('#target').classList.remove('hid'); { const d = $('#dark'); if (d) d.classList.add('gone') } dropDrag(); clearInk(); board.classList.remove('ice'); document.querySelectorAll('.op').forEach(e => e.classList.remove('ice', 'ink'));
+function endRound(w) { M.state = 'end'; M.combo = M.ct0 = 0; unhint(); $('#target').classList.remove('hid'); { const d = $('#dark'); if (d) d.classList.add('gone') } dropDrag(); clearInk(); board.classList.remove('ice'); document.querySelectorAll('.op').forEach(e => e.classList.remove('ice', 'ink'));
   const me = M.ps[0], full = correct(me) === M.n * M.n; if (full) { board.classList.add('done'); const d = document.createElement('div'); d.className = 'shine'; board.appendChild(d); FX.rain(); const own = album(); if (!own.includes(M.pid)) { LS.set('album', [...own, M.pid]); M.got.push(M.pid) } }
   for (const p of M.ps) { p.rx = 0; react(p, p === w ? '🥳' : '😭') }
   if (w) { w.wins++; if (!w.bot) { SFX.win(); buzz([30, 40, 30]); banner(full ? 'TAMAMLADIN!' : 'TUR SENİN!', full && M.got.includes(M.pid) ? 'Yeni resim albümünde!' : '⭐ Tur senin!') } else { SFX.lose(); banner(w.name, correct(w) === M.n * M.n ? 'resmi önce bitirdi!' : 'en çok parçayı buldu!') } } else banner('SÜRE BİTTİ', 'Kimse bitiremedi');
