@@ -23,7 +23,7 @@ body{background:#0b1730}
 import * as Z from './lib/zcore.js?v=196';
 const {THREE, $, rnd, clamp} = Z;
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
-const S = Z.shell({key: 'zgf', title: 'ZERA! GIFT', logo: 'a/417b67c2246f.webp', menuBg: 'a/a526cd7a757e.webp',
+const S = Z.shell({key: 'zgf', title: 'ZERA! GIFT', logo: 'a/417b67c2246f.webp', menuBg: 'a/a2a941830ae0.webp',
   help: 'Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.',
   buttons: [{id: 'dash', icon: CHEV, label: 'ATIL', big: 1}]});
 Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
@@ -102,7 +102,7 @@ const glowSprite = (c, x, y, z, s, a) => { const o = new THREE.Sprite(new THREE.
 let W = null, M = null, KIND = [], POOLS = null, HALO = [], STEPS = null, PADS = [], VORT = null, ARROW = null, pulse = 0;
 const KCOL = [['#1f8a55', '#ffd23f', '#ff3b3b'], ['#17807a', '#ffe08a', '#ff4a3a'], ['#c62f3c', '#ffd23f', '#2fae5e'], ['#ffc21f', '#fff3c0', '#ff3b3b']];
 
-let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/art_t_gift.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS)]) }
+let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/61de0dbc7780.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS)]) }
 /* ---------- the flying post office ---------- */
 function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
   W.r.toneMappingExposure = 1.08; W.hemi.color.set('#9aa0f2'); W.hemi.groundColor.set('#56408c'); W.hemi.intensity = .95; W.sun.color.set('#ffd2b8'); W.sun.intensity = 1.25;
@@ -115,7 +115,7 @@ function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
   { const a = new THREE.Vector3(), b = new THREE.Vector3(), t3 = (p, q, r) => { a.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); b.set(r[0] - p[0], r[1] - p[1], r[2] - p[2]); a.cross(b).normalize(); const flatN = a.y > .64, inn = Math.max(p[1], q[1], r[1]) < .05; G.tri(p, q, r, inn ? vary(SNOW, .018) : flatN ? vary(SNOW, .05) : vary(sr() < .5 ? ROCK : ROCK2, .16)) };
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const p = V[j * (nx + 1) + i], q = V[j * (nx + 1) + i + 1], r = V[(j + 1) * (nx + 1) + i], s = V[(j + 1) * (nx + 1) + i + 1]; if ((i + j) % 2) { t3(p, r, q); t3(q, r, s) } else { t3(p, r, s); t3(p, s, q) } } }
   // the four obstacles are parcel cabinets of the flying post office, with a few parcels left beside them
-  { const g = ART.sheet && Z.cell(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), 3), o = g && new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({map: ART.sheet, color: '#cfc4e2'}), ROCKS.length * 2);
+  { const g = ART.sheet && Z.cell(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), 3), o = g && new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({map: ART.sheet, emissive: '#8f8aa0', emissiveMap: ART.sheet}), ROCKS.length * 2);
     ROCKS.forEach(([x, z, r], i) => { if (!o) { rock(G, x, z, r); return } const w = r * 1.5; o.setMatrixAt(i * 2, mtx(x, 0, z, 0, [.25, -.25, -.2, .2][i], 0, w, w * 1.05, w)); o.setMatrixAt(i * 2 + 1, mtx(x + sr(-.1, .1), w * 1.05, z, 0, sr(0, 1.5), 0, r * .7)); rock(G, x + r * 1.05, z + r * .55, r * .24, .6) }); if (o) { o.castShadow = o.receiveShadow = !lo; W.scene.add(o) } }
   for (const f of FENCE) f[1] !== f[3] || f[1] < 4 ? fence(G, f) : 0; for (const f of RAILS) fence(G, f, 1);
   for (const [x, z, s] of [[-6.3, 4.6, .8], [-5.8, 5.4, .55], [7.1, 6.2, .8], [1.9, -3.4, .8], [-1.9, -2.2, .7], [6.2, -4.6, .6], [7.4, -5.6, .55], [-6.1, -4.5, .55], [-9.6, 4.6, .6], [9.9, 4.4, .55]]) tuft(G, x, z, s);

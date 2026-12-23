@@ -28,7 +28,7 @@ body{background:#1c0c08}
 import * as Z from './lib/zcore.js?v=196';
 const {THREE, $, rnd, clamp} = Z;
 const UPI = '<svg viewBox="0 0 24 24" style="width:1.5em;height:1.5em;display:block"><path fill="#fff" d="M12 2l9 9h-5v5H8v-5H3zM8 18h8v3H8z"/></svg>';
-const S = Z.shell({key: 'zlv', title: 'ZERA! LAVA', logo: 'a/b0d086824915.webp', menuBg: 'a/ca572a34e157.webp',
+const S = Z.shell({key: 'zlv', title: 'ZERA! LAVA', logo: 'a/b0d086824915.webp', menuBg: 'a/821b84f2ccf5.webp',
   help: 'Ejderhanın merdaneleri gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN merdane yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Sona kalan kazanır!',
   buttons: [{id: 'jump', icon: UPI, label: 'ZIPLA', big: 1}]});
 Z.initInput([{id: 'jump', keys: ['Space', 'ArrowUp', 'KeyW', 'KeyK', 'KeyJ', 'Enter']}]);
@@ -74,7 +74,7 @@ const soft = canvasTex(64, x => { const g = x.createRadialGradient(32, 32, 0, 32
 let W = null, M = null, LV = null, LOW = null, HIGH = null, ROD = null, PLATE = null;
 const D1 = new THREE.Object3D(), C1 = new THREE.Color(); D1.rotation.order = 'YXZ';
 
-let ART = {}; async function preload() { [ART.floor, ART.flag] = await Promise.all([Z.loadTex('a/art_t_lava.webp', {repeat: 1}), Z.loadTex(Z.FLAGS)]) }
+let ART = {}; async function preload() { [ART.floor, ART.flag] = await Promise.all([Z.loadTex('a/d118d5811802.webp', {repeat: 1}), Z.loadTex(Z.FLAGS)]) }
 /* ---------- the dragon's kitchen ---------- */
 function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(), L = new Geo();
   W.sun.position.set(-3, 17, 9); W.sun.target.position.set(4, 0, -.5); Object.assign(W.sun.shadow.camera, {left: -12, right: 12, top: 9, bottom: -9, near: 1, far: 40}); W.sun.shadow.camera.updateProjectionMatrix(); W.sun.shadow.mapSize.set(1024, 1024); W.sun.shadow.bias = -.0008; W.sun.shadow.normalBias = .04;

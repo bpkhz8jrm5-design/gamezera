@@ -39,7 +39,7 @@ body{background:#06140f}
 import * as Z from './lib/zcore.js?v=196';
 const {THREE, $, rnd, clamp} = Z;
 const BOMBI = '<svg viewBox="0 0 40 40"><circle cx="17" cy="24" r="13" fill="#1d1a22"/><circle cx="12.5" cy="19" r="3.6" fill="#fff" opacity=".5"/><path d="M24 12l5-5 4 4-5 5z" fill="#3a3440"/><path d="M31 8q3-5 6-3" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="37" cy="5" r="2.8" fill="#fff27a"/></svg>';
-const S = Z.shell({key: 'zbl', title: 'ZERA! BLAST', logo: 'a/5bbb15bb841d.webp', menuBg: 'a/379589a007e0.webp',
+const S = Z.shell({key: 'zbl', title: 'ZERA! BLAST', logo: 'a/5bbb15bb841d.webp', menuBg: 'a/79d4415df2d3.webp',
   help: 'Bomba bırak, kasaları kır, güçleri topla! Kurukafa parlayan taşta durma: patlama oraya ulaşır. Rakip elemek +25, son ayakta kalan +50 puan. 3 tur sonunda en çok puanı olan kazanır. Elenirsen kenardan bomba at, birini vurursan geri dönersin!',
   buttons: [{id: 'bomb', icon: BOMBI, label: 'BOMBA', big: 1}]});
 Z.initInput([{id: 'bomb', keys: ['Space', 'Enter', 'KeyK', 'KeyJ']}]);
@@ -116,7 +116,7 @@ const glow = (c, x, y, z, s, a, map = soft) => { const o = new THREE.Sprite(new 
 let W = null, M = null, STONE = null, CRATE = null, SKULL = null, FIRE = null, PL = [], FLASH = [], POOL = [], AIMR = null, BOMBG = null, BOMBM = null;
 const D1 = new THREE.Object3D(), C1 = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), SPIN = NODE.map(() => 0), CROT = NODE.map(() => 0), PSC = [1, .9, 1, 1.16, 1.02, 1.04], TINT = NODE.map(() => 1), SQ = NODE.map(() => 1);
 
-let ART = {}; async function preload() { [ART.dial, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/art_t_blast.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS)]); await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { if (!a) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#3b1650'; x.strokeStyle = '#d6a8ff'; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.stroke(); const s = document.createElement('canvas'); s.width = s.height = 128; skullArt(s.getContext('2d'), 128, '#f3e6ff', '#3b1650'); x.drawImage(s, 24, 24, 80, 80); ICON[k] = c.toDataURL() } else ICON[k] = await Z.gzaURL(a).catch(() => '');
+let ART = {}; async function preload() { [ART.dial, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/677487b25416.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS)]); await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { if (!a) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#3b1650'; x.strokeStyle = '#d6a8ff'; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.stroke(); const s = document.createElement('canvas'); s.width = s.height = 128; skullArt(s.getContext('2d'), 128, '#f3e6ff', '#3b1650'); x.drawImage(s, 24, 24, 80, 80); ICON[k] = c.toDataURL() } else ICON[k] = await Z.gzaURL(a).catch(() => '');
   if (ICON[k]) ITX[k] = await new Promise(r => new THREE.TextureLoader().load(ICON[k], t => { t.colorSpace = THREE.SRGBColorSpace; r(t) }, undefined, () => r(null))) })) }
 
 /* ---------- inside the clock tower ---------- */

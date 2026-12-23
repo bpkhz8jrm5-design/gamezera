@@ -37,7 +37,7 @@ body{background:#0b0a14}
 import * as Z from './lib/zcore.js?v=196';
 const {THREE, $, rnd, clamp} = Z;
 const JUMPI = '<svg viewBox="0 0 40 40"><path fill="#fff" d="M20 4l13 14h-8v9H15v-9H7z"/><path d="M9 34h22" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
-const S = Z.shell({key: 'zlz', title: 'ZERA! LASER', logo: 'a/e5655e79b0fa.webp', menuBg: 'a/1d037b82d627.webp',
+const S = Z.shell({key: 'zlz', title: 'ZERA! LASER', logo: 'a/e5655e79b0fa.webp', menuBg: 'a/ff5c7ff976e1.webp',
   help: 'Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç. 3 canın var, son ayakta kalan kazanır!',
   buttons: [{id: 'jump', icon: JUMPI, label: 'ZIPLA', big: 1}]});
 Z.initInput([{id: 'jump', keys: ['Space', 'KeyK', 'KeyJ']}]);
@@ -107,7 +107,7 @@ const RED = col('#ff2f3c'), BLUE = col('#2f86ff'), WARN = col('#ffb02e');
 let W = null, M = null, HEAD = [], WALLS = [], HALO = [];
 const C = Z.runner({world: {bg: '#0c0a16', sky: '#c9cfe6', ground: '#5a4a52', hemiI: 1.35, sunC: '#fff0da', sunI: 2.1, exposure: 1.05, shadowSize: 13}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw});
 
-const BALL = new THREE.IcosahedronGeometry(.55, 1); let ART = {}; async function preload() { ART.deck = await Z.loadTex('a/art_t_laser.webp') }
+const BALL = new THREE.IcosahedronGeometry(.55, 1); let ART = {}; async function preload() { ART.deck = await Z.loadTex('a/5e36f61dace9.webp') }
 /* ---------- the scene: an observatory among the stars ---------- */
 function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(); space(lo);
   { const s = W.sun.shadow; Object.assign(s.camera, {left: -12.5, right: 12.5, top: 11, bottom: -11, near: 4, far: 45}); s.camera.updateProjectionMatrix(); s.bias = -.0006; s.normalBias = .04 } W.sun.position.set(-8, 22, -7); W.sun.target.position.set(0, 0, 0);
