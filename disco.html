@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['don']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['yildiz','don']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! DISCO</title><link rel="stylesheet" href="lib/zcore.css"><script src="lib/zpodium.js"></script>
 <style>#joy{background:url(a/6960ca1533c0.webp) center/cover!important;border:0!important}#knob{background:url(a/f3a580d3f489.webp) center/cover!important}#cn{white-space:nowrap}#call{--tx:-50%;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(var(--tx));z-index:6;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(20,8,40,.72);border:3px solid var(--c,#fff);box-shadow:0 0 22px var(--c,#fff);font:900 20px system-ui,sans-serif;color:#fff;letter-spacing:.5px}
@@ -24,7 +24,7 @@ const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp', booth: 'a
 // ChatGPT "ZERA! DISCO" pack: rooftop city backdrop (with the stage terrace and side lounges), DJ, mirror ball, color badges
 const DART = {"fon": "a/27fe85613c67.webp", "dj": "a/18749a4b8448.webp", "top": "a/c27a11d10622.webp", "r0": "a/8a31d38f2aee.webp", "r1": "a/9dc29c0088da.webp", "r2": "a/0492f7e00ce1.webp", "r3": "a/007c887b63b9.webp", "r4": "a/695902255035.webp", "r5": "a/c08341fcb7b5.webp"};
 const S = Z.shell({key: 'zdc', title: 'ZERA! DISCO', logo: ART.logo, menuBg: 'a/8c78a6f0728e.webp',
-  help: 'DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.',
+  help: 'DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner. Yıldız Kapmaca turunda her yıldız tek kişiliktir. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.',
   buttons: [{id: 'dash', icon: '💥', label: 'İTTİR', big: 1, keys: ['Space', 'KeyK', 'KeyJ']}]});
 Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
 
@@ -39,7 +39,7 @@ let DTX = {}, PK = null, LASER = [];
 const SKIP = skipper(() => M && !M.over && M.state !== 'end' && M.ps[0] && !M.ps[0].alive);
 for (const id of ['tomenu', 'pmenu', 'again', 'prs']) $('#' + id).addEventListener('click', () => SKIP.reset());
 /* which pads hold when the beat drops: the called color, either of two colors, or everything except the banned one */
-const safe = t => M.mode === 'don' ? true : M.mode === 'not' ? t.nc !== M.col : t.nc === M.col || (M.mode === 'two' && t.nc === M.col2);
+const safe = t => M.mode === 'don' ? true : M.mode === 'yildiz' ? !!t.star : M.mode === 'not' ? t.nc !== M.col : t.nc === M.col || (M.mode === 'two' && t.nc === M.col2);
 let W = null, M = null, tiles = [], imTop = null, imBase = null, aG = null;
 const tileAt = (x, z) => { const i = Math.floor((x + HALF) / TS), j = Math.floor((z + HALF) / TS); return i < 0 || j < 0 || i >= N || j >= N ? null : tiles[j * N + i] };
 const solid = t => t && (t.st === 0 || (t.st === 1 && t.t < .1) || t.st === 3); // a pad rising back up already carries you
@@ -91,7 +91,7 @@ function syncTiles() { const tm = W.tm, beat = Math.pow(Math.max(0, Math.cos(tm 
     if (t.crack && !gone) { const f = .5 + .5 * Math.sin(tm * 16); g = .1 + f * .5; if (!RM) { jx = rnd(-.025, .025); jz = rnd(-.025, .025) } }
     else if (t.lit > 0 && !gone) g += t.lit * .35;
     _p.set(t.x + jx, y, t.z + jz); _q.setFromEuler(_e.set(t.rx, 0, t.rz)); _s.set(k, k, k); _m.compose(_p, _q, _s); imTop.setMatrixAt(t.i, _m); imBase.setMatrixAt(t.i, _m);
-    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .5); if (dark) _c.lerp(_dk, dark); if (M && M.ice > .01) _c.lerp(_ic, M.ice * .72); if (t.crack) _c.lerp(_red, .35 + .35 * Math.sin(tm * 16)); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
+    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .5); if (t.star) { _c.set('#ff9d00').lerp(_w, .06 + .06 * Math.sin(tm * 9)); g = .16 + .1 * Math.sin(tm * 9) } else if (call && M.mode === 'yildiz') _c.lerp(_dk, .6); if (dark) _c.lerp(_dk, dark); if (M && M.ice > .01) _c.lerp(_ic, M.ice * .72); if (t.crack) _c.lerp(_red, .35 + .35 * Math.sin(tm * 16)); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
   imTop.instanceMatrix.needsUpdate = imBase.instanceMatrix.needsUpdate = imTop.instanceColor.needsUpdate = aG.needsUpdate = true }
 
 /* ---------- riders in the key-art tracksuit ---------- */
@@ -204,8 +204,8 @@ const C = Z.runner({world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', he
 function newMatch(c) {
   W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
   ps.forEach((p, k) => { dressRider(p, k) });
-  M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0, mode: '', slow: 0, frz: 0, ice: 0}; PK.clear(); SKIP.reset();
-  for (const t of tiles) Object.assign(t, {lit: 0, crack: 0, st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
+  M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0, mode: '', slow: 0, frz: 0, ice: 0, starred: 0}; PK.clear(); SKIP.reset();
+  for (const t of tiles) Object.assign(t, {star: 0, lit: 0, crack: 0, st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
   const sp = [[1, 4], [4, 1], [1, 1], [4, 4]];
   ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, n: {}, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, fast: 0, wing: 0, save: null, combo: 0, arr: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
   for (const p of ps) { p.ai.tx = p.x; p.ai.tz = p.z }
@@ -215,9 +215,19 @@ function newMatch(c) {
 const tune = () => Z.music({bpm: BPM, root: 57, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', clap: 1, offhat: 1, stabs: 1, arp: 1, busy: .6, seed: 23, lead: 'sawtooth'});
 const callTime = () => Math.max(1.4, 4.2 * Math.pow(.9, M.calls));
 function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); M.mode = '';
+  if (!M.starred && M.calls > 3 && M.ps.filter(p => p.alive).length > 2 && Math.random() < .5) return chairs();
   if (M.calls > 2 && M.lastMode !== 'x' && Math.random() < .55) { const L = ['not', 'two', 'dark', 'kay', 'don', 'don'].filter(m => m !== M.lastM); M.mode = M.lastM = L[Math.floor(Math.random() * L.length)] } M.lastMode = M.mode ? 'x' : ''; if (M.mode === 'don') return statues();
   M.col2 = (M.col + 1 + Math.floor(Math.random() * (NCOL() - 1))) % NCOL(); paint(M.col); M.state = 'call'; M.ct = callTime() * (M.mode === 'two' ? .85 : M.mode === 'dark' ? 1.15 : M.mode === 'kay' ? 1.35 : 1) + .35; M.sh = .9; for (const p of M.ps) p.arr = 0; M.sdir = Math.random() * 4 | 0; M.ct0 = M.ct; M.twist = !M.mode && M.calls >= 6 && Math.random() < .35;
   showCall(); Z.SFX.whoosh(); { const n = PAL[M.col][0], md = {not: [n + ' YASAK!', 'Diğer renklere kaç'], two: [n + ' + ' + PAL[M.col2][0], 'İki renk de güvenli'], kay: [n + '!', 'Renkler kayıyor, takip et'], dark: [n + '!', 'Işıklar sönecek, yerini aklında tut']}[M.mode]; if (md) { if (W.H > 520) Z.banner(md[0], md[1], 1300); Z.SFX.beep(1) } else if (W.H > 520) Z.banner(n + '!', '', 800) } Z.flash(.22); $('#flash').style.background = PAL[M.col][1] }
+/* musical chairs, once per match: one star pad fewer than there are dancers; when the beat drops only the dancer closest to a star's middle keeps it */
+let STARS = [], starT = null;
+function chairs() { M.starred = 1; M.mode = 'yildiz'; M.lastMode = 'x'; M.twist = false; paint(-1); const al = M.ps.filter(p => p.alive), n = al.length - 1, L = [], pool = tiles.filter(t => !t.dead && !t.crack && t.st === 0).sort(() => Math.random() - .5);
+  for (const gap of [2.9, 2, .5]) for (const t of pool) { if (L.length >= n) break; if (L.includes(t) || L.some(o => Math.hypot(o.gi - t.gi, o.gj - t.gj) < gap) || (gap > 1 && al.some(p => Math.hypot(p.x - t.x, p.z - t.z) < TS * .8))) continue; L.push(t) }
+  for (const t of L) t.star = 1; for (const p of M.ps) { p.arr = 0; p.ai.t = rnd(.1, .4) } M.state = 'call'; M.ct = M.ct0 = 4.4; pill('YILDIZI KAP!', '#ffd23f'); zevent('yildiz', W.portrait ? 44 : 48); Z.SFX.whoosh(); Z.SFX.beep(1); Z.banner('YILDIZ KAPMACA!', 'Her yıldız tek kişilik', 1700) }
+function chairDrop() { for (const t of tiles) { if (!t.star) continue; const L = M.ps.filter(p => p.alive && p.ground && tileAt(p.x, p.z) === t).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z));
+    for (const p of L.slice(1)) { const dx = p.x - t.x || rnd(-.1, .1), dz = p.z - t.z || .1, l = Math.hypot(dx, dz); p.vx = dx / l * 13; p.vz = dz / l * 13; p.stun = .5; p.av.play('hit', {force: true, speed: 1.1}); Z.FX.burst(W, p.x, 1.2, p.z, ['#ffd23f', '#fff'], 14, 4, {add: true, tex: 'star', s: .3}); if (!p.bot) Z.pop(W, p.x, 2.8, p.z, 'KAPTIRDIN!', '#ff8a5a') } if (L[0]) ZPOD.n(L[0], 'star') } }
+function drawStars(t) { if (!starT) { starT = new THREE.TextureLoader().load('a/98c5286e21ab.webp'); starT.colorSpace = THREE.SRGBColorSpace } if (!STARS.length || STARS[0].parent !== W.scene) { STARS = [0, 1, 2].map(() => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: starT, transparent: true, depthWrite: false, fog: false, toneMapped: false})); m.visible = false; W.scene.add(m); return m }) }
+  const L = M.mode === 'yildiz' && M.state === 'call' ? tiles.filter(q => q.star) : []; STARS.forEach((m, i) => { const q = L[i]; m.visible = !!q; if (!q) return; const busy = M.ps.some(p => p.alive && tileAt(p.x, p.z) === q), k = Math.min(1, (M.ct0 - M.ct) * 3); m.position.set(q.x, (busy ? 3.9 : 1.5) + Math.sin(t * 4 + i) * .15, q.z); m.scale.set(1.85 * k * Math.max(.2, Math.abs(Math.cos(t * 2 + i))), 1.85 * k, 1); if (Math.random() < .25) Z.FX.add(W, {x: q.x + rnd(-1, 1), y: .2, z: q.z + rnd(-1, 1), c: '#ffd23f', vy: rnd(1, 2.4), g: 0, s: .22, s1: .03, l: .8, add: true}) }) }
 /* musical statues: keep moving while the music plays (a pad under somebody who stands still gives way), then freeze; whoever moves drops through */
 function statues() { M.frz = 0; M.ice = 0; M.state = 'call'; M.twist = false; M.ct = M.ct0 = rnd(2.4, 4.2); paint(-1); for (const p of M.ps) { p.arr = 0; p.still = 0; p.slip = p.bot ? rnd(.1, .35) + (Math.random() > .45 + S.D().smart * .55 ? .6 : 0) : 0; p.ai.t = 0 } pill('DANS ET!', '#ff4fb8'); zevent('don', W.portrait ? 44 : 48); Z.SFX.whoosh(); Z.banner('HEYKEL!', 'Dans et, müzik durunca kıpırdama', 1700) }
 function pill(txt, c) { const e = $('#call'); e.style.setProperty('--c', c); $('#call i').style.background = c; $('#cn').textContent = txt; e.classList.remove('not', 'two', 'on'); void e.offsetWidth; e.classList.add('on') }
@@ -234,7 +244,7 @@ function slide() { const d = M.sdir, col = d > 1, back = d & 1, L = tiles.map(t 
 function twist() { M.twist = false; const live = tiles.filter(t => !t.dead && t.st === 0), cnt = PAL.map((_, k) => live.filter(t => t.nc === k).length), opts = PAL.map((_, k) => k).filter(k => k !== M.col && cnt[k] >= 3); if (!opts.length) return;
   M.col = opts[Math.floor(Math.random() * opts.length)]; M.ct += 1.1; M.ct0 = M.ct; showCall(); Z.SFX.whoosh(); Z.SFX.beep(1); Z.banner('DJ fikrini değiştirdi!', PAL[M.col][0] + '!', 1100); Z.flash(.3); $('#flash').style.background = PAL[M.col][1]; W.shake(.25) }
 function fall(t, dead) { t.st = 1; t.t = -rnd(0, .14); t.dead = dead ? 1 : t.dead; const ox = t.x / HALF, oz = t.z / HALF; t.vy = rnd(.5, 2); t.vx = ox * rnd(.4, 1.2) + rnd(-.3, .3); t.vz = oz * rnd(.4, 1.2) + rnd(-.3, .3); const w = RM ? .3 : 1; t.wx = (oz || rnd(-1, 1)) * rnd(.8, 2) * w; t.wz = -(ox || rnd(-1, 1)) * rnd(.8, 2) * w }
-function drop() { M.state = 'drop'; M.ct = 1.9; Z.SFX.crack(); Z.SFX.boom(); W.shake(.45); Z.buzz(40);
+function drop() { M.state = 'drop'; M.ct = 1.9; if (M.mode === 'yildiz') chairDrop(); Z.SFX.crack(); Z.SFX.boom(); W.shake(.45); Z.buzz(40);
   for (const t of tiles) if (!safe(t) && t.st === 0) { fall(t); if (!Z.LO() || Math.random() < .4) Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#5a5866', PAL[t.c][1]], 4, 2.5, {tex: 'rect', s: .14, s1: .1, l: .8, g: 16, up: .6}) }
   $('#call').classList.remove('on'); pickCracks();
   for (const p of M.ps) if (p.alive && p.ground && solid(tileAt(p.x, p.z)) && safe(tileAt(p.x, p.z))) { p.state = 'cheer'; p.cheerT = 1.2; combo(p) } else p.combo = 0 }
@@ -247,6 +257,7 @@ function pickCracks() { const kill = M.calls < 4 ? 0 : M.calls < 9 ? 2 : 3; let 
     if (!cand.length) break; cand[Math.floor(Math.random() * cand.length)].crack = 1; live-- } }
 function restore() {
   for (const p of M.ps) if (p.alive) { p.score++; Z.hudSet(p, String(p.score)); if (!p.bot) Z.SFX.pick() } // HUD counts the drops each dancer survived
+  for (const t of tiles) t.star = 0;
   for (const t of tiles) if (t.crack) { t.crack = 0; t.dead = 1; if (t.st === 0) { fall(t, 1); Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#6a6876', '#ff5a3a'], 6, 2.5, {tex: 'rect', s: .14, s1: .1, l: .9, g: 16, up: .6}) } }
   Z.SFX.crack();
   paint(-1, 0);
@@ -257,10 +268,10 @@ function botThink(p, dt) {
   const D = S.D(), a = p.ai; a.t -= dt; if (p.stun > 0 || (M.mode === 'don' && M.frz && M.ct0 - M.ct > p.slip)) return [0, 0];
   if (a.t <= 0) { a.t = D.react * rnd(.7, 1.4);
     if (M.state === 'call' && M.mode === 'don') { const L = tiles.filter(t => !t.dead && t.st === 0 && Math.hypot(t.x - p.x, t.z - p.z) > 1.2 && Math.hypot(t.x - p.x, t.z - p.z) < 4.6), t = L[Math.random() * L.length | 0]; if (t) { a.tx = t.x; a.tz = t.z } a.t = .45 }
-    else if (M.state === 'call') { let best = null, bd = 1e9; for (const t of tiles) { if (!safe(t) || t.dead || t.st !== 0) continue; let d = Math.hypot(t.x - p.x, t.z - p.z) + rnd(0, 2.5) * (1 - D.smart); for (const o of M.ps) if (o !== p && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 1.2) d += 1.5; if (d < bd) { bd = d; best = t } }
+    else if (M.state === 'call') { let best = null, bd = 1e9; for (const t of tiles) { if (!safe(t) || t.dead || t.st !== 0) continue; let d = Math.hypot(t.x - p.x, t.z - p.z) + rnd(0, 2.5) * (1 - D.smart); for (const o of M.ps) if (o !== p && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 1.2) d += M.mode === 'yildiz' ? 5 * D.smart : 1.5; if (d < bd) { bd = d; best = t } }
       // weak bots sometimes misread the call
       if (best && Math.random() > .12 + D.smart * .85 && M.ct0 - M.ct < .5) best = tiles[Math.floor(Math.random() * tiles.length)];
-      if (best) { a.tx = best.x + rnd(-.45, .45); a.tz = best.z + rnd(-.45, .45) } }
+      if (best) { const w = M.mode === 'yildiz' ? .2 : .45; a.tx = best.x + rnd(-w, w); a.tz = best.z + rnd(-w, w) } }
     else if (M.state === 'drop') { a.tx = p.x; a.tz = p.z }
     else if (PK.live().length && M.ct > .3 && Math.random() < D.smart) { const u = PK.live()[0], t = tileAt(u.x, u.z), me = Math.hypot(u.x - p.x, u.z - p.z); if (solid(t) && me < 5.5) { a.tx = u.x; a.tz = u.z } }
     else { const t = tileAt(p.x, p.z); if (t && !t.dead) { a.tx = t.x + rnd(-.5, .5); a.tz = t.z + rnd(-.5, .5) } } // between calls: groove in the middle of my own pad
@@ -312,7 +323,7 @@ function results() { M.over = 1; const order = M.order.length === 4 ? M.order : 
   ZPOD.awards(order, () => '', [['combo', '🕺', 'En uzun dans serisi'], ['hit', '💥', 'En çok iten'], ['pw', '⚡', 'Güç avcısı'], ['run', '👟', 'En çok koşan', ' m']]);
   [order[1], order[0], order[2]].forEach((p, k) => { const im = document.querySelectorAll('#pod img')[k]; if (p && im && RIDERS[p.i].hue) { const go = () => { try { im.src = recolor(im, RIDERS[p.i].hue).toDataURL() } catch (e) {} }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, {once: true}) } }) }
 
-function draw(dt) { syncTiles(); PK.draw(W.tm); for (const p of M.ps) wingFx(p, W.tm); const t = W.tm; placeCam(dt);
+function draw(dt) { syncTiles(); drawStars(W.tm); PK.draw(W.tm); for (const p of M.ps) wingFx(p, W.tm); const t = W.tm; placeCam(dt);
   for (const p of M.ps) { if (p.alive) { Z.animate(p, dt, t); p.av.ring.visible = false; if (!p.ground) { p.av.root.rotation.x = Math.min(1.2, p.tilt * .5); p.av.root.rotation.z = Math.sin(p.tilt * 2) * .3 } else p.av.root.rotation.x = p.av.root.rotation.z = 0 } Z.placeLabel(W, p) }
   Z.cooldown('dash', M.ps[0].dcd / 1.2); W.render(dt) }
 let WG = null; function wingFx(p, t) { if (!p.wingM) { if (!p.wing) return; if (!WG) WG = new THREE.TorusGeometry(.62, .06, 8, 32); p.wingM = new THREE.Mesh(WG, new THREE.MeshBasicMaterial({color: '#7df0ff', transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false})); p.wingM.rotation.x = Math.PI / 2; p.av.root.add(p.wingM) } p.wingM.visible = !!(p.wing || p.save); p.wingM.position.y = .55 + Math.sin(t * 4) * .3; p.wingM.scale.setScalar(1 + .08 * Math.sin(t * 9)) }
