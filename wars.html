@@ -7,6 +7,7 @@
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
+addEventListener('pagehide',e=>{if(!e.persisted)for(const c of L)try{c.close()}catch(_){}}); /* give the sound engine back when the game closes */
 const D=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');let blk=false;
 if(D&&D.get)Object.defineProperty(document,'hidden',{configurable:true,get(){return D.get.call(document)||blk}});
 const vis=r=>!!r&&getComputedStyle(r).display!=='none';
@@ -130,7 +131,7 @@ document.documentElement.style.setProperty('--bg', `url(${A.bg.src})`); $('#mlog
 const WEAP = [
   {n: 'Top', ic: 'w0', pr: 'p_rocket', type: 'proj', wind: 1, r: 52, dmg: 48, ammo: 99},
   {n: 'Dinamit', ic: 'w1', pr: 'p_gren', type: 'proj', wind: 0, fuse: 3, bounce: .45, r: 54, dmg: 46, ammo: 99},
-  {n: 'El Bombası', ic: 'w2', pr: 'p_vinyl', type: 'proj', wind: .5, bounces: 3, bounce: .8, r: 38, dmg: 32, ammo: 99},
+  {n: 'El Bombası', ic: 'w2', pr: 'p_vinyl', type: 'proj', wind: .5, bounces: 3, bounce: .8, r: 42, dmg: 36, ammo: 99},
   {n: 'Boks Eldiveni', ic: 'w3', type: 'shot', r: 20, dmg: 24, ammo: 99},
   {n: 'Kalkan', ic: 'w4', type: 'shield', ammo: 2},
   {n: 'Meteor Yağmuru', ic: 'w5', pr: 'p_air', type: 'air', wind: .6, r: 34, dmg: 26, ammo: 1},
@@ -486,7 +487,7 @@ function stepProj(p, dt, sim) {
     p.t += dt; const u = p; if (!solid(u.x, u.y + 2)) { u.vy += GRAV * dt; let ny = u.y + u.vy * dt; if (solid(u.x, ny)) { while (solid(u.x, ny)) ny--; u.vy = 0 } u.y = ny } else { const nx = u.x + u.face * 55 * dt; let ny = u.y, k = 0; while (solid(nx, ny) && k < 16) { ny--; k++ } if (k >= 16 || solid(nx, ny - 26)) { if (Math.random() < .02) { u.vy = -260; u.y -= 4 } else u.face *= -1 } else { k = 0; while (!solid(nx, ny + 1) && k < 4) { ny++; k++ } u.x = nx; u.y = ny } }
     if (p.y > G.water) return 'gone'; if (p.t > 7) return 'boom'; for (const v of G.units) if (v.alive && v.team !== G.turnTeam && Math.hypot(v.x - p.x, v.y - p.y) < 30) return 'boom'; return null;
   }
-  if (p.kind === 'chick') { const auto = G.turnTeam === 1 || window.DBG_AUTO; let d = held.r - held.l; p.t += dt; p.age += dt; if (auto) { const f = p.goal && p.goal.alive ? p.goal : (p.goal = foeNear(p.x, p.y)); if (f) { let to = Math.atan2(f.y - 28 - p.y, f.x - p.x); for (const k of [0, -.5, .5, -1, 1, -1.5]) if (!solid(p.x + Math.cos(to + k) * 70, p.y + Math.sin(to + k) * 70) || Math.hypot(f.x - p.x, f.y - p.y) < 90) { to += k; break } d = Math.max(-1, Math.min(1, Math.atan2(Math.sin(to - p.a), Math.cos(to - p.a)) * 3)) } }
+  if (p.kind === 'chick') { const auto = G.turnTeam === 1 || window.DBG_AUTO; let d = held.r - held.l; p.t += dt; p.age += dt; if (auto) { const f = p.goal && p.goal.alive ? p.goal : (p.goal = foeNear(p.x, p.y)); if (f) { let to = Math.atan2(f.y - 28 - p.y, f.x - p.x); for (const k of [0, -.4, .4, -.8, .8, -1.2, 1.2, -1.7, 1.7, -2.3, 2.3]) if ([35, 75, 120].every(q => !solid(p.x + Math.cos(to + k) * q, p.y + Math.sin(to + k) * q)) || Math.hypot(f.x - p.x, f.y - p.y) < 90) { to += k; break } d = Math.max(-1, Math.min(1, Math.atan2(Math.sin(to - p.a), Math.cos(to - p.a)) * 3)) } }
     p.a += d * 3.4 * dt; p.vx = Math.cos(p.a) * 265; p.vy = Math.sin(p.a) * 265; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y > G.water) return 'gone'; p.x = Math.max(6, Math.min(WW - 6, p.x)); if (p.y < -160) p.y = -160;
     return p.t > 6 || solid(p.x, p.y) || G.units.some(v => v.alive && (v !== G.cur || p.age > .5) && Math.hypot(v.x - p.x, v.y - 28 - p.y) < 26) ? 'boom' : null }
   if (p.kind === 'bee') { p.age += dt; const f = p.goal && p.goal.alive ? p.goal : (p.goal = foeNear(p.x, p.y)); if (p.age > 3.4 || !f) return 'gone'; const dx = f.x - p.x, dy = f.y - 30 - p.y, d = Math.hypot(dx, dy) || 1, w = Math.sin(p.age * 11 + p.ph) * 300; p.vx += (dx / d * 900 - dy / d * w - p.vx * 2.4) * dt; p.vy += (dy / d * 900 + dx / d * w - p.vy * 2.4) * dt; const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt; if (solid(nx, p.y)) p.vx *= -.7; else p.x = nx; if (solid(p.x, ny)) p.vy = -Math.abs(p.vy) * .7 - 40; else p.y = ny;
@@ -530,7 +531,8 @@ function fire(power, ang) {
 function simShot(u, wi, ang, power) {
   const w = WEAP[wi], a = ang * Math.PI / 180, sp = 250 + 900 * power;
   const p = {w: wi, x: u.x + Math.cos(a) * 26, y: u.y - 30 + Math.sin(a) * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: 0, age: 0, fuse: w.fuse != null ? w.fuse : null};
-  for (let i = 0; i < 600; i++) { const r = stepProj(p, DT * 2, 2); if (r === 'gone') return null; if (r === 'boom') return p }
+  const q = w.bounce != null ? 1 : 2;   // a bounce only lands in the same place with the real time step
+  for (let i = 0; i < 1200 / q; i++) { const r = stepProj(p, DT * q, 2); if (r === 'gone') return null; if (r === 'boom') return p }
   return null;
 }
 const clearLine = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4); for (let i = 1; i < n; i++) if (solid(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true };
@@ -551,11 +553,14 @@ function botPlan(b) {   // null while it is still thinking
     if (am[15] > 0 && Math.random() < .3) return {wi: 15, ang: tgt.x > u.x ? -60 : -120, pow: 1, s: 50};
     if (am[4] > 0 && u.hp < 45 && Math.random() < .16) return {wi: 4, s: 50};
     if (am[11] > 0 && Math.abs(tgt.y - u.y) < 60 && Math.abs(tgt.x - u.x) < 340 && Math.random() < .6) return {wi: 11, ang: tgt.x > u.x ? 0 : 180, pow: 1, s: 50};
-    b.q = []; for (const wi of [0, 1, 2, 8, 9, 10, 13, 14, 16, 17].filter(i => am[i] > 0 && (i < 3 || Math.random() < .45))) for (let ang = -175; ang <= 0; ang += 5) for (let pw = .2; pw <= 1.001; pw += .08) b.q.push([wi, ang, pw]); b.top = []; b.fine = 0;
+    b.q = []; for (const wi of [0, 1, 2, 8, 9, 10, 13, 14, 16, 17].filter(i => am[i] > 0 && (i < 3 || Math.random() < .45))) for (let ang = -175; ang <= 0; ang += 5) for (let pw = .2; pw <= 1.001; pw += .08) b.q.push([wi, ang, pw]); b.top = []; b.wb = {}; b.fine = 0;
   }
-  const t0 = performance.now(); while (b.q.length && performance.now() - t0 < 4) { const [wi, ang, pow] = b.q.pop(), e = simShot(u, wi, ang, pow); if (!e) continue; const wp = WEAP[wi], s = shotScore(u, e.x, e.y, ...(wp.est || [wp.r, wp.dmg])); if (b.top.length < 4 || s > b.top[3].s) { b.top.push({wi, ang, pow, s}); b.top.sort((x, y) => y.s - x.s); b.top.length = Math.min(4, b.top.length) } }
+  const t0 = performance.now(); while (b.q.length && performance.now() - t0 < 4) { const [wi, ang, pow, c] = b.q.pop(), e = simShot(u, wi, ang, pow); if (!e) continue; const wp = WEAP[wi], s = shotScore(u, e.x, e.y, ...(wp.est || [wp.r, wp.dmg])); if (c) { c.m += s / 7; continue } if (!b.wb[wi] || s > b.wb[wi].s) b.wb[wi] = {wi, ang, pow, s}; if (b.top.length < 4 || s > b.top[3].s) { b.top.push({wi, ang, pow, s}); b.top.sort((x, y) => y.s - x.s); b.top.length = Math.min(4, b.top.length) } }
   if (b.q.length) return null;
   if (!b.fine) { b.fine = 1; for (const c of b.top) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i || j) b.q.push([c.wi, c.ang + i * 1.5, Math.max(.08, Math.min(1, c.pow + j * .02))]); return null }
+  // the hand is never quite steady: take the shot that still works when it comes out a little different
+  if (b.fine === 1 && diff !== 'easy') { b.fine = 2; b.top = [...new Set([...b.top, ...Object.values(b.wb)])]; for (const c of b.top) { c.m = 0; for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [.6, .6], [-.6, -.6]]) b.q.push([c.wi, c.ang + i * D.ang * .8, Math.max(.08, Math.min(1, c.pow + j * D.pow * .8)), c]) } return null }
+  if (b.fine === 2) b.top.sort((x, y) => y.m - x.m);
   const best = b.top[0]; b.q = null; if (!best) return {wi: 0, ang: u.face > 0 ? -45 : -135, pow: .6, s: -99, walk: (b.walks || 0) < 2};
   // every miss in a row makes the next shot of that team steadier
   const k = 1 / (1 + (G.missRow[u.team] || 0) * .45); best.ang += (Math.random() + Math.random() - 1) * 2 * D.ang * k; best.pow = Math.max(.08, Math.min(1, best.pow + (Math.random() + Math.random() - 1) * 2 * D.pow * k));
