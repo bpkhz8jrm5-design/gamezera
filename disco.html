@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['don']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ZERA! DISCO</title><link rel="stylesheet" href="lib/zcore.css">
+<title>ZERA! DISCO</title><link rel="stylesheet" href="lib/zcore.css"><script src="lib/zpodium.js"></script>
 <style>#joy{background:url(a/6960ca1533c0.webp) center/cover!important;border:0!important}#knob{background:url(a/f3a580d3f489.webp) center/cover!important}#cn{white-space:nowrap}#call{--tx:-50%;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(var(--tx));z-index:6;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(20,8,40,.72);border:3px solid var(--c,#fff);box-shadow:0 0 22px var(--c,#fff);font:900 20px system-ui,sans-serif;color:#fff;letter-spacing:.5px}
 #call.on{display:flex}#call i{width:34px;height:34px;border-radius:9px;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#call b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 #call::after{content:'';position:absolute;left:16px;right:16px;bottom:-7px;height:4px;border-radius:2px;background:var(--c);transform:scaleX(var(--k,1));transform-origin:left;box-shadow:0 2px 6px rgba(0,0,0,.4)}
@@ -207,7 +207,7 @@ function newMatch(c) {
   M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0, mode: '', slow: 0, frz: 0, ice: 0}; PK.clear(); SKIP.reset();
   for (const t of tiles) Object.assign(t, {lit: 0, crack: 0, st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
   const sp = [[1, 4], [4, 1], [1, 1], [4, 4]];
-  ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, fast: 0, wing: 0, save: null, combo: 0, arr: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
+  ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, n: {}, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, fast: 0, wing: 0, save: null, combo: 0, arr: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
   for (const p of ps) { p.ai.tx = p.x; p.ai.tz = p.z }
   Z.hud(ps); hudArt(ps); for (const p of ps) { p.score = 0; Z.hudSet(p, '0'); const h = document.getElementById('hp' + p.i); if (h) h.style.setProperty('--c', p.col) } Z.show('game'); $('#call').classList.remove('on');
   tune(); cityNight();
@@ -239,7 +239,7 @@ function drop() { M.state = 'drop'; M.ct = 1.9; Z.SFX.crack(); Z.SFX.boom(); W.s
   $('#call').classList.remove('on'); pickCracks();
   for (const p of M.ps) if (p.alive && p.ground && solid(tileAt(p.x, p.z)) && safe(tileAt(p.x, p.z))) { p.state = 'cheer'; p.cheerT = 1.2; combo(p) } else p.combo = 0 }
 /* reaching the right pad in the first half of the call builds a dance streak; three in a row pays a speed boost */
-function combo(p) { if (!(p.arr > .5)) { p.combo = 0; return } p.combo = (p.combo || 0) + 1; const c = p.combo; if (c > 1 && (!p.bot || c % 3 === 0)) Z.pop(W, p.x, 2.7, p.z, 'DANS SERİSİ x' + c, c >= 3 ? '#ffd23f' : '#ff9ad8'); if (c % 3 === 0) { p.fast = 4; Z.FX.burst(W, p.x, 1.2, p.z, ['#ffd23f', '#ff4fb8', '#1fe0e6'], 30, 5, {add: true}); if (!p.bot) { Z.SFX.coin(); Z.buzz([20, 20, 40]) } } else if (!p.bot && c > 1) Z.SFX.pick() }
+function combo(p) { if (!(p.arr > .5)) { p.combo = 0; return } p.combo = (p.combo || 0) + 1; const c = p.combo; ZPOD.n(p, 'combo', c, 1); if (c > 1 && (!p.bot || c % 3 === 0)) Z.pop(W, p.x, 2.7, p.z, 'DANS SERİSİ x' + c, c >= 3 ? '#ffd23f' : '#ff9ad8'); if (c % 3 === 0) { p.fast = 4; Z.FX.burst(W, p.x, 1.2, p.z, ['#ffd23f', '#ff4fb8', '#1fe0e6'], 30, 5, {add: true}); if (!p.bot) { Z.SFX.coin(); Z.buzz([20, 20, 40]) } } else if (!p.bot && c > 1) Z.SFX.pick() }
 // from the 4th call on, the edge starts breaking away (never under a dancer), like the chipped corner in the key art.
 // The pads that will break are picked when the floor drops and glow red until they go, so nobody is caught by surprise.
 function pickCracks() { const kill = M.calls < 4 ? 0 : M.calls < 9 ? 2 : 3; let live = tiles.filter(t => !t.dead && !t.crack).length;
@@ -268,7 +268,7 @@ function botThink(p, dt) {
     if (p.dcd <= 0 && M.state === 'call' && M.mode !== 'don' && M.ct < M.ct0 * .6 && Math.random() < D.smart * .6) for (const o of M.ps) { if (o === p || !o.alive) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < 2.2 && d > .5) { p.vx = (o.x - p.x) / d; p.vz = (o.z - p.z) / d; Z.dash(p, 14, 1.4); break } } }
   let dx = a.tx - p.x, dz = a.tz - p.z; const l = Math.hypot(dx, dz); if (l < .25) return [0, 0]; const k = Math.min(1, l / .8) * D.sp; return [dx / l * k, dz / l * k] }
 
-function take(p, k) { if (!p.bot) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
+function take(p, k) { ZPOD.n(p, 'pw'); if (!p.bot) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
   if (k === 'hiz') { p.fast = 5; Z.pop(W, p.x, 2.9, p.z, 'HIZ!', '#ffd23f') } else if (k === 'kalkan') { p.wing = 1; Z.pop(W, p.x, 2.9, p.z, 'KURTARMA!', '#7df0ff') }
   else { Z.SFX.boom(); W.shake(.4); ringFx(p.x, p.z); Z.pop(W, p.x, 2.9, p.z, 'ŞOK DALGASI!', '#ff9ad8'); for (const o of M.ps) { if (o === p || !o.alive || !o.ground) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if (d < 4.4) { o.vx = dx / d * 12; o.vz = dz / d * 12; o.stun = .4; o.av.play('hit', {force: true}) } } } }
 function ringFx(x, z) { const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), new THREE.MeshBasicMaterial({color: '#ff8ad8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false})); m.rotation.x = -Math.PI / 2; m.position.set(x, .12, z); W.scene.add(m); let a = 0; const f = dt => { a += dt; const k = a / .5; m.scale.setScalar(1 + k * 4); m.material.opacity = Math.max(0, 1 - k); if (k >= 1) { W.scene.remove(m); m.geometry.dispose(); m.material.dispose(); W.upd.splice(W.upd.indexOf(f), 1) } }; W.upd.push(f) }
@@ -296,11 +296,12 @@ function sim(dt) {
     let ax = 0, az = 0; if (M.state !== 'count' && M.state !== 'end' && p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); [ax, az] = Z.camRel(W, sx, sy); if (Z.took('dash')) Z.dash(p, 14, 1.2) } }
     if ((ax || az) && p.state === 'cheer') p.state = null;
     if (p.dt <= 0 && p.stun <= 0) Z.steer(p, ax, az, dt, 6.4 * (p.fast > 0 ? 1.35 : 1), 12); else { p.vx *= Math.pow(.05, dt); p.vz *= Math.pow(.05, dt) }
-    p.x += p.vx * dt; p.z += p.vz * dt;
+    p.x += p.vx * dt; p.z += p.vz * dt; if (p.ground) ZPOD.n(p, 'run', Math.hypot(p.vx, p.vz) * dt);
     const t = tileAt(p.x, p.z); if (p.ground && !solid(t)) { p.ground = false; p.vy = t && t.st === 1 ? Math.min(0, t.vy) : 1.5; p.state = null; if (!p.bot) Z.buzz(50) }
-    if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; if (p.y < -3.2 && p.wing) { if (!rescue(p)) p.wing = 0 } else if (p.y < -10) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; if (M.state === 'call') { if (!safe(t)) p.arr = 0; else if (!p.arr) p.arr = M.ct / M.ct0 } // the pad under a dancer lights up
+    if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; if (p.y < -3.2 && (p.wing || M.state === 'end')) { if (!rescue(p)) { p.wing = 0; if (M.state === 'end') { p.y = -3.2; p.vy = 0 } } }   // who has already won is lifted back and never counts as out
+      else if (p.y < -10) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; if (M.state === 'call') { if (!safe(t)) p.arr = 0; else if (!p.arr) p.arr = M.ct / M.ct0 } // the pad under a dancer lights up
       const sp = Math.hypot(p.vx, p.vz); if (sp > 4 && !Z.LO() && (p.stepT = (p.stepT || 0) - dt * sp) <= 0) { p.stepT = 2.2; Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + .08, z: p.z + rnd(-.2, .2), c: PAL[t.c][1], vy: .6, g: 0, s: .25, s1: .7, l: .45, tex: 'puff', a: .55, add: true}) } } }
-  for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.1}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
+  for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { ZPOD.n(a, 'hit'); Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.1}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
   if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 3.8; M.mode = ''; if (M.frz) { M.frz = 0; tune() } if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].yaw = Math.atan2(-al[0].x, camFit ? camFit.tz + 20 - al[0].z : 20); /* face the camera */ al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
 }
 function out(p) { p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
@@ -308,6 +309,7 @@ function out(p) { p.alive = false; p.av.root.visible = false; p.hideLab = true; 
 function results() { M.over = 1; const order = M.order.length === 4 ? M.order : [...M.order, ...M.ps.filter(p => !M.order.includes(p))]; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
   const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins); const best = Math.max(ls.get('best', 0), M.calls); ls.set('best', best); SKIP.reset();
   Z.results({order, title: won ? 'DANS KRALI!' : order[0].name + ' kazandı!', sub: M.calls + ' renk · en iyi ' + best, gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => ['1.', '2.', '3.', '4.'][order.indexOf(p)], wins, game: 'disco'});
+  ZPOD.awards(order, () => '', [['combo', '🕺', 'En uzun dans serisi'], ['hit', '💥', 'En çok iten'], ['pw', '⚡', 'Güç avcısı'], ['run', '👟', 'En çok koşan', ' m']]);
   [order[1], order[0], order[2]].forEach((p, k) => { const im = document.querySelectorAll('#pod img')[k]; if (p && im && RIDERS[p.i].hue) { const go = () => { try { im.src = recolor(im, RIDERS[p.i].hue).toDataURL() } catch (e) {} }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, {once: true}) } }) }
 
 function draw(dt) { syncTiles(); PK.draw(W.tm); for (const p of M.ps) wingFx(p, W.tm); const t = W.tm; placeCam(dt);
