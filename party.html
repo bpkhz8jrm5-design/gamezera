@@ -87,6 +87,9 @@ canvas#gl3{position:fixed;inset:0}
 .gc i{font-style:normal;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
 .gc b{font:900 15px system-ui;letter-spacing:2px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .gc::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%)}
+.gc.pic{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(20,6,50,.82)),var(--p) center 25%/cover no-repeat,var(--g);justify-content:flex-end;padding-bottom:7px}.gc.pic b{z-index:1;text-shadow:0 2px 4px #000,0 0 8px #000}#rcard.pic i{display:none}#rcard.pic p{text-shadow:0 1px 3px #000;margin-bottom:6px}#rcard.pic{background:linear-gradient(rgba(0,0,0,0) 40%,rgba(20,6,50,.92)),var(--p) center 25%/cover no-repeat}
+#mode{display:flex;gap:8px;align-items:center}#mode button{border:2px solid rgba(255,255,255,.25);background:rgba(20,10,50,.6);color:#fff;border-radius:12px;padding:7px 14px;font:900 14px system-ui}#mode button.on{background:#ffd23f;color:#4a1d00;border-color:#fff}
+#ff{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:6;border:2px solid rgba(255,255,255,.4);background:rgba(30,14,70,.85);color:#fff;border-radius:16px;padding:12px 18px;font:900 16px system-ui;opacity:0;pointer-events:none;transition:opacity .25s}#ff.on{opacity:1;pointer-events:auto}#ff:active,#ff.go{background:#ffd23f;color:#4a1d00}
 #fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(640px,86vw)}
 #fgrid .gc{height:min(17vh,96px);cursor:pointer}#fgrid .gc i{font-size:32px}
 /* slot */
@@ -133,10 +136,10 @@ canvas#gl3{position:fixed;inset:0}
 <div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">PARTY yatay oynanır</div><button class="gzrb" onclick="try{parent.ZG.close()}catch(e){}">‹ GAMEZERA</button></div>
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="round"></div><button id="quit">✕</button>
-<div id="items"></div><button id="roll"><span>🎲</span>ZAR AT</button><div id="msg"></div><div id="banner"></div>
+<button id="ff">⏩ Hızlandır</button><div id="items"></div><button id="roll"><span>🎲</span>ZAR AT</button><div id="msg"></div><div id="banner"></div>
 <div class="ov on" id="intro"><div class="col"><div class="logo"><span class="a">ZERA!</span><span class="b">PARTY</span></div>
 <p>Zar at, dağa tırman, mini oyunlarda öne geç! Eşyalarla rakiplerini engelle. Zirvedeki kaleye ilk varan kazanır!</p>
-<div class="chips"><span>TUR</span><button data-r="6">6</button><button data-r="10" class="on">10</button><button data-r="15">15</button></div>
+<div id="mode"><button data-q="1">⚡ Hızlı (zarlar 2 kat)</button><button data-q="0">⛰️ Uzun</button></div>
 <div class="row"><button class="btn y" id="go">▶ PARTİYİ BAŞLAT</button><button class="btn ghost" id="freeb">🎮 Mini Oyunlar</button></div></div></div>
 <div class="ov dim" id="free"><h1 style="margin:0;font:900 30px system-ui;color:#ffe36b">MİNİ OYUNLAR</h1><p style="margin:0;opacity:.8;font-weight:700">İstediğin oyunu seç, tek başına oyna</p><div id="fgrid"></div><button class="btn ghost" id="fback">‹ Geri</button></div>
 <div class="ov dim" id="slot"><h2 id="slt">MİNİ OYUN ZAMANI!</h2><div id="win"><div id="mark"></div><div id="strip"></div></div></div>
@@ -492,13 +495,16 @@ const GAMES = [
   {id: 'puzzle', n: 'PUZZLE', e: '🧩', s: 'puzzsrc', d: 'Bulmacayı herkesten hızlı çöz!', g: 'linear-gradient(150deg,#5fff9a,#1f9a5a)'},
   {id: 'disco', n: 'DISCO', e: '🪩', s: 'discosrc', d: 'Söylenen renge koş, diğer karolar düşer!', g: 'linear-gradient(150deg,#c46bff,#2a0f6a)'},
   {id: 'tick', n: 'TICK', e: '💣', s: 'ticksrc', d: 'Bombayı birine çarparak devret!', g: 'linear-gradient(150deg,#ffb04a,#d02f5a)'},
-  {id: 'crown', n: 'CROWN', e: '👑', s: 'crownsrc', d: 'Yumrukla tacı düşür, kap ve en uzun sen tut!', g: 'linear-gradient(150deg,#ffe066,#c07a10)'}];
+  {id: 'crown', n: 'CROWN', e: '👑', s: 'crownsrc', d: 'Yumrukla tacı düşür, kap ve en uzun sen tut!', g: 'linear-gradient(150deg,#ffe066,#c07a10)'},
+  {id: 'lava', n: 'LAVA', e: '🌋', s: 'lavasrc', d: 'Dikenli silindirlerin üstünden atla, lavdan kaç!', g: 'linear-gradient(150deg,#ff8a2a,#8a1010)'}];
 
 // ===================== RACE BOARD (Zirveye Yarış) =====================
 const NM = RACE.main.length, NB = RACE.bridge.length, FORK = RACE.fork, JOIN = RACE.join, END = NM - 1, N = NM + NB;
-const WP = G3.WP, sleep = ms => new Promise(r => setTimeout(r, ms)), rnd = n => Math.floor(Math.random() * n);
+const WP = G3.WP, 
+  /* bots' turns run faster while the player asks for it */
+  sleep = ms => new Promise(r => { if (!SPD.on || !(PG.cur && PG.cur.bot)) return setTimeout(r, ms); const t0 = performance.now(); let left = ms, lt = t0; const iv = setInterval(() => { const n = performance.now(); left -= (n - lt) * (SPD.on ? 3 : 1); lt = n; if (left <= 0) { clearInterval(iv); r() } }, 15) }), SPD = {on: 0, quick: 1}, rnd = n => Math.floor(Math.random() * n);
 const ZONE = CELLS.map((c, i) => i >= RACE.fork && i < RACE.main.length && c[3] === 'neon' ? 'jungle' : c[3]);
-const ZGAMES = {snow: ['gift', 'snow'], neon: ['laser', 'blast', 'disco'], jungle: ['bridge', 'puzzle', 'tick'], plaza: ['paint', 'wars', 'crown']};
+const ZGAMES = {snow: ['gift', 'snow'], neon: ['laser', 'blast', 'disco'], jungle: ['bridge', 'puzzle', 'tick'], plaza: ['paint', 'wars', 'crown', 'lava']};
 const ZNAME = {snow: '❄️ KARLI KÖY', neon: '🎧 NEON ŞEHİR', jungle: '🌴 ORMAN TAPINAĞI', plaza: '🏰 ALTIN MEYDAN'};
 const ITEMS = {
   dice2: {n: 'Çift Zar', e: '🎲', p: 8, d: 'İki zar atarsın'},
@@ -603,6 +609,10 @@ const EVENTS = [
   {t: 'RÜZGÂR', s: '3 kare ileri!', f: async p => { await sleep(300); await moveSteps(p, 3, {quiet: true}); return 'again' }},
   {t: 'HEDİYE', s: 'Rastgele bir eşya kazandın', f: async p => { giveItem(p, IK[rnd(IK.length)]); await sleep(500) }},
   {t: 'ALTIN YAĞMURU', s: 'Herkese +3 altın', f: async p => { for (const q of PG.ps) addCoins(q, 3) }},
+  {t: 'ZAR DÜELLOSU', s: 'Büyük atan 6 altın alır', f: async p => { const o = PG.ps.filter(q => q !== p).sort((a, b) => b.coins - a.coins)[0]; PG.follow = null; Object.assign(PG.camT, {x: p.x, y: (p.gy || p.y) + .6, z: p.z, d: 10, el: .8});
+    msg(`⚔️ ${p.name} ve ${o.name} düelloda!`, 1600); await sleep(900); const a = await hitDie(p, !p.bot); await sleep(500); focus(o); await sleep(700); let b = await hitDie(o, !o.bot); await sleep(700); if (a === b) { msg('Berabere! Kimse kazanamadı'); focus(p); await sleep(900); return }
+    const w = a > b ? p : o, l = a > b ? o : p, n = Math.min(6, l.coins); banner(`${w.name} KAZANDI!`, `${a} - ${b}`); addCoins(l, -n); await sleep(500); addCoins(w, n); w.win = true; await sleep(1200); w.win = false; focus(p) }},
+  {t: 'HEDİYE YAĞMURU', s: 'Herkese bir eşya!', f: async () => { for (const q of PG.ps) { giveItem(q, IK[rnd(IK.length)]); await sleep(250) } await sleep(500) }},
   {t: 'GERİ DÖN', s: '2 kare geri', f: async p => { p.hurt = 1; await moveBack(p, 2); return 'again' }}];
 async function land(p) {
   const ty = PG.tiles[p.pos], [x, y, z] = WP[p.pos];
@@ -621,12 +631,13 @@ async function hitDie(p, human) { const D = {p, s: Math.random() * 9, sc: .01}; 
   if (human) await waitRoll(); else await sleep(900 + Math.random() * 500);
   clearInterval(spin); const v = 1 + rnd(6); p.jump = .5; await sleep(230); PG.dice = PG.dice.filter(d => d !== D); SFX.hit(); burst(p.x, p.gy + 2.6, p.z, [1, 1, 1], 8); spr(1, p.x, p.gy + 2.3, p.z, 1.6, .5, .3); buzz(30); PG.nums.push({v, t: 0, p}); return v }
 async function turn(p) {
-  PG.cur = p; hud(); focus(p); await sleep(650);
+  PG.cur = p; $('#ff').classList.toggle('on', p.bot); hud(); focus(p); await sleep(SPD.quick && p.bot ? 350 : 650);
   if (p.frozen) { p.frozen = false; banner(`${p.name} DONMUŞ!`, '🧊'); spr(3, p.x, p.gy + 1, p.z, 2.4, 1, .3); await sleep(1600); PG.cur = null; hud(); return }
   msg(p.bot ? `${p.name} oynuyor` : 'Senin sıran! Eşya kullan ya da zar at 🎲', 1600);
   if (!p.bot) { banner('SENİN SIRAN!', `TUR ${PG.round}`); await sleep(900); itemBar(p, true) } else await botItems(p);
   let v = await hitDie(p, !p.bot); itemBar(p, false); await sleep(650);
   if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
+  if (SPD.quick) { v *= 2; pop(p, '×2 = ' + v, '#ffe36b', 1); await sleep(350) }   // quick party: every roll counts double
   await moveSteps(p, v);
   if (p.pos === END) return 'win';
   await land(p); PG.cur = null; hud()
@@ -649,6 +660,10 @@ function flyCoins(p, n, toHud = true) { const e = $('#pl' + p.i); if (!e) return
 function confetti(n = 120) { for (let k = 0; k < n; k++) PG.conf.push({x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 60, vy: 120 + Math.random() * 140, r: Math.random() * 6, vr: (Math.random() - .5) * 10, c: ['#ff3fd0', '#2fe6ff', '#ffd23f', '#7dff5a', '#ffffff', '#b26bff'][k % 6], w: 5 + Math.random() * 5}) }
 function addCoins(p, n, quiet) { const v = Math.max(-p.coins, n); p.coins += v; if (v) flyCoins(p, v, v > 0); if (!quiet) pop(p, (v >= 0 ? '+' : '') + v + ' 💰', v >= 0 ? '#ffe36b' : '#ff5a6a'); if (v > 0) SFX.coin(); else if (v < 0) SFX.bad(); hud(); bump(p) }
 function hop(p, to, d = .3, arc = .7) { return new Promise(res => { p.tw = {a: [p.x, p.y, p.z], b: to, t: 0, d, arc, res}; p.yaw = Math.atan2(to[0] - p.x, to[2] - p.z); p.moving = true; SFX.hop() }) }
+try { SPD.quick = localStorage.getItem('zp:quick') === '0' ? 0 : 1 } catch (e) {}
+const modeUI = () => document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', +b.dataset.q === SPD.quick)); modeUI();
+$('#mode').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; SPD.quick = +b.dataset.q; try { localStorage.setItem('zp:quick', SPD.quick) } catch (e) {} modeUI(); ac(); SFX.tick() };
+$('#ff').onclick = () => { SPD.on = SPD.on ? 0 : 1; $('#ff').classList.toggle('go', !!SPD.on); SFX.tick() };
 function ask(title, txt, y = 'Evet', n = 'Hayır') { return new Promise(res => { $('#askt').textContent = title; $('#askp').textContent = txt; $('#askY').textContent = y; $('#askN').textContent = n; $('#ask').classList.add('on'); const f = v => { $('#ask').classList.remove('on'); $('#askY').onclick = $('#askN').onclick = null; res(v) }; $('#askY').onclick = () => f(true); $('#askN').onclick = () => f(false) }) }
 let rollRes = null; function waitRoll() { return new Promise(res => { rollRes = res; $('#roll').classList.add('on'); const me = res; setTimeout(() => { if (rollRes === me && !PG.busy) doRoll() }, 8000) }) }
 const doRoll = () => { if (rollRes) { const r = rollRes; rollRes = null; $('#roll').classList.remove('on'); r() } };
@@ -678,7 +693,9 @@ function openGame(g) { // returns controller
   C.close = () => { clearInterval(C.poll); PG.paused = false; try { f.remove() } catch (e) {} window.ZG = PZG };
   return C
 }
-function card(g, cls = '') { return `<div class="gc ${cls}" style="--g:${g.g}"><i>${g.e}</i><b>${g.n}</b></div>` }
+function card(g, cls = '') { const a = artOf(g); return `<div class="gc ${a ? 'pic ' : ''}${cls}" style="--g:${g.g}${a ? `;--p:url(${a})` : ''}">${a ? '' : `<i>${g.e}</i>`}<b>${g.n}</b></div>` }
+/* the hub's own picture of a game, if we were opened from the hub */
+function artOf(g) { try { return PZG && PZG.card && PZG.card(g.id) || '' } catch (e) { return '' } }
 function wipe(on, txt = '') { $('#wipet').innerHTML = txt || '<span style="font-size:.6em;letter-spacing:6px">ZERA!</span><br>PARTY'; $('#wipe').classList.toggle('on', on); if (on) SFX.whoosh(); return sleep(600) }
 async function slotSpin(g, zt) {
   const st = $('#strip'), list = []; for (let k = 0; k < 5; k++) list.push(...[...GAMES].sort(() => Math.random() - .5)); list.push(g, ...GAMES.slice(0, 3));
@@ -690,7 +707,7 @@ async function slotSpin(g, zt) {
 }
 let rdyOn = false;
 async function readyScreen(g, C, free) {
-  $('#rcard').style.setProperty('--g', g.g); $('#rcard').innerHTML = `<i>${g.e}</i><b>${g.n}</b><p>${g.d}</p>`;
+  $('#rcard').style.setProperty('--g', g.g); { const a = artOf(g); $('#rcard').classList.toggle('pic', !!a); if (a) $('#rcard').style.setProperty('--p', `url(${a})`) } $('#rcard').innerHTML = `<i>${g.e}</i><b>${g.n}</b><p>${g.d}</p>`;
   const ps = free ? [ME() || {i: 0, name: 'Sen', col: COLS[0]}] : PG.ps;
   $('#rlist').innerHTML = `<div style="font:900 20px system-ui;text-align:left;color:#ffe36b">HAZIR MISIN?</div>` + ps.map(p => `<div class="r" id="rd${p.i}" style="--c:${p.col}"><img alt="" src="${ART[p.i].src}" style="width:30px;height:30px;border-radius:9px;background:${p.col}"><span>${p.name}</span><em>bekleniyor</em></div>`).join('') + `<button class="btn g" id="rdy">✓ HAZIRIM!</button>`;
   $('#ready').classList.add('on'); rdyOn = true;
@@ -717,7 +734,7 @@ function focus(p, d = 10.5, el = .86) { Object.assign(PG.camT, {x: p.x, y: (p.gy
 function zoneGame() { const L = rankList()[0], z = ZONE[L.pos] || 'snow', pair = ZGAMES[z].map(id => GAMES.find(g => g.id === id)); pair.sort((a, b) => (PG.played[a.id] || 0) - (PG.played[b.id] || 0)); const g = PG.lastG === pair[0] ? pair[1] : pair[0]; PG.played[g.id] = PG.round; PG.lastG = g; return {g, z} }
 async function miniGame() {
   PG.cur = null; hud(); overview(); await sleep(500); const {g, z} = zoneGame(); $('#slt').textContent = ''; await slotSpin(g, ZNAME[z]); $('#slot').classList.remove('on');
-  const r = await playGame(g); const order = ranksFrom(r), MV = [4, 2, 1, -1], PR = [6, 4, 2, 0];
+  const r = await playGame(g); const order = ranksFrom(r), MV = SPD.quick ? [7, 4, 2, -1] : [4, 2, 1, -1], PR = [6, 4, 2, 0];
   const w = order[0]; focus(w, 11, .7); Object.assign(PG.cam, PG.camT); await wipe(false);
   w.win = true; order[3].lose = true; confetti(70); SFX.star();
   for (let k = order.length - 1; k >= 0; k--) { const p = order[k]; gainTag(p, ['🥇', '🥈', '🥉', '4.'][k] + ` ${MV[k] > 0 ? '+' : ''}${MV[k]}🏁` + (PR[k] ? ` +${PR[k]}💰` : '')); if (PR[k]) { p.coins += PR[k]; flyCoins(p, PR[k], true); SFX.coin() } if (k === 0) p.wins++; hud(); bump(p); await sleep(280) }
@@ -755,11 +772,12 @@ async function flyover() { // show the climb: start -> castle
 /* the four players come out of their portals side by side on the first tile */
 async function arrive() { const [x, y, z] = WP[0]; PG.line = true; PG.follow = null; Object.assign(PG.camT, {x, y: y + .6, z, d: 11, el: .6}); Object.assign(PG.cam, PG.camT); for (const p of PG.ps) [p.x, p.y, p.z] = slotPos(p); ZPORTAL.open(PG.ps, {ac: AC, vol: SET().sfx === false ? 0 : 1}); while (ZPORTAL.busy()) await sleep(60); await sleep(500); PG.line = false }
 async function party() {
-  document.body.classList.remove('hidec'); PG.mode = 'party'; PG.orbit = false; await arrive(); overview(); await sleep(600); banner('ZİRVEYE YARIŞ!', 'ZERA! PARTY'); await sleep(1400);
+  document.body.classList.remove('hidec'); PG.mode = 'party'; PG.orbit = false; await arrive(); overview(); await sleep(600); banner('ZİRVEYE YARIŞ!', SPD.quick ? 'HIZLI PARTİ · ZARLAR 2 KAT' : 'ZERA! PARTY'); await sleep(1400);
   await flyover(); await turnOrder();
   for (;; PG.round++) { if (PG.rope > 0) PG.rope--; hud(); overview(); await sleep(400); banner(`TUR ${PG.round}`, rankList()[0].name + ' önde'); await sleep(1500);
     const last = rankList()[3]; if (PG.round > 1) { addCoins(last, 3); gainTag(last, '🆘 +3'); await sleep(500) }
-    for (const p of PG.ps) { const r = await turn(p); if (r === 'win') return finale(p) }
+    for (const p of PG.ps) { const r = await turn(p); if (r === 'win') { $('#ff').classList.remove('on'); return finale(p) } } $('#ff').classList.remove('on');
+    if (SPD.quick && PG.round % 2 === 0) continue;   // quick party: a mini game after every other round
     const w = await miniGame(); if (w) return finale(w) }
 }
 function toTitle() { PG.mode = 'title'; PG.orbit = true; document.body.classList.add('hidec'); newBoard(); overview(); $('#intro').classList.add('on') }
@@ -775,7 +793,7 @@ newBoard(); overview();
 let last = 0;
 function frame(ts) { requestAnimationFrame(frame); const t = ts / 1000, dt = Math.min(.05, Math.max(0, t - (last || t))); last = t; PG.t = t; if (PG.paused || document.hidden) return; ZPORTAL.step(dt);
   for (const p of PG.ps) { if (p.hurt > 0) p.hurt -= dt; if (p.jump > 0) p.jump -= dt; if (p.sq) p.sq = Math.max(0, p.sq - dt * 1.4);
-    if (p.tw) { const w = p.tw; w.t += dt / w.d; const k = Math.min(1, w.t), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; p.x = w.a[0] + (w.b[0] - w.a[0]) * e; p.z = w.a[2] + (w.b[2] - w.a[2]) * e; p.gy = w.a[1] + (w.b[1] - w.a[1]) * e; p.y = p.gy + Math.sin(k * Math.PI) * w.arc; if (k >= 1) { p.tw = null; p.y = p.gy = w.b[1]; p.sq = w.arc > .5 ? .22 : 0; if (w.arc > .5) { SFX.land(); spr(0, p.x, p.gy + .05, p.z, .9, .45, .2); if (0) PG.fx.push({k: 'burst', x: p.x, y: p.gy - .2, z: p.z, c: [.95, .95, 1], t: 0, d: .45, sz: .09, ps: Array.from({length: 6}, (_, j) => ({vx: Math.cos(j) * 1.4, vz: Math.sin(j) * 1.4, vy: 1.2}))}) } w.res() } }
+    if (p.tw) { const w = p.tw; w.t += dt / w.d * (SPD.on && PG.cur && PG.cur.bot ? 2.6 : SPD.quick ? 1.25 : 1); const k = Math.min(1, w.t), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; p.x = w.a[0] + (w.b[0] - w.a[0]) * e; p.z = w.a[2] + (w.b[2] - w.a[2]) * e; p.gy = w.a[1] + (w.b[1] - w.a[1]) * e; p.y = p.gy + Math.sin(k * Math.PI) * w.arc; if (k >= 1) { p.tw = null; p.y = p.gy = w.b[1]; p.sq = w.arc > .5 ? .22 : 0; if (w.arc > .5) { SFX.land(); spr(0, p.x, p.gy + .05, p.z, .9, .45, .2); if (0) PG.fx.push({k: 'burst', x: p.x, y: p.gy - .2, z: p.z, c: [.95, .95, 1], t: 0, d: .45, sz: .09, ps: Array.from({length: 6}, (_, j) => ({vx: Math.cos(j) * 1.4, vz: Math.sin(j) * 1.4, vy: 1.2}))}) } w.res() } }
     else if (!PG.final) { const [x, y, z] = slotPos(p); p.x += (x - p.x) * Math.min(1, dt * 8); p.z += (z - p.z) * Math.min(1, dt * 8); p.gy = y; let jy = 0; if (p.jump > 0) { const k = 1 - p.jump / .5; jy = Math.sin(Math.min(1, k) * Math.PI) * 1.1 } p.y = y + jy; if (!p.moving && Math.hypot(x - p.x, z - p.z) < .05) p.yaw = PG.cur && PG.cur !== p && Math.hypot(PG.cur.x - p.x, PG.cur.z - p.z) > .3 ? Math.atan2(PG.cur.x - p.x, PG.cur.z - p.z) : PG.cam.yaw; } }
   for (const D of PG.dice) { const p = D.p; D.sc = Math.min(1, D.sc + dt * 4); D.x = p.x; D.z = p.z; D.y = p.gy + 2.75 }
   if (PG.final && PG.final.tr != null) PG.final.tr = Math.min(1, PG.final.tr + dt * .7);
