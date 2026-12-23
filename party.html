@@ -83,11 +83,11 @@ canvas#gl3{position:fixed;inset:0}
 .logo .a{display:block;color:#fff;font-size:.55em;letter-spacing:6px;text-shadow:0 0 18px #ff3fd0}
 .logo .b{background:linear-gradient(#fff6a0,#ffb21f 55%,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #7a2a00) drop-shadow(0 0 22px #ffb21f88)}
 #intro{background:linear-gradient(90deg,rgba(20,6,45,.05) 40%,rgba(20,6,45,.72) 60%,#14062d 80%),url(a/79b79a9cef08.webp) right 16vw center/max(100vw,178vh) auto no-repeat #14062d!important;padding:12px max(2vw,env(safe-area-inset-right)) 12px calc(50vw + 10px)!important;align-items:center!important}
-#intro .col{align-items:center!important;gap:clamp(8px,2.4vh,16px)}#intro .row,#intro #mode{justify-content:center;flex-wrap:wrap}
+#intro .col{align-items:center!important;gap:clamp(8px,2.4vh,16px)}#intro .row,#intro #mode,#intro #hum{justify-content:center;flex-wrap:wrap}
 #intro .logo{display:flex;flex-direction:column;align-items:center;transform:rotate(-4deg);filter:drop-shadow(0 6px 0 #2a0a5e) drop-shadow(0 12px 18px rgba(0,0,0,.45));animation:plg 2.2s ease-in-out infinite alternate}@keyframes plg{to{transform:rotate(-2deg) scale(1.04)}}
 #intro .logo span{font:900 clamp(30px,min(6.4vw,15vh),62px)/.95 "Baloo 2",system-ui;letter-spacing:1px;background:none!important;-webkit-text-fill-color:currentColor;text-shadow:none;paint-order:stroke fill;-webkit-text-stroke:clamp(7px,1.3vw,12px) #4a1a9c}
 #intro .logo .a{color:#ffd23f}#intro .logo .b{font-size:clamp(46px,min(9.6vw,23vh),92px)}#intro .logo i{font-style:normal;display:inline-block}#intro .logo i:nth-child(1){color:#ff7a2f}#intro .logo i:nth-child(2){color:#ffd23f;transform:translateY(-3px) rotate(4deg)}#intro .logo i:nth-child(3){color:#5fe04a}#intro .logo i:nth-child(4){color:#38c8ff;transform:translateY(-2px) rotate(-4deg)}#intro .logo i:nth-child(5){color:#ff5fb8}
-@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){#intro p,#intro .row,#intro #mode{zoom:1.4}}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){#intro p,#intro .row,#intro #mode,#intro #hum{zoom:1.4}}
 @media (orientation:portrait){#intro{background:linear-gradient(rgba(20,6,45,.35),rgba(20,6,45,0) 30%,rgba(20,6,45,.15) 52%,rgba(20,6,45,.93) 78%),url(a/79b79a9cef08.webp) 46% center/cover no-repeat #14062d!important;padding:max(58px,8vh) 16px max(6vh,env(safe-area-inset-bottom))!important}#intro .col{height:100%;width:100%}#intro .logo{margin-bottom:auto}#intro .logo span{font-size:13vw;-webkit-text-stroke-width:10px}#intro .logo .b{font-size:20vw}}
 #intro p{margin:0;font:700 14px/1.45 system-ui;opacity:.85;text-align:center;max-width:340px;text-shadow:0 1px 3px #000}
 .chips{display:flex;gap:8px;align-items:center}.chips span{font:800 12px system-ui;opacity:.7;margin-right:4px}
@@ -100,7 +100,8 @@ canvas#gl3{position:fixed;inset:0}
 .gc b{font:900 15px system-ui;letter-spacing:2px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .gc::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%)}
 .gc.pic{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(20,6,50,.82)),var(--p) center 25%/cover no-repeat,var(--g);justify-content:flex-end;padding-bottom:7px}.gc.pic b{z-index:1;text-shadow:0 2px 4px #000,0 0 8px #000}#rcard.pic i{display:none}#rcard.pic p{text-shadow:0 1px 3px #000;margin-bottom:6px}#rcard.pic{background:linear-gradient(rgba(0,0,0,0) 40%,rgba(20,6,50,.92)),var(--p) center 25%/cover no-repeat}
-#mode{display:flex;gap:8px;align-items:center}#mode button{border:2px solid rgba(255,255,255,.25);background:rgba(20,10,50,.6);color:#fff;border-radius:12px;padding:7px 14px;font:900 14px system-ui}#mode button.on{background:#ffd23f;color:#4a1d00;border-color:#fff}
+#hum span{font:800 14px system-ui;color:#fff}#hum button{min-width:44px}@media (orientation:landscape) and (max-height:480px){#intro p{display:none}}
+#mode,#hum{display:flex;gap:8px;align-items:center}#mode button,#hum button{border:2px solid rgba(255,255,255,.25);background:rgba(20,10,50,.6);color:#fff;border-radius:12px;padding:7px 14px;font:900 14px system-ui}#mode button.on,#hum button.on{background:#ffd23f;color:#4a1d00;border-color:#fff}
 #ff{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:6;border:2px solid rgba(255,255,255,.4);background:rgba(30,14,70,.85);color:#fff;border-radius:16px;padding:12px 18px;font:900 16px system-ui;opacity:0;pointer-events:none;transition:opacity .25s}#ff.on{opacity:1;pointer-events:auto}#ff:active,#ff.go{background:#ffd23f;color:#4a1d00}
 #fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(640px,86vw)}
 #fgrid .gc{height:min(17vh,96px);cursor:pointer}#fgrid .gc i{font-size:32px}
@@ -153,7 +154,7 @@ canvas#gl3{position:fixed;inset:0}
 <button id="ff">⏩ Hızlandır</button><div id="items"></div><button id="roll"><span><img alt="" src="a/6483dbf7eae7.webp"></span>ZAR AT</button><div id="msg"></div><div id="banner"></div>
 <div class="ov on" id="intro"><div class="col"><div class="logo" role="img" aria-label="ZERA! PARTY"><span class="a">ZERA!</span><span class="b"><i>P</i><i>A</i><i>R</i><i>T</i><i>Y</i></span></div>
 <p>Zar at, dağa tırman, mini oyunlarda öne geç! Eşyalarla rakiplerini engelle. Zirvedeki kaleye ilk varan kazanır!</p>
-<div id="mode"><button data-q="1">⚡ Hızlı (zarlar 2 kat)</button><button data-q="0">⛰️ Uzun</button></div>
+<div id="mode"><button data-q="1">⚡ Hızlı (zarlar 2 kat)</button><button data-q="0">⛰️ Uzun</button></div><div id="hum"><span>Kaç kişi?</span><button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
 <div class="row"><button class="btn y" id="go">▶ PARTİYİ BAŞLAT</button><button class="btn ghost" id="freeb">🎮 Mini Oyunlar</button></div></div></div>
 <div class="ov dim" id="free"><h1 style="margin:0;font:900 30px system-ui;color:#ffe36b">MİNİ OYUNLAR</h1><p style="margin:0;opacity:.8;font-weight:700">İstediğin oyunu seç, tek başına oyna</p><div id="fgrid"></div><button class="btn ghost" id="fback">‹ Geri</button></div>
 <div class="ov dim" id="slot"><h2 id="slt">MİNİ OYUN ZAMANI!</h2><div id="win"><div id="mark"></div><div id="strip"></div></div></div>
@@ -566,9 +567,11 @@ function buildTiles() {
 function dirAt(i) { const a = WP[prevOf(i)], b = WP[nextOf(i, 'l')], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l] }
 function slotPos(p) { const same = PG.ps.filter(q => q.pos === p.pos && !q.tw), n = same.length, k = same.indexOf(p), [x, y, z] = WP[p.pos]; if (n <= 1 || (PG.cur === p && !PG.line)) return [x, y, z];
   const [dx, dz] = dirAt(p.pos), px = -dz, pz = dx, O = PG.line ? [[-1.5, 0], [-.5, 0], [.5, 0], [1.5, 0]] : n === 2 ? [[-.5, 0], [.5, 0]] : n === 3 ? [[-.55, -.3], [.55, -.3], [0, .45]] : [[-.5, -.4], [.5, -.4], [-.5, .4], [.5, .4]], [a, b] = O[k] || [0, 0]; return [x + px * a + dx * b, y, z + pz * a + dz * b] }
+/* one to four people on the same phone; computers fill the empty places */
+const HUM = {n: 1, names: ['TURUNCU', 'MOR', 'MAVİ', 'KIRMIZI']};
 function newBoard() {
-  PG.round = 1; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null;
-  PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k > 0, pos: 0, coins: 10, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, steps: 0, frozen: false, shield: false} });
+  PG.round = 1; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null;
+  PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: HUM.n > 1 && k < HUM.n ? HUM.names[k] : k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k >= HUM.n, pos: 0, coins: 10, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, steps: 0, frozen: false, shield: false} });
   buildHud()
 }
 function buildHud() { $('#hud').innerHTML = PG.ps.map(p => `<div class="pl" id="pl${p.i}" style="--c:${p.col}"><div class="rb">1</div><div class="av"><img alt="" src="${ART[p.i].src}" style="box-shadow:0 0 0 2px ${p.col};border-radius:50%"></div><div><div class="n">${p.name}</div><div class="v"><b>🏁<span class="st">0</span></b><i><img class="ci" alt="" src="${IMG.coin.src}"><span class="co">10</span></i></div><div class="it"></div></div></div>`).join(''); hud() }
@@ -671,8 +674,8 @@ async function hitDie(p, human) { const D = {p, s: Math.random() * 9, sc: .01}; 
 async function turn(p) {
   PG.cur = p; $('#ff').classList.toggle('on', p.bot); hud(); focus(p); await sleep(SPD.quick && p.bot ? 350 : 650);
   if (p.frozen) { p.frozen = false; banner(`${p.name} DONMUŞ!`, '', 'freeze'); spr(3, p.x, p.gy + 1, p.z, 2.4, 1, .3); await sleep(1600); PG.cur = null; hud(); return }
-  msg(p.bot ? `${p.name} oynuyor` : 'Senin sıran! Eşya kullan ya da zar at 🎲', 1600);
-  if (!p.bot) { banner('SENİN SIRAN!', `TUR ${PG.round}`); await sleep(900); itemBar(p, true) } else await botItems(p);
+  msg(p.bot ? `${p.name} oynuyor` : HUM.n > 1 ? `${p.name} oynuyor` : 'Senin sıran! Eşya kullan ya da zar at 🎲', 1600);
+  if (!p.bot) { banner(HUM.n > 1 ? p.name + ' OYNUYOR' : 'SENİN SIRAN!', `TUR ${PG.round}`); await sleep(900); itemBar(p, true) } else await botItems(p);
   let v = await hitDie(p, !p.bot); itemBar(p, false); await sleep(650);
   if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
   if (SPD.quick || PG.round >= late) { v *= 2; pop(p, '×2 = ' + v, '#ffe36b', 1); await sleep(350) }   // quick party: every roll counts double
@@ -701,6 +704,7 @@ function hop(p, to, d = .3, arc = .7) { return new Promise(res => { p.tw = {a: [
 try { SPD.quick = localStorage.getItem('zp:quick') === '0' ? 0 : 1 } catch (e) {}
 const modeUI = () => document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', +b.dataset.q === SPD.quick)); modeUI();
 $('#mode').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; SPD.quick = +b.dataset.q; try { localStorage.setItem('zp:quick', SPD.quick) } catch (e) {} modeUI(); ac(); SFX.tick() };
+$('#hum').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; HUM.n = +b.dataset.n; document.querySelectorAll('#hum button').forEach(q => q.classList.toggle('on', q === b)); ac(); SFX.tick() };
 $('#ff').onclick = () => { SPD.on = SPD.on ? 0 : 1; $('#ff').classList.toggle('go', !!SPD.on); SFX.tick() };
 function ask(title, txt, y = 'Evet', n = 'Hayır') { return new Promise(res => { $('#askt').textContent = title; $('#askp').textContent = txt; $('#askY').textContent = y; $('#askN').textContent = n; $('#ask').classList.add('on'); const f = v => { $('#ask').classList.remove('on'); $('#askY').onclick = $('#askN').onclick = null; res(v) }; $('#askY').onclick = () => f(true); $('#askN').onclick = () => f(false) }) }
 let rollRes = null; function waitRoll() { return new Promise(res => { rollRes = res; $('#roll').classList.add('on'); const me = res; setTimeout(() => { if (rollRes === me && !PG.busy) doRoll() }, 8000) }) }
@@ -750,9 +754,9 @@ async function readyScreen(g, C, free) {
   $('#rlist').innerHTML = `<div style="font:900 20px system-ui;text-align:left;color:#ffe36b">HAZIR MISIN?</div>` + ps.map(p => `<div class="r" id="rd${p.i}" style="--c:${p.col}"><img alt="" src="${ART[p.i].src}" style="width:30px;height:30px;border-radius:9px;background:${p.col}"><span>${p.name}</span><em>bekleniyor</em></div>`).join('') + `<button class="btn g" id="rdy">✓ HAZIRIM!</button>`;
   $('#ready').classList.add('on'); rdyOn = true;
   const ok = i => { const e = $('#rd' + i); if (e && !e.classList.contains('ok')) { e.classList.add('ok'); e.querySelector('em').textContent = 'HAZIR ✓'; SFX.tick() } };
-  if (!free) [1, 2, 3].forEach(i => setTimeout(() => ok(i), 700 + Math.random() * 2200));
+  if (!free) PG.ps.filter(q => q !== ME()).map(q => q.i).forEach(i => setTimeout(() => ok(i), 700 + Math.random() * 2200));
   const b = $('#rdy'); let at = 12; const tk = setInterval(() => { if (b.disabled) return; at--; b.textContent = `✓ HAZIRIM! (${at})`; if (at <= 0) b.click() }, 1000);
-  await new Promise(r => b.onclick = () => { ac(); clearInterval(tk); b.disabled = true; b.textContent = 'Diğerleri bekleniyor…'; ok(0); r() }); rdyOn = false;
+  await new Promise(r => b.onclick = () => { ac(); clearInterval(tk); b.disabled = true; b.textContent = 'Diğerleri bekleniyor…'; ok(ME() ? ME().i : 0); r() }); rdyOn = false;
   if (!C.loaded && !C.fin) b.textContent = 'Oyun yükleniyor…'; while (!C.loaded && !C.fin) await sleep(100); if (C.fin) return false;
   while (ps.some(p => !$('#rd' + p.i).classList.contains('ok'))) await sleep(100); await sleep(350);
   const cd = $('#cd'); for (const n of ['3', '2', '1']) { cd.innerHTML = `<b>${n}</b>`; SFX.tick(); await sleep(700) } cd.innerHTML = '<b style="color:#ffe36b">BAŞLA!</b>'; SFX.go();
@@ -762,9 +766,10 @@ async function playGame(g, free) {
   const C = openGame(g); const ok = await readyScreen(g, C, free); let r = ok ? await C.end : {quit: 1};
   await wipe(true, ''); C.close(); return r
 }
-const ME = () => PG.ps.find(q => !q.bot), BYI = k => PG.ps.find(q => q.i === k);
-function ranksFrom(r) { const me = ME(), bots = PG.ps.filter(q => q.bot).sort(() => Math.random() - .5);
-  if (r.order) { const o = []; for (const k of r.order) { const q = BYI(k); if (q && !o.includes(q)) o.push(q) } for (const p of PG.ps) if (!o.includes(p)) o.push(p); return o.slice(0, 4) }
+const ME = () => PG.champ || PG.ps.find(q => !q.bot), BYI = k => PG.ps.find(q => q.i === k);
+function ranksFrom(r) { const me = ME(), bots = PG.ps.filter(q => q !== me).sort(() => Math.random() - .5);
+  if (r.order) { const o = []; for (const k of r.order) { const q = BYI(k === 0 ? me.i : k === me.i ? 0 : k);   // seat 0 of a mini game is whoever plays it
+      if (q && !o.includes(q)) o.push(q) } for (const p of PG.ps) if (!o.includes(p)) o.push(p); return o.slice(0, 4) }
   const my = r.res === 'win' ? 0 : r.res === 'draw' ? 1 : 3; const o = [...bots]; o.splice(my, 0, me); return o }
 
 function overview() { PG.follow = null; Object.assign(PG.camT, {x: 0, y: 0, z: 0, d: 44, el: 1.0, yaw: 0}) }
@@ -772,6 +777,7 @@ function focus(p, d = 10.5, el = .86) { Object.assign(PG.camT, {x: p.x, y: (p.gy
 function zoneGame() { const L = rankList()[0], z = ZONE[L.pos] || 'snow', pair = ZGAMES[z].map(id => GAMES.find(g => g.id === id)); pair.sort((a, b) => (PG.played[a.id] || 0) - (PG.played[b.id] || 0)); const g = PG.lastG === pair[0] ? pair[1] : pair[0]; PG.played[g.id] = PG.round; PG.lastG = g; return {g, z} }
 async function miniGame() {
   PG.cur = null; hud(); overview(); await sleep(500); const {g, z} = zoneGame(); $('#slt').textContent = ''; await slotSpin(g, ZNAME[z]); $('#slot').classList.remove('on');
+  if (HUM.n > 1) { const hs = PG.ps.filter(q => !q.bot); hs.sort((a, b) => (a.gm || 0) - (b.gm || 0) || a.i - b.i); const c = PG.champ = hs[0]; c.gm = (c.gm || 0) + 1; banner(c.name + ' OYNUYOR', 'TELEFONU ONA VER'); msg('Bu oyunu ' + c.name + ' oynuyor, ötekilerin sırası sonra', 2600); await sleep(2600) }
   const r = await playGame(g); const order = ranksFrom(r), MV = SPD.quick ? [7, 4, 2, -1] : [4, 2, 1, -1], PR = [6, 4, 2, 0];
   const w = order[0]; focus(w, 11, .7); Object.assign(PG.cam, PG.camT); await wipe(false);
   w.win = true; order[3].lose = true; confetti(70); SFX.star();
@@ -791,14 +797,14 @@ async function finale(winner) {
   banner('VE KAZANAN...', 'FİNAL'); await sleep(1700);
   for (const k of [3, 2, 1]) { const q = order[k]; pop(q, (k + 1) + '.', '#ffffff', 1); SFX.tick(); if (k === 3) q.lose = true; await sleep(700) }
   await sleep(500); top.jump = .5; await sleep(200); await hop(top, [F.x, F.y + 1.2, F.z], .55, 1.6); top.moving = false; top.win = true; SFX.star(); confetti(220); F.tr = 0; buzz([60, 60, 120]);
-  const me = ME(), rk = order.indexOf(me); try { PZG && PZG.addGold && PZG.addGold([120, 60, 30, 15][rk]) } catch (e) {} try { if (rk === 0 && PZG && PZG.mission) PZG.mission('ptwin', 1) } catch (e) {}
+  const me = ME(), rk = HUM.n > 1 ? 2 : order.indexOf(me); try { PZG && PZG.addGold && PZG.addGold([120, 60, 30, 15][rk]) } catch (e) {} try { if (rk === 0 && PZG && PZG.mission) PZG.mission('ptwin', 1) } catch (e) {}
   await sleep(3200); hud(); $('#endt').textContent = `🏆 ${top.name === 'Sen' ? 'ŞAMPİYON SENSİN!' : top.name + ' KAZANDI!'}`; $('#endl').innerHTML = order.map((p, k) => `<div class="in" style="--c:${p.col}"><b>${['🥇', '🥈', '🥉', '4.'][k]}</b><span>${p.name}</span><em>${k ? distEnd(p.pos) + ' kare kaldı' : 'ZİRVE'} · ${p.coins} 💰</em></div>`).join(''); $('#end').classList.add('on');
   await new Promise(r => $('#endb').onclick = r); $('#end').classList.remove('on'); await wipe(true); PG.final = null; toTitle(); await wipe(false)
 }
 async function turnOrder() {
   PG.line = true; const [x, y, z] = WP[0]; PG.follow = null; Object.assign(PG.camT, {x, y: y + .6, z, d: 13, el: .6}); await sleep(900);
   banner('SIRA BELİRLEME', 'ZAR AT'); await sleep(1200); msg('Zara vur! En büyük sayı ilk oynar', 2400);
-  const vals = {}, pr = PG.ps.map(q => hitDie(q, !q.bot).then(v => { vals[q.i] = v }));
+  const vals = {}, roll = q => hitDie(q, !q.bot).then(v => { vals[q.i] = v }), pr = PG.ps.filter(q => q.bot).map(roll); for (const q of PG.ps.filter(q => !q.bot)) { if (HUM.n > 1) msg(`${q.name} oynuyor`, 1500); await roll(q) }
   await Promise.all(pr); await sleep(1300);
   const used = new Set(); for (const q of [...PG.ps].sort(() => Math.random() - .5)) { while (used.has(vals[q.i])) vals[q.i] = vals[q.i] % 6 + 1; used.add(vals[q.i]) }
   PG.ps.sort((a, b) => vals[b.i] - vals[a.i]); PG.nums = [];
@@ -842,7 +848,7 @@ function frame(ts) { requestAnimationFrame(frame); const t = ts / 1000, dt = Mat
   G3.render(t, W, H, DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   if (PG.mode === 'party' && !PG.final) for (const p of PG.ps) { const isC = p === PG.cur, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.75); if ((!isC && p.bot) || ZPORTAL.pose(p).s < .6) continue;
-    const b = Math.sin(t * 6) * 3, lbl = p.bot ? p.name : 'SEN'; ctx.font = '900 12px system-ui'; const w = ctx.measureText(lbl).width + 14; ctx.fillStyle = p.col; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 22 + b, w, 18, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - 5, sy - 4 + b); ctx.lineTo(sx + 5, sy - 4 + b); ctx.lineTo(sx, sy + 2 + b); ctx.fill(); ctx.fillStyle = '#1b0c40'; ctx.fillText(lbl, sx, sy - 13 + b);
+    const b = Math.sin(t * 6) * 3, lbl = p.bot || HUM.n > 1 ? p.name : 'SEN'; ctx.font = '900 12px system-ui'; const w = ctx.measureText(lbl).width + 14; ctx.fillStyle = p.col; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 22 + b, w, 18, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - 5, sy - 4 + b); ctx.lineTo(sx + 5, sy - 4 + b); ctx.lineTo(sx, sy + 2 + b); ctx.fill(); ctx.fillStyle = '#1b0c40'; ctx.fillText(lbl, sx, sy - 13 + b);
     if (p.steps > 0) { const [qx, qy] = G3.proj(p.x, p.z, p.y + 2.3); ctx.font = '900 34px system-ui'; ctx.lineWidth = 7; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(p.steps, qx, qy - 30); ctx.fillStyle = '#fff'; ctx.fillText(p.steps, qx, qy - 30) } }
   PG.nums = PG.nums.filter(n => (n.t += dt) < 1.3); for (const n of PG.nums) { const p = n.p, [sx, sy] = G3.proj(p.x, p.z, p.gy + 2.8), s = n.t < .18 ? n.t / .18 * 1.5 : 1.5 - Math.min(.5, (n.t - .18) * 2); ctx.globalAlpha = Math.min(1, (1.3 - n.t) * 4); ctx.save(); ctx.translate(sx, sy - 20); ctx.scale(s, s); if (n.v < 7 && DIEF.complete && DIEF.naturalWidth) { ctx.save(); ctx.rotate(Math.max(0, .3 - n.t) * 3); ctx.shadowColor = 'rgba(20,5,50,.55)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; ctx.drawImage(DIEF, (n.v - 1) * 128, 0, 128, 128, -38, -38, 76, 76); ctx.restore(); ctx.restore(); ctx.globalAlpha = 1; continue } ctx.font = '900 54px system-ui'; ctx.lineWidth = 10; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(n.v, 0, 0); const gr = ctx.createLinearGradient(0, -24, 0, 24); gr.addColorStop(0, '#fff6a0'); gr.addColorStop(1, '#ffa21f'); ctx.fillStyle = gr; ctx.fillText(n.v, 0, 0); ctx.restore(); ctx.globalAlpha = 1 }
   PG.coinsF = PG.coinsF.filter(c => (c.t += dt) < c.d); for (const c of PG.coinsF) { if (c.t < 0) continue; const k = c.t / c.d, e = k * k * (3 - 2 * k), x = c.a[0] + (c.b[0] - c.a[0]) * e, y = c.a[1] + (c.b[1] - c.a[1]) * e - Math.sin(k * Math.PI) * c.h; ctx.fillStyle = '#c27400'; ctx.beginPath(); ctx.arc(x, y + 1.5, 8, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(x, y, 8 * Math.abs(Math.cos(c.t * 14)) + 1, 8, 0, 0, 7); ctx.fill() }
