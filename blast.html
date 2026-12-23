@@ -49,7 +49,7 @@ $('#ui').insertAdjacentHTML('beforeend', '<div id="pips"></div><div id="pw"></di
 const PCOL = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'], NAMES = ['SEN', 'Mor', 'Turkuaz', 'Kırmızı'], SC = 1.3;
 const ROUNDS = Z.PARTY ? 1 : 3, TIME = 50, SHRINK = 24, FUSE = 2.5, FLAME = .5, TAU = Math.PI * 2;
 // think: pause between decisions, bombP: how often a good spot is used, aggr: how much they hunt, item: how far they go for a power-up
-const BD = {easy: {trap: .12, see: [.3, 1.9], think: .85, bombP: .2, aggr: .1, item: 2, err: .5, spd: .76, wander: .6}, normal: {trap: .6, see: [.35, 2.2], think: .42, bombP: .46, aggr: .5, item: 5, err: .28, spd: .86, wander: .38}, hard: {trap: .97, see: [.75, 3], think: .14, bombP: .74, aggr: .72, item: 7, err: .06, spd: .97, wander: .1}};
+const BD = {easy: {trap: .08, see: [.3, 1.9], think: .95, bombP: .18, aggr: .06, item: 2, err: .6, spd: .72, wander: .6}, normal: {trap: .6, see: [.35, 2.2], think: .42, bombP: .46, aggr: .5, item: 5, err: .28, spd: .86, wander: .38}, hard: {trap: .97, see: [.75, 3], think: .14, bombP: .74, aggr: .72, item: 7, err: .06, spd: .97, wander: .1}};
 
 /* ---------- the board: row 0 = middle stone, rows 1/3/5 = ring paths, rows 2/4 = stones that only join two rings ---------- */
 const RR = [0, 1.8, 3.4, 5.05, 6.7, 8.35], RN = [1, 8, 8, 16, 16, 32], RIM = 10.15, RIMN = 40, NODE = [], OFF = [];
@@ -161,8 +161,18 @@ function scenery(w) { W = w; seed = 5; const lo = Z.LO(), G = new Geo(), F = new
   for (let i = 0; i < NN; i++) { SPIN[i] = sr(0, TAU); CROT[i] = -NODE[i].a + sr(-.09, .09); TINT[i] = sr(.78, 1.08); SQ[i] = sr(.93, 1.07) }
   // skulls on the stones a bomb will reach, and low-poly fire
   SKULL = inst(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: skullTex, transparent: true, depthWrite: false, fog: false, toneMapped: false}), NN); SKULL.renderOrder = 4;
-  { const g = new Geo(), Y = col('#fff2a0'), O = col('#ff9a1f'), R = col('#ff4a12'), cone = new THREE.ConeGeometry(.5, 1, 5); g.add(cone, mtx(0, .6, 0, 0, 0, 0, .8, 1.25, .8), Y); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.add(cone, mtx(Math.cos(a) * .4, .38, Math.sin(a) * .4, Math.sin(a) * .5, 0, -Math.cos(a) * .5, .56, .95, .56), i % 2 ? O : R) } FIRE = inst(g.geo(), new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: false, transparent: true, opacity: .92}), NN) }
-  { const g = new Geo(), K = col('#2f2a2c'); g.add(new THREE.IcosahedronGeometry(.44, 1), mtx(0, .42, 0), n => vary(K, .12)); g.add(new THREE.CylinderGeometry(.13, .17, .2, 7), mtx(0, .88, 0), col('#6b5a3c')); g.add(new THREE.TorusGeometry(.4, .035, 4, 12), mtx(0, .5, 0, Math.PI / 2), col('#6b5a3c')); BOMBG = g.geo(); BOMBM = new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .5, emissive: '#ff5a1a', emissiveIntensity: .035}) }
+  // fire: one flame picture per stone that always faces the camera, drawn with rolling noise
+  { const fm = new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {t: {value: 0}},
+      vertexShader: 'varying vec2 u; varying float s; void main(){ u = uv; vec4 c = modelViewMatrix * instanceMatrix * vec4(0., .1, 0., 1.); s = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9, 78.2))) * 437.5) * 40.; vec3 up = normalize(mix(vec3(0., 1., 0.), (viewMatrix * vec4(0., 1., 0., 0.)).xyz, .35)); c.xyz += normalize(-c.xyz) * .55 + vec3(1., 0., 0.) * position.x * length(instanceMatrix[0].xyz) * 1.75 + up * (position.y + .42) * length(instanceMatrix[1].xyz) * 1.75; gl_Position = projectionMatrix * c; }',
+      fragmentShader: `uniform float t; varying vec2 u; varying float s;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        void main(){ float y = u.y, x = (u.x - .5) * 2., a = n(vec2(x * 1.6 + s, y * 2.2 - t * 3.4)), b = n(vec2(x * 4. + s * 2., y * 4.5 - t * 5.6)); x += (a - .5) * .9 * y;
+          float w = .86 * pow(max(1. - y, 0.), .62) * smoothstep(-.08, .2, y), d = 1. - abs(x) / max(w, .001), f = d - (b * .75 + a * .35) * (.25 + y * .85) + .18; if (f <= 0.) discard;
+          float k = f * (1.25 - y * .55); vec3 c = mix(vec3(.93, .13, .03), vec3(1., .47, .05), smoothstep(.02, .22, k)); c = mix(c, vec3(1., .82, .22), smoothstep(.2, .48, k)); c = mix(c, vec3(1., .98, .78), smoothstep(.5, .85, k)); gl_FragColor = vec4(c, smoothstep(0., .07, f)); }`});
+    FIRE = inst(new THREE.PlaneGeometry(1, 1), fm, NN); FIRE.renderOrder = 12; W.upd.push((dt, t) => { fm.uniforms.t.value = t }) }
+  { const g = new Geo(), K = col('#2a2d3a'), GD = col('#d9a03c'), RP = col('#c9a878'); g.add(new THREE.IcosahedronGeometry(.45, 4), mtx(0, .44, 0), K); g.add(new THREE.CylinderGeometry(.14, .18, .16, 14), mtx(0, .9, 0), GD); g.add(new THREE.TorusGeometry(.452, .04, 6, 28), mtx(0, .44, 0, Math.PI / 2), GD); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.add(new THREE.SphereGeometry(.05, 6, 5), mtx(Math.cos(a) * .48, .44, Math.sin(a) * .48), GD) }
+    for (let i = 0; i < 4; i++) g.add(new THREE.CylinderGeometry(.035, .035, .1, 6), mtx(i * i * .012, 1 + i * .08, 0, 0, 0, -i * .18), RP); BOMBG = g.geo(); BOMBM = new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .34, metalness: .25, emissive: '#ff5a1a', emissiveIntensity: .035}) }
 
   // light: warm light from the lantern over the middle, a lamp in every player's colour, candles, two flashes for blasts
   const mid = new THREE.PointLight('#ffc46a', 60, 12, 1.4); mid.position.set(0, 5, .5); W.scene.add(mid); flat(new THREE.PlaneGeometry(13, 13), addMat('#ffae4a', .16), 0, 0, .06, 1);
