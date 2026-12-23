@@ -120,7 +120,6 @@ Havai Fişek Fabrikası	Fireworks Factory	Fábrica de Fogos
 ÜÇLÜ!	TRIPLE!	TRIPLO!
 ÇİFTE!	DOUBLE!	DUPLO!
 Kenardan bomba at, birini vurursan geri dönersin!	Throw bombs from the edge, hit someone to get back in!	Jogue bombas da borda, acerte alguém para voltar!
-GERİ DÖNDÜ!	IS BACK!	VOLTOU!
 ACELE ET!	HURRY UP!	ANDA LOGO!
 KAZANDI!	WINS!	VENCEU!
 Karışık	Mixed	Misturado
@@ -376,7 +375,6 @@ bölgesine girildi! +#	zone reached! +#	área alcançada! +#
 +# altın	+# gold	+# de ouro
 HIRSIZ	THIEF	LADRÃO
 En zenginden 5 altın çal	Steal 5 gold from the richest	Roube 5 de ouro do mais rico
-RÜZGÂR	WIND	VENTO
 3 kare ileri!	3 tiles forward!	3 casas para frente!
 HEDİYE	PRESENT	PRESENTE
 Rastgele bir eşya kazandın	You got a random item	Você ganhou um item aleatório
@@ -443,7 +441,6 @@ Bomba Kapışması	Bomb Brawl	Briga de Bombas
 Arena Savaşı	Arena Battle	Batalha na Arena
 Buz Sumo	Ice Sumo	Sumô no Gelo
 Gitar Kahramanı	Guitar Hero	Herói da Guitarra
-Mini Oyunlar	Mini Games	Minigames
 # oyun · tek tek oyna	# games · play them one by one	# jogos · jogue um por um
 oyun · tek tek oyna	games · play them one by one	jogos · jogue um por um
 Hızlı Oyna	Quick Play	Jogo Rápido
@@ -632,7 +629,6 @@ PAT!	BONK!	PÁ!
 BOYA BOMBASI!	PAINT BOMB!	BOMBA DE TINTA!
 DEV RULO!	GIANT ROLLER!	ROLO GIGANTE!
 ŞOK DALGASI!	SHOCK WAVE!	ONDA DE CHOQUE!
-KALKAN!	SHIELD!	ESCUDO!
 SÜPER TURBO!	SUPER TURBO!	SUPER TURBO!
 Sirk deposunda taç kavgası! Taç sendeyken her saniye 1 puan. Taçlıya YUMRUK at, tacı kafasından düşür ve ilk sen kap! ZIPLA ile kasalara, tahtalardan vagonların üstüne çık. Projektörün ışığında taç 2 kat puan verir! Sirk topu güç fırlatır, kap!	Crown brawl in the circus store yard! Every second you wear the crown is 1 point. PUNCH the king, knock the crown off and be the first to grab it! JUMP onto crates and run up the planks to the wagon roofs. In the floodlight the crown scores double! The circus cannon fires power-ups, grab them!	Briga pela coroa no depósito do circo! Cada segundo com a coroa vale 1 ponto. Dê um SOCO no rei, derrube a coroa e pegue primeiro! PULE nas caixas e suba pelas tábuas até o topo dos vagões. Na luz do holofote a coroa vale o dobro! O canhão do circo atira poderes, pegue!
 YUMRUK	PUNCH	SOCO
@@ -669,10 +665,8 @@ Rakip: {}	Rival: {}	Rival: {}
 Kanyon Savaşı	Canyon Battle	Batalha no Cânion
 Rulolu kartınla limanı kendi rengine boya. Rakibin boyasının üstünden geçersen orası senin olur, süre bitince en çok alanı boyayan kazanır!	Paint the dock in your colour with your roller kart. Roll over rival paint and it becomes yours; when time's up, whoever painted the most area wins!	Pinte o cais com a sua cor usando seu kart de rolo. Passe por cima da tinta rival e ela vira sua; quando o tempo acabar, quem pintou mais área vence!
 🕹 Joystick ile sür · ⚡ Turbo · Hızlı çarpan rakibini döndürür	🕹 Drive with the joystick · ⚡ Turbo · Ram fast to spin rivals out	🕹 Dirija com o joystick · ⚡ Turbo · Bata rápido para girar o rival
-Bomba	Bomb	Bomba
 Dev rulo	Giant roller	Rolo gigante
 Şok	Shock	Choque
-Kalkan	Shield	Escudo
 Süper turbo	Super turbo	Super turbo
 Gitmek istediğin yöne çek	Pull toward where you want to go	Puxe para onde quer ir
 Turbo	Turbo	Turbo
@@ -709,7 +703,6 @@ KIL PAYI!	SO CLOSE!	POR UM TRIZ!
 Sona kalan kazanır	Last one left wins	O último que sobrar vence
 // ---------- WARS maps + new weapons ----------
 Harita	Map	Mapa
-Sürpriz	Surprise	Surpresa
 🎲 Sürpriz	🎲 Surprise	🎲 Surpresa
 🏜️ Kanyon	🏜️ Canyon	🏜️ Cânion
 🌴 Orman Tapınağı	🌴 Jungle Temple	🌴 Templo da Selva
@@ -727,7 +720,6 @@ Kurmalı Koyun +#	Wind-up Sheep +#	Ovelha de Corda +#
 // ---------- PARTY quick mode ----------
 ⚡ Hızlı (zarlar 2 kat)	⚡ Quick (double dice)	⚡ Rápida (dados em dobro)
 ⛰️ Uzun	⛰️ Long	⛰️ Longa
-⏩ Hızlandır	⏩ Speed up	⏩ Acelerar
 HIZLI PARTİ · ZARLAR 2 KAT	QUICK PARTY · DOUBLE DICE	FESTA RÁPIDA · DADOS EM DOBRO
 Dikenli silindirlerin üstünden atla, lavdan kaç!	Jump the spiked rollers and escape the lava!	Pule os rolos com espinhos e fuja da lava!
 ZAR DÜELLOSU	DICE DUEL	DUELO DE DADOS
@@ -742,7 +734,6 @@ HEDİYE MIKNATISI!	GIFT MAGNET!	ÍMÃ DE PRESENTES!
 TAÇ MIKNATISI!	CROWN MAGNET!	ÍMÃ DE COROA!
 DONDUR!	FREEZE!	CONGELAR!
 DONDUN!	FROZEN!	CONGELADO!
-KALKAN!	SHIELD!	ESCUDO!
 LAZERLER DONDU!	LASERS FROZEN!	LASERS CONGELADOS!
 +1 CAN!	+1 LIFE!	+1 VIDA!
 DEV YUMRUK!	GIANT PUNCH!	SOCO GIGANTE!
@@ -832,7 +823,6 @@ Albüm #/#	Album #/#	Álbum #/#
 ÇEKİÇ	HAMMER	MARTELO
 {}: ÇEKİÇ!	{}: HAMMER!	{}: MARTELO!
 KIRILACAK KÖPRÜYÜ SEÇ!	PICK A BRIDGE TO SMASH!	ESCOLHA UMA PONTE PARA QUEBRAR!
-DONDUR!	FREEZE!	CONGELAR!
 BOYA SELİ!	PAINT FLOOD!	ENXURRADA DE TINTA!
 Boya seli	Paint flood	Enxurrada de tinta
 DEV DALGA!	GIANT WAVE!	ONDA GIGANTE!
@@ -885,6 +875,10 @@ Hepsi benim!	All mine!	Tudo meu!
 Fena değil	Not bad	Nada mal
 Bu da iyi	I'll take it	Também serve
 Boş mu?!	Empty?!	Vazio?!
+Üçlü Roket	Triple Rocket	Foguete Triplo
+Acı Sos	Hot Sauce	Molho Picante
+Kurmalı Koyun	Wind-up Sheep	Ovelha de Corda
+Matkap	Drill	Broca
 KARTOPU	SNOWBALL	BOLA DE NEVE
 ELLERİN DOLU!	HANDS FULL!	MÃOS CHEIAS!
 ŞLAP!	SPLAT!	SPLAT!
