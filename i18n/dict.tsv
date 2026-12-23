@@ -172,7 +172,7 @@ KAPTI!	SNATCHED!	PEGOU!
 Hediyeleri kendi bölgene taşı!	Carry the gifts to your zone!	Leve os presentes para a sua área!
 Hediyeleri kap, kendi bölgene taşı! Boş elle rakip bölgeye gir, hediyesini çal. 💨 ATIL ile taşıyana çarp, hediyesini düşür. Ortaya düşen ✨ ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.	Grab gifts and carry them to your zone! Enter a rival zone empty-handed to steal a gift. 💨 DASH into a carrier to make them drop it. The ✨ GOLDEN GIFT that lands in the middle is worth 3 points but slows you down, and everyone chases it! A gift shower starts in the last 40 seconds.	Pegue os presentes e leve para a sua área! Entre na área rival de mãos vazias para roubar um presente. 💨 AVANCE em quem está carregando para fazer derrubar. O ✨ PRESENTE DOURADO que cai no meio vale 3 pontos, mas deixa você lento e todo mundo vai atrás! Nos últimos 40 segundos começa uma chuva de presentes.
 // ---------- LASER ----------
-Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç. 3 canın var, son ayakta kalan kazanır!	Telescopes sweep the deck with lasers! A thin line shows where they will fire. JUMP over the red beams and get away from the blue laser wall. You have 3 lives, last one standing wins!	Telescópios varrem o convés com lasers! Uma linha fina mostra onde vão atirar. PULE os raios vermelhos e fuja da parede de laser azul. Você tem 3 vidas, o último de pé vence!
+Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç, göktaşı halkasında durma. Güçleri topla! 3 canın var, son ayakta kalan kazanır!	Telescopes sweep the deck with lasers! A thin line shows where they will fire. JUMP over the red beams and get away from the blue laser wall, and don't stand in a meteor ring. Grab the power-ups! You have 3 lives, last one standing wins!	Telescópios varrem o convés com lasers! Uma linha fina mostra onde vão atirar. PULE os raios vermelhos e fuja da parede de laser azul e saia do círculo do meteoro. Pegue os poderes! Você tem 3 vidas, o último de pé vence!
 SON KALAN SENSİN!	YOU'RE THE LAST ONE STANDING!	VOCÊ É O ÚLTIMO DE PÉ!
 Kırmızının üstünden zıpla, maviden kaç!	Jump over red, dodge blue!	Pule o vermelho, fuja do azul!
 son kalan oldu	is the last one standing	é o último de pé
@@ -634,7 +634,7 @@ DEV RULO!	GIANT ROLLER!	ROLO GIGANTE!
 ŞOK DALGASI!	SHOCK WAVE!	ONDA DE CHOQUE!
 KALKAN!	SHIELD!	ESCUDO!
 SÜPER TURBO!	SUPER TURBO!	SUPER TURBO!
-Sirk deposunda taç kavgası! Taç sendeyken her saniye 1 puan. Taçlıya YUMRUK at, tacı kafasından düşür ve ilk sen kap! ZIPLA ile kasalara, tahtalardan vagonların üstüne çık. Projektörün ışığında taç 2 kat puan verir!	Crown brawl in the circus store yard! Every second you wear the crown is 1 point. PUNCH the king, knock the crown off and be the first to grab it! JUMP onto crates and run up the planks to the wagon roofs. In the floodlight the crown scores double!	Briga pela coroa no depósito do circo! Cada segundo com a coroa vale 1 ponto. Dê um SOCO no rei, derrube a coroa e pegue primeiro! PULE nas caixas e suba pelas tábuas até o topo dos vagões. Na luz do holofote a coroa vale o dobro!
+Sirk deposunda taç kavgası! Taç sendeyken her saniye 1 puan. Taçlıya YUMRUK at, tacı kafasından düşür ve ilk sen kap! ZIPLA ile kasalara, tahtalardan vagonların üstüne çık. Projektörün ışığında taç 2 kat puan verir! Sirk topu güç fırlatır, kap!	Crown brawl in the circus store yard! Every second you wear the crown is 1 point. PUNCH the king, knock the crown off and be the first to grab it! JUMP onto crates and run up the planks to the wagon roofs. In the floodlight the crown scores double! The circus cannon fires power-ups, grab them!	Briga pela coroa no depósito do circo! Cada segundo com a coroa vale 1 ponto. Dê um SOCO no rei, derrube a coroa e pegue primeiro! PULE nas caixas e suba pelas tábuas até o topo dos vagões. Na luz do holofote a coroa vale o dobro! O canhão do circo atira poderes, pegue!
 YUMRUK	PUNCH	SOCO
 Yumrukla, tacı kap!	Punch and grab the crown!	Dê socos e pegue a coroa!
 TAÇ GİTTİ!	YOU LOST THE CROWN!	VOCÊ PERDEU A COROA!
@@ -678,7 +678,7 @@ Gitmek istediğin yöne çek	Pull toward where you want to go	Puxe para onde que
 Turbo	Turbo	Turbo
 Yön tuşları / WASD ile sür · Boşluk: Turbo	Drive with arrows / WASD · Space: Turbo	Dirija com setas / WASD · Espaço: Turbo
 DJ fikrini değiştirdi!	The DJ changed their mind!	O DJ mudou de ideia!
-Bomba bırak, kasaları kır, güçleri topla! Kurukafa parlayan taşta durma: patlama oraya ulaşır. Rakip elemek +25, son ayakta kalan +50 puan. 3 tur sonunda en çok puanı olan kazanır. Elenirsen kenardan bomba at, birini vurursan geri dönersin!	Drop bombs, break crates, grab the power-ups! Do not stand on a stone with a glowing skull: the blast reaches it. Knocking out a rival is +25, the last one standing gets +50. After 3 rounds the most points wins. If you are out, throw bombs from the edge, hit someone and you are back in!	Solte bombas, quebre caixas e pegue os poderes! Não fique na pedra com a caveira brilhando: a explosão chega lá. Eliminar um rival vale +25, o último de pé ganha +50. Depois de 3 rodadas vence quem tiver mais pontos. Se for eliminado, jogue bombas da borda, acerte alguém e você volta!
+Bomba bırak, kasaları kır, güçleri topla! Saat çalınca akrebin gösterdiği yere koş, ödül orada. Kurukafa parlayan taşta durma: patlama oraya ulaşır. Rakip elemek +25, son ayakta kalan +50 puan. 3 tur sonunda en çok puanı olan kazanır. Elenirsen kenardan bomba at, birini vurursan geri dönersin!	Drop bombs, break crates, grab the power-ups! When the clock strikes, run to where the hand points: prizes are there. Do not stand on a stone with a glowing skull: the blast reaches it. Knocking out a rival is +25, the last one standing gets +50. After 3 rounds the most points wins. If you are out, throw bombs from the edge, hit someone and you are back in!	Solte bombas, quebre caixas e pegue os poderes! Quando o relógio bater, corra para onde o ponteiro aponta: há prêmios lá. Não fique na pedra com a caveira brilhando: a explosão chega lá. Eliminar um rival vale +25, o último de pé ganha +50. Depois de 3 rodadas vence quem tiver mais pontos. Se for eliminado, jogue bombas da borda, acerte alguém e você volta!
 BOMBA	BOMB	BOMBA
 Son ayakta kalan ol!	Be the last one standing!	Seja o último de pé!
 Taşlar düşüyor, ortaya kaç!	The stones are falling, run to the middle!	As pedras estão caindo, corra para o meio!
@@ -688,14 +688,14 @@ GERİ DÖNDÜN!	YOU'RE BACK!	VOCÊ VOLTOU!
 {} KAZANDI!	{} WINS!	{} VENCEU!
 Menzil +1	Range +1	Alcance +1
 Bomba +1	Bomb +1	Bomba +1
-Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Son 40 saniyede hediye yağmuru başlar.	Grab the gifts the portal throws out and carry them to the balloon in your colour! Enter a rival's yard empty-handed to steal a gift. DASH into a carrier to take theirs. The GOLDEN GIFT is worth 3 points but slows you down, and everyone chases it! A gift shower starts in the last 40 seconds.	Pegue os presentes que o portal lança e leve para o balão da sua cor! Entre no quintal rival de mãos vazias para roubar um presente. AVANCE em quem carrega para tomar o presente. O PRESENTE DOURADO vale 3 pontos, mas deixa você lento e todo mundo vai atrás! Nos últimos 40 segundos começa uma chuva de presentes.
+Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Posta zeplini güç atar. Son 40 saniyede hediye yağmuru başlar.	Grab the gifts the portal throws out and carry them to the balloon in your colour! Enter a rival's yard empty-handed to steal a gift. DASH into a carrier to take theirs. The GOLDEN GIFT is worth 3 points but slows you down, and everyone chases it! The mail airship drops power-ups. A gift shower starts in the last 40 seconds.	Pegue os presentes que o portal lança e leve para o balão da sua cor! Entre no quintal rival de mãos vazias para roubar um presente. AVANCE em quem carrega para tomar o presente. O PRESENTE DOURADO vale 3 pontos, mas deixa você lento e todo mundo vai atrás! O dirigível do correio solta poderes. Nos últimos 40 segundos começa uma chuva de presentes.
 Hediyeleri balonuna taşı!	Carry the gifts to your balloon!	Leve os presentes para o seu balão!
 ALTIN HEDİYE! +3	GOLDEN GIFT! +3	PRESENTE DOURADO! +3
 SON 10 SANİYE!	LAST 10 SECONDS!	ÚLTIMOS 10 SEGUNDOS!
 Mor	Purple	Roxo
 Turkuaz	Turquoise	Turquesa
 // ---------- LAVA ----------
-Ejderhanın merdaneleri gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN merdane yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Sona kalan kazanır!	JUMP when the dragon's rolling pins come, hold the button for a longer jump. The GOLD pin passes overhead: don't jump, stay down! Every hit knocks you one step back, and behind the last step is lava. Last one left wins!	PULE quando os rolos do dragão vierem, segure para pular mais longe. O rolo DOURADO passa por cima: não pule, fique no chão! Cada batida te joga um passo para trás, e depois do último passo é lava. O último que sobrar vence!
+Ejderhanın merdaneleri gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN merdane yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Kalbi zıplayıp yakala, bir adım geri kazan! Sona kalan kazanır!	JUMP when the dragon's rolling pins come, hold the button for a longer jump. The GOLD pin passes overhead: don't jump, stay down! Every hit knocks you one step back, and behind the last step is lava. Jump to catch a heart and win a step back! Last one left wins!	PULE quando os rolos do dragão vierem, segure para pular mais longe. O rolo DOURADO passa por cima: não pule, fique no chão! Cada batida te joga um passo para trás, e depois do último passo é lava. Pule para pegar um coração e recuperar um passo! O último que sobrar vence!
 Lavdan Kaç	Escape the Lava	Fuja da Lava
 Merdaneler gelince zıpla!	Jump when the pins come!	Pule quando os rolos vierem!
 ALTIN GELİYOR!	GOLD INCOMING!	LÁ VEM O DOURADO!
@@ -707,6 +707,49 @@ LAVA DÜŞTÜN!	INTO THE LAVA!	CAIU NA LAVA!
 KIL PAYI!	SO CLOSE!	POR UM TRIZ!
 # SERİ!	# IN A ROW!	# SEGUIDOS!
 Sona kalan kazanır	Last one left wins	O último que sobrar vence
+// ---------- WARS maps + new weapons ----------
+Harita	Map	Mapa
+Sürpriz	Surprise	Surpresa
+🎲 Sürpriz	🎲 Surprise	🎲 Surpresa
+🏜️ Kanyon	🏜️ Canyon	🏜️ Cânion
+🌴 Orman Tapınağı	🌴 Jungle Temple	🌴 Templo da Selva
+❄️ Buz Vadisi	❄️ Ice Valley	❄️ Vale de Gelo
+KUR	WIND UP	DAR CORDA
+Rakibe yaklaşınca PATLAT!	Press BOOM when it is close!	Aperte EXPLODIR quando chegar perto!
+Koyunu kur: baktığın yöne yürür, düğmeye tekrar basınca patlar	Wind up the sheep: it walks the way you face, press again to blow it up	Dê corda na ovelha: ela anda para onde você olha, aperte de novo para explodir
+Üçlü Roket: tepede üçe ayrılır	Triple Rocket: splits into three at the top	Foguete Triplo: divide-se em três no alto
+Matkap: kayayı delip içeride patlar	Drill: digs into rock and explodes inside	Broca: perfura a rocha e explode lá dentro
+Acı Sos: düştüğü yeri iki tur boyunca yakar	Hot Sauce: burns the ground for two turns	Molho Picante: queima o chão por dois turnos
+Üçlü Roket +#	Triple Rocket +#	Foguete Triplo +#
+Matkap +#	Drill +#	Broca +#
+Acı Sos +#	Hot Sauce +#	Molho Picante +#
+Kurmalı Koyun +#	Wind-up Sheep +#	Ovelha de Corda +#
+// ---------- PARTY quick mode ----------
+⚡ Hızlı (zarlar 2 kat)	⚡ Quick (double dice)	⚡ Rápida (dados em dobro)
+⛰️ Uzun	⛰️ Long	⛰️ Longa
+⏩ Hızlandır	⏩ Speed up	⏩ Acelerar
+HIZLI PARTİ · ZARLAR 2 KAT	QUICK PARTY · DOUBLE DICE	FESTA RÁPIDA · DADOS EM DOBRO
+Dikenli silindirlerin üstünden atla, lavdan kaç!	Jump the spiked rollers and escape the lava!	Pule os rolos com espinhos e fuja da lava!
+ZAR DÜELLOSU	DICE DUEL	DUELO DE DADOS
+Büyük atan 6 altın alır	The higher roll takes 6 coins	O maior número leva 6 moedas
+⚔️ {} ve {} düelloda!	⚔️ {} and {} are in a duel!	⚔️ {} e {} em duelo!
+Berabere! Kimse kazanamadı	A tie! Nobody wins	Empate! Ninguém venceu
+HEDİYE YAĞMURU	GIFT RAIN	CHUVA DE PRESENTES
+Herkese bir eşya!	An item for everyone!	Um item para todos!
+// ---------- power-ups in Blast, Gift, Laser, Crown, Lava ----------
+HIZLI AYAKKABI!	SPEED SHOES!	TÊNIS VELOZ!
+HEDİYE MIKNATISI!	GIFT MAGNET!	ÍMÃ DE PRESENTES!
+TAÇ MIKNATISI!	CROWN MAGNET!	ÍMÃ DE COROA!
+DONDUR!	FREEZE!	CONGELAR!
+DONDUN!	FROZEN!	CONGELADO!
+KALKAN!	SHIELD!	ESCUDO!
+LAZERLER DONDU!	LASERS FROZEN!	LASERS CONGELADOS!
++1 CAN!	+1 LIFE!	+1 VIDA!
+DEV YUMRUK!	GIANT PUNCH!	SOCO GIGANTE!
+DEV BOMBA!	GIANT BOMB!	BOMBA GIGANTE!
+KALP GELİYOR!	HEART INCOMING!	CORAÇÃO CHEGANDO!
+SAAT ÇALIYOR!	THE CLOCK STRIKES!	O RELÓGIO BATE!
+Akrep ödül bırakacak!	The hand will drop prizes!	O ponteiro vai soltar prêmios!
 
 // ---------- round 2026-12-23: Tick, Disco, Snow, Bridge, Paint ----------
 CASUS	SPY	ESPIÃO
@@ -766,3 +809,18 @@ Boya seli	Paint flood	Enxurrada de tinta
 DEV DALGA!	GIANT WAVE!	ONDA GIGANTE!
 Dalga herkesi sürükler	The wave sweeps everyone away	A onda arrasta todo mundo
 Renkler kayıyor, takip et	The colours slide, follow them	As cores deslizam, siga-as
+GECE TURU!	NIGHT ROUND!	RODADA NOTURNA!
+Işık yok, lambana güven!	No light, trust your lamp!	Sem luz, confie na sua lâmpada!
+BOMBA FIRTINASI!	BOMB STORM!	TEMPESTADE DE BOMBAS!
+Herkes güçlü başlıyor!	Everyone starts strong!	Todos começam fortes!
+HIRSIZ CÜCE!	THIEVING GOBLIN!	DUENDE LADRÃO!
+Çarp, çaldıklarını düşürsün!	Ram it to make it drop the loot!	Trombe para ele soltar tudo!
+CÜCE KAÇTI!	IT GOT AWAY!	ESCAPOU!
+YAKALANDI!	CAUGHT!	PEGO!
+ENERJİ ÇİTİ!	ENERGY FENCE!	CERCA DE ENERGIA!
+Alan daralıyor, içeri kaç!	The deck is shrinking, get inside!	A área está diminuindo, corra para dentro!
+ATEŞ TOPU!	FIREBALL!	BOLA DE FOGO!
+Sana gelenin üstünden zıpla!	Jump over the one coming at you!	Pule a que vem na sua direção!
+IŞIKLAR SÖNDÜ!	LIGHTS OUT!	LUZES APAGADAS!
+Projektör tacı izliyor: 2x puan!	The floodlight follows the crown: 2x points!	O holofote segue a coroa: pontos em dobro!
+Taç çift puan veriyor!	The crown scores double!	A coroa vale o dobro!

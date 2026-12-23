@@ -60,6 +60,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 .pop{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:900 22px system-ui;color:var(--c,#ffd23f);text-shadow:0 0 4px #000,0 3px 4px #000;white-space:nowrap;animation:zpop 1s ease-out forwards}
 @keyframes zpop{0%{opacity:0;margin-top:10px;scale:.5}15%{opacity:1;scale:1.2}100%{opacity:0;margin-top:-50px;scale:1}}
 #res{background:radial-gradient(ellipse at 50% 35%,rgba(70,20,130,.6),rgba(12,4,30,.92))}
+#res.won{background:linear-gradient(rgba(30,8,60,.35),rgba(18,5,40,.72)),url(../a/5b893559251a.webp) center 62%/cover}
+@media (orientation:landscape){#res.won{background-image:linear-gradient(rgba(30,8,60,.35),rgba(18,5,40,.72)),url(../a/2f06fe94e217.webp)}}
+#res .pod img.face{border:0;background:none;border-radius:0;object-fit:contain;box-shadow:none}
 #res h2{margin:0;font:900 min(12vw,58px)/1.05 system-ui;text-align:center;background:linear-gradient(#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #8a4a00)}
 .pod{display:flex;align-items:flex-end;gap:12px;margin:8px 0}
 .pod div{display:flex;flex-direction:column;align-items:center;font:900 14px system-ui}
