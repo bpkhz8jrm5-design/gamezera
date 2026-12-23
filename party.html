@@ -122,7 +122,7 @@ canvas#gl3{position:fixed;inset:0}
 #rlist .r{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:rgba(20,10,50,.75);border-left:5px solid var(--c);font:900 15px system-ui;text-align:left}
 #rlist .r span{flex:1}#rlist .r em{font-style:normal;font:900 12px system-ui;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.12);opacity:.7}
 #rlist .r.ok em{background:#22c55e;opacity:1;animation:bump .35s}
-#rdy{margin-top:6px}#rdy[disabled]{filter:grayscale(.8);opacity:.6}
+#bet{font:800 13px/1.25 system-ui;text-align:left;color:#d9c8ff;margin:-2px 0 2px;animation:betp 1s ease-in-out infinite alternate}#bet.ok{animation:none;color:#7dffb0}#bet~.r{cursor:pointer}#rlist .r.bet{outline:3px solid #ffd23f;outline-offset:-1px;position:relative}#rlist .r.bet:after{content:'🔮';position:absolute;right:-6px;top:-10px;font-size:20px}@keyframes betp{to{color:#fff}}@media (max-height:345px){#rlist{gap:5px!important}#rlist .r{padding-top:4px!important;padding-bottom:4px!important}#rlist #rdy{margin-top:2px;padding-top:8px;padding-bottom:8px}}#rdy{margin-top:6px}#rdy[disabled]{filter:grayscale(.8);opacity:.6}
 #cd{position:fixed;inset:0;z-index:45;display:grid;place-items:center;pointer-events:none;font:900 min(36vh,180px) system-ui;color:#fff;text-shadow:0 8px 0 #6a1fc8,0 0 40px #ff3fd0}
 #cd b{animation:cdn .9s cubic-bezier(.2,1.5,.4,1) forwards}@keyframes cdn{0%{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.6);opacity:0}}
 /* wipe */
@@ -141,6 +141,7 @@ canvas#gl3{position:fixed;inset:0}
 #ask{background:rgba(8,4,24,.45)}
 #end{background:linear-gradient(270deg,rgba(10,4,30,.92),rgba(10,4,30,.6) 45%,rgba(10,4,30,0) 62%);align-items:flex-end;padding-right:max(28px,env(safe-area-inset-right))}@media (orientation:portrait){#end{background:linear-gradient(rgba(10,4,30,0) 45%,rgba(10,4,30,.9) 72%);align-items:center;justify-content:flex-end;padding:0 14px max(5vh,env(safe-area-inset-bottom))}#end .rk{width:100%}}#end .rk{min-width:min(330px,44vw)}#enda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(330px,46vw)}@media (orientation:portrait){#enda{width:100%}}@media (orientation:landscape) and (max-height:430px){#end{gap:6px}#end .rk{gap:4px;margin:0}#end .rk div{padding:3px 12px}#end h1{font-size:20px}#end .btn{padding-top:7px;padding-bottom:7px}}@media (orientation:landscape) and (max-height:345px){#end .rk div{padding:0 10px;font-size:13.5px}#enda div{padding:2px 7px}#enda em{display:none}}#enda div{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;background:rgba(30,14,70,.85);border:2px solid var(--c);color:#fff;font:800 11.5px/1.15 system-ui}#enda b{font-size:17px}#enda span{flex:1;min-width:0}#enda small{display:block;font-size:10.5px;opacity:.8;white-space:nowrap}#enda u{text-decoration:none;color:var(--c);font-weight:900}#enda em{font-style:normal;white-space:nowrap}#end .rk div{font-size:15px;padding:6px 12px}#end h1{font-size:clamp(20px,4vw,30px)}
 #ready{z-index:35;background:radial-gradient(circle at 50% 45%,#3c1a8c,#0d0624)}
+@media (orientation:portrait){#ready{flex-direction:column;gap:18px}#rcard{width:min(330px,84vw);height:min(260px,34vh)}#rlist{width:min(330px,84vw)}}
 #gamef{position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:30;background:#0b0618}
 #rot{display:none;position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0620);color:#fff;font:800 22px system-ui;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #rot .ph{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:rt 1.8s ease-in-out infinite}
@@ -770,7 +771,9 @@ let rdyOn = false;
 async function readyScreen(g, C, free) {
   $('#rcard').style.setProperty('--g', g.g); { const a = artOf(g); $('#rcard').classList.toggle('pic', !!a); if (a) $('#rcard').style.setProperty('--p', `url(${a})`) } $('#rcard').innerHTML = `<i>${g.e}</i><b>${g.n}</b><p>${g.d}</p>`;
   const ps = free ? [ME() || {i: 0, name: 'Sen', col: COLS[0]}] : PG.ps;
-  $('#rlist').innerHTML = `<div style="font:900 20px system-ui;text-align:left;color:#ffe36b">HAZIR MISIN?</div>` + ps.map(p => `<div class="r" id="rd${p.i}" style="--c:${p.col}"><img alt="" src="${ART[p.i].src}" style="width:30px;height:30px;border-radius:9px;background:${p.col}"><span>${p.name}</span><em>bekleniyor</em></div>`).join('') + `<button class="btn g" id="rdy">✓ HAZIRIM!</button>`;
+  $('#rlist').innerHTML = `<div style="font:900 20px system-ui;text-align:left;color:#ffe36b">HAZIR MISIN?</div>${free ? '' : `<div id="bet">🔮 Kim kazanır? Bil, +5 💰</div>`}` + ps.map(p => `<div class="r" id="rd${p.i}" style="--c:${p.col}"><img alt="" src="${ART[p.i].src}" style="width:30px;height:30px;border-radius:9px;background:${p.col}"><span>${p.name}</span><em>bekleniyor</em></div>`).join('') + `<button class="btn g" id="rdy">✓ HAZIRIM!</button>`;
+  PG.bets = {}; if (!free) { for (const q of PG.ps) if (q.bot) PG.bets[q.i] = Math.random() < .4 ? q.i : PG.ps[rnd(4)].i;
+    $('#rlist').onclick = e => { const d = e.target.closest('.r'), me = ME(); if (!d || !me || !rdyOn) return; PG.bets[me.i] = +d.id.slice(2); $('#rlist').querySelectorAll('.r').forEach(x => x.classList.toggle('bet', x === d)); $('#bet').classList.add('ok'); SFX.coin(); buzz(15) } }
   $('#ready').classList.add('on'); rdyOn = true;
   const ok = i => { const e = $('#rd' + i); if (e && !e.classList.contains('ok')) { e.classList.add('ok'); e.querySelector('em').textContent = 'HAZIR ✓'; SFX.tick() } };
   if (!free) PG.ps.filter(q => q !== ME()).map(q => q.i).forEach(i => setTimeout(() => ok(i), 700 + Math.random() * 2200));
@@ -805,6 +808,7 @@ async function miniGame() {
   w.win = true; order[3].lose = true; confetti(70); SFX.star();
   for (let k = order.length - 1; k >= 0; k--) { const p = order[k]; gainTag(p, ['🥇', '🥈', '🥉', '4.'][k] + ` ${MV[k] > 0 ? '+' : ''}${MV[k]}🏁` + (PR[k] ? ` +${PR[k]}💰` : '')); if (PR[k]) { p.coins += PR[k]; p.aw.coin += PR[k]; flyCoins(p, PR[k], true); SFX.coin() } if (k === 0) p.wins++; hud(); bump(p); await sleep(280) }
   pop(w, '🏆 1.', w.col, 1); await sleep(1500); w.win = false; order[3].lose = false;
+  { const hit = PG.ps.filter(p => (PG.bets || {})[p.i] === w.i); if (hit.length) { msg('🔮 Doğru tahmin!', 2200); for (const p of hit) { gainTag(p, '🔮 +5💰'); addCoins(p, 5) } SFX.star(); await sleep(1500) } PG.bets = null }
   const last = order[3]; if (last.items.length < 3) { msg(`🎁 Teselli: ${last.name} bir eşya kazandı`); giveItem(last, IK[rnd(IK.length)]); await sleep(900) }
   for (let k = 0; k < order.length; k++) { const p = order[k]; if (p.pos === END) continue; focus(p, 12, .8); await sleep(350); if (MV[k] > 0) await moveSteps(p, MV[k], {quiet: true}); else await moveBack(p, -MV[k]); if (p.pos === END) return p; await sleep(250) }
   PG.cur = null; hud()
