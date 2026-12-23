@@ -149,7 +149,7 @@ const WEAP = [
   {n: 'Dev Mıknatıs', ic: 'w17', pr: 'w17', type: 'proj', wind: .2, r: 40, dmg: 30, ammo: 1, pull: 250, est: [70, 40]},
 ];
 const BAR = [0, 2, 1, 3, 4, 6, 7, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], visBar = () => BAR.filter(i => !SPECIAL.includes(i) || G.ammo[DUO ? G.turnTeam : 0][i] > 0);
-const DIFF = {easy: {n: 'Kolay', ang: 8, pow: .09, think: .9, g: 1}, normal: {n: 'Normal', ang: 4.5, pow: .06, think: .6, g: 1.4}, hard: {n: 'Zor', ang: 1.6, pow: .025, think: .5, g: 1.9}};
+const DIFF = {easy: {n: 'Kolay', ang: 13, pow: .15, st: .2, think: .9, g: 1}, normal: {n: 'Normal', ang: 4.5, pow: .06, think: .6, g: 1.4}, hard: {n: 'Zor', ang: 1.6, pow: .025, think: .5, g: 1.9}};
 let diff = LS.get('diff', 'normal'), tsize = LS.get('size', 3);
 const SKINS = {klasik: {n: 'Klasik', p: 0, f: ''}, altin: {n: '✨ Altın', p: 300, f: 'sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(1.12)'}, buz: {n: '❄️ Buz', p: 400, f: 'hue-rotate(185deg) saturate(1.3) brightness(1.1)'}, zehir: {n: '☣️ Zehir', p: 500, f: 'hue-rotate(80deg) saturate(1.8)'}, neon: {n: '💜 Neon', p: 700, f: 'hue-rotate(250deg) saturate(2) brightness(1.15)'}};
 let skin = LS.get('skin', 'klasik'), skinsOwned = LS.get('skins', ['klasik']);
@@ -565,16 +565,26 @@ function botPlan(b) {   // null while it is still thinking
   if (b.fine === 2) b.top.sort((x, y) => y.m - x.m);
   const best = b.top[0]; b.q = null; if (!best) return {wi: 0, ang: u.face > 0 ? -45 : -135, pow: .6, s: -99, walk: (b.walks || 0) < 2};
   // every miss in a row makes the next shot of that team steadier
-  const k = 1 / (1 + (G.missRow[u.team] || 0) * .45); best.ang += (Math.random() + Math.random() - 1) * 2 * D.ang * k; best.pow = Math.max(.08, Math.min(1, best.pow + (Math.random() + Math.random() - 1) * 2 * D.pow * k));
+  const k = 1 / (1 + (G.missRow[u.team] || 0) * (D.st || .45)); best.ang += (Math.random() + Math.random() - 1) * 2 * D.ang * k; best.pow = Math.max(.08, Math.min(1, best.pow + (Math.random() + Math.random() - 1) * 2 * D.pow * k));
   best.walk = best.s < 10 && (b.walks || 0) < 2; return best;
+}
+// rising water: is there higher ground within reach? first on foot, otherwise with the jetpack
+function fleePlan(u) {
+  const soon = Math.max(120, (G.waterTo || G.water) - 34 * 2 * Math.max(1, alive(u.team).length)); if (G.turnN < 8 || u.y < soon - 20) return null;
+  let best = null; for (const d of [-1, 1]) { let y = u.y; for (let x = u.x; Math.abs(x - u.x) < WALK * 6 && x > 30 && x < WW - 30;) { x += d * 24; const ny = surfaceY(x, y - 78); if (ny <= y - 77 || ny > y + 100 || ny > G.water - 26) break; y = ny; if (y < u.y - 24 && (!best || y < best.y - 4)) best = {k: 'walk', x, y, d} } }
+  if (best && best.y < soon - 20 || G.ammo[u.team][7] <= 0) return best;
+  let jet = null; for (let x = Math.max(60, u.x - 620); x < Math.min(WW - 60, u.x + 620); x += 24) { const y = surfaceY(x, 0); if (y < u.y - 90 && (!jet || y + Math.abs(x - u.x) * .15 < jet.s)) jet = {k: 'jet', x, y, s: y + Math.abs(x - u.x) * .15} }
+  return jet || best;
 }
 function botUpdate(dt) {
   const u = G.cur, b = G.bot || (G.bot = {t: 0, plan: null, phase: 'think', walk: 0});
   b.t += dt;
+  if (b.phase === 'think' && b.t > DIFF[diff].think && !b.flee && diff !== 'easy') { b.flee = 1; const f = fleePlan(u); if (f) { b.chest = 1; b.walks = 2; if (f.k === 'walk') { b.phase = 'flee'; b.fx = f.x; b.dir = f.d; b.ft = 0; b.stuck = 0 } else { b.phase = 'jet'; b.jetT = 0; b.jetUsed = 1; b.fx = f.x; b.fy = f.y; u.jetOn = 1; u.fuel = 3.6; G.ammo[u.team][7]--; SFX.tele() } } }
+  if (b.phase === 'flee') { b.ft += dt; const x0 = u.x, low = surfaceY(u.x + b.dir * 26, u.y - 80) > G.water - 20, there = (b.fx - u.x) * b.dir < 6; if (!there && !low) walk(u, b.dir, dt); if (solid(u.x, u.y + 3) && !there) { b.stuck = Math.abs(u.x - x0) < .2 ? b.stuck + dt : 0; if (b.stuck > .15 && !low) { u.face = b.dir; jump(u); b.stuck = 0 } } if ((there || low || b.ft > 8 || G.timer < 9) && solid(u.x, u.y + 3)) { b.phase = 'think'; b.t = 0 } return }
   if (b.phase === 'think' && b.t > DIFF[diff].think && !b.chest) { b.chest = 1; const c = G.items.find(i => i.k === 'chest' && Math.abs(i.x - u.x) < 280 && Math.abs(i.y - u.y) < 24); if (c) { b.phase = 'walk'; b.walk = Math.abs(c.x - u.x) / WALK + .15; b.dir = Math.sign(c.x - u.x) || 1 } }
   if (b.phase === 'think' && b.t > DIFF[diff].think) { b.plan = botPlan(b); if (!b.plan) return; if (b.plan.none) { G.state = 'retreat'; G.t = 0; return } if (b.plan.s < 0 && G.ammo[u.team][7] > 0 && !b.jetUsed && G.timer > 12 && diff !== 'easy') { const f = G.units.filter(v => v.alive && v.team !== u.team).sort((a, c) => Math.abs(a.x - u.x) - Math.abs(c.x - u.x))[0]; b.phase = 'jet'; b.jetT = 0; b.jetUsed = 1; b.fx = f ? f.x : WW / 2; u.jetOn = 1; u.fuel = 3.6; G.ammo[u.team][7]--; SFX.tele() }
     else if (b.plan.walk && (b.walks || 0) < 2 && G.timer > 8) { b.phase = 'walk'; b.walk = 1.4 + Math.random(); b.dir = Math.sign((G.units.find(v => v.alive && v.team !== u.team) || u).x - u.x) || 1 } else { b.phase = 'aim'; b.t = 0; G.weapon = b.plan.wi } }
-  if (b.phase === 'jet') { b.jetT += dt; const over = surfaceY(u.x, u.y - 10) > G.water - 30, near = Math.abs(u.x - b.fx) < 220; u.botDir = near ? 0 : Math.sign(b.fx - u.x); const blk = u.botDir && (solid(u.x + u.botDir * 16, u.y - 30) || solid(u.x + u.botDir * 16, u.y - 6)); u.botThr = u.fuel > 0 && (b.jetT < 1.1 || over || blk || u.vy > 260 || (!near && u.vy > 60)); if (b.jetT > 1.3 && solid(u.x, u.y + 3) || u.fuel <= 0 && solid(u.x, u.y + 3) || b.jetT > 7) { u.jetOn = 0; u.botThr = 0; u.botDir = 0; b.phase = 'think'; b.t = 0; b.walks = 3 } return }
+  if (b.phase === 'jet') { b.jetT += dt; const over = surfaceY(u.x, u.y - 10) > G.water - 30, near = Math.abs(u.x - b.fx) < (b.fy ? 14 : 220); u.botDir = near ? 0 : Math.sign(b.fx - u.x); const blk = u.botDir && (solid(u.x + u.botDir * 16, u.y - 30) || solid(u.x + u.botDir * 16, u.y - 6)); u.botThr = u.fuel > 0 && (b.jetT < (b.fy ? .5 : 1.1) || over || blk || b.fy && !near && u.y > b.fy - 60 || u.vy > 260 || (!near && u.vy > 60)); if (b.jetT > 1.3 && solid(u.x, u.y + 3) || u.fuel <= 0 && solid(u.x, u.y + 3) || b.jetT > 7) { u.jetOn = 0; u.botThr = 0; u.botDir = 0; b.phase = 'think'; b.t = 0; b.walks = 3 } return }
   if (b.phase === 'walk') { const ah = surfaceY(u.x + b.dir * 26, u.y - 30); if (ah > u.y + 110 || ah > G.water - 30) b.walk = 0; else walk(u, b.dir, dt); if (Math.random() < .01 && surfaceY(u.x + b.dir * 60, u.y - 30) < u.y + 60) jump(u); b.walk -= dt; if (b.walk <= 0) { b.walks = (b.walks || 0) + 1; b.phase = 'think'; b.t = DIFF[diff].think * .6 } }
   if (b.phase === 'aim') { const p = b.plan, w = WEAP[p.wi];
     if (w.type === 'air') { G.target = {x: p.tgt.x, y: p.tgt.y}; if (b.t > .8) { fire(0, 0); G.bot = null } return }
@@ -846,7 +856,7 @@ function draw() {
   drawFoam();
   // HUD (screen space)
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const tmb = $('#tm').getBoundingClientRect(), ww = Math.min(92, Math.max(72, W * .11)), wx = W / 2 - ww / 2, wy = tmb.bottom + 4, wh = ww * A.u_wind.h / A.u_wind.w; ctx.save(); if (G.wind < 0) { ctx.translate(W / 2, 0); ctx.scale(-1, 1); ctx.translate(-W / 2, 0) } ctx.globalAlpha = Math.abs(G.wind) < .05 ? .45 : 1; if (IM.u_wind.naturalWidth) ctx.drawImage(IM.u_wind, wx, wy, ww, wh); ctx.restore();
+  const tmb = G.tmb && G.tmbN-- > 0 ? G.tmb : (G.tmbN = 20, G.tmb = $('#tm').getBoundingClientRect()), ww = Math.min(92, Math.max(72, W * .11)), wx = W / 2 - ww / 2, wy = tmb.bottom + 4, wh = ww * A.u_wind.h / A.u_wind.w; ctx.save(); if (G.wind < 0) { ctx.translate(W / 2, 0); ctx.scale(-1, 1); ctx.translate(-W / 2, 0) } ctx.globalAlpha = Math.abs(G.wind) < .05 ? .45 : 1; if (IM.u_wind.naturalWidth) ctx.drawImage(IM.u_wind, wx, wy, ww, wh); ctx.restore();
   ctx.font = '900 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,20,40,.8)'; const wt = G.wind === 0 ? 'RÜZGÂR YOK' : 'RÜZGÂR ' + Math.round(Math.abs(G.wind) * 10); ctx.strokeText(wt, W / 2, wy + wh + 11); ctx.fillStyle = '#fff'; ctx.fillText(wt, W / 2, wy + wh + 11);
   { const top = tmb.top + 4, up = H > W, bw = up ? Math.min(150, tmb.left - 26) : Math.min(150, W * .15); for (let t = 0; t < 2; t++) { const tot = G.units.filter(v => v.team === t).reduce((s, v) => s + Math.max(0, v.alive ? v.hp : 0), 0), max = tsize * HP, n = G.units.filter(v => v.team === t && v.alive).length, x = up ? (t ? tmb.right + 14 : 12) : t ? tmb.right + 26 + Math.min(60, W * .06) : tmb.left - 26 - bw - Math.min(60, W * .06), X = t ? x : x;
       ctx.fillStyle = 'rgba(14,29,56,.85)'; ctx.beginPath(); ctx.roundRect(X, top + 14, bw, 12, 6); ctx.fill(); ctx.strokeStyle = '#f0ae2e'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = TCOL[t]; ctx.beginPath(); ctx.roundRect(X + 2, top + 16, (bw - 4) * tot / max, 8, 4); ctx.fill();
