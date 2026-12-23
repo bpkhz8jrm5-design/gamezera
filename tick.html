@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['dalga','koko','cift','hizli']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ZERA! TICK</title><link rel="stylesheet" href="lib/zcore.css">
+<title>ZERA! TICK</title><link rel="stylesheet" href="lib/zcore.css"><script src="lib/zpodium.js"></script>
 <style>
 /* key art HUD: fuse timer plaque, compact player pills, sand joystick, orange ATILMA button */
 #hud{justify-content:flex-start;align-items:flex-start;flex-direction:column;gap:5px;padding:0 0 0 max(10px,env(safe-area-inset-left))}
@@ -219,11 +219,11 @@ const C = Z.runner({world: {bg: '#ffb27a', sky: '#ffe6c8', ground: '#d08a5a', su
   preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, order: [], state: 'count', ct: 3.2, t: 0, bs: [], fuse: 0, fuse0: 1, rounds: 0, ev: '', slow: 0, cocoT: 0, flyers: [], wave: {on: 0, t: 1.4, s: 0, a: 0}}; for (const o of OBS) { o[0] = o.hx; o.back = o.drop = 0; if (o.g) { o.g.visible = true; o.g.position.y = 0 } } PK.clear(); SKIP.reset(); { const i = (S.ls.get('sky', -1) + 1) % SKIES.length; S.ls.set('sky', i); sky(i) } mood(0); for (const o of PADS) o.cd = o.k = o.v = 0; for (const c of COCO) { c.on = 0; c.m.visible = c.sh.visible = false };
-  ps.forEach((p, k) => { dressRunner(p, c.GL); const a = k / 4 * Math.PI * 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * 4.5, z: Math.sin(a) * 4.5, y: 0, dcd: 0, dt: 0, stun: 0, ai: {t: 0, tx: 0, tz: 0}, held: 0, bomb: null, fast: 0, shield: 0, air: 0, ground: true}); p.yaw = Math.atan2(-p.x, -p.z) });
+  ps.forEach((p, k) => { dressRunner(p, c.GL); const a = k / 4 * Math.PI * 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * 4.5, z: Math.sin(a) * 4.5, y: 0, dcd: 0, dt: 0, stun: 0, ai: {t: 0, tx: 0, tz: 0}, held: 0, n: {}, bomb: null, fast: 0, shield: 0, air: 0, ground: true}); p.yaw = Math.atan2(-p.x, -p.z) });
   Z.hud(ps, '--'); for (const p of ps) { Z.hudSet(p, '0s'); const im = document.querySelector('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game');
   Z.music({bpm: 132, root: 55, scale: 'mix', prog: [0, 6, 3, 4], drums: 'half', offhat: 1, busy: .55, seed: 37, lead: 'square', arp: 1});
   Z.banner('HAZIR', 'Bombayı kimse istemez!', 1500) }
-function give(b, p, from) { const prev = b.h, i = M.bs.indexOf(b), g = BS[i].g; if (prev) prev.bomb = null; b.h = p; p.bomb = b; b.last = from; b.lastT = .7;
+function give(b, p, from) { if (from) ZPOD.n(from, 'pass'); const prev = b.h, i = M.bs.indexOf(b), g = BS[i].g; if (prev) prev.bomb = null; b.h = p; p.bomb = b; b.last = from; b.lastT = .7;
   if (from) { Z.SFX.pick(); Z.SFX.whoosh(); b.fly = {t: 0, x: g.position.x, y: g.position.y, z: g.position.z}; p.av.play('hit', {speed: 1.2, force: true}); if (from.av) from.av.play('push', {speed: 1.1, force: true});
     Z.FX.burst(W, p.x, 1.5, p.z, ['#ffd23f', '#ff5a1f'], 12, 4, {add: true}); if (!p.bot) { Z.banner('BOMBA SENDE!', 'Birine çarp!', 900); Z.buzz([40, 30, 40]) } else if (!from.bot) { Z.pop(W, p.x, 2.8, p.z, M.fuse < 2.5 ? 'Son anda!' : 'Kurtuldun!', '#7dff5a'); if (M.fuse < 2.5) M.slow = .35 } }
   else b.fly = null }
@@ -235,7 +235,7 @@ function newFuse() { const al = M.ps.filter(p => p.alive); M.rounds++; M.ev = ''
   const mine = !!M.ps[0].bomb, e = EVN[M.ev]; if (e) { zevent(M.ev, W.portrait ? 44 : 46); Z.SFX.whoosh(); Z.banner(e[0], mine ? 'BOMBA SENDE!' : e[1], 1600) } else if (mine) Z.banner('BOMBA SENDE!', 'Birine çarp!', 1100); else Z.banner('', M.bs[0].h.name + ' bombayı aldı', 1300) }
 
 /* ---------- pickups: speed, shield, shock wave ---------- */
-function take(p, k) { const me = !p.bot; if (me) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
+function take(p, k) { ZPOD.n(p, 'pw'); const me = !p.bot; if (me) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
   if (k === 'hiz') { p.fast = 3.5; Z.pop(W, p.x, 2.8, p.z, 'HIZ!', '#ffd23f') }
   else if (k === 'kalkan') { p.shield = 6; Z.pop(W, p.x, 2.8, p.z, 'KALKAN!', '#7df0ff'); if (!p.shM) { p.shM = new THREE.Mesh(SHG, new THREE.MeshBasicMaterial({color: '#5fd8ff', transparent: true, opacity: .24, depthWrite: false, blending: THREE.AdditiveBlending})); p.shM.position.y = .95; p.av.root.add(p.shM) } }
   else { Z.SFX.boom(); shock(p.x, p.z); for (const o of OBS) if (Math.hypot(o[0] - p.x, o[1] - p.z) < 4.5) smash(o); if (me) W.shake(.4); Z.pop(W, p.x, 2.8, p.z, 'ŞOK DALGASI!', '#ff9ad8'); for (const o of M.ps) { if (o === p || !o.alive) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if (d < 5) { o.vx = dx / d * 13; o.vz = dz / d * 13; o.stun = .6; o.av.play('hit', {speed: 1, force: true}) } } } }
@@ -336,7 +336,8 @@ function boom() { const hs = M.bs.map(b => b.h).filter(Boolean); for (const h of
   else { M.state = 'gap'; M.ct = 2.4 } }
 function results() { M.over = 1; $('#vig').style.opacity = 0; $('#barr').style.display = 'none'; const order = M.order; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
   S.ls.set('n', S.ls.get('n', 0) + 1); SKIP.reset(); const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins);
-  Z.results({order, title: won ? 'SON KALAN SENSİN!' : order[0].name + ' kazandı!', gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => p.alive ? '👑' : '💥', wins, game: 'tick'}) }
+  Z.results({order, title: won ? 'SON KALAN SENSİN!' : order[0].name + ' kazandı!', gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => p.alive ? '👑' : '💥', wins, game: 'tick'}); for (const p of order) ZPOD.n(p, 'held', p.held, 1);
+  ZPOD.awards(order, () => '', [['pass', '🤾', 'En çok paslayan'], ['held', '💣', 'Bomba taşıyıcısı', ' sn'], ['pw', '⚡', 'Güç avcısı']]) }
 
 const HV = new THREE.Vector3();
 function handPos(p, out) { if (p.hand) { p.hand.getWorldPosition(out); const f = .12 * SC; out.x += Math.sin(p.yaw) * f; out.z += Math.cos(p.yaw) * f; out.y += .02 } else out.set(p.x + Math.sin(p.yaw) * .45, 1.15 * SC, p.z + Math.cos(p.yaw) * .45); return out }
