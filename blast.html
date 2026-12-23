@@ -36,7 +36,7 @@ body{background:#06140f}
 /* ZERA! BLAST: the round works of a giant clock tower at dusk. Stone hour posts with brass collars stand over the dial,
    three ring paths joined by spokes, wooden gear boxes on the posts, bombs that burn along the ring and along the spoke. Skulls glow on every stone a
    bomb will reach. Three rounds: last one standing +50, every knock-out +25. The dial and the gear box faces are painted art, the rest is modelled in code. */
-import * as Z from './lib/zcore.js?v=222';
+import * as Z from './lib/zcore.js?v=226';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const BOMBI = '<svg viewBox="0 0 40 40"><circle cx="17" cy="24" r="13" fill="#1d1a22"/><circle cx="12.5" cy="19" r="3.6" fill="#fff" opacity=".5"/><path d="M24 12l5-5 4 4-5 5z" fill="#3a3440"/><path d="M31 8q3-5 6-3" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="37" cy="5" r="2.8" fill="#fff27a"/></svg>';
@@ -112,7 +112,10 @@ function skullArt(x, s, c, hole) { x.save(); x.scale(s / 128, s / 128); x.lineCa
 const skullTex = canvasTex(128, (x, s) => { x.shadowColor = '#fff'; x.shadowBlur = 5; skullArt(x, s, '#fff') });
 const flat = (geo, m, x, z, y = .05, ord = 1) => { const o = new THREE.Mesh(geo, m); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); o.renderOrder = ord; W.scene.add(o); return o };
 const addMat = (c, a, map = soft) => new THREE.MeshBasicMaterial({map, color: c, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false});
-const glow = (c, x, y, z, s, a, map = soft) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({map, color: c, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); o.position.set(x, y, z); o.scale.setScalar(s); W.scene.add(o); return o };
+/* every candle flame and firefly is one card in a single mesh: 44 sprites used to be 44 draw calls */
+let GLOW = null; const GMAX = 64, GC = new THREE.Color();
+const glow = (c, x, y, z, s, a) => { if (!GLOW || GLOW.m.parent !== W.scene) { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: soft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false}), GMAX); m.frustumCulled = false; m.count = 0; W.scene.add(m); GLOW = {m, L: []} } const o = {x, y, z, sx: s, sy: s, a, c: col(c)}; if (GLOW.L.length < GMAX) GLOW.L.push(o); GLOW.m.count = GLOW.L.length; return o };
+const glows = () => { const {m, L} = GLOW; for (let i = 0; i < L.length; i++) { const o = L[i]; D1.position.set(o.x, o.y, o.z); D1.quaternion.copy(W.cam.quaternion); D1.scale.set(o.sx, o.sy, 1); D1.updateMatrix(); m.setMatrixAt(i, D1.matrix); m.setColorAt(i, GC.copy(o.c).multiplyScalar(Math.max(0, o.a))) } m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true };
 
 let W = null, M = null, STONE = null, CRATE = null, SKULL = null, FIRE = null, PL = [], FLASH = [], POOL = [], AIMR = null, BOMBG = null, BOMBM = null;
 let HAND = null, FARM = null, WALLM = null, MIDL = null, LAMPK = 1;
@@ -163,14 +166,14 @@ function scenery(w) { W = w; seed = 5; const lo = Z.LO(), G = new Geo(), F = new
   const mid = new THREE.PointLight('#ffc46a', 60, 12, 1.4); mid.position.set(0, 5, .5); W.scene.add(mid); flat(new THREE.PlaneGeometry(13, 13), addMat('#ffae4a', .16), 0, 0, .06, 1);
   PL = PCOL.map(c => { const l = new THREE.PointLight(c, 0, 6.5, 1.4); l.userData.extra = 1; if (!lo) W.scene.add(l); return l }); POOL = PCOL.map(c => { const o = flat(new THREE.PlaneGeometry(4.2, 4.2), addMat(c, .5), 0, 0, .055, 2); o.visible = false; return o });
   FLASH = [0].map(() => { const l = new THREE.PointLight('#ffab4a', 0, 13, 1.3); l.userData.extra = 1; if (!lo) W.scene.add(l); return l });
-  const fl = CAND.map(([x, y, z]) => [glow('#ffd98a', x, y + .62, z, .42, 1), glow('#ff9a2f', x, y + .6, z, 2.6, .5)]); W.upd.push((dt, t) => fl.forEach(([a, b], i) => { const k = .85 + .1 * Math.sin(t * 11 + i * 2) + .07 * Math.sin(t * 23 + i); a.scale.set(.3 * k, .55 * k, 1); b.scale.setScalar(2.6 * k) }));
+  const fl = CAND.map(([x, y, z]) => [glow('#ffd98a', x, y + .62, z, .42, 1), glow('#ff9a2f', x, y + .6, z, 2.6, .5)]); W.upd.push((dt, t) => fl.forEach(([a, b], i) => { const k = .85 + .1 * Math.sin(t * 11 + i * 2) + .07 * Math.sin(t * 23 + i); a.sx = .3 * k; a.sy = .55 * k; b.sx = b.sy = 2.6 * k }));
   mid.intensity = lo ? 78 : 60; MIDL = mid; W.upd.push((dt, t) => { for (const f of FLASH) f.intensity = Math.max(0, f.intensity - dt * 150) });
   AIMR = flat(new THREE.RingGeometry(.5, .66, 28), addMat('#ffd23f', .9, null), 0, 0, .09, 5); AIMR.visible = false;
   // the hand of the great clock: it swings round on the hour and leaves power-ups along the hour it points at
   { const s = new THREE.Shape(); [[-1.6, .16], [-1.1, .42], [-.5, .3], [0, .5], [.5, .22], [5.6, .14], [6.3, .62], [7, .2], [9.2, 0]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); [[7, .2], [6.3, .62], [5.6, .14], [.5, .22], [0, .5], [-.5, .3], [-1.1, .42], [-1.6, .16]].forEach(([x, y]) => s.lineTo(x, -y)); const e = new THREE.ExtrudeGeometry(s, {depth: .16, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 1}).rotateX(-Math.PI / 2), g = new THREE.Group(), m = new THREE.Mesh(e, new THREE.MeshStandardMaterial({color: '#e8b04a', metalness: .3, roughness: .4, flatShading: true, emissive: '#8a4a08', emissiveIntensity: .7})), l = new THREE.Mesh(new THREE.PlaneGeometry(13, 4.4).rotateX(-Math.PI / 2).translate(4, -.9, 0), addMat('#ffc24a', .8)), h = new THREE.Mesh(new THREE.CylinderGeometry(.62, .72, .4, 12), m.material); l.renderOrder = 3; m.castShadow = !lo; h.position.y = .1; g.add(m, l, h); g.visible = false; W.scene.add(g); HAND = {g, l} }
   IT.attach(W);
   // sparks of brass dust and slow mist
-  const FF = Array.from({length: lo ? 8 : 26}, () => { const s = glow(sr() < .7 ? '#ffd27a' : '#7fd8ff', 0, 0, 0, .16, .8); return [s, sr(0, TAU), sr(1, 13), sr(-1, 2.6), sr(0, 9)] }); W.upd.push((dt, t) => { for (const [s, a, r, y, p] of FF) { s.position.set(Math.cos(a + t * .05) * r + Math.sin(t * .6 + p), y + Math.sin(t * .9 + p) * .5, Math.sin(a + t * .05) * r + Math.cos(t * .5 + p)); s.material.opacity = .45 + .45 * Math.sin(t * 2.3 + p) } });
+  const FF = Array.from({length: lo ? 8 : 26}, () => { const s = glow(sr() < .7 ? '#ffd27a' : '#7fd8ff', 0, 0, 0, .16, .8); return [s, sr(0, TAU), sr(1, 13), sr(-1, 2.6), sr(0, 9)] }); W.upd.push((dt, t) => { for (const [s, a, r, y, p] of FF) { s.x = Math.cos(a + t * .05) * r + Math.sin(t * .6 + p); s.y = y + Math.sin(t * .9 + p) * .5; s.z = Math.sin(a + t * .05) * r + Math.cos(t * .5 + p); s.a = .45 + .45 * Math.sin(t * 2.3 + p) } glows() });
   if (!lo) { const L = [[-13, -2, 6], [13, -2, 7], [-12, 0, -9], [8, 0, -14], [0, -3, 13], [0, 1, -16]].map(([x, y, z], i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#7d93b0', transparent: true, opacity: .1, depthWrite: false, fog: false})); s.scale.set(13, 5.5, 1); s.position.set(x, y, z); W.scene.add(s); return [s, x, i] }); W.upd.push((dt, t) => { for (const [s, x, i] of L) s.position.x = x + Math.sin(t * .12 + i * 2) * 2 }) } }
 
 /* ---------- match ---------- */

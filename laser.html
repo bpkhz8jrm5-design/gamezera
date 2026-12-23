@@ -34,7 +34,7 @@ body{background:#0b0a14}
    deck. Red beams are low: jump them. Blue ones are a wall: get out of the way. Three lives, last one standing wins.
    Everything in the scene is modelled in code. The beams light the deck and the players inside the materials' own
    shaders, so there are no extra lights to pay for. */
-import * as Z from './lib/zcore.js?v=222';
+import * as Z from './lib/zcore.js?v=226';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const JUMPI = '<svg viewBox="0 0 40 40"><path fill="#fff" d="M20 4l13 14h-8v9H15v-9H7z"/><path d="M9 34h22" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
@@ -123,7 +123,7 @@ function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(); space(
   const rx = HX - .08, rz = HZ - .08; for (const m of [-1, 1]) { rail(G, m * rx, rz, m * 5.6, rz); rail(G, m * rx, rz, m * rx, 4.4); rail(G, m * rx, -rz, m * 6.4, -rz); rail(G, m * rx, -rz, m * rx, -5.7) }
   // the brass gyroscope the observatory floats on: a teal core, engine bells, and rings that turn
   G.add(new THREE.IcosahedronGeometry(1, 1), mtx(0, -7.6, 0, 0, 0, 0, 6.4, 4.4, 6.4), () => vary(STEEL, .14)); for (const [x, z] of [[-7.6, 6.6], [7.6, 6.6], [-7.6, -6.6], [7.6, -6.6]]) G.add(new THREE.CylinderGeometry(.55, 1.5, 2.2, 10), mtx(x, -2.6, z), () => vary(IRON, .12));
-  { const m = new THREE.MeshLambertMaterial({color: '#c4954a', flatShading: true}), R = [[15.2, .3, .1, .05], [13.6, -.24, .2, -.08]].map(([r, tx, tz, w]) => { const o = new THREE.Mesh(new THREE.TorusGeometry(r, .24, 5, lo ? 40 : 64).rotateX(Math.PI / 2), m), g = new THREE.Group(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, q = new THREE.Mesh(BALL, m); q.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); g.add(q) } g.add(o); g.position.y = -5.6; g.rotation.set(tx, 0, tz); W.scene.add(g); return [g, w] }); W.upd.push(dt => { for (const [g, w] of R) g.rotateY(dt * w) }) }
+  { const m = new THREE.MeshLambertMaterial({color: '#c4954a', flatShading: true}), R = [[15.2, .3, .1, .05], [13.6, -.24, .2, -.08]].map(([r, tx, tz, w]) => { const o = new THREE.Mesh(new THREE.TorusGeometry(r, .24, 5, lo ? 40 : 64).rotateX(Math.PI / 2), m), g = new THREE.Group(); const q = new THREE.InstancedMesh(BALL, m, 8), T = new THREE.Matrix4(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; q.setMatrixAt(i, T.makeTranslation(Math.cos(a) * r, 0, Math.sin(a) * r)) } q.frustumCulled = false; g.add(q, o); g.position.y = -5.6; g.rotation.set(tx, 0, tz); W.scene.add(g); return [g, w] }); W.upd.push(dt => { for (const [g, w] of R) g.rotateY(dt * w) }) }
   for (const [x, z] of [[-5, 5], [5, 5], [-5, -5], [5, -5]]) G.add(new THREE.CylinderGeometry(.5, .8, 5, 8), mtx(x, -3.6, z), vary(DARK, .1));
   // turret feet
   for (const [x, z] of GUN) { for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + Math.PI / 4, c = Math.cos(a), s = Math.sin(a); box(G, x + c * .62, .17, z + s * .62, .86, .13, .27, vary(STEEL, .1), -a, 0, -.28); box(G, x + c * .98, .05, z + s * .98, .36, .1, .42, vary(DARK, .1), -a) } G.add(new THREE.CylinderGeometry(.36, .5, .34, 8), mtx(x, .22, z), n => n.y > .8 ? DARK : vary(STEEL, .1)) }
