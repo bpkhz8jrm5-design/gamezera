@@ -671,6 +671,12 @@ const EVENTS = [
   {t: 'GÖKKUŞAĞI', i: 'rainbow', s: '4 kare ileri!', f: async p => { await sleep(300); await moveSteps(p, 4, {quiet: true}); return 'again' }},
   {t: 'KAR TOPU', i: 'snowb', s: 'Rastgele bir rakip 2 kare geri', f: async p => { const o = PG.ps.filter(q => q !== p && q.pos !== END)[rnd(3)] || PG.ps.find(q => q !== p); focus(o); await sleep(600); if (o.shield) { o.shield = false; msg('🛡️ Kalkan kar topunu durdurdu!'); await sleep(900) } else { o.hurt = 1; spr(3, o.x, o.gy + 1, o.z, 2.4, .8, .3); SFX.hit(); await moveBack(o, 2) } focus(p); await sleep(400) }},
   {t: 'SÜRPRİZ BİLET', i: 'ticket', s: 'Bir eşya ve +3 altın', f: async p => { giveItem(p, IK[rnd(IK.length)]); await sleep(350); addCoins(p, 3); await sleep(400) }}];
+/* whoever stops on a square where somebody stands pushes the one with most gold two squares back and takes 2 gold */
+async function crash(p) {
+  const q = p.pos > 0 && !isBridge(p.pos) && PG.ps.filter(q => q !== p && q.pos === p.pos && q.pos !== END).sort((a, b) => b.coins - a.coins)[0]; if (!q) return;
+  const [x, y, z] = WP[p.pos]; p.moving = false; q.yaw = Math.atan2(p.x - q.x, p.z - q.z); SFX.hit(); buzz(60); burst(x, y + .6, z, [1, .75, .2], 18); spr(1, x, y + 1, z, 2.8, .6, .3); face(p, '😈'); banner('ÇARPIŞMA!', p.name + ' ⚔️ ' + q.name); await sleep(700);
+  if (q.shield) { q.shield = false; msg('🛡️ Kalkan çarpışmayı durdurdu!'); await sleep(1000); return }
+  q.hurt = 1; msg(`💥 ${q.name}: 2 kare geri`); const n = Math.min(2, q.coins); if (n) { addCoins(q, -n); addCoins(p, n) } await moveBack(q, 2); await sleep(500) }
 async function land(p) {
   const ty = PG.tiles[p.pos], [x, y, z] = WP[p.pos];
   if (p.pos === END) return;
@@ -699,7 +705,7 @@ async function turn(p) {
   const was = rankList(); await moveSteps(p, v);
   if (p.pos === END) return 'win';
   { const now = rankList(); for (const q of now) if (q !== p && now.indexOf(q) > was.indexOf(q)) face(q, now.indexOf(q) === 1 ? '😱' : '😤'); if (now[0] === p && was[0] !== p) face(p, '😎') }
-  await land(p); PG.cur = null; hud()
+  await crash(p); await land(p); PG.cur = null; hud()
 }
 
 $('#items').onclick = async e => { const p = PG.cur, b = e.target.closest('[data-k]'); if (!p || p.bot || PG.busy || !b || !rollRes) return; PG.busy = true; $('#roll').classList.remove('on'); itemBar(p, false); const ok = await useItem(p, b.dataset.k); PG.busy = false; focus(p); itemBar(p, true); if (rollRes) $('#roll').classList.add('on') };
