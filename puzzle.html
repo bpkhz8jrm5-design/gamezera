@@ -4,6 +4,7 @@
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}#mfoot button{white-space:nowrap} @media (max-width:760px) and (orientation:landscape){#mfoot .go{padding:10px 20px;font-size:18px} #mfoot .alb{padding:10px 12px;font-size:14px}}
+#res{text-align:center}.pod span{white-space:nowrap}@media (orientation:portrait) and (max-height:700px){#res.got #rwc{display:none!important}#res.won #rwp{width:88px!important}#res .pod span{padding:1px 7px;font-size:12px}#rg{font-size:14px}}@media (orientation:landscape) and (max-height:345px){#newp em{width:44px!important;height:44px!important}#res.scr{gap:3px}#rs,#rfs{font-size:12px!important}}
 </style>
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
@@ -68,7 +69,7 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 #ban{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
 #ban.on{display:flex}#ban b{white-space:nowrap;font:900 min(14vw,76px)/1 system-ui;background:linear-gradient(#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6a3a00) drop-shadow(0 0 16px rgba(0,0,0,.5));animation:lg .4s ease-in-out infinite alternate}
 #ban small{font:900 20px system-ui;color:#fff;text-shadow:0 2px 4px #000;margin-top:8px}
-#rwp,#rwc{display:none;width:min(24vw,190px,24vh);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));animation:lg 1.6s ease-in-out infinite alternate}#res.won #rwp,#res.got #rwc{display:block}@media (orientation:landscape){#rwp,#rwc{position:absolute;top:50%;margin-top:-13vh;width:min(20vw,230px,46vh)}#rwp{left:5vw}#rwc{right:5vw}}@media (orientation:portrait){#res.won #rwp{width:min(36vw,170px)}#res.got #rwc{order:5;width:min(30vw,130px)}#newp{order:6}#res .row{order:7}}#res h2{margin:0;font:900 min(11vw,52px)/1 system-ui;background:linear-gradient(#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #8a4a00)}
+#rwp,#rwc{display:none;width:min(24vw,190px,24vh);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));animation:lg 1.6s ease-in-out infinite alternate}#res.won #rwp,#res.got #rwc{display:block}@media (orientation:landscape){#rwp,#rwc{position:absolute;top:50%;margin-top:-13vh;width:min(20vw,230px,46vh)}#rwp{left:5vw}#rwc{right:5vw}}@media (orientation:portrait){#res.won #rwp{width:min(36vw,170px)}#res.got #rwc{order:5;width:min(30vw,130px)}#newp{order:6}#rfs{order:6}#res .row{order:7}}#res h2{margin:0;font:900 min(11vw,52px)/1 system-ui;background:linear-gradient(#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #8a4a00)}
 .pod{display:flex;align-items:flex-end;gap:10px;margin:6px 0}
 .pod div{display:flex;flex-direction:column;align-items:center;font:900 14px system-ui}
 .pod img{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--c);background:var(--c)}
@@ -119,7 +120,7 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 .calm #right{display:none!important}.calm #board{width:min(88vw,56vh)}@media (orientation:landscape){.calm #board{width:min(76vh,50vw)}}.calm #pw>:nth-child(n+3){display:none}.calm #timer span{font-size:17px}
 @media (orientation:landscape) and (max-height:480px){#solo .card{display:grid;grid-template-columns:auto auto;gap:8px 20px;align-items:center}#sop{grid-row:1/5}}
 #ag .lk em{filter:brightness(.28) saturate(.2);border-color:#777}#ag .lk{opacity:.8}
-#newp{display:flex;gap:10px;align-items:center;font:900 14px system-ui}#newp em{width:64px;height:64px;border-radius:10px;border:3px solid #ffd45a;background:0 0/cover;animation:spl .4s cubic-bezier(.2,1.8,.4,1)}
+#newp{display:flex;gap:10px;align-items:center;font:900 14px system-ui}#rfs{font:900 14px system-ui;color:#fff;text-shadow:0 2px 3px #000a}#rfs:empty{display:none}#rfs.rec{color:#8dffa8;animation:tadd .8s 1s}.rcd{position:relative;display:flex;flex-direction:column;align-items:center;animation:spl .45s cubic-bezier(.2,1.8,.4,1) both}#newp .rcd em{border-color:var(--c);animation:none}.rcd.me em{box-shadow:0 0 14px var(--c)}.rcd b{margin-top:-9px;background:var(--c);color:#06203f;border-radius:9px;padding:1px 8px;font-size:12px;z-index:1}.rcd u{position:absolute;right:-6px;top:-8px;font-size:18px;text-decoration:none;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000}.rcd i{position:absolute;left:-5px;top:-7px;background:#ff3d6e;color:#fff;border-radius:7px;padding:1px 5px;font:900 10px system-ui}#newp em{width:64px;height:64px;border-radius:10px;border:3px solid #ffd45a;background:0 0/cover;animation:spl .4s cubic-bezier(.2,1.8,.4,1)}
 @media (orientation:landscape) and (max-height:460px){#board{width:min(66vh,42vw)}#mid{gap:2px}#pw button{width:52px;height:46px}#pw button i{width:32px;height:32px}#left{gap:5px}.op .mini{width:min(17vh,17vw,104px)}}
 @media (orientation:landscape){#mid{display:grid;grid-template-columns:auto auto;column-gap:26px;grid-template-rows:auto auto;align-content:center}#board{grid-row:1}#me{grid-row:2;grid-column:1;justify-self:center}#pw{grid-row:1;grid-column:2;flex-direction:column}}
 @media (orientation:portrait){#game.on{grid-template-columns:minmax(0,1fr)}#left .lbl{white-space:nowrap}}
@@ -161,7 +162,7 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 <div id="race" class="ov"><div class="card"><b id="rct" style="font-size:22px"></b><div id="rcn"></div><div class="help" id="rci"></div><button class="btn2 dgo" id="rcg"></button><button class="btn2" id="rcx">⌂ Menü</button></div></div>
 <div id="hwo" class="ov"><div class="card" style="max-width:min(92vw,560px);max-height:92vh;overflow:auto"><b style="font-size:20px">Nasıl oynanır?</b><div id="hwp"></div><div class="help">Parçaları sürükleyip yer değiştir, resmi herkesten önce tamamla! DÖNDÜR turunda parçaya dokununca döner, EZBERLE turunda resim kaybolur, KARANLIK turunda yalnız parmağının yanı görünür. Altın parçayı yerine koyan ekstra enerji ve altın alır. Doğru parçalar enerji verir: enerjiyle Mıknatıs, Dondur ve Boya kullan. 2 tur alan şampiyon!</div><div class="help">Kolay ve Normal'de takılırsan bir parça ve yeri parlar. Günün Resmi her gün değişir: 7 günü tamamla, ödülü al! Zaman Yarışı'nda her resim süre kazandırır.</div><div class="help">AYNA turunda ters parçaya dokununca düzelir. Doğru parçaları art arda hızlı yerleştir: kombo enerji kazandırır!</div><button class="btn2" id="hwx" style="max-width:200px">Tamam</button></div></div>
 <div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo">▶ Devam et</button><button class="btn2" id="pmenu">⌂ Menü</button></div></div>
-<div id="res" class="scr"><img id="rwp" alt="" src="a/962ea01301db.webp"><img id="rwc" alt="" src="a/cc20a057714c.webp"><h2 id="rt">ŞAMPİYON!</h2><div class="pod" id="pod"></div><div class="gold" id="rg"></div><div id="rs" style="font:900 15px system-ui;color:#ffd23f"></div><div id="newp"></div><div class="row"><button class="go" id="again">TEKRAR</button><button class="go" id="tomenu" style="background:linear-gradient(#9fe08f,#3a9a4a);color:#fff;box-shadow:0 5px 0 #1a5a2a">MENÜ</button></div></div>
+<div id="res" class="scr"><img id="rwp" alt="" src="a/962ea01301db.webp"><img id="rwc" alt="" src="a/cc20a057714c.webp"><h2 id="rt">ŞAMPİYON!</h2><div class="pod" id="pod"></div><div class="gold" id="rg"></div><div id="rs" style="font:900 15px system-ui;color:#ffd23f"></div><div id="newp"></div><div id="rfs"></div><div class="row"><button class="go" id="again">TEKRAR</button><button class="go" id="tomenu" style="background:linear-gradient(#9fe08f,#3a9a4a);color:#fff;box-shadow:0 5px 0 #1a5a2a">MENÜ</button></div></div>
 <script>
 const A = {"logo": {"src": "data:image/webp;base64,@@GZA:15fb1f6d88c4@@", "w": 520, "h": 347}};
 const $ = s => document.querySelector(s);
@@ -300,7 +301,7 @@ const okAt = (p, i) => p.b[i] === i && p.r[i] % 4 === 0, correct = p => p.b.redu
 async function newMatch() { document.body.classList.remove('calm');
   const {mine} = charInfo();
   const ps = []; for (let i = 0; i < 4; i++) { const id = mine; ps.push({i, id, bot: i > 0, col: COLS[i], name: i === 0 ? 'SEN' : nm(id, i), get art() { return FACES[i] ? FACES[i].src : null }, wins: 0}) }
-  M = {ps, round: 0, over: 0, got: []}; nextPic(); show('game');
+  M = {ps, round: 0, over: 0, got: [], log: []}; nextPic(); show('game');
   $('#right').innerHTML = ps.slice(1).map(p => `<div class="op" id="op${p.i}" style="--c:${p.col}"><div class="mini" id="mn${p.i}"></div><div class="inf">${p.art ? `<img alt="" src="${p.art}">` : ''}<span style="color:${p.col}">${p.name}</span><div class="bar"><i id="br${p.i}"></i></div><div class="stars" id="st${p.i}"></div></div></div>`).join('');
   startMusic(); ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0}); arrival(); newRound();
 }
@@ -418,6 +419,9 @@ function endRound(w) { M.state = 'end'; M.combo = M.ct0 = 0; unhint(); $('#targe
   const me = M.ps[0], full = correct(me) === M.n * M.n; if (full) { board.classList.add('done'); const d = document.createElement('div'); d.className = 'shine'; board.appendChild(d); FX.rain(); const own = album(); if (!own.includes(M.pid)) { LS.set('album', [...own, M.pid]); M.got.push(M.pid) } }
   for (const p of M.ps) { p.rx = 0; react(p, p === w ? '🥳' : '😭') }
   if (w) { w.wins++; if (!w.bot) { SFX.win(); buzz([30, 40, 30]); banner(full ? 'TAMAMLADIN!' : 'TUR SENİN!', full && M.got.includes(M.pid) ? 'Yeni resim albümünde!' : '⭐ Tur senin!') } else { SFX.lose(); banner(w.name, correct(w) === M.n * M.n ? 'resmi önce bitirdi!' : 'en çok parçayı buldu!') } } else banner('SÜRE BİTTİ', 'Kimse bitiremedi');
+  if (M.log) { const t = M.dur - M.left, win = w === me && full; let rec = 0;   // round card for the result screen, plus my fastest picture per board size
+    if (win) { const k = 'fast' + M.n, old = LS.get(k, 0); if (!old || t < old) { LS.set(k, +t.toFixed(1)); rec = old ? 1 : 0 } }
+    M.log.push({pic: PZI[M.pid][0], col: w ? w.col : '#8d86a8', me: w === me, t, done: !!w && correct(w) === M.n * M.n, rec, n: M.n, isNew: M.got.includes(M.pid)}) }
   updInfo(); M.et = full ? 3.4 : 2.8 }
 if (window.ZLIVE) ZLIVE.layer([ZLIVE.motes({n: 26}), ZLIVE.butterflies({n: 3, y0: .15, y1: .5, size: 5})], document.querySelector('.scr'));
 let last = performance.now();
@@ -436,6 +440,12 @@ function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts 
   for (const p of M.ps.slice(1)) { p.safe -= dt; if (p.ice > 0 || p.ink > 0) { if (p.ice > 0 && (p.ice -= dt) <= 0) $('#op' + p.i).classList.remove('ice'); if (p.ink > 0 && (p.ink -= dt) <= 0) $('#op' + p.i).classList.remove('ink'); continue }
     p.next -= dt; if (p.next <= 0) { p.next = DIFF[diff].iv * HABIT[p.i].iv * (M.rot || M.n > 3 ? 1.3 : 1) * (M.sp && M.sp !== 'mir' ? M.n > 3 ? 1.25 : 1.8 : 1) * (.6 + Math.random() * .8); botMove(p); if (M.state !== 'play') return } }
 }
+// one card per round: its picture, who won it and how long it took
+function roundCards() {
+  $('#newp').innerHTML = M.log.map((l, i) => `<div class="rcd${l.me ? ' me' : ''}" style="--c:${l.col};animation-delay:${.25 + i * .22}s"><em style="background-image:url(${l.pic})"></em>${l.isNew ? '<i>YENİ</i>' : ''}<u>${l.me ? '⭐' : l.done ? '✓' : '⌛'}</u><b>${Math.max(1, Math.round(l.t))} sn</b></div>`).join('');
+  const mine = M.log.filter(l => l.me && l.done).sort((a, b) => a.t - b.t)[0], rec = M.log.filter(l => l.rec).pop(), e = $('#rfs');
+  e.className = rec ? 'rec' : ''; e.textContent = rec ? `⚡ Yeni hız rekoru: ${rec.t.toFixed(1)} sn` : mine ? `⚡ En hızlı resmin: ${mine.t.toFixed(1)} sn · Rekor: ${LS.get('fast' + mine.n, mine.t).toFixed(1)} sn` : '';
+}
 function results() {
   stopMusic(); M.over = 1; const order = [...M.ps].sort((a, b) => b.wins - a.wins), me = M.ps[0], won = order[0] === me && me.wins > (order[1] || {wins: -1}).wins;
   const run = won ? LS.get('run', 0) + 1 : 0, plus = Math.min(30, Math.max(0, run - 1) * 6); LS.set('run', run);   // matches won in a row
@@ -443,7 +453,7 @@ function results() {
   if (won) LS.set('wins', LS.get('wins', 0) + 1);
   $('#rt').textContent = won ? 'ŞAMPİYON!' : order[0].wins > (order[1] || {wins: -1}).wins ? order[0].name + ' kazandı!' : 'BERABERE';
   $('#pod').innerHTML = [order[1], order[0], order[2]].filter(Boolean).map((p, k) => `<div style="--c:${p.col}"><b style="font-size:${k === 1 ? 30 : 20}px">${k === 1 ? '🥇' : k === 0 ? '🥈' : '🥉'}</b>${p.art ? `<img alt="" src="${p.art}" style="${k === 1 ? 'width:80px;height:80px' : ''}">` : ''}<span>${p.name} · ${p.wins}★</span></div>`).join('');
-  $('#rg').textContent = `+${gold} 🪙  ·  Toplam şampiyonluk: ${LS.get('wins', 0)}`; $('#rs').textContent = run > 1 ? `🔥 Üst üste ${run} şampiyonluk: +${plus} 🪙` : ''; $('#newp').innerHTML = M.got.map(i => `<em style="background-image:url(${PZI[i][0]})"></em>`).join('') + (M.got.length ? '<span>Yeni resim albümünde!</span>' : ''); $('#res').classList.toggle('won', won); $('#res').classList.toggle('got', M.got.length > 0); show('res'); if (won) FX.rain();
+  $('#rg').textContent = `+${gold} 🪙  ·  Toplam şampiyonluk: ${LS.get('wins', 0)}`; $('#rs').textContent = run > 1 ? `🔥 Üst üste ${run} şampiyonluk: +${plus} 🪙` : ''; roundCards(); $('#res').classList.toggle('won', won); $('#res').classList.toggle('got', M.got.length > 0); show('res'); if (won) FX.rain();
 }
 requestAnimationFrame(frame); menu();
 </script></body></html>
