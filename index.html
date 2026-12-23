@@ -729,7 +729,7 @@ function pill(x,y,w,h,r=14){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function txt(s,x,y,font,col,glow){ctx.font=font;ctx.fillStyle=col;if(glow){ctx.shadowColor=glow;ctx.shadowBlur=12}ctx.fillText(s,x,y);ctx.shadowBlur=0}
 
 const OB={"crumble": {"src": "a/7860246bdc28.webp", "fw": 294, "n": 3, "h": 120}, "drum": {"src": "a/863d79f0068e.webp", "fw": 205, "n": 3, "h": 160}, "crystal": {"src": "a/d270e71aed94.webp", "fw": 198, "n": 2, "h": 160}, "hammer": {"src": "a/d566253951ba.webp", "fw": 187, "n": 3, "h": 160}, "vinyl": {"src": "a/ddd03a3ad8dc.webp", "fw": 166, "n": 4, "h": 160}, "pigeon": {"src": "a/0dbe8b1da2ac.webp", "fw": 160, "n": 4, "h": 160}, "speaker": {"src": "a/56e971ac9fc9.webp", "fw": 202, "n": 3, "h": 160}};for(const k in OB)OB[k].im=im(OB[k].src)
-const OBU=[['speaker',15,2],['vinyl',45,2.2],['pigeon',80,1.2],['hammer',120,1.8],['crystal',170,1.8]];
+const OBU=[['speaker',15,2],['vinyl',45,2.2],['pigeon',80,1.2],['hammer',120,1.8],['crystal',170,1.8],['cat',12,.6],['robot',35,1],['slime',28,.7],['barrel',75,1],['crow',120,.9],['ball',160,.9]];
 function obPick(n){const pool=OBU.filter(u=>n>=u[1]);if(!pool.length)return null;let s=pool.reduce((a,u)=>a+u[2],0),r=Math.random()*s;for(const u of pool){r-=u[2];if(r<=0)return u[0]}return 'spike'}
 function spawnObs(q,n){const t=obPick(n);if(!t)return;const x=q.x,w=q.w,d=Math.random()<.5?1:-1,o={t,pl:q,y:q.y,dir:d,ph:Math.random()*3,a:0};
  if(t==='spike')o.x=x+14+Math.random()*(w-28);
@@ -737,11 +737,17 @@ function spawnObs(q,n){const t=obPick(n);if(!t)return;const x=q.x,w=q.w,d=Math.r
  else if(t==='speaker'||t==='hammer'){o.dir=d;o.x=d>0?x+20:x+w-20;o.waves=[]}
  else if(t==='vinyl'){o.x=x+w/2}
  else if(t==='pigeon'){o.x=L+30+Math.random()*(R-L-60);o.y=q.y-4}
+ else if(t==='robot'||t==='barrel'){o.x=x+w/2}
+ else if(t==='crow'){o.x=L+30+Math.random()*(R-L-60);o.y=q.y-10}
+ else if(t==='slime'||t==='cat'){o.x=x+22+Math.random()*Math.max(0,w-44);o.help=1}
+ else if(t==='ball'){o.x=x+w/2}
  else if(t==='crystal'){o.x=x+18+Math.random()*(w-36)}
  obs.push(o)}
 function obCyc(o,T){return((tm+o.ph)%T+T)%T}
 function updObs(o,dt){const sp=lv();
  if(o.t==='vinyl'){o.x+=o.dir*(95+sp*9)*dt;o.a+=o.dir*(95+sp*9)*dt/15;if(o.x<o.pl.x+12){o.x=o.pl.x+12;o.dir=1}if(o.x>o.pl.x+o.pl.w-12){o.x=o.pl.x+o.pl.w-12;o.dir=-1}}
+ else if(o.t==='robot'||o.t==='barrel'){const b=o.t==='barrel',m=b?14:18;o.x+=o.dir*(b?120+sp*8:42+sp*3)*dt;if(b)o.a+=o.dir*(120+sp*8)*dt/17;if(o.x<o.pl.x+m){o.x=o.pl.x+m;o.dir=1}if(o.x>o.pl.x+o.pl.w-m){o.x=o.pl.x+o.pl.w-m;o.dir=-1}}
+ else if(o.t==='crow'){o.x+=o.dir*(110+sp*6)*dt;if(o.x<L+20){o.x=L+20;o.dir=1}if(o.x>R-20){o.x=R-20;o.dir=-1}}
  else if(o.t==='pigeon'){o.x+=o.dir*(80+sp*7)*dt;if(o.x<L+20){o.x=L+20;o.dir=1}if(o.x>R-20){o.x=R-20;o.dir=-1}}
  else if(o.t==='speaker'){const c=obCyc(o,3.2);if(c>=2.5&&!o.fired){o.fired=1;o.waves.push({x:o.x+o.dir*16,l:0});if(Math.abs(o.y-p.y)<GAP*2.5)S('drop_plus4',.25)}if(c<2.5)o.fired=0;
   for(const wv of o.waves){wv.x+=o.dir*290*dt;wv.l+=dt}o.waves=o.waves.filter(wv=>wv.x>o.pl.x-10&&wv.x<o.pl.x+o.pl.w+10&&wv.l<1.6)}
@@ -756,11 +762,23 @@ function hitObs(o,pcy){const H_=(hx,hy,hw,hh)=>Math.abs(p.x-hx)<hw&&Math.abs(pcy
   case 'crystal':return obCyc(o,2.6)>1.4&&H_(o.x,o.y-18,19,30)?!dmg(30):true;
   case 'hammer':{const c=obCyc(o,2.8);if(c>=1.9&&c<2.35&&H_(o.x+o.dir*35,o.y-16,18,30))return !dmg(35);return true}
   case 'speaker':{for(const wv of o.waves)if(H_(wv.x,o.y-20,14,30)){push(o.dir);pop('BOOM!');wv.l=9}return true}
+  case 'robot':return H_(o.x,o.y-20,22,30)?!dmg(25):true;
+  case 'barrel':return H_(o.x,o.y-17,21,27)?!dmg(25):true;
+  case 'crow':return H_(o.x,o.y-26+Math.sin(tm*2.6+o.ph)*24,21,18)?!dmg(20):true;
+  case 'ball':{const a=Math.sin(tm*2.1+o.ph)*.95;return H_(o.x+Math.sin(a)*52,o.y-GAP+16+Math.cos(a)*46-6,24,26)?!dmg(25):true}
+  case 'slime':if(H_(o.x,o.y-14,26,26)&&p.ground){p.vx*=.8;if(!o.hit){o.hit=1;pop(lang==='tr'?'YAPIŞKAN!':lang==='pt'?'GRUDENTO!':'STICKY!');S('drop_plus4',.3)}}else o.hit=0;return true;
+  case 'cat':if(!o.pet&&H_(o.x,o.y-16,26,28)){o.pet=1;o.pt=tm;bonus+=10;pop((lang==='tr'?'MİYAV!':lang==='pt'?'MIAU!':'MEOW!')+' +10');hearts(o.x,o.y-30,8);S('color_gold',.5)}return true;
   case 'drum':return true}
  return true}
 function obFrame(k,f,x,y,h,flip,rot){const s=OB[k];if(!s.im.complete||!s.im.naturalWidth)return false;const w=h*s.fw/s.h;ctx.save();ctx.translate(x,y);if(flip<0)ctx.scale(-1,1);if(rot){ctx.translate(0,-h/2);ctx.rotate(rot);ctx.translate(0,h/2)}ctx.drawImage(s.im,f*s.fw,0,s.fw,s.h,-w/2,-h,w,h);ctx.restore();return true}
 function drawObs2(o){const x=o.x,y=o.y-cam;
  switch(o.t){
+  case 'robot':return ox('robot',x,y+2+Math.abs(Math.sin(tm*9+o.ph))*-2,44,o.dir,1,1,Math.sin(tm*9+o.ph)*.05);
+  case 'barrel':return ox('barrel',x,y+2,36,1,1,1,o.a);
+  case 'crow':{const f=Math.sin(tm*13+o.ph);return ox('crow',x,y-8+Math.sin(tm*2.6+o.ph)*24,38,o.dir,1,1+f*.12,Math.cos(tm*2.6+o.ph)*.22*o.dir)}
+  case 'slime':{const k=Math.sin(tm*4+o.ph)*.09;return ox('slime',x,y+3,30,1,1+k,1-k)}
+  case 'cat':{const k=Math.sin(tm*2.4+o.ph)*.03,j=o.pet&&tm-o.pt<.5?Math.sin((tm-o.pt)*6.28)*12:0;return ox('cat',x,y+2-j,34,o.dir,1-k,1+k)}
+  case 'ball':{const a=Math.sin(tm*2.1+o.ph)*.95,py=y-GAP+14;ctx.save();ctx.strokeStyle='#ffd86a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x+Math.sin(a)*40,py+Math.cos(a)*36);ctx.stroke();ctx.fillStyle='#ffd86a';ctx.beginPath();ctx.arc(x,py,4,0,7);ctx.fill();ctx.translate(x+Math.sin(a)*52,py+Math.cos(a)*46);ctx.rotate(-a*.8);const ok=ox('ball',0,24,48,1);ctx.restore();return ok}
   case 'vinyl':return obFrame('vinyl',Math.floor(tm*10)%4,x,y+1,40,o.dir,o.a);
   case 'pigeon':return obFrame('pigeon',Math.floor(tm*10+o.ph*3)%4,x,y-4+Math.sin(tm*5+o.ph)*3,34,o.dir);
   case 'crystal':{const c=obCyc(o,2.6),on=c>1.4,warn=c>1.1&&c<=1.4&&Math.floor(tm*16)%2;if(on){ctx.save();ctx.globalAlpha=.25+.15*Math.sin(tm*30);ctx.fillStyle='#7ff9ff';ctx.beginPath();ctx.ellipse(x,y-19,32,28,0,0,7);ctx.fill();ctx.restore()}return obFrame('crystal',on||warn?1:0,x,y+2,48,1)}
@@ -773,6 +791,7 @@ function drawObs2(o){const x=o.x,y=o.y-cam;
 function drawObs(o){if(o.t!=='spike'&&drawObs2(o))return;const x=o.x,y=o.y-cam;
  if(o.t==='rat'){ctx.save();ctx.translate(x,y);ctx.scale(o.dir,1);ctx.fillStyle='#8a8aa8';ctx.beginPath();ctx.ellipse(0,-8,12,8,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(10,-9,6,5,0,0,7);ctx.fill();ctx.fillStyle='#ff8fb8';ctx.beginPath();ctx.arc(7,-15,3.5,0,7);ctx.fill();ctx.fillStyle='#ff2a4d';ctx.fillRect(12,-11,2.5,2.5);ctx.strokeStyle='#ff8fb8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-8);ctx.quadraticCurveTo(-20,-6+Math.sin(tm*14)*3,-22,-14);ctx.stroke();ctx.fillStyle='#5a5a78';ctx.fillRect(-6+Math.sin(tm*16)*3,-2,4,2);ctx.fillRect(3-Math.sin(tm*16)*3,-2,4,2);ctx.restore()}
  else{ctx.fillStyle='#ffd0f4';ctx.shadowColor='#ff3fd0';ctx.shadowBlur=8;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x+i*10-6,y);ctx.lineTo(x+i*10,y-16);ctx.lineTo(x+i*10+6,y);ctx.fill()}ctx.shadowBlur=0}}
+const OXS=im('a/f678502ece2c.webp'),OXR={"robot":[0,0,118,120],"barrel":[122,0,120,98],"crow":[246,0,120,101],"slime":[370,0,120,78],"ball":[494,0,118,130],"cat":[616,0,120,100]};function ox(k,x,y,h,flip,sx=1,sy=1,rot=0){if(!OXS.complete||!OXS.naturalWidth)return false;const r=OXR[k],w=h*r[2]/r[3];ctx.save();ctx.translate(x,y);if(rot){ctx.translate(0,-h/2);ctx.rotate(rot);ctx.translate(0,h/2)}ctx.scale(flip<0?-sx:sx,sy);ctx.drawImage(OXS,r[0],r[1],r[2],r[3],-w/2,-h,w,h);ctx.restore();return true}
 const CXS=im('a/693f2cc4145a.webp'),CXR={"cloud":[0,0,220,121],"balloon":[224,0,112,150],"bird":[340,0,110,89],"ice":[454,0,220,127],"spring":[678,0,96,100],"star":[778,0,110,103],"jet":[892,0,116,120]};function cx(k,x,y,w,h){if(!CXS.complete||!CXS.naturalWidth)return false;const r=CXR[k];ctx.drawImage(CXS,r[0],r[1],r[2],r[3],x,y,w,h||w*r[3]/r[2]);return true}
 const PWS=im('a/dd6010fc6fd3.webp'),PWK=['speed','shot','life','magnet','shield','clock','rocket'];function pwI(k,x,y,s){const i=PWK.indexOf(k);if(i<0||!PWS.complete||!PWS.naturalWidth)return false;ctx.drawImage(PWS,i*96,0,96,96,x-s/2,y-s/2,s,s);return true}
 function drawBomb(b){const y=b.y-cam;if(b.wt>0)return;if(okI(U2.bomb0)){const k=Math.floor(tm*8)%2?U2.bomb1:U2.bomb0,h=36,w=h*k.w/k.h;ctx.drawImage(k.im,b.x-w/2,y-h*.65,w,h);return}
