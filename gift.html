@@ -21,7 +21,7 @@ body{background:#0b1730}
 /* ZERA! GIFT: a moonlit snow hollow seen from above. Four fenced yards, each with a lit Christmas tree in its
    player's colour, face the middle, where a blue portal tosses out glowing presents. Carry them to your own tree,
    raid the others, dash into a carrier to take what they hold. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=226';
+import * as Z from './lib/zcore.js?v=228';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
@@ -106,7 +106,7 @@ const glowSprite = (c, x, y, z, s, a) => { const o = new THREE.Sprite(new THREE.
 let W = null, M = null, KIND = [], POOLS = null, HALO = [], STEPS = null, PADS = [], VORT = null, ARROW = null, pulse = 0;
 const KCOL = [['#1f8a55', '#ffd23f', '#ff3b3b'], ['#17807a', '#ffe08a', '#ff4a3a'], ['#c62f3c', '#ffd23f', '#2fae5e'], ['#ffc21f', '#fff3c0', '#ff3b3b']];
 
-let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/61de0dbc7780.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/28a76e5a1598.webp', {repeat: 1}).then(t => { ART.snow = t })]) }
+let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/61de0dbc7780.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/28a76e5a1598.webp', {repeat: 1}).then(t => { ART.snow = t }), Z.loadTex('a/56c47a472ade.webp').then(t => { ART.post = t })]) }
 /* ---------- the flying post office ---------- */
 function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
   W.r.toneMappingExposure = 1.08; W.hemi.color.set('#9aa0f2'); W.hemi.groundColor.set('#56408c'); W.hemi.intensity = .95; W.sun.color.set('#ffd2b8'); W.sun.intensity = 1.25;
@@ -169,7 +169,7 @@ function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
   // which way home, shown only while you carry something
   { const s = new THREE.Shape(); s.moveTo(0, .55); s.lineTo(.5, -.15); s.lineTo(.2, -.05); s.lineTo(0, -.12); s.lineTo(-.2, -.05); s.lineTo(-.5, -.15); ARROW = flat(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({color: '#ffd23f', transparent: true, opacity: .95, depthWrite: false, fog: false, toneMapped: false}), 0, 0, .07, 4); ARROW.visible = false }
   snowfall(lo ? 160 : 520); if (!lo) mist();
-  airship(lo); goblin(lo); snowmen(lo); ices(lo); IT.attach(W); W.upd.push(actors) }
+  airship(lo); goblin(lo); snowmen(lo); Z.cards(W, ART.post, 2, [[3, -8, -.1, -8.9, 3, .12, -.4], [1, 7.9, -.1, -8.9, 2.7, -.1, -.4]], '#b9b2dc'); ices(lo); IT.attach(W); W.upd.push(actors) }
 
 /* the mail airship: crosses the hollow now and then and throws a power-up out of its hatch */
 let SHIP = null;
