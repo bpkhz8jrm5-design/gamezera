@@ -147,7 +147,7 @@ function stands() { if (!ART.fans) return; const m = new THREE.MeshLambertMateri
   const put = (x, z, a, len, n) => { const g = new THREE.PlaneGeometry(len, 3.75), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * n); const q = new THREE.Mesh(g, m); q.position.set(x, 2.55, z); q.rotation.set(0, a, 0); q.rotateX(-.12); q.renderOrder = -9; W.scene.add(q) };
   put(0, -10.12, 0, 30, 3); put(-15.1, -.2, Math.PI / 2, 20, 2); put(15.1, -.2, -Math.PI / 2, 20, 2);
   W.upd.push((dt, t) => { FANS.u.t.value = t; FANS.k = Math.max(M && !M.over && M.t < 10 ? .8 : 0, FANS.k - dt * .45); FANS.u.k.value += (FANS.k - FANS.u.k.value) * Math.min(1, dt * 8) }) }
-let ART = {}; async function preload() { [ART.floor, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/e49d0af91c11.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/a9e453827868.webp', {repeat: 1}).then(t => { ART.fans = t }), Z.loadTex('a/80fa3bd317d4.webp', {repeat: 1}).then(t => { ART.cloth = t })]) }
+let ART = {}; async function preload() { [ART.floor, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/e49d0af91c11.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/a9e453827868.webp', {repeat: 1}).then(t => { ART.fans = t }), Z.loadTex('a/1f453da1626d.webp', {repeat: 1}).then(t => { ART.cloth = t })]) }
 /* ---------- scene: the store yard behind the big top ---------- */
 let W = null, M = null, crown = null, beam = null, halo = null, GLOVE = null, FL = null, FIRE = null;
 const flat = (g, m, x, z, y, o) => { const q = new THREE.Mesh(g, m); q.rotation.x = -Math.PI / 2; q.position.set(x, y, z); q.renderOrder = o; W.scene.add(q); return q };
