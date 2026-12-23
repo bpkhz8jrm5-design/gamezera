@@ -80,7 +80,14 @@ canvas#gl3{position:fixed;inset:0}
 .logo{font:900 clamp(40px,8.5vw,76px)/.9 system-ui;letter-spacing:1px;text-align:left}
 .logo .a{display:block;color:#fff;font-size:.55em;letter-spacing:6px;text-shadow:0 0 18px #ff3fd0}
 .logo .b{background:linear-gradient(#fff6a0,#ffb21f 55%,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #7a2a00) drop-shadow(0 0 22px #ffb21f88)}
-#intro p{margin:0;font:700 14px/1.45 system-ui;opacity:.85;text-align:left;max-width:330px}
+#intro{background:linear-gradient(90deg,rgba(20,6,45,.05) 40%,rgba(20,6,45,.72) 60%,#14062d 80%),url(a/79b79a9cef08.webp) right 16vw center/max(100vw,178vh) auto no-repeat #14062d!important;padding:12px max(2vw,env(safe-area-inset-right)) 12px calc(50vw + 10px)!important;align-items:center!important}
+#intro .col{align-items:center!important;gap:clamp(8px,2.4vh,16px)}#intro .row,#intro #mode{justify-content:center;flex-wrap:wrap}
+#intro .logo{display:flex;flex-direction:column;align-items:center;transform:rotate(-4deg);filter:drop-shadow(0 6px 0 #2a0a5e) drop-shadow(0 12px 18px rgba(0,0,0,.45));animation:plg 2.2s ease-in-out infinite alternate}@keyframes plg{to{transform:rotate(-2deg) scale(1.04)}}
+#intro .logo span{font:900 clamp(30px,min(6.4vw,15vh),62px)/.95 "Baloo 2",system-ui;letter-spacing:1px;background:none!important;-webkit-text-fill-color:currentColor;text-shadow:none;paint-order:stroke fill;-webkit-text-stroke:clamp(7px,1.3vw,12px) #4a1a9c}
+#intro .logo .a{color:#ffd23f}#intro .logo .b{font-size:clamp(46px,min(9.6vw,23vh),92px)}#intro .logo i{font-style:normal;display:inline-block}#intro .logo i:nth-child(1){color:#ff7a2f}#intro .logo i:nth-child(2){color:#ffd23f;transform:translateY(-3px) rotate(4deg)}#intro .logo i:nth-child(3){color:#5fe04a}#intro .logo i:nth-child(4){color:#38c8ff;transform:translateY(-2px) rotate(-4deg)}#intro .logo i:nth-child(5){color:#ff5fb8}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){#intro p,#intro .row,#intro #mode{zoom:1.4}}
+@media (orientation:portrait){#intro{background:linear-gradient(rgba(20,6,45,.35),rgba(20,6,45,0) 30%,rgba(20,6,45,.15) 52%,rgba(20,6,45,.93) 78%),url(a/79b79a9cef08.webp) 46% center/cover no-repeat #14062d!important;padding:max(58px,8vh) 16px max(6vh,env(safe-area-inset-bottom))!important}#intro .col{height:100%;width:100%}#intro .logo{margin-bottom:auto}#intro .logo span{font-size:13vw;-webkit-text-stroke-width:10px}#intro .logo .b{font-size:20vw}}
+#intro p{margin:0;font:700 14px/1.45 system-ui;opacity:.85;text-align:center;max-width:340px;text-shadow:0 1px 3px #000}
 .chips{display:flex;gap:8px;align-items:center}.chips span{font:800 12px system-ui;opacity:.7;margin-right:4px}
 .chips button{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:7px 12px;font:900 14px system-ui}
 .chips button.on{background:#ffd23f;color:#4a1d00;border-color:#fff}
@@ -140,7 +147,7 @@ canvas#gl3{position:fixed;inset:0}
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="round"></div><button id="quit">✕</button>
 <button id="ff">⏩ Hızlandır</button><div id="items"></div><button id="roll"><span>🎲</span>ZAR AT</button><div id="msg"></div><div id="banner"></div>
-<div class="ov on" id="intro"><div class="col"><div class="logo"><span class="a">ZERA!</span><span class="b">PARTY</span></div>
+<div class="ov on" id="intro"><div class="col"><div class="logo" role="img" aria-label="ZERA! PARTY"><span class="a">ZERA!</span><span class="b"><i>P</i><i>A</i><i>R</i><i>T</i><i>Y</i></span></div>
 <p>Zar at, dağa tırman, mini oyunlarda öne geç! Eşyalarla rakiplerini engelle. Zirvedeki kaleye ilk varan kazanır!</p>
 <div id="mode"><button data-q="1">⚡ Hızlı (zarlar 2 kat)</button><button data-q="0">⛰️ Uzun</button></div>
 <div class="row"><button class="btn y" id="go">▶ PARTİYİ BAŞLAT</button><button class="btn ghost" id="freeb">🎮 Mini Oyunlar</button></div></div></div>

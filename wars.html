@@ -77,19 +77,19 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 .stat .gold{color:#ffd23f;font-size:17px}
 #ui.arr>:not(#q){visibility:hidden}
 /* phones held sideways: logo and play on the left, choices on the right */
-@media (orientation:landscape) and (max-height:560px){#menu.on{display:grid;grid-template-columns:minmax(0,34%) auto minmax(0,1fr);grid-template-rows:repeat(4,auto) auto;align-content:center;align-items:center;gap:9px 12px;padding-top:46px}
-#menu .logo{grid-area:1/1/4/2;justify-self:center;width:min(28vw,240px,46vh)}#menu .lbl{grid-column:2;margin:0;justify-self:end}#menu .row{grid-column:3;justify-content:flex-start;gap:6px;margin:0}#menu .chip{padding:5px 12px;font-size:13px}
-#menu #start{grid-area:4/1/6/2;justify-self:center}#menu #howto{grid-area:5/2/6/4;justify-self:start}#menu .help{display:none}#menu #skins .help,#menu .row .help{display:block}}
-#start.wait{opacity:.6;pointer-events:none}
-</style><style>body:has(#pause.on) #tut{display:none}</style><style>.gzrb{margin-top:18px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:8px 16px;font:800 15px system-ui;cursor:pointer}</style><style>@media (max-height:430px){.logo{width:min(30vw,190px,30vh)}}</style><style>#menu.scr{background:linear-gradient(rgba(26,13,5,.25),rgba(26,13,5,.85)),url(a/cc3297b26edb.webp) center/cover no-repeat}</style></head><body>
+#look .card{width:min(94vw,560px);max-height:94vh;overflow:auto}#look .row{gap:7px;justify-content:center}#look .btn2{max-width:220px}
+</style><style>body:has(#pause.on) #tut{display:none}</style><style>.gzrb{margin-top:18px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:8px 16px;font:800 15px system-ui;cursor:pointer}</style><style>@media (max-height:430px){.logo{width:min(30vw,190px,30vh)}}</style><style>#menu .help{display:none}#menu .logo{width:min(70vw,360px,44vh)}
+@media (orientation:landscape){#menu.scr{justify-content:safe center;gap:clamp(6px,2vh,14px);padding-left:calc(50vw + 10px);padding-right:max(2vw,env(safe-area-inset-right));background:linear-gradient(90deg,rgba(40,16,8,.05) 40%,rgba(40,16,8,.72) 60%,#1f0c06 80%),url(a/cc3297b26edb.webp) right 14vw center/max(100vw,178vh) auto no-repeat #1f0c06}#menu .logo{width:min(26vw,340px,38vh)}@media (max-height:380px){#menu .logo{width:min(24vw,31vh)}#menu.scr{gap:5px}#menu .lbl{font-size:11px;line-height:1}#menu .row{gap:6px;margin:0}#menu .chip{padding:5px 10px;font-size:12.5px}#menu .go{padding:7px 26px;font-size:18px}#menu #mb{flex-wrap:nowrap}#menu #mb .chip{white-space:nowrap;font-size:11.5px;padding:5px 8px}}
+@media (min-width:1000px) and (min-height:600px){#menu.scr>*:not(#back):not(.logo){zoom:1.35}#look .card{zoom:1.35}#menu .logo{width:min(28vw,440px,42vh)}}}
+@media (orientation:portrait){#menu.scr{justify-content:flex-start;padding-bottom:max(6vh,env(safe-area-inset-bottom));background:linear-gradient(rgba(26,13,5,.2),rgba(26,13,5,0) 40%,rgba(26,13,5,.9) 80%),url(a/cc3297b26edb.webp) center/cover no-repeat}#menu .logo{margin:max(54px,7vh) 0 auto}}</style></head><body>
 <canvas id="cv"></canvas>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>
   <img class="logo" id="mlogo" alt="ZERA! WARS">
   <div class="lbl">Rakip</div><div class="row" id="diffs"></div>
-  <div class="lbl">Takım</div><div class="row" id="sizes"></div>   <div class="lbl">Harita</div><div class="row" id="maps"></div>   <div class="lbl">Görünüm (Mağaza)</div><div class="row" id="skins"></div>
+  <div class="lbl">Takım</div><div class="row" id="sizes"></div>
   <button class="go" id="start">▶ SAVAŞ!</button>
-  <button class="chip" id="howto">❓ Nasıl oynanır</button>
+  <div class="row" id="mb"><button class="chip" id="mlook">🗺️ Harita / Görünüm</button><button class="chip" id="howto">❓ Nasıl oynanır</button></div>
   <div class="help">Kanyonda merdivenlerden, madenlerden ve ip köprüden geç. Kancayla sallan, jetpack ile uç, sandıkları topla, TNT fıçılarını patlat. Suya düşen elenir, rüzgâra dikkat!</div>
 </div>
 <div id="ui">
@@ -101,6 +101,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
   <div class="b" id="bj"></div>
   <div id="hint"></div>
 </div>
+<div id="look" class="ov"><div class="card"><div class="lbl">Harita</div><div class="row" id="maps"></div><div class="lbl">Görünüm (Mağaza)</div><div class="row" id="skins"></div><button class="btn2" id="lookx">Tamam</button></div></div>
 <div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo">▶ Devam et</button><button class="btn2" id="pmenu">⌂ Menüye dön</button></div></div>
 <div id="res" class="scr"><img class="ti" id="rti" alt=""><div class="stat" id="rstat"></div><div class="row"><button class="go" id="again">TEKRAR</button><button class="go" id="tomenu" style="background:linear-gradient(#c58cff,#7a2fe0);color:#fff;box-shadow:0 5px 0 #6a3010">MENÜ</button></div></div>
 <script>
@@ -159,6 +160,7 @@ $('#sizes').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { ts
 $('#maps').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { mapPick = b.dataset.m; LS.set('map', mapPick); menu(); if (mapPick !== 'rnd') loadMap(mapPick) } };
 $('#skins').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; if (!skinsOwned.includes(k)) { const g = goldNow(); if (g < SKINS[k].p) { b.textContent = 'Yetersiz altın'; setTimeout(menu, 900); return } try { if (ZG && ZG.save) ZG.save(g - SKINS[k].p, []); else LS.set('gold', g - SKINS[k].p) } catch (e) {} skinsOwned.push(k); LS.set('skins', skinsOwned) } skin = k; LS.set('skin', k); menu() }; $('#back').onclick = () => { musicStop(); if (ZG && ZG.close) ZG.close(); else history.back() };
 $('#start').onclick = () => { ensureAC(); startGame() };
+$('#mlook').onclick = () => { menu(); $('#look').classList.add('on') }; $('#lookx').onclick = () => $('#look').classList.remove('on');
 $('#howto').onclick = () => { LS.set('tut', 0); ensureAC(); startGame() };
 $('#again').onclick = () => { ensureAC(); startGame() };
 $('#tomenu').onclick = () => { G = null; musicStop(); menu() };
