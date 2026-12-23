@@ -688,7 +688,7 @@ GERİ DÖNDÜN!	YOU'RE BACK!	VOCÊ VOLTOU!
 {} KAZANDI!	{} WINS!	{} VENCEU!
 Menzil +1	Range +1	Alcance +1
 Bomba +1	Bomb +1	Bomba +1
-Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Posta zeplini güç atar. Son 40 saniyede hediye yağmuru başlar.	Grab the gifts the portal throws out and carry them to the balloon in your colour! Enter a rival's yard empty-handed to steal a gift. DASH into a carrier to take theirs. The GOLDEN GIFT is worth 3 points but slows you down, and everyone chases it! The mail airship drops power-ups. A gift shower starts in the last 40 seconds.	Pegue os presentes que o portal lança e leve para o balão da sua cor! Entre no quintal rival de mãos vazias para roubar um presente. AVANCE em quem carrega para tomar o presente. O PRESENTE DOURADO vale 3 pontos, mas deixa você lento e todo mundo vai atrás! O dirigível do correio solta poderes. Nos últimos 40 segundos começa uma chuva de presentes.
+Portaldan fırlayan hediyeleri kap, kendi renginin balonuna taşı! Boş elle rakibin bahçesine gir, hediyesini çal. ATIL ile taşıyana çarp, hediyesini kap. ALTIN HEDİYE 3 puan ama seni yavaşlatır, herkes peşine düşer! Posta zeplini güç atar. Son 40 saniyede hediye yağmuru başlar. KARTOPU at, isabet ederse hediyesini düşürür!	Grab the gifts the portal throws out and carry them to the balloon in your colour! Enter a rival's yard empty-handed to steal a gift. DASH into a carrier to take theirs. The GOLDEN GIFT is worth 3 points but slows you down, and everyone chases it! The mail airship drops power-ups. A gift shower starts in the last 40 seconds. Throw a SNOWBALL: a hit makes them drop their present!	Pegue os presentes que o portal lança e leve para o balão da sua cor! Entre no quintal rival de mãos vazias para roubar um presente. AVANCE em quem carrega para tomar o presente. O PRESENTE DOURADO vale 3 pontos, mas deixa você lento e todo mundo vai atrás! O dirigível do correio solta poderes. Nos últimos 40 segundos começa uma chuva de presentes. Jogue uma BOLA DE NEVE: se acertar, o rival solta o presente!
 Hediyeleri balonuna taşı!	Carry the gifts to your balloon!	Leve os presentes para o seu balão!
 ALTIN HEDİYE! +3	GOLDEN GIFT! +3	PRESENTE DOURADO! +3
 SON 10 SANİYE!	LAST 10 SECONDS!	ÚLTIMOS 10 SEGUNDOS!
@@ -870,6 +870,13 @@ Süper Tavuk: uçur, sonra ◀ ▶ ile yönlendir	Super Chicken: launch it, then
 Arı Kovanı: düştüğü yerden arılar çıkar, rakibi kovalar	Beehive: bees come out where it lands and chase foes	Colmeia: onde cair saem abelhas que perseguem o rival
 Muz Bombası: patlayınca dört muza bölünür	Banana Bomb: splits into four bananas when it blows	Bomba de Banana: ao explodir vira quatro bananas
 DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.	The DJ calls a colour. Run to a tile of that colour before time runs out, the others fall! Sometimes a colour is banned, sometimes the lights go out. SHOVE rivals off the floor. Last dancer standing wins.	O DJ anuncia uma cor. Corra para um piso dessa cor antes do tempo acabar, os outros caem! Às vezes uma cor é proibida, às vezes as luzes apagam. EMPURRE os rivais para fora. O último dançarino vence.
+YILDIRIM	LIGHTNING	RAIO
+En öndeki 3 kare geri gider	The leader goes back 3 spaces	O líder volta 3 casas
+🛡️ Kalkan yıldırımı durdurdu!	🛡️ The shield stopped the lightning!	🛡️ O escudo parou o raio!
+DEV DALGA	BIG WAVE	ONDA GIGANTE
+Diğer herkes 2 kare geri	Everyone else goes back 2 spaces	Todos os outros voltam 2 casas
+MIKNATIS	MAGNET	ÍMÃ
+Herkesten 2 altın çek	Pull 2 coins from everyone	Puxe 2 moedas de cada um
 ROKET KALKIŞ!	ROCKET START!	LARGADA FOGUETE!
 BAŞLA derken Turbo: roket kalkış!	Turbo right on GO: rocket start!	Turbo na hora do JÁ: largada foguete!
 DANS SERİSİ x#	DANCE STREAK x#	SEQUÊNCIA x#
@@ -878,3 +885,9 @@ Hepsi benim!	All mine!	Tudo meu!
 Fena değil	Not bad	Nada mal
 Bu da iyi	I'll take it	Também serve
 Boş mu?!	Empty?!	Vazio?!
+KARTOPU	SNOWBALL	BOLA DE NEVE
+ELLERİN DOLU!	HANDS FULL!	MÃOS CHEIAS!
+ŞLAP!	SPLAT!	SPLAT!
+AYNA!	MIRROR!	ESPELHO!
+DOMATES YAĞMURU!	TOMATO RAIN!	CHUVA DE TOMATES!
+Gölgelerden kaç!	Run from the shadows!	Fuja das sombras!

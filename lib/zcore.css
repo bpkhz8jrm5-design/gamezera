@@ -90,3 +90,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 #res.stage .pod b{font-size:clamp(20px,4.4vh,34px)!important;line-height:1}
 #res.stage .pod .st{margin-top:2px;min-height:0;border-radius:10px;padding:4px 10px;line-height:1.15;box-shadow:0 3px 0 rgba(0,0,0,.35);white-space:nowrap}
 @media (max-height:430px){#res.stage{flex-flow:row wrap;justify-content:center;align-content:space-between;gap:0 14px}#res.stage h2{flex:0 0 100%;font-size:26px}#res.stage .go{min-height:40px;padding:4px 22px;font-size:17px}#res.stage .gold{font-size:18px}#res.stage .gold small{display:none}#res.stage .pod b{display:none}#res.stage .pod .st{font-size:12px;padding:2px 8px}}
+.em{position:absolute;left:50%;bottom:calc(100% + 4px);width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 3px 8px rgba(0,0,0,.45);transform-origin:50% 120%;animation:zem 1.9s ease-out forwards}
+.em::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-top:8px solid var(--c);border-bottom:0}
+.em i{position:absolute;inset:3px;background-size:300% 300%}
+@keyframes zem{0%{transform:scale(0)}9%{transform:scale(1.22)}15%{transform:scale(.94)}20%,86%{transform:scale(1)}30%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}50%{transform:rotate(-4deg)}60%{transform:none}100%{transform:scale(0);opacity:0}}
+#emb{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 54px);width:42px;height:42px;padding:0;border:0;border-radius:50%;background-color:rgba(20,8,44,.55);background-size:300% 300%;pointer-events:auto;cursor:pointer}
+#ems{position:absolute;right:max(60px,calc(env(safe-area-inset-right) + 60px));top:calc(max(8px,env(safe-area-inset-top)) + 50px);display:none;gap:4px;padding:4px 8px;border-radius:30px;background:rgba(20,8,44,.82);pointer-events:auto}
+#ems.on{display:flex}
+#ems button{width:44px;height:44px;padding:0;border:0;background-color:transparent;background-size:300% 300%;cursor:pointer}
+#ems button:active{transform:scale(.88)}
