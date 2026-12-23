@@ -87,8 +87,7 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 #board.done .tile{border-color:transparent;border-radius:0;box-shadow:none}
 #board .shine{position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none}#board .shine::after{content:"";position:absolute;inset:-40% auto -40% -60%;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(18deg);animation:shn .9s .15s ease-in forwards}@keyframes shn{to{left:130%}}
 #board.ice{filter:saturate(.35) brightness(1.15)}
-.splat{position:absolute;z-index:8;width:46%;height:46%;border-radius:52% 48% 57% 43%/46% 55% 45% 54%;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),inset 6px 8px 0 rgba(255,255,255,.35);animation:spl .28s cubic-bezier(.2,1.8,.4,1)}
-.splat::before,.splat::after{content:"";position:absolute;border-radius:50%;background:inherit;width:26%;height:26%;left:-14%;top:62%}.splat::after{left:92%;top:8%;width:18%;height:18%}
+.splat{position:absolute;z-index:8;width:60%;height:60%;background:center/contain no-repeat;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35));animation:spl .28s cubic-bezier(.2,1.8,.4,1)}
 .splat.gone{transform:scale(1.25);opacity:0;transition:.22s}@keyframes spl{from{transform:scale(0)}}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 #pw{display:flex;gap:8px;align-items:center;justify-content:center}
@@ -102,7 +101,7 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 #target{cursor:zoom-in;transition:transform .18s;transform-origin:0 0}#target.big{position:relative;z-index:20;transform:scale(2.3)}
 .op{position:relative;background:rgba(40,16,6,.72)}.op::after{content:"";position:absolute;inset:0;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
 .op.ice::after{opacity:1;background:linear-gradient(135deg,rgba(190,240,255,.75),rgba(90,180,255,.45));box-shadow:inset 0 0 0 3px #d8f6ff}
-.op.ink::after{opacity:1;background:radial-gradient(circle at 25% 35%,var(--k) 0 22%,transparent 23%),radial-gradient(circle at 62% 60%,var(--k) 0 28%,transparent 29%),radial-gradient(circle at 80% 22%,var(--k) 0 14%,transparent 15%)}
+.op.ink::after{opacity:1;background:var(--ki) center/92% no-repeat}
 .op.lead .inf::before{content:"👑";position:absolute;top:-13px;font-size:18px;z-index:2}
 .op .mini div{border-radius:1px}
 #mfoot{display:flex;gap:10px;align-items:center}.alb{border:2px solid #ffe9a8;background:linear-gradient(#7a46d8,#4a219c);color:#fff;border-radius:16px;padding:9px 16px;font:900 15px system-ui;box-shadow:0 5px 0 #2a0f63}
@@ -231,8 +230,14 @@ function usePower(p, k) { const w = PW.find(w => w.k === k); if (!M || M.state !
   updInfo(); checkWin(p); return true }
 function freeze(q, t) { q.ice = t; if (q.bot) $('#op' + q.i).classList.add('ice'); else { dropDrag(); board.classList.add('ice') } }
 const at = p => { const r = (p.bot ? $('#mn' + p.i) : board).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width] };
+/* a glossy paint splat: a lumpy blob with arms, drips and loose drops, different every time */
+function inkSvg(col) { const R = Math.random, n = 11 + (R() * 4 | 0), P = []; for (let i = 0; i < n; i++) { const a = (i + R() * .5) / n * 6.283, r = 54 + R() * 8; P.push([a, r]) }
+  const pt = (a, r) => (100 + Math.cos(a) * r).toFixed(1) + ' ' + (92 + Math.sin(a) * r).toFixed(1); let d = 'M' + pt(P[0][0], 50), drops = '';
+  P.forEach(([a, r], i) => { const b = P[(i + 1) % n][0] + (i === n - 1 ? 6.283 : 0), m = (a + b) / 2, w = (b - a) * .5, L = R() < .5 ? r + 10 + R() * 20 : r + 4; d += ` C${pt(a + w * .2, 58)} ${pt(m - w * .42, L * .86)} ${pt(m, L)} S${pt(b - w * .3, 56)} ${pt(b, 50)}`; if (L > r + 18) drops += `<circle cx="${(100 + Math.cos(m) * (L + 13)).toFixed(1)}" cy="${(92 + Math.sin(m) * (L + 13)).toFixed(1)}" r="${(3 + R() * 4).toFixed(1)}"/>` });
+  let drip = ''; for (const x of [72 + R() * 10, 98 + R() * 8, 122 + R() * 8]) { const h = 34 + R() * 30, w = 4.5 + R() * 3; drip += `<rect x="${x - w}" y="100" width="${w * 2}" height="${h + 30}" rx="${w}"/><circle cx="${x}" cy="${130 + h}" r="${w * 1.35}"/>` }
+  const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="g" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a0040" stop-opacity=".42"/></radialGradient></defs><g fill="${col}">${drip}${drops}<path d="${d}Z"/></g><path d="${d}Z" fill="url(#g)"/><path d="M66 78Q72 58 94 56" stroke="#fff" stroke-opacity=".85" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="107" cy="58" r="3.8" fill="#fff" fill-opacity=".85"/></svg>`; return `url("data:image/svg+xml,${encodeURIComponent(s)}")` }
 function throwInk(p, t) { const m = M, [x, y] = at(p), [X, Y, w] = at(t), col = p.col; SFX.fly(); FX.ball(x, y, X, Y, col, () => { if (M !== m || M.state !== 'play') return; SFX.splat(); FX.burst(X, Y, [col, '#fff'], 26, w * 1.6);
-  if (t.bot) { t.ink = 3.5; const e = $('#op' + t.i); e.style.setProperty('--k', col); e.classList.add('ink') } else { t.ink = 5; buzz([20, 30, 20]); dropDrag(); for (const [l, u] of [[4, 6], [50, 2], [26, 34], [2, 52], [52, 50]]) { const d = document.createElement('div'); d.className = 'splat'; d.style.cssText = `left:${l}%;top:${u}%;background-color:${col}`; board.appendChild(d) } } }) }
+  if (t.bot) { t.ink = 3.5; const e = $('#op' + t.i); e.style.setProperty('--ki', inkSvg(col)); e.classList.add('ink') } else { t.ink = 5; buzz([20, 30, 20]); dropDrag(); for (const [l, u] of [[-4, -2], [42, -5], [19, 24], [-6, 42], [44, 40]]) { const d = document.createElement('div'); d.className = 'splat'; d.style.cssText = `left:${l}%;top:${u}%`; d.style.backgroundImage = inkSvg(col); board.appendChild(d) } } }) }
 const wipe = d => { if (!d.classList.contains('gone')) { d.classList.add('gone'); SFX.sel(); setTimeout(() => d.remove(), 230) } };
 const clearInk = () => board.querySelectorAll('.splat').forEach(wipe);
 $('#pw').onclick = e => { const b = e.target.closest('[data-p]'); if (!b || !M) return; ensureAC(); if (!usePower(M.ps[0], b.dataset.p) && M && M.state === 'play') SFX.no() };
