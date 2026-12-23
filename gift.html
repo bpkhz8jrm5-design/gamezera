@@ -21,7 +21,7 @@ body{background:#0b1730}
 /* ZERA! GIFT: a moonlit snow hollow seen from above. Four fenced yards, each with a lit Christmas tree in its
    player's colour, face the middle, where a blue portal tosses out glowing presents. Carry them to your own tree,
    raid the others, dash into a carrier to take what they hold. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=213';
+import * as Z from './lib/zcore.js?v=218';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
@@ -220,7 +220,7 @@ function actors(dt, t) { if (!M) { for (const m of KIND) m.count = 0; if (POOLS)
 /* the whole hollow fits a wide screen; on small screens the camera comes closer and leans toward you */
 const CT = {x: 0, z: 0, d: 18};
 function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math.min(W.W, W.H) < 520, el = .94, half = Math.tan(W.cam.fov * Math.PI / 360); let d = clamp(14.2 / (half * a), 21.2, 27), lean = .06; if (small && !W.portrait) { d = 17; lean = .42 } if (W.portrait) { d = 15.5; lean = .82 }
-  const go = me && M.state !== 'end', tx = go ? me.x * lean : 0, tz = (go ? me.z * lean * (W.portrait ? .9 : .8) : 0) + .45, k = snap ? 1 : Math.min(1, dt * 3.5); CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
+  const wn = M && M.state === 'end' && M.win, go = me && M.state !== 'end', tx = go ? me.x * lean : wn ? wn.x : 0, tz = wn ? wn.z : (go ? me.z * lean * (W.portrait ? .9 : .8) : 0) + .45, k = snap ? 1 : Math.min(1, dt * 3.5); if (wn) d *= .52; CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
   W.cam.position.set(CT.x + sx, Math.sin(el) * CT.d + sy, CT.z + Math.cos(el) * CT.d); W.cam.lookAt(CT.x, 0, CT.z) }
 
 const C = Z.runner({world: {bg: '#241a4c', sky: '#9aa0f2', ground: '#56408c', sunC: '#ffd2b8', sunI: 1.75, exposure: 1.12, fog: ['#2a1e55', 26, 50], shadowSize: 17}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); if (GOB) GOB.o.visible = SHIP.o.visible = false }});
