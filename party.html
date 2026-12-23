@@ -39,7 +39,9 @@ canvas#gl3{position:fixed;inset:0}
 #items{position:fixed;right:max(150px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;transform:translateY(140%);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 #items.on{transform:none}
 #items button{width:74px;height:84px;border:0;border-radius:18px;background:linear-gradient(#4a2aa8,#24105c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 5px 0 #12063a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#items button i{font-style:normal;font-size:30px}#items button span{font:800 10px system-ui;line-height:1.05}
+#items button i{font-style:normal;font-size:30px;line-height:1}
+.pi{display:inline-block;width:1em;height:1em;background:url(a/1174c3a010c5.webp) 0 0/600% 400% no-repeat;vertical-align:middle;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}#items .pi{font-size:46px}#shopl .pi{font-size:46px}.pl .it .pi{font-size:17px;margin-right:1px}
+#banner small .pi{font-size:clamp(84px,17vw,132px);display:block;margin:0 auto 2px;animation:pib .5s cubic-bezier(.2,1.9,.4,1)}#banner.pic{top:22%}@keyframes pib{from{transform:scale(0) rotate(-40deg)}}#items button span{font:800 10px system-ui;line-height:1.05}
 #items button:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 1px 0 #12063a}
 .pl .it{font-size:12px;line-height:1;min-height:12px;letter-spacing:1px}
 #shop{background:rgba(8,4,24,.6)}#shop .card{background:linear-gradient(#3a1d86,#1d0c4c);border-radius:24px;padding:16px 18px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 0 40px #22b8ff55;display:flex;flex-direction:column;gap:10px;align-items:center;max-width:94vw}
@@ -47,6 +49,7 @@ canvas#gl3{position:fixed;inset:0}
 #shopl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #shopl button{width:150px;border:0;border-radius:14px;padding:6px 8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);color:#fff;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:6px;text-align:left}
 #shopl button i{grid-row:1/4;font-style:normal;font-size:28px;align-self:center}#shopl b{font:900 13px system-ui}#shopl small{font:700 10px/1.2 system-ui;opacity:.8}#shopl em{font-style:normal;font:900 12px system-ui;color:#ffe36b}
+@media (max-width:680px){#shop .card{max-width:96vw;max-height:92vh;overflow:auto;box-sizing:border-box}#shopl{grid-template-columns:repeat(2,minmax(0,1fr))}#shopl button{width:auto}}
 #shopl button[disabled]{opacity:.35}
 .chips{display:none!important}
 .ci{width:15px;height:15px;vertical-align:-2px;margin-right:2px}
@@ -348,6 +351,8 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp+uRi
   const chip = (bg, em) => tex(cnv(128, 128, x => { x.fillStyle = 'rgba(20,0,40,.35)'; x.beginPath(); x.arc(67, 69, 58, 0, 7); x.fill(); const g = x.createRadialGradient(48, 42, 8, 64, 64, 62); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, bg); g.addColorStop(1, bg); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.lineWidth = 7; x.strokeStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(64, 64, 52, 0, 7); x.stroke(); x.font = '64px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(em, 64, 68) }));
   T.tile = tex(cnv(128, 128, x => { const r = 26; x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.roundRect(8, 12, 114, 112, r); x.fill(); const g = x.createLinearGradient(0, 4, 0, 120); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d9d9d9'); x.fillStyle = g; x.beginPath(); x.roundRect(6, 6, 116, 112, r); x.fill(); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.roundRect(16, 12, 96, 26, 12); x.fill(); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 5; x.beginPath(); x.roundRect(9, 9, 110, 106, r - 3); x.stroke() }));
   T.icS = chip('#22b8ff', '🛒'); T.icH = chip('#ffb21f', '🎁'); T.icA = chip('#a8e6ff', '❄️'); T.icT = chip('#c23cff', '🌀'); T.icP = chip('#ffd23f', '⭐');
+  // the same places with their pictures once the sheet is there
+  { const I = new Image(); I.onload = () => { for (const [t, bg, k] of [['icH', '#ffb21f', 'chest'], ['icA', '#a8e6ff', 'ava'], ['icT', '#c23cff', 'tele'], ['icP', '#7a4be0', 'star']]) T[t] = tex(cnv(128, 128, x => { x.fillStyle = 'rgba(20,0,40,.35)'; x.beginPath(); x.arc(67, 69, 58, 0, 7); x.fill(); const g = x.createRadialGradient(48, 42, 8, 64, 64, 62); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, bg); g.addColorStop(1, bg); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.lineWidth = 6; x.strokeStyle = '#fff'; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.stroke(); const i = PIC.indexOf(k); x.drawImage(I, i % 6 * 112, (i / 6 | 0) * 112, 112, 112, 14, 12, 100, 100) })) }; I.src = 'a/1174c3a010c5.webp' }
   T.bz = [null, tex(IMG.bz_cyan.src), tex(IMG.bz_purple.src), tex(IMG.bz_green.src)];
   T.icC = tex(IMG.coin.src); T.icR = tex(IMG.skull.src); T.icQ = tex(IMG.q.src); for (let i = 0; i < 6; i++) T['v' + i] = tex(IMG['vfx' + i].src);
   const icon = f => tex(cnv(128, 128, (x) => { x.translate(64, 64); f(x) }));
@@ -515,6 +520,9 @@ const ITEMS = {
   freeze: {n: 'Dondur', e: '🧊', p: 12, d: 'En öndeki bir tur oynayamaz'},
   rope: {n: 'İpi Kes', e: '🪓', p: 8, d: 'Köprüyü 2 tur kapatır'}};
 const IK = Object.keys(ITEMS);
+// one sheet of pictures for items and events (6 columns)
+const PIC = 'dice2 shield trap bar swap freeze rope lucky thief wind box coins duel gifts back ava tele chest bolt wave magnet star crown'.split(' ');
+const pic = k => { const i = PIC.indexOf(k); return `<span class="pi" style="background-position:${i % 6 * 20}% ${(i / 6 | 0) / 3 * 100}%"></span>` };
 const PG = {t: 0, ps: [], tiles: [], star: null, round: 1, cur: null, cam: {x: 0, y: 10, z: 4, d: 60, el: 1, yaw: 0}, camT: {x: 0, y: 10, z: 4, d: 60, el: 1, yaw: 0}, dice: [], final: null, fx: [], pops: [], nums: [], coinsF: [], conf: [], paused: false, hl: null, qa: {}, objs: [], mode: 'title', orbit: true, rope: 0, chest: true, played: {}};
 const ART = [0, 1, 2, 3].map(k => ZHUE.pic(IMG.por.src, k, u => { const e = $('#pl' + k + ' .av img'); if (e) e.src = u })); document.body.style.background = `#140a33 url(${IMG.bg.src}) center/cover no-repeat`;
 const buzz = p => { try { if (SET().vib !== false) navigator.vibrate && navigator.vibrate(p) } catch (e) {} };
@@ -550,7 +558,7 @@ function newBoard() {
 function buildHud() { $('#hud').innerHTML = PG.ps.map(p => `<div class="pl" id="pl${p.i}" style="--c:${p.col}"><div class="rb">1</div><div class="av"><img alt="" src="${ART[p.i].src}" style="box-shadow:0 0 0 2px ${p.col};border-radius:50%"></div><div><div class="n">${p.name}</div><div class="v"><b>🏁<span class="st">0</span></b><i><img class="ci" alt="" src="${IMG.coin.src}"><span class="co">10</span></i></div><div class="it"></div></div></div>`).join(''); hud() }
 const rankList = () => [...PG.ps].sort((a, b) => distEnd(a.pos) - distEnd(b.pos) || b.coins - a.coins);
 function hud() { const order = rankList();
-  for (const p of PG.ps) { const e = $('#pl' + p.i); if (!e) continue; e.querySelector('.st').textContent = distEnd(p.pos); e.querySelector('.co').textContent = p.coins; e.querySelector('.rb').textContent = order.indexOf(p) + 1; e.querySelector('.it').textContent = (p.shield ? '🛡️' : '') + (p.frozen ? '🧊' : '') + p.items.map(k => ITEMS[k].e).join(''); e.classList.toggle('on', PG.cur === p) }
+  for (const p of PG.ps) { const e = $('#pl' + p.i); if (!e) continue; e.querySelector('.st').textContent = distEnd(p.pos); e.querySelector('.co').textContent = p.coins; e.querySelector('.rb').textContent = order.indexOf(p) + 1; { const h = (p.shield ? pic('shield') : '') + (p.frozen ? pic('freeze') : '') + p.items.map(pic).join(''), o = e.querySelector('.it'); if (o.dataset.h !== h) { o.dataset.h = h; o.innerHTML = h } }; e.classList.toggle('on', PG.cur === p) }
   $('#round').textContent = `TUR ${PG.round}` + (PG.rope > 0 ? ' · 🪓' : '') }
 // ---------- items ----------
 function giveItem(p, k) { if (p.items.length >= 3) { msg(`${p.name}: çanta dolu!`); return false } p.items.push(k); pop(p, ITEMS[k].e + ' ' + ITEMS[k].n, '#ffffff'); SFX.coin(); hud(); bump(p); return true }
@@ -558,23 +566,23 @@ const ahead = p => PG.ps.filter(q => q !== p && distEnd(q.pos) < distEnd(p.pos))
 const leaderOf = p => ahead(p)[0];
 async function useItem(p, k) {
   const it = ITEMS[k]; const L = leaderOf(p), nb = ahead(p).slice(-1)[0];
-  if (k === 'dice2') { p.dbl = true; banner('ÇİFT ZAR!', it.e); await sleep(900) }
-  else if (k === 'shield') { p.shield = true; banner('KALKAN!', it.e); spr(1, p.x, p.gy + 1, p.z, 2, .6, .4, [.6, .9, 1]); await sleep(900) }
+  if (k === 'dice2') { p.dbl = true; banner('ÇİFT ZAR!', '', k); await sleep(900) }
+  else if (k === 'shield') { p.shield = true; banner('KALKAN!', '', k); spr(1, p.x, p.gy + 1, p.z, 2, .6, .4, [.6, .9, 1]); await sleep(900) }
   else if (k === 'trap') { if (!nb) { msg('Önünde kimse yok'); return false } let n = nb.pos; for (let s = 0; s < 2; s++) n = nextOf(n, n === FORK ? 'l' : ''); if (n === END) { msg('Buraya tuzak kurulamaz'); return false } PG.objs.push({k: 'trap', n, by: p}); PG.follow = null; Object.assign(PG.camT, {x: WP[n][0], y: WP[n][1] + .5, z: WP[n][2], d: 11, el: .8}); await sleep(600); spr(0, ...WP[n], 1.6, .6, .3); SFX.hit(); msg(`💣 ${nb.name}'in önüne tuzak kuruldu!`); await sleep(1200); focus(p) }
   else if (k === 'bar') { if (PG.objs.some(o => o.n === p.pos) || p.pos === 0) { msg('Buraya barikat kurulamaz'); return false } PG.objs.push({k: 'bar', n: p.pos, by: p}); SFX.land(); spr(0, p.x, p.gy, p.z, 1.6, .6, .3); msg('🧱 Barikat kuruldu! Arkadan gelen burada duracak'); await sleep(1200) }
-  else if (k === 'swap') { if (!L) { msg('Zaten öndesin'); return false } banner('YER DEĞİŞTİR!', it.e); await sleep(700); SFX.whoosh(); for (const q of [p, L]) spr(5, q.x, q.gy + .8, q.z, 2, .6, .3); const a = p.pos; p.pos = L.pos; L.pos = a; for (const q of [p, L]) { const [x, y, z] = WP[q.pos]; q.x = x; q.y = y; q.z = z; q.gy = y } L.hurt = 1; focus(p); hud(); await sleep(1000) }
-  else if (k === 'freeze') { if (!L) { msg('Zaten öndesin'); return false } L.frozen = true; banner(`${L.name} DONDU!`, it.e); spr(3, L.x, L.gy + 1, L.z, 2.4, .8, .4); SFX.bad(); await sleep(1100) }
-  else if (k === 'rope') { PG.rope = 3; banner('KÖPRÜ KAPANDI!', it.e); PG.follow = null; Object.assign(PG.camT, {x: WP[NM + 2][0], y: WP[NM + 2][1], z: WP[NM + 2][2], d: 14, el: .8}); SFX.bad(); await sleep(1500); focus(p) }
+  else if (k === 'swap') { if (!L) { msg('Zaten öndesin'); return false } banner('YER DEĞİŞTİR!', '', k); await sleep(700); SFX.whoosh(); for (const q of [p, L]) spr(5, q.x, q.gy + .8, q.z, 2, .6, .3); const a = p.pos; p.pos = L.pos; L.pos = a; for (const q of [p, L]) { const [x, y, z] = WP[q.pos]; q.x = x; q.y = y; q.z = z; q.gy = y } L.hurt = 1; focus(p); hud(); await sleep(1000) }
+  else if (k === 'freeze') { if (!L) { msg('Zaten öndesin'); return false } L.frozen = true; banner(`${L.name} DONDU!`, '', k); spr(3, L.x, L.gy + 1, L.z, 2.4, .8, .4); SFX.bad(); await sleep(1100) }
+  else if (k === 'rope') { PG.rope = 3; banner('KÖPRÜ KAPANDI!', '', k); PG.follow = null; Object.assign(PG.camT, {x: WP[NM + 2][0], y: WP[NM + 2][1], z: WP[NM + 2][2], d: 14, el: .8}); SFX.bad(); await sleep(1500); focus(p) }
   p.items.splice(p.items.indexOf(k), 1); hud(); return true
 }
 async function botItems(p) { if (!p.items.length) return; const L = leaderOf(p), d = L ? distEnd(p.pos) - distEnd(L.pos) : 0;
   const pick = p.items.find(k => (k === 'freeze' && L && d > 2) || (k === 'swap' && L && d > 9) || (k === 'trap' && ahead(p).length && d < 14) || (k === 'dice2') || (k === 'rope' && L && L.pos < FORK && L.pos > FORK - 12 && PG.rope <= 0) || (k === 'bar' && PG.ps.some(q => q !== p && distEnd(q.pos) - distEnd(p.pos) > 0 && distEnd(q.pos) - distEnd(p.pos) < 7)) || (k === 'shield' && !p.shield));
   if (pick) { msg(`${p.name}: ${ITEMS[pick].e} ${ITEMS[pick].n}`, 1500); await sleep(600); await useItem(p, pick) } }
-function itemBar(p, on) { const b = $('#items'); if (!on || !p.items.length) { b.classList.remove('on'); b.innerHTML = ''; return } b.innerHTML = p.items.map((k, i) => `<button data-k="${k}"><i>${ITEMS[k].e}</i><span>${ITEMS[k].n}</span></button>`).join(''); b.classList.add('on') }
+function itemBar(p, on) { const b = $('#items'); if (!on || !p.items.length) { b.classList.remove('on'); b.innerHTML = ''; return } b.innerHTML = p.items.map((k, i) => `<button data-k="${k}"><i>${pic(k)}</i><span>${ITEMS[k].n}</span></button>`).join(''); b.classList.add('on') }
 async function shopVisit(p) {
   if (p.bot) { const can = IK.filter(k => ITEMS[k].p <= p.coins - 3); if (can.length && p.items.length < 3 && Math.random() < .8) { const k = can[rnd(can.length)]; addCoins(p, -ITEMS[k].p, 1); flyCoins(p, -ITEMS[k].p, false); giveItem(p, k); msg(`🛒 ${p.name} ${ITEMS[k].n} aldı`); await sleep(1100) } return }
   return new Promise(res => { const ov = $('#shop'); $('#shopc').textContent = p.coins;
-    $('#shopl').innerHTML = IK.map(k => `<button data-k="${k}" ${ITEMS[k].p > p.coins || p.items.length >= 3 ? 'disabled' : ''}><i>${ITEMS[k].e}</i><b>${ITEMS[k].n}</b><small>${ITEMS[k].d}</small><em>💰 ${ITEMS[k].p}</em></button>`).join('');
+    $('#shopl').innerHTML = IK.map(k => `<button data-k="${k}" ${ITEMS[k].p > p.coins || p.items.length >= 3 ? 'disabled' : ''}><i>${pic(k)}</i><b>${ITEMS[k].n}</b><small>${ITEMS[k].d}</small><em>💰 ${ITEMS[k].p}</em></button>`).join('');
     $('#shopl').insertAdjacentHTML('beforebegin', ''); $('#shopf').textContent = p.items.length >= 3 ? '🎒 Çantan dolu (en fazla 3 eşya)' : 'Bir eşya seç'; ov.classList.add('on'); const done = () => { ov.classList.remove('on'); $('#shopl').onclick = $('#shopx').onclick = null; res() };
     $('#shopx').onclick = done; $('#shopl').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k; addCoins(p, -ITEMS[k].p, 1); giveItem(p, k); done() } }) }
 // ---------- movement ----------
@@ -597,33 +605,36 @@ async function moveSteps(p, v, opt = {}) {
     if (opt.quiet) continue;
     const ty = PG.tiles[to];
     if (ty === 'shop' && p.steps > 0) { p.moving = false; if (p.bot || await ask('🛒 DÜKKÂN', `Uğramak ister misin? (Altının: ${p.coins})`, 'Uğra', 'Geç')) await shopVisit(p); }
-    else if (ty === 'chest' && PG.chest) { PG.chest = false; p.moving = false; banner('HAZİNE SANDIĞI!', '🎁'); spr(1, p.x, p.gy + 1, p.z, 2.6, 1, 1); await sleep(800); giveItem(p, IK[rnd(IK.length)]); await sleep(900) }
+    else if (ty === 'chest' && PG.chest) { PG.chest = false; p.moving = false; banner('HAZİNE SANDIĞI!', '', 'chest'); spr(1, p.x, p.gy + 1, p.z, 2.6, 1, 1); await sleep(800); giveItem(p, IK[rnd(IK.length)]); await sleep(900) }
     else if (ty === 'stop') { p.moving = false; addCoins(p, 5); spr(1, p.x, p.gy + 1, p.z, 2, .7, .6); msg(`⭐ ${ZNAME[ZONE[to + 1]] || ''} bölgesine girildi! +5`); await sleep(700) }
   }
   p.moving = false; p.steps = 0; hud()
 }
 async function moveBack(p, n) { for (let s = 0; s < n && p.pos > 0; s++) { const to = prevOf(p.pos); await hop(p, WP[to], .26, .5); p.pos = to } p.moving = false; hud() }
 const EVENTS = [
-  {t: 'ŞANSLI GÜN', s: '+6 altın', f: async p => addCoins(p, 6)},
-  {t: 'HIRSIZ', s: 'En zenginden 5 altın çal', f: async p => { const r = PG.ps.filter(q => q !== p).sort((a, b) => b.coins - a.coins)[0], n = Math.min(5, r.coins); addCoins(r, -n); r.hurt = .9; await sleep(400); addCoins(p, n) }},
-  {t: 'RÜZGÂR', s: '3 kare ileri!', f: async p => { await sleep(300); await moveSteps(p, 3, {quiet: true}); return 'again' }},
-  {t: 'HEDİYE', s: 'Rastgele bir eşya kazandın', f: async p => { giveItem(p, IK[rnd(IK.length)]); await sleep(500) }},
-  {t: 'ALTIN YAĞMURU', s: 'Herkese +3 altın', f: async p => { for (const q of PG.ps) addCoins(q, 3) }},
-  {t: 'ZAR DÜELLOSU', s: 'Büyük atan 6 altın alır', f: async p => { const o = PG.ps.filter(q => q !== p).sort((a, b) => b.coins - a.coins)[0]; PG.follow = null; Object.assign(PG.camT, {x: p.x, y: (p.gy || p.y) + .6, z: p.z, d: 10, el: .8});
+  {t: 'ŞANSLI GÜN', i: 'lucky', s: '+6 altın', f: async p => addCoins(p, 6)},
+  {t: 'HIRSIZ', i: 'thief', s: 'En zenginden 5 altın çal', f: async p => { const r = PG.ps.filter(q => q !== p).sort((a, b) => b.coins - a.coins)[0], n = Math.min(5, r.coins); addCoins(r, -n); r.hurt = .9; await sleep(400); addCoins(p, n) }},
+  {t: 'RÜZGÂR', i: 'wind', s: '3 kare ileri!', f: async p => { await sleep(300); await moveSteps(p, 3, {quiet: true}); return 'again' }},
+  {t: 'HEDİYE', i: 'box', s: 'Rastgele bir eşya kazandın', f: async p => { giveItem(p, IK[rnd(IK.length)]); await sleep(500) }},
+  {t: 'ALTIN YAĞMURU', i: 'coins', s: 'Herkese +3 altın', f: async p => { for (const q of PG.ps) addCoins(q, 3) }},
+  {t: 'ZAR DÜELLOSU', i: 'duel', s: 'Büyük atan 6 altın alır', f: async p => { const o = PG.ps.filter(q => q !== p).sort((a, b) => b.coins - a.coins)[0]; PG.follow = null; Object.assign(PG.camT, {x: p.x, y: (p.gy || p.y) + .6, z: p.z, d: 10, el: .8});
     msg(`⚔️ ${p.name} ve ${o.name} düelloda!`, 1600); await sleep(900); const a = await hitDie(p, !p.bot); await sleep(500); focus(o); await sleep(700); let b = await hitDie(o, !o.bot); await sleep(700); if (a === b) { msg('Berabere! Kimse kazanamadı'); focus(p); await sleep(900); return }
     const w = a > b ? p : o, l = a > b ? o : p, n = Math.min(6, l.coins); banner(`${w.name} KAZANDI!`, `${a} - ${b}`); addCoins(l, -n); await sleep(500); addCoins(w, n); w.win = true; await sleep(1200); w.win = false; focus(p) }},
-  {t: 'HEDİYE YAĞMURU', s: 'Herkese bir eşya!', f: async () => { for (const q of PG.ps) { giveItem(q, IK[rnd(IK.length)]); await sleep(250) } await sleep(500) }},
-  {t: 'GERİ DÖN', s: '2 kare geri', f: async p => { p.hurt = 1; await moveBack(p, 2); return 'again' }}];
+  {t: 'HEDİYE YAĞMURU', i: 'gifts', s: 'Herkese bir eşya!', f: async () => { for (const q of PG.ps) { giveItem(q, IK[rnd(IK.length)]); await sleep(250) } await sleep(500) }},
+  {t: 'YILDIRIM', i: 'bolt', s: 'En öndeki 3 kare geri gider', f: async p => { const o = rankList()[0]; focus(o); await sleep(600); spr(5, o.x, o.gy + 1.2, o.z, 3, .6, .2, [1, .95, .5]); burst(o.x, o.gy, o.z, [1, .9, .3], 16); SFX.boom ? SFX.boom() : SFX.bad(); buzz(70); if (o.shield) { o.shield = false; msg('🛡️ Kalkan yıldırımı durdurdu!'); await sleep(900) } else { o.hurt = 1.2; await moveBack(o, 3) } focus(p); await sleep(500); if (o === p) return 'again' }},
+  {t: 'DEV DALGA', i: 'wave', s: 'Diğer herkes 2 kare geri', f: async p => { SFX.whoosh(); for (const q of PG.ps) if (q !== p) { q.hurt = .9; spr(3, q.x, q.gy + .6, q.z, 2.2, .7, .3, [.5, .85, 1]) } await sleep(400); await Promise.all(PG.ps.filter(q => q !== p && q.pos !== END).map(q => moveBack(q, 2))); await sleep(400) }},
+  {t: 'MIKNATIS', i: 'magnet', s: 'Herkesten 2 altın çek', f: async p => { let n = 0; for (const q of PG.ps) if (q !== p) { const k = Math.min(2, q.coins); n += k; if (k) { addCoins(q, -k) } } await sleep(500); addCoins(p, n); await sleep(400) }},
+  {t: 'GERİ DÖN', i: 'back', s: '2 kare geri', f: async p => { p.hurt = 1; await moveBack(p, 2); return 'again' }}];
 async function land(p) {
   const ty = PG.tiles[p.pos], [x, y, z] = WP[p.pos];
   if (p.pos === END) return;
   if (ty === 'c') { burst(x, y, z, [1, .85, .25], 8); spr(2, x, y + .8, z, 1.8, .9, 1); addCoins(p, 3) }
   else if (ty === 'r') { burst(x, y, z, [1, .25, .3], 8); spr(0, x, y + .3, z, 1.9, .8, .4, [1, .55, .6]); p.hurt = .9; addCoins(p, -3); buzz(60) }
-  else if (ty === 'q') { PG.hl = p.pos; spr(5, x, y + .9, z, 2, .7, .5); SFX.hit(); const ev = EVENTS[rnd(EVENTS.length)]; await sleep(350); banner(ev.t, '?'); msg(ev.s, 2000); await sleep(1100); PG.hl = null; if (await ev.f(p) === 'again') return land(p) }
-  else if (ty === 'ava') { banner('ÇIĞ!', '❄️'); spr(3, x, y + 1, z, 3, 1, .3); SFX.whoosh(); buzz(90); await sleep(800); if (p.shield) { p.shield = false; msg('🛡️ Kalkan çığı durdurdu!'); await sleep(900) } else { p.hurt = 1.2; msg(`${p.name} 4 kare geri kaydı!`); await moveBack(p, 4) } }
-  else if (ty === 'tele') { banner('IŞINLANMA!', '🌀'); spr(5, x, y + 1, z, 2.6, .8, .4); SFX.whoosh(); await sleep(800); const d = [-5, -3, 3, 5, 6][rnd(5)]; let n = p.pos; for (let k = 0; k < Math.abs(d); k++) n = d > 0 ? Math.min(FORK, nextOf(n, 'l')) : prevOf(n); p.pos = n; const [nx, ny, nz] = WP[n]; p.x = nx; p.y = p.gy = ny; p.z = nz; spr(5, nx, ny + 1, nz, 2.6, .8, .4); msg(d > 0 ? `${d} kare ileri ışınlandı!` : `${-d} kare geri ışınlandı!`); focus(p); hud(); await sleep(1100) }
+  else if (ty === 'q') { PG.hl = p.pos; spr(5, x, y + .9, z, 2, .7, .5); SFX.hit(); const ev = EVENTS[rnd(EVENTS.length)]; await sleep(350); banner(ev.t, '', ev.i); msg(ev.s, 2000); await sleep(1100); PG.hl = null; if (await ev.f(p) === 'again') return land(p) }
+  else if (ty === 'ava') { banner('ÇIĞ!', '', 'ava'); spr(3, x, y + 1, z, 3, 1, .3); SFX.whoosh(); buzz(90); await sleep(800); if (p.shield) { p.shield = false; msg('🛡️ Kalkan çığı durdurdu!'); await sleep(900) } else { p.hurt = 1.2; msg(`${p.name} 4 kare geri kaydı!`); await moveBack(p, 4) } }
+  else if (ty === 'tele') { banner('IŞINLANMA!', '', 'tele'); spr(5, x, y + 1, z, 2.6, .8, .4); SFX.whoosh(); await sleep(800); const d = [-5, -3, 3, 5, 6][rnd(5)]; let n = p.pos; for (let k = 0; k < Math.abs(d); k++) n = d > 0 ? Math.min(FORK, nextOf(n, 'l')) : prevOf(n); p.pos = n; const [nx, ny, nz] = WP[n]; p.x = nx; p.y = p.gy = ny; p.z = nz; spr(5, nx, ny + 1, nz, 2.6, .8, .4); msg(d > 0 ? `${d} kare ileri ışınlandı!` : `${-d} kare geri ışınlandı!`); focus(p); hud(); await sleep(1100) }
   else if (ty === 'bridge') { const crowd = PG.ps.filter(q => q !== p && isBridge(q.pos)).length, ch = crowd ? .5 : .33; msg('🌉 Köprü sallanıyor...', 1200); p.hurt = .4; await sleep(1100);
-    if (Math.random() < ch) { if (p.shield) { p.shield = false; msg('🛡️ Kalkan sayesinde düşmedin!'); await sleep(900) } else { banner('KÖPRÜ ÇÖKTÜ!', '🌉'); SFX.bad(); buzz([80, 40, 120]); p.hurt = 1.5; spr(0, x, y, z, 2.6, .9, -1); const [fx2, fy, fz] = WP[FORK]; await hop(p, [x, y - 6, z], .5, .2); p.pos = FORK; p.x = fx2; p.y = p.gy = fy; p.z = fz; spr(1, fx2, fy + 1, fz, 2, .7, .5); msg(`${p.name} yol ayrımına geri döndü`); focus(p); hud(); await sleep(1100) } }
+    if (Math.random() < ch) { if (p.shield) { p.shield = false; msg('🛡️ Kalkan sayesinde düşmedin!'); await sleep(900) } else { banner('KÖPRÜ ÇÖKTÜ!', '', 'bar'); SFX.bad(); buzz([80, 40, 120]); p.hurt = 1.5; spr(0, x, y, z, 2.6, .9, -1); const [fx2, fy, fz] = WP[FORK]; await hop(p, [x, y - 6, z], .5, .2); p.pos = FORK; p.x = fx2; p.y = p.gy = fy; p.z = fz; spr(1, fx2, fy + 1, fz, 2, .7, .5); msg(`${p.name} yol ayrımına geri döndü`); focus(p); hud(); await sleep(1100) } }
     else { msg('😅 Köprü dayandı!'); await sleep(700) } }
   await sleep(700)
 }
@@ -632,7 +643,7 @@ async function hitDie(p, human) { const D = {p, s: Math.random() * 9, sc: .01}; 
   clearInterval(spin); const v = 1 + rnd(6); p.jump = .5; await sleep(230); PG.dice = PG.dice.filter(d => d !== D); SFX.hit(); burst(p.x, p.gy + 2.6, p.z, [1, 1, 1], 8); spr(1, p.x, p.gy + 2.3, p.z, 1.6, .5, .3); buzz(30); PG.nums.push({v, t: 0, p}); return v }
 async function turn(p) {
   PG.cur = p; $('#ff').classList.toggle('on', p.bot); hud(); focus(p); await sleep(SPD.quick && p.bot ? 350 : 650);
-  if (p.frozen) { p.frozen = false; banner(`${p.name} DONMUŞ!`, '🧊'); spr(3, p.x, p.gy + 1, p.z, 2.4, 1, .3); await sleep(1600); PG.cur = null; hud(); return }
+  if (p.frozen) { p.frozen = false; banner(`${p.name} DONMUŞ!`, '', 'freeze'); spr(3, p.x, p.gy + 1, p.z, 2.4, 1, .3); await sleep(1600); PG.cur = null; hud(); return }
   msg(p.bot ? `${p.name} oynuyor` : 'Senin sıran! Eşya kullan ya da zar at 🎲', 1600);
   if (!p.bot) { banner('SENİN SIRAN!', `TUR ${PG.round}`); await sleep(900); itemBar(p, true) } else await botItems(p);
   let v = await hitDie(p, !p.bot); itemBar(p, false); await sleep(650);
@@ -652,7 +663,7 @@ const SFX = {hop: () => tone(520 + Math.random() * 60, .08, 'sine', .07, 200), l
 function gainTag(p, txt) { const e = $('#pl' + p.i); if (!e) return; const g = document.createElement('div'); g.className = 'gain'; g.textContent = txt; e.appendChild(g); setTimeout(() => g.remove(), 2600) }
 function bump(p) { const e = $('#pl' + p.i); if (e) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump') } }
 let msgT = 0; function msg(t, ms = 1800) { const e = $('#msg'); e.textContent = t; e.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => e.classList.remove('on'), ms) }
-function banner(t, sub = '') { const e = $('#banner'); e.innerHTML = (sub ? `<small>${sub}</small>` : '') + t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
+function banner(t, sub = '', k) { const e = $('#banner'); e.innerHTML = (k ? `<small>${pic(k)}</small>` : sub ? `<small>${sub}</small>` : '') + t; e.classList.toggle('pic', !!k); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
 function pop(p, txt, col, big) { PG.pops.push({x: p.x, y: p.y + 2.2, z: p.z, txt, col, t: 0, big}) }
 function spr(i, x, y, z, s = 1.6, d = .8, rise = .6, c) { (PG.spr || (PG.spr = [])).push({i, x, y, z, s, d, rise, c, t: 0}) }
 function burst(x, y, z, c, n = 16) { PG.fx.push({k: 'burst', x, y: y + .3, z, c, t: 0, d: .9, ps: Array.from({length: n}, () => { const a = Math.random() * 6.28, s = 1 + Math.random() * 2; return {vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: 3 + Math.random() * 3} })}); PG.fx.push({k: 'ring', x, y, z, c, t: 0, d: .6}) }
@@ -744,7 +755,7 @@ async function miniGame() {
   PG.cur = null; hud()
 }
 async function finale(winner) {
-  PG.cur = null; focus(winner, 9, .55); winner.win = true; confetti(160); SFX.star(); banner(`${winner.name} ZİRVEDE!`, '🏰'); await sleep(2600); winner.win = false;
+  PG.cur = null; focus(winner, 9, .55); winner.win = true; confetti(160); SFX.star(); banner(`${winner.name} ZİRVEDE!`, '', 'crown'); await sleep(2600); winner.win = false;
   const order = rankList(); order.splice(order.indexOf(winner), 1); order.unshift(winner);
   const [ex, ey, ez] = WP[END], F = PG.final = {on: true, x: ex, y: ey, z: ez + 1.2};
   await wipe(true, '🏆'); order.forEach((p, k) => { p.tw = null; p.moving = false; p.yaw = 0; p.ryaw = 0; p.win = p.lose = false; if (k === 0) { p.x = F.x; p.z = F.z + 2.1; p.y = p.gy = F.y } else { p.x = F.x + (k - 2) * 1.4; p.z = F.z + 2.1; p.y = p.gy = F.y } });
