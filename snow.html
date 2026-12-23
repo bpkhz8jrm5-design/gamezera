@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zmenu.js"></script><script src="lib/zpodium.js"></script><script src="lib/zpause.js"></script><script>window.ZEV=['yildiz','cig','ruzgar','cokus','kaygan']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zsnowarena.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zmenu.js"></script><script src="lib/zpodium.js"></script><script src="lib/zpause.js"></script><script>window.ZEV=['terazi','gayzer','yildiz','cig','ruzgar','cokus','kaygan']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zsnowarena.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -95,7 +95,7 @@ const PW = {buz: ['a/f458695dfb05.webp', '#5fd0ff', 'DONDUR!'], dev: ['a/d9e10e4
 /* rounds two and three each get their own trouble */
 const GEY = new Image(); GEY.src = 'a/3001f791feaf.webp';
 const STAR = new Image(); STAR.src = 'a/98c5286e21ab.webp';
-const EV = {gayzer: ['BUZ GAYZERİ', 'Kaynayan çatlaklardan uzak dur!'], yildiz: ['YILDIZ YAĞMURU', 'Topla! Kenardaki büyükler +25'], cig: ['DEV KARTOPU', 'Kırmızı yoldan çekil!'], ruzgar: ['RÜZGARLI TUR', 'Rüzgar seni kenara iter'], cokus: ['ÇÖKEN ADA', 'Buz kenardan başlayarak kırılır'], kaygan: ['CAM GİBİ BUZ', 'Durmak çok zor']};
+const EV = {terazi: ['SALLANAN ADA', 'Ada ağır tarafa yatar, karşıya koş!'], gayzer: ['BUZ GAYZERİ', 'Kaynayan çatlaklardan uzak dur!'], yildiz: ['YILDIZ YAĞMURU', 'Topla! Kenardaki büyükler +25'], cig: ['DEV KARTOPU', 'Kırmızı yoldan çekil!'], ruzgar: ['RÜZGARLI TUR', 'Rüzgar seni kenara iter'], cokus: ['ÇÖKEN ADA', 'Buz kenardan başlayarak kırılır'], kaygan: ['CAM GİBİ BUZ', 'Durmak çok zor']};
 const DIFF = {easy: {n: 'Kolay', look: .4, sp: .64, aim: .36, dash: .12, g: 1}, normal: {n: 'Normal', look: .65, sp: .88, aim: .75, dash: .5, g: 1.4}, hard: {n: 'Zor', look: .85, sp: 1, aim: 1, dash: .95, g: 1.9}};
 let diff = LS.get('diff', 'normal');
 const COLS = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'];
@@ -153,7 +153,7 @@ function newMatch() {
   show('game'); startMusic(); newRound();
 }
 function newRound() {
-  M.round++; const ps = M.ps; skipOn = 0; M.ev = M.round > 1 ? M.evs[M.round - 2] : ''; M.pu = []; M.puT = 3; M.slow = 0; M.big = null; M.bigT = 2.5; M.gey = []; M.geyT = 2; M.wind = {t: 3.5, a: Math.random() * 6.283, k: 0, x: 0, y: 0, ox: 0};
+  M.round++; const ps = M.ps; skipOn = 0; M.ev = M.round > 1 ? M.evs[M.round - 2] : ''; M.pu = []; M.puT = 3; M.slow = 0; M.big = null; M.bigT = 2.5; M.gey = []; M.geyT = 2; M.wind = {t: 3.5, a: Math.random() * 6.283, k: 0, x: 0, y: 0, ox: 0}; M.tl = {x: 0, y: 0, vx: 0, vy: 0, c: 0, a: Math.random() * 6.283};
   if (M.ev) zevent(M.ev, W > H ? 50 : 42, W > H ? 76 : 50); M.co = 0; M.cx = M.cy = 0; M.drop = []; M.pcs = makePieces(); M.brkT = 0; M.left = TIME;   /* the ice platform is cut into random pieces; random ones crack and drop */
   for (const p of M.ps) p.cheer = 0; M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
   ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0, calm: Math.random()}, big: 0, fast: 0, shield: 0, hitT: 0, air: 0, face: 1, spin: 0, fallT: 0, lastHit: null}) });
@@ -208,9 +208,10 @@ function botThink(p, dt) {
     const l = Math.hypot(tx, ty) || 1; a.tx = tx / l; a.ty = ty / l }
   // brake every frame when the ball is about to roll off the edge or onto broken ice; easier bots look less far ahead
   const dg = dodge(p); if (dg && safeAt(p.x + p.vx * .4 + dg[0], p.y + p.vy * .4 + dg[1])) return dg;
-  const wk = M.wind.k * .5, nx = p.x + p.vx * D.look + M.wind.x * wk, ny = p.y + p.vy * D.look + M.wind.y * wk;
+  const wk = M.wind.k * .5, nx = p.x + p.vx * D.look + M.wind.x * wk, ny = p.y + p.vy * D.look + M.wind.y * wk, tk = M.ev === 'terazi' ? 1 + D.aim * 2.4 : 0;
   if (!safeAt(nx, ny)) { let b = null, bd = 1e9; for (const q of M.pcs) if (!q.st) { const d = (q.cx - p.x) ** 2 + (q.cy - p.y) ** 2 + (q.cx * q.cx + q.cy * q.cy) * .3; if (d < bd) { bd = d; b = q } }
     const gx = (b ? b.cx : 0) - nx, gy = (b ? b.cy : 0) - ny, l = Math.hypot(gx, gy) || 1; return [gx / l, gy / l] }
+  if (tk) { let x = a.tx * D.sp - M.tl.x * tk * 1.6, y = a.ty * D.sp - M.tl.y * tk * 1.6; const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y] }   // lean against the slope
   return [a.tx * D.sp, a.ty * D.sp];
 }
 /* once you are out, one tap runs the rest of the round three times faster */
@@ -263,10 +264,18 @@ function dodge(p) { for (const g of M.gey) if (g.w > 0 && g.w < .35 + DIFF[diff]
 /* gusts: one second of warning, then two and a half seconds of push; heavy balls feel it less */
 function gust(dt) { const w = M.wind; if (M.ev !== 'ruzgar') { w.k = 0; return } const was = w.t; w.t -= dt; if (was > 0 && w.t <= 0) { w.a += (Math.random() - .5) * 3.4; w.x = Math.cos(w.a); w.y = Math.sin(w.a); noise(3.2, 500, 1400, .22, 'bandpass') }
   const g = -w.t; w.on = g > 0; w.k = g < 1 ? 0 : g < 3.5 ? Math.sin((g - 1) / 2.5 * Math.PI) ** .6 : 0; w.ox += w.x * w.k * dt * 9; if (g > 3.7) w.t = 2 + Math.random() * 1.5 }
+/* see-saw round: the island leans to where the weight is (big balls count more) and everybody rolls that way. x, y: slope in radians; it also rocks a little by itself so nobody can rest */
+const TLX = .21;
+function seesaw(dt) { const l = M.tl; let x = 0, y = 0; if (M.ev === 'terazi' && M.state === 'play') { const A = M.ps.filter(p => p.alive && p.z > -.05); for (const p of A) { const w = p.r * p.r * .034 / A.length; x += p.x * w; y += p.y * w } const k = .075 * Math.min(1, M.t / 4); l.a += dt * .55; x += Math.cos(l.a) * k; y += Math.sin(l.a) * k; const d = Math.hypot(x, y); if (d > TLX) { x *= TLX / d; y *= TLX / d } }
+  l.vx += ((x - l.x) * 9 - l.vx * 3.2) * dt; l.vy += ((y - l.y) * 9 - l.vy * 3.2) * dt; l.x += l.vx * dt; l.y += l.vy * dt; const d = Math.hypot(l.x, l.y); l.c -= dt;
+  if (d > .13 && l.c <= 0 && M.ev === 'terazi') { l.c = 1.6 + Math.random(); tone(95, 58, .5, .16, 'sawtooth'); noise(.5, 700, 180, .16, 'bandpass'); for (let i = 0; i < 10; i++) { const a = Math.atan2(l.y, l.x) + (Math.random() - .5) * 1.8; M.fx.push({k: 'snow', x: Math.cos(a) * RE, y: Math.sin(a) * RE, z: .1, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3, vz: 1 + Math.random() * 2, t: 0, l: .7}) } } }
+/* a spirit level under the clock shows which way the island leans */
+function drawLevel() { if (M.ev !== 'terazi' || M.state !== 'play') return; const l = M.tl, d = Math.hypot(l.x, l.y) / TLX, cx = W / 2, cy = W > H ? 58 : 92, r = 25, u = G3 && G3.rot ? [-l.y, l.x] : [l.x, l.y]; ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = d > .75 ? '#c22a2a' : '#123c78'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1.5; ctx.globalAlpha = .5; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillStyle = d > .75 ? '#ffd23f' : '#7df0ff'; ctx.beginPath(); ctx.arc(u[0] / TLX * 16, u[1] / TLX * 16, 7, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore() }
 function step(dt) {
   if (M.slow > 0) { M.slow -= dt; dt *= .35 }
   M.t += dt; for (const f of M.fx) { f.t += dt; if (f.vx != null) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 12 * dt } } M.fx = M.fx.filter(f => f.t < f.l);
   if (ZPORTAL.step(dt)) return;
+  seesaw(dt);
   if (M.state === 'count') { const p = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== p && M.ct > 0) SFX.beep(0); if (M.ct <= 0) { M.state = 'play'; M.t = 0; SFX.beep(1); buzz(40) } return }
   if (M.state === 'end') { M.et -= dt; for (const p of M.ps) if (p.air) fly(p, dt); if (M.et <= 0) { const [a, b] = standing(); if (M.round >= ROUNDS || a.pts - b.pts > 105 * (ROUNDS - M.round) + (starsAhead() ? 150 : 0)) results(); else newRound() } return }
   M.left -= dt; clock(); const gone = M.ps.filter(p => !p.alive).length;
@@ -280,6 +289,7 @@ function step(dt) {
     let ax = 0, ay = 0;
     if (p.z > -.05) { if (p.bot) [ax, ay] = botThink(p, dt); else { ax = J.x + ((K.ArrowRight || K.KeyD) ? 1 : 0) - ((K.ArrowLeft || K.KeyA) ? 1 : 0); ay = J.y + ((K.ArrowDown || K.KeyS) ? 1 : 0) - ((K.ArrowUp || K.KeyW) ? 1 : 0); const l = Math.hypot(ax, ay); if (l > 1) { ax /= l; ay /= l } } }
     const m = p.r * p.r, acc = p.ice > 0 ? 0 : 11 / Math.sqrt(m) * (p.fast > 0 ? 1.45 : 1); p.vx += ax * acc * dt * (p.air ? .5 : 1); p.vy += ay * acc * dt * (p.air ? .5 : 1); if (M.wind.k && p.z > -.05) { const g = 4.6 * M.wind.k / p.r * (p.shield > 0 ? .3 : 1); p.vx += M.wind.x * g * dt; p.vy += M.wind.y * g * dt }
+    if (M.ev === 'terazi' && p.z > -.05 && !p.air) { const g = 17 * (p.shield > 0 ? .3 : 1); p.vx += M.tl.x * g * dt; p.vy += M.tl.y * g * dt }
     const fr = p.air ? .1 : p.dashT > 0 ? .4 : M.ev === 'kaygan' ? .55 : 1.05; p.vx -= p.vx * fr * dt; p.vy -= p.vy * fr * dt;
     const sp = Math.hypot(p.vx, p.vy), mx = (p.fast > 0 ? 9.4 : 7.5) + (p.dashT > 0 ? 6 : 0); if (sp > mx) { p.vx *= mx / sp; p.vy *= mx / sp }
     p.x += p.vx * dt; p.y += p.vy * dt; p.roll += sp * dt / p.r; if (sp > .01) { const ang = sp * dt / p.r, ax = [p.vy / sp, 0, -p.vx / sp], hs = Math.sin(ang / 2), dq = [ax[0] * hs, 0, ax[2] * hs, Math.cos(ang / 2)], q = p.q || [0, 0, 0, 1]; p.q = [dq[3] * q[0] + dq[0] * q[3] + dq[1] * q[2] - dq[2] * q[1], dq[3] * q[1] - dq[0] * q[2] + dq[1] * q[3] + dq[2] * q[0], dq[3] * q[2] + dq[0] * q[1] - dq[1] * q[0] + dq[2] * q[3], dq[3] * q[3] - dq[0] * q[0] - dq[1] * q[1] - dq[2] * q[2]]; const l = Math.hypot(...p.q); p.q = p.q.map(v => v / l) } p.ux = (p.ux || 0) + p.vx * dt / (p.r * 2.6) * 1.3; p.uy = (p.uy || 0) + p.vy * dt / (p.r * 2.6) * 1.3 * TILT; if (Math.abs(p.vx) > .3) p.face = Math.sign(p.vx);
@@ -413,7 +423,7 @@ function frame(ts) {
   const fallen = M.ps.filter(p => p.alive && p.z < -.05).sort((a, b) => a.y - b.y); for (const p of fallen) if (p.y < 0) drawBall(p, t);
   drawIsland(t);
   const up = M.ps.filter(p => p.alive && p.z >= -.05).concat(fallen.filter(p => p.y >= 0)).sort((a, b) => a.y - b.y); for (const p of up) drawBall(p, t) }
-  drawNight(t); drawGey(t); drawPU(t); drawFX(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSnow(t, dt); drawWind(t);
+  drawNight(t); drawGey(t); drawPU(t); drawFX(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSnow(t, dt); drawWind(t); drawLevel();
   $('#dcd').style.transform = `scaleY(${Math.max(0, M.ps[0].dcd / 2.2)})`;
   if (M.state === 'count' && IM.t_tur.naturalWidth) { const w = Math.min(W * .22, 104), h = w * A.t_tur.h / A.t_tur.w, BY = W > H ? H - h * .62 - 58 : Math.max(104, H * .2) + h * .75; ctx.drawImage(IM.t_tur, W / 2 - w * .75, BY - h / 2, w, h); ctx.save(); ctx.font = `900 ${h * .8}px system-ui`; ctx.textAlign = 'left'; ctx.lineWidth = 8; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(M.round, W / 2 + w * .3, BY + h * .3); ctx.fillStyle = '#fff'; ctx.fillText(M.round, W / 2 + w * .3, BY + h * .3); ctx.restore() }
   if (M.state === 'count' && M.ev) { const [a, b] = EV[M.ev], y = W > H ? Math.max(H * .3, 148) : H * .58; ctx.save(); ctx.textAlign = 'center'; ctx.font = `900 ${Math.min(34, W * .075)}px system-ui`; ctx.lineWidth = 7; ctx.strokeStyle = '#0b3a7a'; ctx.strokeText(a, W / 2, y); ctx.fillStyle = '#ffd23f'; ctx.fillText(a, W / 2, y); ctx.font = `800 ${Math.min(19, W * .045)}px system-ui`; ctx.lineWidth = 5; ctx.strokeText(b, W / 2, y + 28); ctx.fillStyle = '#fff'; ctx.fillText(b, W / 2, y + 28); ctx.restore() }
@@ -558,7 +568,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   function setCam(W, H) { const a = W / H, land = a > 1.3, ROT = CAMFIT.rot && a < .8, fov = land ? .62 : .95, el = CAMFIT.el[land ? 0 : 1], sh = M && M.shake ? (Math.random() - .5) * M.shake * .5 : 0;
     setCam.rot = ROT; if (setCam.k !== W + 'x' + H) { setCam.k = W + 'x' + H; [setCam.d, setCam.tz] = fitCam(W, H, a, fov, el, ROT) }
     // tall screens can turn the camera 90° so the long side of the arena runs up the screen (the joystick is remapped in step)
-    const dist = setCam.d, tgt = ROT ? [setCam.tz, CAMFIT.ty, sh] : [sh, CAMFIT.ty, setCam.tz], eye = ROT ? [tgt[0] + Math.cos(el) * dist, tgt[1] + Math.sin(el) * dist, tgt[2]] : [tgt[0], tgt[1] + Math.sin(el) * dist, tgt[2] + Math.cos(el) * dist]; const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(fov, a, .5, 120), lk.m); CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H }
+    const dist = setCam.d, tgt = ROT ? [setCam.tz, CAMFIT.ty, sh] : [sh, CAMFIT.ty, setCam.tz], eye = ROT ? [tgt[0] + Math.cos(el) * dist, tgt[1] + Math.sin(el) * dist, tgt[2]] : [tgt[0], tgt[1] + Math.sin(el) * dist, tgt[2] + Math.cos(el) * dist]; const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(fov, a, .5, 120), lk.m); if (M && M.tl && (M.tl.x || M.tl.y)) { const x = M.tl.x * 1.15, z = M.tl.y * 1.15; VP = mul(VP, [1, -x, 0, 0, x, 1, z, 0, 0, -z, 1, 0, 0, 0, 0, 1]) } CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H }
   // closest camera that keeps the whole arena on screen, clear of the HUD on top and the thumb controls below
   function fitCam(W, H, a, fov, el, rot) { const land = a > 1.3, low = land && H < 430, top = low ? 24 : CAMFIT.top, bot = low ? 36 : land ? CAMFIT.bot[0] : Math.min(CAMFIT.bot[1], H * .22), side = 4, pr = persp(fov, a, .5, 120), pts = CAMFIT.pts.map(([x, y, z]) => rot ? [-z, y, x] : [x, y, z]);
     const fits = (d, tz) => { const t = [0, CAMFIT.ty, tz], e = [0, CAMFIT.ty + Math.sin(el) * d, tz + Math.cos(el) * d], m = mul(pr, look(e, t, [0, 1, 0]).m); let y0 = 1e9, y1 = -1e9;
