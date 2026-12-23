@@ -63,16 +63,16 @@ let seed = 11; const srnd = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 168
 
 /* ---------- sea: shallow turquoise around the island to deep blue, moving ripples, sun glitter, shore foam ---------- */
 function seaMat() {
-  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {t: {value: 0}, nt: {value: 0}, bio: {value: 0}, cs: {value: new THREE.Vector3(.25, .9, .82)}, cm: {value: new THREE.Vector3(.05, .62, .74)}, cd: {value: new THREE.Vector3(.03, .33, .55)}, R: {value: AR + 2.5}, sd: {value: new THREE.Vector2(-.62, -.78)}},
+  return new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {t: {value: 0}, nt: {value: 0}, bio: {value: 0}, lv: {value: 0}, cs: {value: new THREE.Vector3(.25, .9, .82)}, cm: {value: new THREE.Vector3(.05, .62, .74)}, cd: {value: new THREE.Vector3(.03, .33, .55)}, R: {value: AR + 2.5}, sd: {value: new THREE.Vector2(-.62, -.78)}},
     vertexShader: 'varying vec2 vp; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vp = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform float t, R, nt, bio; uniform vec2 sd; uniform vec3 cs, cm, cd; varying vec2 vp;
+    fragmentShader: `uniform float t, R, nt, bio, lv; uniform vec2 sd; uniform vec3 cs, cm, cd; varying vec2 vp;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
       void main(){ float d = length(vp), e = d - R;
         vec3 shallow = cs, mid = cm, deep = cd;
         vec3 c = mix(shallow, mid, smoothstep(0., 5., e)); c = mix(c, deep, smoothstep(5., 26., e));
         vec2 q = vp * .55; float w = n(q + vec2(t * .35, t * .2)) * .6 + n(q * 2.3 - vec2(t * .5, -t * .3)) * .4;
-        float ca = pow(abs(sin((w * 6.2831) + t * .6)), 6.); c += vec3(.55, .95, .9) * ca * .22 * (1. - smoothstep(2., 14., e));
+        float ca = pow(abs(sin((w * 6.2831) + t * .6)), 6.); c += mix(vec3(.55, .95, .9), vec3(1.6, .75, .1), lv) * ca * .22 * (1. - smoothstep(2., 14., e));
         c += vec3(.03) * (w - .5); c += vec3(.1, .9, 1.) * bio * (pow(ca, 2.) * .55 * (1. - smoothstep(3., 20., e)) + .35 * smoothstep(1.6, 0., e));
         // sun glitter toward the sunset
         vec2 dir = normalize(vp + 1e-4); float s = max(dot(dir, sd), 0.); vec2 gq = vp * 3.5; float gw = max(length(dFdx(gq)), length(dFdy(gq))), gl = smoothstep(.76, .94, n(gq + t * 1.7)) * (1. - smoothstep(.25, .8, gw)) * pow(s, 5.) * smoothstep(2., 20., e);
@@ -80,8 +80,8 @@ function seaMat() {
         // shore foam: a solid line at the beach and rolling bands that fade out
         float f1 = smoothstep(.55, 0., abs(e - .1 - sin(atan(vp.y, vp.x) * 9. + t * 1.3) * .12)) * (.65 + .35 * n(vp * 4. + t));
         float band = fract(e * .55 - t * .32); float f2 = smoothstep(.06, 0., abs(band - .5)) * (1. - smoothstep(0., 3.2, e)) * step(0., e) * step(.45, n(vp * 2.2 - t * .4));
-        c = mix(c, vec3(1.), clamp(f1 + f2 * .7, 0., 1.));
-        c = mix(c, c * vec3(.2, .3, .62) + vec3(.5, .7, 1.) * gl * .5, nt); float a = 1. - smoothstep(30., 70., d); gl_FragColor = vec4(c, a);
+        c = mix(c, mix(vec3(1.), vec3(1., .72, .2), lv), clamp(f1 + f2 * .7, 0., 1.));
+        c = mix(c, c * mix(vec3(.2, .3, .62), vec3(.8, .6, .62), lv) + vec3(.5, .7, 1.) * gl * .5, nt); float a = 1. - smoothstep(30., 70., d); gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }`});
 }
@@ -101,13 +101,16 @@ function shell(x, z, s) { const m = new THREE.Mesh(new THREE.ConeGeometry(.5, 1,
 function barrel(x, z) { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .9, 14), mat('wood', {color: '#8a5a32', roughness: .8})); b.position.y = .45; b.castShadow = true; g.add(b);
   { const l = new THREE.Mesh(new THREE.CylinderGeometry(.31, .31, .03, 14), mat('lid', {color: '#d09a5c', roughness: .8})); l.position.y = .905; g.add(l) } for (const y of [.18, .72]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.4, .04, 6, 18), mat('hoop', {color: '#d9a441', metalness: .6, roughness: .4})); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r) } g.position.set(x, 0, z); W.scene.add(g) }
 
-/* the winter island: the same island under snow. Its pictures are fetched the first time its turn comes; until then the match starts on sand */
-const ISL = {}, WIN = {floor: 'd6e99ecc30ae', deniz: '35ddf3943061', kum: 'de587fcf85ae', palmiye: '8e4f092a2707', kulube: '988b969da253', tiki: 'f93f71301604', kaya: 'a796c6e2acbb'}; let winT = null, winOn = false;
-function winter(on) { if (on && !winT) { winT = {}; const TL = new THREE.TextureLoader(), ks = Object.keys(WIN); Promise.all(ks.map(k => new Promise(ok => TL.load(`a/${WIN[k]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (k === 'kum') { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6) } winT[k] = t; ok() }, undefined, ok)))).then(() => { winT.ok = 1; if (SKY.win) winter(true) }); return }
-  if (on && !winT.ok || on === winOn) return; winOn = on;
-  for (const k in ISL) for (const m of ISL[k]) { if (!m.userData.sum) m.userData.sum = {map: m.map, col: m.color.clone()}; const w = on && winT[k]; m.map = w || m.userData.sum.map; if (w) m.color.set('#ffffff'); else m.color.copy(m.userData.sum.col); m.needsUpdate = true }
-  for (const [k, c, w] of [['leaf', '#2f8a3a', '#cfe9fb'], ['rock', '#5e555c', '#b9cbe2'], ['petal', '#ff2f3d', '#7fc4ff'], ['rope', '#d1a866', '#eef6ff'], ['postTop', '#b98250', '#ffffff'], ['wet', '#b88350', '#9cc4e6']]) if (MAT[k]) MAT[k].color.set(on ? w : c);
-  if (TTX.deniz && winT.deniz) W.scene.background = on ? winT.deniz : TTX.deniz }
+/* other islands: the same one under snow, or as a volcano in a sea of lava. Their pictures are fetched the first time their turn comes; until then the match starts on sand */
+const ISL = {}, SKN = {
+  win: {tex: {floor: 'd6e99ecc30ae', deniz: '35ddf3943061', kum: 'de587fcf85ae', palmiye: '8e4f092a2707', kulube: '988b969da253', tiki: 'f93f71301604', kaya: 'a796c6e2acbb'}, mat: {leaf: '#cfe9fb', rock: '#b9cbe2', petal: '#7fc4ff', rope: '#eef6ff', postTop: '#ffffff', wet: '#9cc4e6'}},
+  lav: {tex: {deniz: '88cbb9fe49bb', kum: 'f494a15e85be', floor: '7ddb71ce144e', palmiye: 'c4d29bd78dc4', tiki: '4217e4653c51', kulube: '2047a18051e0'}, mat: {leaf: '#4a2730', rock: '#3a3038', petal: '#ff7a1f', rope: '#8a6a5c', post: '#4a3434', postTop: '#6e5048', wet: '#ff6a1a'}}}, SUMC = {leaf: '#2f8a3a', rock: '#5e555c', petal: '#ff2f3d', rope: '#d1a866', post: '#8b5a2b', postTop: '#b98250', wet: '#b88350'};
+let isl = '', winOn = false, lavOn = false;
+function island(n) { const K = SKN[n], me = n; if (K && !K.t) { K.t = {}; const TL = new THREE.TextureLoader(), ks = Object.keys(K.tex); Promise.all(ks.map(k => new Promise(ok => TL.load(`a/${K.tex[k]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (k === 'kum') { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6) } K.t[k] = t; ok() }, undefined, ok)))).then(() => { K.ok = 1; if (SKY.isl === me) { sky(SKIES.indexOf(SKY)); mood(night) } }) }
+  if (K && !K.ok) n = ''; if (n === isl) return; isl = n; winOn = n === 'win'; lavOn = n === 'lav'; const T = n ? K.t : {};
+  for (const k in ISL) for (const m of ISL[k]) { if (!m.userData.sum) m.userData.sum = {map: m.map, col: m.color.clone()}; const w = T[k]; m.map = w || m.userData.sum.map; if (w) m.color.set('#ffffff'); else m.color.copy(m.userData.sum.col); m.needsUpdate = true }
+  for (const k in SUMC) if (MAT[k]) MAT[k].color.set(n && K.mat[k] || SUMC[k]);
+  if (TTX.deniz) W.scene.background = T.deniz || TTX.deniz }
 async function scenery(w) { W = w; seed = 11;
   const TL = new THREE.TextureLoader(), ld = u => new Promise(r => TL.load(u, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; r(t) }, undefined, () => r(null)));
   const ks = Object.keys(TART), tx = await Promise.all(ks.map(k => ld(TART[k]))); ks.forEach((k, i) => TTX[k] = tx[i]);
@@ -149,6 +152,8 @@ async function scenery(w) { W = w; seed = 11;
     const tu = put('kaplumbaga', 1.15, 0, 7), tw = tu && tu.scale.x; if (tu) { tu.material.alphaTest = .02; W.upd.push((dt, t) => { const a = t * .09, [x, z] = at(a, AR + 5.4 + Math.sin(t * .2) * .8); tu.position.set(x, -.5 + Math.sin(t * 1.6) * .07, z); tu.material.rotation = Math.sin(t * 1.6) * .07; tu.scale.x = tw }) } }
   // fireflies drift over the lagoon at night
   W.upd.push((dt, t) => { if (SKY.bio && !Z.LO() && Math.random() < dt * 9) { const a = rnd(0, 6.28), d = rnd(3, AR + 4); Z.FX.add(W, {x: Math.cos(a) * d, y: rnd(.6, 2.6), z: Math.sin(a) * d, c: Math.random() < .5 ? '#d8ff6a' : '#8affd8', vx: rnd(-.5, .5), vz: rnd(-.5, .5), vy: rnd(.05, .4), g: 0, s: .16, s1: .05, l: rnd(1.4, 2.6), add: true}) } });
+  // embers over the volcano island
+  W.upd.push(dt => { if (lavOn && Math.random() < dt * (Z.LO() ? 8 : 24)) { const a = rnd(0, 6.28), d = rnd(3, AR + 5); Z.FX.add(W, {x: Math.cos(a) * d, y: rnd(0, 1), z: Math.sin(a) * d, c: Math.random() < .5 ? '#ffb02e' : '#ff5a1f', vx: rnd(-.5, .5), vz: rnd(-.5, .5), vy: rnd(1, 2.4), g: 0, s: rnd(.1, .22), s1: .03, l: rnd(1.8, 3), add: true}) } });
   // snowfall on the winter island
   W.upd.push(dt => { if (winOn && Math.random() < dt * (Z.LO() ? 14 : 40)) { const a = rnd(0, 6.28), d = rnd(0, AR + 5); Z.FX.add(W, {x: Math.cos(a) * d, y: rnd(5, 8), z: Math.sin(a) * d, c: '#ffffff', vx: rnd(-.8, .2), vz: rnd(-.3, .3), vy: rnd(-2.2, -1.4), g: 0, s: rnd(.1, .2), s1: .1, l: rnd(3, 4)}) } });
   // torches: flickering glow + flame sparks
@@ -193,10 +198,11 @@ let lamp = null, base = null, night = 0; const COCO = [], NH = new THREE.Color('
 /* every bomb that goes off pulls the evening further into night */
 /* the match starts at another time of day each game: bright noon, a pink sunset or a moonlit lagoon whose water glows */
 const SKIES = [{}, {hc: '#ffc6d8', sc: '#ff9a5c', hi: .95, si: 3.1, exp: 1, cs: [.95, .4, .2], cm: [.5, .14, .22], cd: [.15, .05, .2]}, {hc: '#8fb0ff', sc: '#c4d4ff', hi: .95, si: 1.35, exp: .88, cs: [.03, .36, .55], cm: [.008, .07, .25], cd: [.004, .02, .11], bio: 1, nk: .3},
-  {win: 1, hc: '#dcebff', sc: '#fff1dc', hi: 1, si: 2.1, exp: .92, cs: [.55, .85, .95], cm: [.16, .5, .74], cd: [.04, .2, .42], nk: .6}];
+  {isl: 'win', hc: '#dcebff', sc: '#fff1dc', hi: 1, si: 2.1, exp: .92, cs: [.55, .85, .95], cm: [.16, .5, .74], cd: [.04, .2, .42], nk: .6},
+  {isl: 'lav', hc: '#ffc4a4', sc: '#ffc79a', hi: 1.15, si: 2.5, exp: 1.08, cs: [.95, .2, .015], cm: [.55, .06, .006], cd: [.2, .015, .008], nk: .45}];
 let SKY = SKIES[0], noon = null;
-function sky(i) { if (!base) return; noon = noon || base; SKY = SKIES[i]; winter(!!SKY.win); const c = (k, d) => SKY[k] ? new THREE.Color(SKY[k]) : d; base = {exp: SKY.exp || noon.exp, hc: c('hc', noon.hc), sc: c('sc', noon.sc), hi: SKY.hi || noon.hi, si: SKY.si || noon.si};
-  if (seaM) { const u = seaM.uniforms; u.cs.value.set(...(SKY.cs || [.25, .9, .82])); u.cm.value.set(...(SKY.cm || [.05, .62, .74])); u.cd.value.set(...(SKY.cd || [.03, .33, .55])); u.bio.value = SKY.bio || 0 } }
+function sky(i) { if (!base) return; noon = noon || base; SKY = SKIES[i]; island(SKY.isl || ''); const c = (k, d) => SKY[k] ? new THREE.Color(SKY[k]) : d; base = {exp: SKY.exp || noon.exp, hc: c('hc', noon.hc), sc: c('sc', noon.sc), hi: SKY.hi || noon.hi, si: SKY.si || noon.si};
+  if (seaM) { const u = seaM.uniforms; u.cs.value.set(...(SKY.cs || [.25, .9, .82])); u.cm.value.set(...(SKY.cm || [.05, .62, .74])); u.cd.value.set(...(SKY.cd || [.03, .33, .55])); u.bio.value = SKY.bio || 0; u.lv.value = lavOn ? 1 : 0 } }
 function mood(k) { if (!base) return; night = k; k *= SKY.nk || 1; W.r.toneMappingExposure = base.exp * (1 - .3 * k); W.hemi.color.copy(base.hc).lerp(NH, k); W.sun.color.copy(base.sc).lerp(NS, k); W.hemi.intensity = base.hi * (1 - .25 * k); W.sun.intensity = base.si * (1 - .55 * k); W.scene.backgroundIntensity = 1 - .55 * k; if (seaM) seaM.uniforms.nt.value = k }
 let GT = null; function glowTex() { if (GT) return GT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); GT = new THREE.CanvasTexture(c); return GT }
 
@@ -284,10 +290,10 @@ let waveM = null; function wave(dt) { const w = M.wave; if (!waveM) { const g = 
 /* crabs march across in a row with a gap; a touch pinches and stuns, a dash or a shield sends the crab flying */
 const CRB = [];
 function crabs(dt) { if (M.state === 'play' && M.ev === 'yengec') { M.crabT -= dt; if (M.crabT <= 0) { M.crabT = rnd(2.2, 3.1); const a = rnd(0, 6.28), dx = Math.cos(a), dz = Math.sin(a), v = rnd(4, 5.2), o0 = rnd(-5.5, 1.5); Z.tone(520, 700, .08, .06, 'square'); Z.tone(520, 700, .08, .06, 'square', .12);
-    for (let k = 0; k < 3; k++) { const c = CRB.find(c => !c.on); if (!c) break; const o = o0 + k * 2.4, s = -Math.sqrt(Math.max(4, (AR - .4) ** 2 - o * o)) - k * .5; Object.assign(c, {on: 1, t: rnd(0, 6), dx, dz, v, x: dx * s - dz * o, z: dz * s + dx * o, e: -s, hit: new Set(), k: 0}); c.m.material.map = winOn && TTX.penguen || TTX.yengec; c.sh.material.opacity = winOn ? .2 : .3; Z.FX.puff(W, c.x, .1, c.z, 4, winOn ? '#ffffff' : '#efcf9a') } } }
+    for (let k = 0; k < 3; k++) { const c = CRB.find(c => !c.on); if (!c) break; const o = o0 + k * 2.4, s = -Math.sqrt(Math.max(4, (AR - .4) ** 2 - o * o)) - k * .5; Object.assign(c, {on: 1, t: rnd(0, 6), dx, dz, v, x: dx * s - dz * o, z: dz * s + dx * o, e: -s, hit: new Set(), k: 0}); c.m.material.map = winOn && TTX.penguen || TTX.yengec; c.sh.material.opacity = winOn ? .2 : .3; Z.FX.puff(W, c.x, .1, c.z, 4, winOn ? '#ffffff' : lavOn ? '#8a7078' : '#efcf9a') } } }
   for (const c of CRB) { if (!c.on) continue; c.t += dt; const im = c.m.material.map.image, H = 1.6;
     if (c.on === 1) { c.k = Math.min(1, c.k + dt * 4); c.x += c.dx * c.v * dt; c.z += c.dz * c.v * dt; for (const o of OBS) { const x = c.x - o[0], z = c.z - o[1], d = Math.hypot(x, z) || .01, R = o[2] + .5; if (d < R) { c.x = o[0] + x / d * R; c.z = o[1] + z / d * R; const sd = x * -c.dz + z * c.dx >= 0 ? 1 : -1; c.x -= c.dz * sd * c.v * dt; c.z += c.dx * sd * c.v * dt } }
-      if (c.x * c.dx + c.z * c.dz > c.e) { c.on = 3; c.t = 0; Z.FX.puff(W, c.x, .1, c.z, 4, winOn ? '#ffffff' : '#efcf9a') }
+      if (c.x * c.dx + c.z * c.dz > c.e) { c.on = 3; c.t = 0; Z.FX.puff(W, c.x, .1, c.z, 4, winOn ? '#ffffff' : lavOn ? '#8a7078' : '#efcf9a') }
       for (const p of M.ps) { if (!p.alive || p.air > 0 || c.hit.has(p) || Math.hypot(p.x - c.x, p.z - c.z) > .95) continue; c.hit.add(p); const hard = p.dt > 0 && Math.hypot(p.vx, p.vz) > 5;
         if (hard || p.shield > 0) { if (!hard) p.shield = 0; const l = Math.hypot(p.vx, p.vz) || 1; c.on = 2; c.t = 0; c.fx = hard ? p.vx / l * 9 : -c.dx * 6; c.fz = hard ? p.vz / l * 9 : -c.dz * 6; Z.SFX.bonk(); Z.FX.burst(W, c.x, .8, c.z, ['#ffd23f', '#fff'], 12, 4, {tex: 'star', s: .28, add: true}); if (!p.bot) { Z.pop(W, c.x, 2.2, c.z, 'UÇTU!', '#7dff5a'); Z.buzz(30) } break }
         if (p.stun > 0) continue; p.stun = .75; p.vx = c.dx * 5; p.vz = c.dz * 5; p.av.play('stun', {force: true}); Z.SFX.crack(); Z.FX.burst(W, p.x, 2, p.z, ['#ff8a5a', '#fff'], 10, 2.5, {tex: 'star', s: .26, add: true}); if (!p.bot) { Z.pop(W, p.x, 2.8, p.z, 'AH!', '#ff8a5a'); W.shake(.4); Z.buzz(60) } } }
@@ -421,5 +427,5 @@ function rivals(me) { const on = M.state === 'play' && me.alive;
 // running dust kicked up behind the feet + footprints in the sand
 function runFx(p, dt) { const sp = Math.hypot(p.vx, p.vz); if (sp < 2.2 || p.stun > 0 || p.air > 0) return; p.stepD += sp * dt;
   if (p.stepD > .62) { p.stepD = 0; p.foot ^= 1; const sx = Math.cos(p.yaw) * (p.foot ? .14 : -.14), sz = -Math.sin(p.yaw) * (p.foot ? .14 : -.14); prints.add(p.x + sx, p.z + sz, p.yaw);
-    if (!Z.LO() || Math.random() < .4) Z.FX.add(W, {x: p.x - p.vx / sp * .3 + rnd(-.1, .1), y: .15, z: p.z - p.vz / sp * .3 + rnd(-.1, .1), c: winOn ? '#ffffff' : '#efcf9a', vx: -p.vx * .05 + rnd(-.3, .3), vz: -p.vz * .05 + rnd(-.3, .3), vy: rnd(.3, .9), g: .5, s: .25, s1: .7, l: .55, tex: 'puff', a: .8}) } }
+    if (!Z.LO() || Math.random() < .4) Z.FX.add(W, {x: p.x - p.vx / sp * .3 + rnd(-.1, .1), y: .15, z: p.z - p.vz / sp * .3 + rnd(-.1, .1), c: winOn ? '#ffffff' : lavOn ? '#8a7078' : '#efcf9a', vx: -p.vx * .05 + rnd(-.3, .3), vz: -p.vz * .05 + rnd(-.3, .3), vy: rnd(.3, .9), g: .5, s: .25, s1: .7, l: .55, tex: 'puff', a: .8}) } }
 </script></body></html>
