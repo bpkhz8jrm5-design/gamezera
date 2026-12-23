@@ -20,7 +20,7 @@ body{background:#0b1730}
 /* ZERA! GIFT: a moonlit snow hollow seen from above. Four fenced yards, each with a lit Christmas tree in its
    player's colour, face the middle, where a blue portal tosses out glowing presents. Carry them to your own tree,
    raid the others, dash into a carrier to take what they hold. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=206';
+import * as Z from './lib/zcore.js?v=209';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
@@ -103,7 +103,7 @@ const glowSprite = (c, x, y, z, s, a) => { const o = new THREE.Sprite(new THREE.
 let W = null, M = null, KIND = [], POOLS = null, HALO = [], STEPS = null, PADS = [], VORT = null, ARROW = null, pulse = 0;
 const KCOL = [['#1f8a55', '#ffd23f', '#ff3b3b'], ['#17807a', '#ffe08a', '#ff4a3a'], ['#c62f3c', '#ffd23f', '#2fae5e'], ['#ffc21f', '#fff3c0', '#ff3b3b']];
 
-let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/61de0dbc7780.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load()]) }
+let ART = {}; async function preload() { [ART.plaza, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/61de0dbc7780.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/28a76e5a1598.webp', {repeat: 1}).then(t => { ART.snow = t })]) }
 /* ---------- the flying post office ---------- */
 function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
   W.r.toneMappingExposure = 1.08; W.hemi.color.set('#9aa0f2'); W.hemi.groundColor.set('#56408c'); W.hemi.intensity = .95; W.sun.color.set('#ffd2b8'); W.sun.intensity = 1.25;
@@ -124,6 +124,9 @@ function scenery(w) { W = w; seed = 7; const lo = Z.LO(), G = new Geo();
   const bulbs = YARD.map((y, k) => balloon(G, y.t[0], y.t[1], TH[k], k));
   { let n = 0; for (let k = 0; k < 400 && n < (lo ? 12 : 24); k++) { const x = sr(-22, 22), z = sr(-19, 11), d = sdf(x, z); if (d < 1.4 || d > 9 || YARD.some(y => Math.hypot(x - y.t[0], z - y.t[1]) < 3.4) || (z > 6 && Math.abs(x) < 9)) continue; const y0 = G.P.length; fir(G, x, z, sr(3, 4.6)); const h = Math.max(0, ht(x, z) - .2); for (let i = y0 + 1; i < G.P.length; i += 3) G.P[i] += h; n++ } }
   const mat = new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .92, metalness: 0}), land = new THREE.Mesh(G.geo(), mat); land.castShadow = land.receiveShadow = !lo; W.scene.add(land);
+  // painted drifts and footprints on everything that is snow and faces up
+  if (ART.snow) mat.onBeforeCompile = s => { s.uniforms.sn = {value: ART.snow}; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvw = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vw; uniform sampler2D sn;').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 q = texture2D(sn, vw.xz * .118).rgb, f = normalize(cross(dFdx(vw), dFdy(vw))); float k = smoothstep(.6, .85, abs(f.y)) * smoothstep(.55, .75, vColor.b); vec3 d = q / vec3(.68, .68, .93); diffuseColor.rgb *= mix(vec3(1.), pow(d, vec3(2.4, 2.2, 1.6)), k); }') };
 
   // yards: tree lights, star, a pool of light in the snow and the drop-off ring
   const bg = new THREE.OctahedronGeometry(.075), dm = new THREE.Object3D(), sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + Math.PI / 2, r = i % 2 ? .2 : .46; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r) } const starG = new THREE.ExtrudeGeometry(sh, {depth: .12, bevelEnabled: false}); starG.translate(0, 0, -.06);
