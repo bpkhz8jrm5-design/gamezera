@@ -859,7 +859,7 @@ UÇUR	FLY	VOAR
 Süper Tavuk: uçur, sonra ◀ ▶ ile yönlendir	Super Chicken: launch it, then steer with ◀ ▶	Super Galinha: lance e guie com ◀ ▶
 Arı Kovanı: düştüğü yerden arılar çıkar, rakibi kovalar	Beehive: bees come out where it lands and chase foes	Colmeia: onde cair saem abelhas que perseguem o rival
 Muz Bombası: patlayınca dört muza bölünür	Banana Bomb: splits into four bananas when it blows	Bomba de Banana: ao explodir vira quatro bananas
-DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.	The DJ calls a colour. Run to a tile of that colour before time runs out, the others fall! Sometimes a colour is banned, sometimes the lights go out. SHOVE rivals off the floor. Last dancer standing wins.	O DJ anuncia uma cor. Corra para um piso dessa cor antes do tempo acabar, os outros caem! Às vezes uma cor é proibida, às vezes as luzes apagam. EMPURRE os rivais para fora. O último dançarino vence.
+DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner. Yıldız Kapmaca turunda her yıldız tek kişiliktir. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.	The DJ calls a colour. Run to a tile of that colour before time runs out, the others fall! Sometimes a colour is banned, sometimes the lights go out. In the Star Grab round each star holds one dancer. SHOVE rivals off the floor. Last dancer standing wins.	O DJ anuncia uma cor. Corra para um piso dessa cor antes do tempo acabar, os outros caem! Às vezes uma cor é proibida, às vezes as luzes apagam. Na rodada Pega-Estrela cada estrela é para um só. EMPURRE os rivais para fora. O último dançarino vence.
 YILDIRIM	LIGHTNING	RAIO
 En öndeki 3 kare geri gider	The leader goes back 3 spaces	O líder volta 3 casas
 🛡️ Kalkan yıldırımı durdurdu!	🛡️ The shield stopped the lightning!	🛡️ O escudo parou o raio!
@@ -1020,3 +1020,19 @@ Altın avcısı	Gold hunter	Caça-ouro
 UFO GELDİ!	A UFO IS HERE!	UM UFO CHEGOU!
 Işık dairesinden kaç!	Stay out of its light!	Fuja da luz dele!
 HOOOP!	WHOOSH!	UPA!
+👥 2 Kişi	👥 2 Players	👥 2 Jogadores
+TURUNCU OYNUYOR	ORANGE'S TURN	VEZ DO LARANJA
+MAVİ OYNUYOR	BLUE'S TURN	VEZ DO AZUL
+TURUNCU KAZANDI!	ORANGE WINS!	LARANJA VENCEU!
+MAVİ KAZANDI!	BLUE WINS!	AZUL VENCEU!
+HAZİNE TURU!	TREASURE ROUND!	RODADA DO TESOURO!
+Dev sandık tek kişiye: cesaretin var mı?	The giant chest is for one player: do you dare?	O baú gigante é para um só: você tem coragem?
+Sandık benim!	The chest is mine!	O baú é meu!
+BOYA HIRSIZI!	PAINT THIEF!	LADRÃO DE TINTA!
+Rakibine çarp, boyasını kap	Ram a rival, grab their paint	Bata no rival e pegue a tinta dele
+Boya hırsızı	Paint thief	Ladrão de tinta
+KAPTI! +#%	GRABBED! +#%	PEGOU! +#%
+YILDIZ KAPMACA!	STAR GRAB!	PEGA-ESTRELA!
+Her yıldız tek kişilik	Each star holds one dancer	Cada estrela é para um só
+YILDIZI KAP!	GRAB A STAR!	PEGUE UMA ESTRELA!
+KAPTIRDIN!	TOO LATE!	PERDEU!
