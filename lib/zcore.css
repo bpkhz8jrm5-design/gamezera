@@ -60,6 +60,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 .btn2{width:100%;min-height:46px;border:2px solid rgba(255,255,255,.3);background:linear-gradient(#6a35d0,#4a1fa0);color:#fff;border-radius:14px;padding:9px;font:900 16px system-ui}
 #ban{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:0 10px}
 #ban.on{display:flex}
+/* the match is over: the text moves up off the winner and the controls go away */
+.fin #ban{justify-content:flex-start;padding-top:max(96px,15vh)}.fin #ban b{font-size:min(12vw,60px)}.fin #joy,.fin #btns{opacity:0;transition:opacity .4s;pointer-events:none}
+@media (max-height:430px){.fin #ban{padding-top:58px}.fin #ban b{font-size:40px}}
 #ban b{font:900 min(15vw,84px)/1.05 system-ui;background:linear-gradient(#fff,#ffd23f 70%,#ff9a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #5a1a8a) drop-shadow(0 0 18px rgba(0,0,0,.55));animation:zbn .45s cubic-bezier(.2,1.6,.4,1)}
 #ban small{font:900 min(5.5vw,24px) system-ui;color:#fff;text-shadow:0 2px 5px #000,0 0 12px #000;margin-top:10px;max-width:92vw}
 @keyframes zbn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
