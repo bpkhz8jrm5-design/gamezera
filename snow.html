@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zmenu.js"></script><script>window.ZEV=['cig','ruzgar','cokus','kaygan']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zsnowarena.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zmenu.js"></script><script src="lib/zpodium.js"></script><script>window.ZEV=['cig','ruzgar','cokus','kaygan']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zsnowarena.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -277,6 +277,7 @@ function results() {
   if (won) LS.set('wins', LS.get('wins', 0) + 1);
   $('#rti').src = A.t_champ.src; $('#rti').style.display = won ? 'block' : 'none'; $('#rt').style.display = won ? 'none' : 'block'; $('#rt').textContent = won ? 'ŞAMPİYON!' : order[0].bot ? order[0].name + ' kazandı!' : 'BERABERE';
   $('#pod').innerHTML = [order[1], order[0], order[2]].filter(Boolean).map((p, k) => `<div style="--c:${p.col}"><b style="font-size:${k === 1 ? 30 : 20}px">${k === 1 ? '🥇' : k === 0 ? '🥈' : '🥉'}</b>${p.art ? `<img alt="" src="${p.art.src}" style="${k === 1 ? 'width:80px;height:80px' : ''}">` : ''}<span>${p.name} · ${p.pts}</span></div>`).join('');
+  if (G3 && G3.stage) ZPOD.open(order, p => `${p.pts}`); /*pod*/
   $('#rg').textContent = `+${gold} 🪙  ·  Toplam şampiyonluk: ${LS.get('wins', 0)}`; show('res');
 }
 
@@ -368,6 +369,7 @@ function crowd(t, dt) { if (!G3.wide() || !PENG.naturalWidth) return; const n = 
     ctx.fillStyle = 'rgba(8,24,72,.35)'; ctx.beginPath(); ctx.ellipse(x, y - h * .04, w * .46, w * .13, 0, 0, 6.29); ctx.fill(); ctx.save(); ctx.translate(x, y - up); ctx.rotate(Math.sin(t * f + q.i) * .07); if (q.u < .5) ctx.scale(-1, 1); ctx.drawImage(PC, -w / 2, -h, w, h); ctx.restore() } }
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
+  if (G3 && ZPOD.run(M && M.over, ctx, G3.gc, t, dt, W, H, DPR, l => G3.stage(l, t, W, H, DPR))) return skipUI();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (G3) { ctx.clearRect(0, 0, W, H); if (!M) return G3.render(t, W, H, DPR) } else drawBG(t); if (!M) return;
   if (!paused && !M.over) steps(dt); skipUI(); mood(dt);
   const sh = (M.shake || 0) * 8; ctx.setTransform(DPR, 0, 0, DPR, DPR * (Math.random() - .5) * sh, DPR * (Math.random() - .5) * sh);
@@ -580,8 +582,11 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     const f = .5 + .5 * Math.sin(t * 14); gl.depthMask(false); gl.disable(gl.CULL_FACE); drawTris(o.P, o.N, o.U, T.white, 1, [1, .16, .2, .26 + .16 * f]); if (c.P.length) drawTris(c.P, c.N, c.U, T.white, 1, [1, .85, .85, .75]); gl.depthMask(true) }
   const CAN = new Image(); CAN.src = 'a/612b629610af.webp'; const CAW = new Image(); CAW.src = 'a/a85e39cc3f37.webp'; let CANO = 0;   // painted canyons for upright and wide screens, the 3D one steps in until they are loaded
   let IDLE = null;   // ice shown behind the menu
+  /* the winners on the podium (see lib/zpodium.js) */
+  function stage(slots, t, W, H, DPR) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.useProgram(pr); gl.uniform3fv(L.uCam, [0, 0, 60]); gl.uniform3fv(L.uSun, [.3, .55, .78]); gl.uniform3fv(L.uMood, [1.06, 1, 1.04]);
+    for (const {p, k, x, y, h} of slots) { p.cheer = k < 2; const s = h / 2.45; gl.uniformMatrix4fv(L.uVP, false, ZPOD.cam(x, y + 1.9 * s, s, W, H)); p._yaw = [0, .32, -.32][k]; drawModel(p, t) } }
   function render(t, W, H, DPR) {
-    const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); const up = W / H < .8, pic = up ? CAN : CAW, tall = pic.complete && pic.naturalWidth > 0; if (tall) gl.clearColor(0, 0, 0, 0); else gl.clearColor(.16 * MOODV[0], .33 * MOODV[1], .6 * MOODV[2], 1); const cano = tall ? (up ? 1 : 4) + Math.max(0, Math.min(2, ((M && M.round) || 1) - 1)) : 0; if (cano !== CANO) { CANO = cano; const q = ['255,140,60,.2', '4,8,44,.45'][(cano - 1) % 3 - 1] || '0,0,0,0'; gc.style.background = cano > 3 ? `linear-gradient(rgba(${q}),rgba(${q})), url(${CAW.src}) center/cover no-repeat, #0a1f6c` : cano ? `linear-gradient(rgba(${q}),rgba(${q})), linear-gradient(transparent 0, transparent calc(100vw * 1.200), #1c3a8e calc(100vw * 1.510)), url(${CAN.src}) center top/100% auto no-repeat, #1c3a8e` : '' } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); setCam(W, H);
+    const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); const up = W / H < .8, pic = up ? CAN : CAW, tall = pic.complete && pic.naturalWidth > 0; if (tall) gl.clearColor(0, 0, 0, 0); else gl.clearColor(.16 * MOODV[0], .33 * MOODV[1], .6 * MOODV[2], 1); const cano = tall ? (up ? 1 : 4) + Math.max(0, Math.min(2, ((M && M.round) || 1) - 1)) : 0; if (cano !== CANO || gc._pod) { gc._pod = 0; CANO = cano; const q = ['255,140,60,.2', '4,8,44,.45'][(cano - 1) % 3 - 1] || '0,0,0,0'; gc.style.background = cano > 3 ? `linear-gradient(rgba(${q}),rgba(${q})), url(${CAW.src}) center/cover no-repeat, #0a1f6c` : cano ? `linear-gradient(rgba(${q}),rgba(${q})), linear-gradient(transparent 0, transparent calc(100vw * 1.200), #1c3a8e calc(100vw * 1.510)), url(${CAN.src}) center top/100% auto no-repeat, #1c3a8e` : '' } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); setCam(W, H);
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, new Float32Array(VP)); gl.uniform3fv(L.uCam, CAM); gl.uniform3fv(L.uSun, SC.SUN); gl.uniform3fv(L.uMood, MOODV); SC.mood(MOODV);
     const lo = SET().gfx === 'lo', dt = Math.min(.05, Math.max(0, t - (BRK.lt || t))), pcs = M ? M.pcs : IDLE || (IDLE = makePieces()), ps = M ? M.ps : []; BRK.lt = t;
     SC.begin(VP, CAM); if (!tall) SC.canyon(t); gl.useProgram(pr); if (!lo && !tall) drawMist(t);
@@ -604,7 +609,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
       quad(o, pt(0, 1), pt(1, 1), pt(1, 0), pt(0, 0), [-CAMX[2], .3, CAMX[0]], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, tx, 1) }
     PRT.air(); if (!lo) drawSnow(t);
   }
-  return {wide: () => CANO > 3, render, proj, gc, addModel, lamps: SC.lamps, at: (x, y, z) => proj(x, z, y), vcap: VN, get rot() { return !!setCam.rot }};
+  return {stage, wide: () => CANO > 3, render, proj, gc, addModel, lamps: SC.lamps, at: (x, y, z) => proj(x, z, y), vcap: VN, get rot() { return !!setCam.rot }};
 })();
 if (G3 && USE3D) for (const k in SNM) try { G3.addModel(k, GLBM.fromB64(SNM[k])) } catch (e) { console.warn('model', k, e) }
 
