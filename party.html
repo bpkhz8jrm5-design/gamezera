@@ -136,7 +136,7 @@ canvas#gl3{position:fixed;inset:0}
 #ask .card{background:linear-gradient(#3a1d86,#1d0c4c);border-radius:24px;padding:20px 28px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 0 40px #ffd23f55;display:flex;flex-direction:column;gap:12px;align-items:center;transform:scale(.8);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 #ask.on .card{transform:scale(1)}#ask h2{margin:0;font:900 26px system-ui;color:#ffe36b}#ask p{margin:0;font:700 15px system-ui}
 #ask{background:rgba(8,4,24,.45)}
-#end{background:linear-gradient(270deg,rgba(10,4,30,.92),rgba(10,4,30,.6) 45%,rgba(10,4,30,0) 62%);align-items:flex-end;padding-right:max(28px,env(safe-area-inset-right))}@media (orientation:portrait){#end{background:linear-gradient(rgba(10,4,30,0) 45%,rgba(10,4,30,.9) 72%);align-items:center;justify-content:flex-end;padding:0 14px max(5vh,env(safe-area-inset-bottom))}#end .rk{width:100%}}#end .rk{min-width:min(330px,44vw)}#end .rk div{font-size:15px;padding:6px 12px}#end h1{font-size:clamp(20px,4vw,30px)}
+#end{background:linear-gradient(270deg,rgba(10,4,30,.92),rgba(10,4,30,.6) 45%,rgba(10,4,30,0) 62%);align-items:flex-end;padding-right:max(28px,env(safe-area-inset-right))}@media (orientation:portrait){#end{background:linear-gradient(rgba(10,4,30,0) 45%,rgba(10,4,30,.9) 72%);align-items:center;justify-content:flex-end;padding:0 14px max(5vh,env(safe-area-inset-bottom))}#end .rk{width:100%}}#end .rk{min-width:min(330px,44vw)}#enda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(330px,46vw)}@media (orientation:portrait){#enda{width:100%}}@media (orientation:landscape) and (max-height:430px){#end{gap:6px}#end .rk{gap:4px;margin:0}#end .rk div{padding:3px 12px}#end h1{font-size:20px}#end .btn{padding-top:7px;padding-bottom:7px}}@media (orientation:landscape) and (max-height:345px){#end .rk div{padding:0 10px;font-size:13.5px}#enda div{padding:2px 7px}#enda em{display:none}}#enda div{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;background:rgba(30,14,70,.85);border:2px solid var(--c);color:#fff;font:800 11.5px/1.15 system-ui}#enda b{font-size:17px}#enda span{flex:1;min-width:0}#enda small{display:block;font-size:10.5px;opacity:.8;white-space:nowrap}#enda u{text-decoration:none;color:var(--c);font-weight:900}#enda em{font-style:normal;white-space:nowrap}#end .rk div{font-size:15px;padding:6px 12px}#end h1{font-size:clamp(20px,4vw,30px)}
 #ready{z-index:35;background:radial-gradient(circle at 50% 45%,#3c1a8c,#0d0624)}
 #gamef{position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:30;background:#0b0618}
 #rot{display:none;position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0620);color:#fff;font:800 22px system-ui;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
@@ -162,7 +162,7 @@ canvas#gl3{position:fixed;inset:0}
 <div class="ov dim" id="rank"><h1 id="rkt">SONUÇLAR</h1><div class="rk" id="rkl"></div></div>
 <div class="ov" id="ask"><div class="card"><h2 id="askt"></h2><p id="askp"></p><div class="row"><button class="btn y" id="askY">Evet</button><button class="btn ghost" id="askN">Hayır</button></div></div></div>
 <div class="ov" id="shop"><div class="card"><h2>🛒 DÜKKÂN · <span>🪙 <span id="shopc">0</span></span></h2><div id="shopf" style="font:700 13px system-ui;opacity:.85"></div><div id="shopl"></div><button class="btn ghost" id="shopx">Çık</button></div></div>
-<div class="ov" id="end"><h1 id="endt"></h1><div class="rk" id="endl"></div><button class="btn y" id="endb">Devam</button></div>
+<div class="ov" id="end"><h1 id="endt"></h1><div class="rk" id="endl"></div><div id="enda"></div><button class="btn y" id="endb">Devam</button></div>
 <div id="cd"></div><div id="wipe"><div id="wipet"></div></div>
 
 <script>
@@ -574,7 +574,7 @@ function slotPos(p) { const same = PG.ps.filter(q => q.pos === p.pos && !q.tw), 
 const HUM = {n: 1, names: ['TURUNCU', 'MOR', 'MAVİ', 'KIRMIZI']};
 function newBoard() {
   PG.round = 1; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.chest = true; PG.tiles = buildTiles(); PG.star = null;
-  PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: HUM.n > 1 && k < HUM.n ? HUM.names[k] : k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k >= HUM.n, pos: 0, coins: 10, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, steps: 0, frozen: false, shield: false} });
+  PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: HUM.n > 1 && k < HUM.n ? HUM.names[k] : k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k >= HUM.n, pos: 0, coins: 10, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, aw: {coin: 0, roll: 0, n: 0, back: 0}, steps: 0, frozen: false, shield: false} });
   buildHud()
 }
 function buildHud() { $('#hud').innerHTML = PG.ps.map(p => `<div class="pl" id="pl${p.i}" style="--c:${p.col}"><div class="rb">1</div><div class="av"><img alt="" src="${ART[p.i].src}" style="box-shadow:0 0 0 2px ${p.col};border-radius:50%"></div><div><div class="n">${p.name}</div><div class="v"><b>🏁<span class="st">0</span></b><i><img class="ci" alt="" src="${IMG.coin.src}"><span class="co">10</span></i></div><div class="it"></div></div></div>`).join(''); hud() }
@@ -634,7 +634,7 @@ async function moveSteps(p, v, opt = {}) {
   }
   p.moving = false; p.steps = 0; hud()
 }
-async function moveBack(p, n) { for (let s = 0; s < n && p.pos > 0; s++) { const to = prevOf(p.pos); await hop(p, WP[to], .26, .5); p.pos = to } p.moving = false; hud() }
+async function moveBack(p, n) { p.aw.back += Math.min(n, p.pos); for (let s = 0; s < n && p.pos > 0; s++) { const to = prevOf(p.pos); await hop(p, WP[to], .26, .5); p.pos = to } p.moving = false; hud() }
 const EVENTS = [
   {t: 'ŞANSLI GÜN', i: 'lucky', s: '+6 altın', f: async p => addCoins(p, 6)},
   {t: 'HIRSIZ', i: 'thief', s: 'En zenginden 5 altın çal', f: async p => { const r = PG.ps.filter(q => q !== p).sort((a, b) => b.coins - a.coins)[0], n = Math.min(5, r.coins); addCoins(r, -n); r.hurt = .9; await sleep(400); addCoins(p, n) }},
@@ -679,7 +679,7 @@ async function turn(p) {
   if (p.frozen) { p.frozen = false; banner(`${p.name} DONMUŞ!`, '', 'freeze'); spr(3, p.x, p.gy + 1, p.z, 2.4, 1, .3); await sleep(1600); PG.cur = null; hud(); return }
   msg(p.bot ? `${p.name} oynuyor` : HUM.n > 1 ? `${p.name} oynuyor` : 'Senin sıran! Eşya kullan ya da zar at 🎲', 1600);
   if (!p.bot) { banner(HUM.n > 1 ? p.name + ' OYNUYOR' : 'SENİN SIRAN!', `TUR ${PG.round}`); await sleep(900); itemBar(p, true) } else await botItems(p);
-  let v = await hitDie(p, !p.bot); itemBar(p, false); await sleep(650);
+  let v = await hitDie(p, !p.bot); p.aw.roll += v; p.aw.n++; itemBar(p, false); await sleep(650);
   if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
   if (SPD.quick || PG.round >= late) { v *= 2; pop(p, '×2 = ' + v, '#ffe36b', 1); await sleep(350) }   // quick party: every roll counts double
   await moveSteps(p, v);
@@ -702,7 +702,7 @@ function spr(i, x, y, z, s = 1.6, d = .8, rise = .6, c) { (PG.spr || (PG.spr = [
 function burst(x, y, z, c, n = 16) { PG.fx.push({k: 'burst', x, y: y + .3, z, c, t: 0, d: .9, ps: Array.from({length: n}, () => { const a = Math.random() * 6.28, s = 1 + Math.random() * 2; return {vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: 3 + Math.random() * 3} })}); PG.fx.push({k: 'ring', x, y, z, c, t: 0, d: .6}) }
 function flyCoins(p, n, toHud = true) { const e = $('#pl' + p.i); if (!e) return; const r = e.getBoundingClientRect(), [sx, sy] = G3.proj(p.x, p.z, p.y + 1.2); for (let k = 0; k < Math.min(8, Math.abs(n) + 1); k++) PG.coinsF.push({a: toHud ? [sx, sy] : [r.x + r.width * .7, r.y + r.height / 2], b: toHud ? [r.x + r.width * .7, r.y + r.height / 2] : [sx, sy], t: -k * .07, d: .55, h: 40 + Math.random() * 60}) }
 function confetti(n = 120) { for (let k = 0; k < n; k++) PG.conf.push({x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 60, vy: 120 + Math.random() * 140, r: Math.random() * 6, vr: (Math.random() - .5) * 10, c: ['#ff3fd0', '#2fe6ff', '#ffd23f', '#7dff5a', '#ffffff', '#b26bff'][k % 6], w: 5 + Math.random() * 5}) }
-function addCoins(p, n, quiet) { const v = Math.max(-p.coins, n); p.coins += v; if (v) flyCoins(p, v, v > 0); if (!quiet) pop(p, (v >= 0 ? '+' : '') + v + ' 💰', v >= 0 ? '#ffe36b' : '#ff5a6a'); if (v > 0) SFX.coin(); else if (v < 0) SFX.bad(); hud(); bump(p) }
+function addCoins(p, n, quiet) { const v = Math.max(-p.coins, n); p.coins += v; if (v > 0) p.aw.coin += v; if (v) flyCoins(p, v, v > 0); if (!quiet) pop(p, (v >= 0 ? '+' : '') + v + ' 💰', v >= 0 ? '#ffe36b' : '#ff5a6a'); if (v > 0) SFX.coin(); else if (v < 0) SFX.bad(); hud(); bump(p) }
 function hop(p, to, d = .3, arc = .7) { return new Promise(res => { p.tw = {a: [p.x, p.y, p.z], b: to, t: 0, d, arc, res}; p.yaw = Math.atan2(to[0] - p.x, to[2] - p.z); p.moving = true; SFX.hop() }) }
 try { SPD.quick = localStorage.getItem('zp:quick') === '0' ? 0 : 1 } catch (e) {}
 const modeUI = () => document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', +b.dataset.q === SPD.quick)); modeUI();
@@ -784,11 +784,17 @@ async function miniGame() {
   const r = await playGame(g); const order = ranksFrom(r), MV = SPD.quick ? [7, 4, 2, -1] : [4, 2, 1, -1], PR = [6, 4, 2, 0];
   const w = order[0]; focus(w, 11, .7); Object.assign(PG.cam, PG.camT); await wipe(false);
   w.win = true; order[3].lose = true; confetti(70); SFX.star();
-  for (let k = order.length - 1; k >= 0; k--) { const p = order[k]; gainTag(p, ['🥇', '🥈', '🥉', '4.'][k] + ` ${MV[k] > 0 ? '+' : ''}${MV[k]}🏁` + (PR[k] ? ` +${PR[k]}💰` : '')); if (PR[k]) { p.coins += PR[k]; flyCoins(p, PR[k], true); SFX.coin() } if (k === 0) p.wins++; hud(); bump(p); await sleep(280) }
+  for (let k = order.length - 1; k >= 0; k--) { const p = order[k]; gainTag(p, ['🥇', '🥈', '🥉', '4.'][k] + ` ${MV[k] > 0 ? '+' : ''}${MV[k]}🏁` + (PR[k] ? ` +${PR[k]}💰` : '')); if (PR[k]) { p.coins += PR[k]; p.aw.coin += PR[k]; flyCoins(p, PR[k], true); SFX.coin() } if (k === 0) p.wins++; hud(); bump(p); await sleep(280) }
   pop(w, '🏆 1.', w.col, 1); await sleep(1500); w.win = false; order[3].lose = false;
   const last = order[3]; if (last.items.length < 3) { msg(`🎁 Teselli: ${last.name} bir eşya kazandı`); giveItem(last, IK[rnd(IK.length)]); await sleep(900) }
   for (let k = 0; k < order.length; k++) { const p = order[k]; if (p.pos === END) continue; focus(p, 12, .8); await sleep(350); if (MV[k] > 0) await moveSteps(p, MV[k], {quiet: true}); else await moveBack(p, -MV[k]); if (p.pos === END) return p; await sleep(250) }
   PG.cur = null; hud()
+}
+/* small prizes at the end, one for each kind of luck */
+function awards() {
+  const best = f => { const v = PG.ps.map(f), m = Math.max(...v); return m > 0 && v.filter(x => x === m).length === 1 ? PG.ps[v.indexOf(m)] : null };
+  return [['💰', 'En çok kazanan', best(p => p.aw.coin), p => p.aw.coin], ['🎲', 'Şanslı zar', best(p => p.aw.n ? p.aw.roll / p.aw.n : 0), p => 'ort. ' + (p.aw.roll / p.aw.n).toFixed(1)], ['🎮', 'Mini oyun kralı', best(p => p.wins), p => p.wins + '×'], ['🙈', 'En şanssız', best(p => p.aw.back), p => '-' + p.aw.back + ' 🏁']]
+    .filter(a => a[2]).map(([i, t, p, f]) => `<div style="--c:${p.col}"><b>${i}</b><span><small>${t}</small><u>${p.name}</u></span><em>${f(p)}</em></div>`).join('');
 }
 async function finale(winner) {
   PG.cur = null; focus(winner, 9, .55); winner.win = true; confetti(160); SFX.star(); banner(`${winner.name} ZİRVEDE!`, '', 'crown'); await sleep(2600); winner.win = false;
@@ -801,7 +807,7 @@ async function finale(winner) {
   for (const k of [3, 2, 1]) { const q = order[k]; pop(q, (k + 1) + '.', '#ffffff', 1); SFX.tick(); if (k === 3) q.lose = true; await sleep(700) }
   await sleep(500); top.jump = .5; await sleep(200); await hop(top, [F.x, F.y + 1.2, F.z], .55, 1.6); top.moving = false; top.win = true; SFX.star(); confetti(220); F.tr = 0; buzz([60, 60, 120]);
   const me = ME(), rk = HUM.n > 1 ? 2 : order.indexOf(me); try { PZG && PZG.addGold && PZG.addGold([120, 60, 30, 15][rk]) } catch (e) {} try { if (rk === 0 && PZG && PZG.mission) PZG.mission('ptwin', 1) } catch (e) {}
-  await sleep(3200); hud(); $('#endt').textContent = `🏆 ${top.name === 'Sen' ? 'ŞAMPİYON SENSİN!' : top.name + ' KAZANDI!'}`; $('#endl').innerHTML = order.map((p, k) => `<div class="in" style="--c:${p.col}"><b>${['🥇', '🥈', '🥉', '4.'][k]}</b><span>${p.name}</span><em>${k ? distEnd(p.pos) + ' kare kaldı' : 'ZİRVE'} · ${p.coins} 💰</em></div>`).join(''); $('#end').classList.add('on');
+  await sleep(3200); hud(); $('#endt').textContent = `🏆 ${top.name === 'Sen' ? 'ŞAMPİYON SENSİN!' : top.name + ' KAZANDI!'}`; $('#endl').innerHTML = order.map((p, k) => `<div class="in" style="--c:${p.col}"><b>${['🥇', '🥈', '🥉', '4.'][k]}</b><span>${p.name}</span><em>${k ? distEnd(p.pos) + ' kare kaldı' : 'ZİRVE'} · ${p.coins} 💰</em></div>`).join(''); $('#enda').innerHTML = awards(); $('#end').classList.add('on');
   await new Promise(r => $('#endb').onclick = r); $('#end').classList.remove('on'); await wipe(true); PG.final = null; toTitle(); await wipe(false)
 }
 async function turnOrder() {
