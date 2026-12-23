@@ -532,7 +532,7 @@ const WP = G3.WP,
   sleep = ms => new Promise(r => { if (!(SPD.on || SPD.quick) || !(PG.cur && PG.cur.bot)) return setTimeout(r, ms); const t0 = performance.now(); let left = ms, lt = t0; const iv = setInterval(() => { const n = performance.now(); left -= (n - lt) * (SPD.on ? 3 : SPD.quick ? 1.45 : 1); lt = n; if (left <= 0) { clearInterval(iv); r() } }, 15) }), SPD = {on: 0, quick: 1}, rnd = n => Math.floor(Math.random() * n);
 const ZONE = CELLS.map((c, i) => i >= RACE.fork && i < RACE.main.length && c[3] === 'neon' ? 'jungle' : c[3]);
 const ZGAMES = {snow: ['gift', 'snow'], neon: ['laser', 'blast', 'disco'], jungle: ['bridge', 'puzzle', 'tick'], plaza: ['paint', 'wars', 'crown', 'lava']};
-const ZNAME = {snow: '❄️ KARLI KÖY', neon: '🎧 NEON ŞEHİR', jungle: '🌴 ORMAN TAPINAĞI', plaza: '🏰 ALTIN MEYDAN'};
+const ZNAME = {any: '🎲 SÜRPRİZ OYUN', snow: '❄️ KARLI KÖY', neon: '🎧 NEON ŞEHİR', jungle: '🌴 ORMAN TAPINAĞI', plaza: '🏰 ALTIN MEYDAN'};
 const ITEMS = {
   dice2: {n: 'Çift Zar', e: '🎲', p: 8, d: 'İki zar atarsın'},
   shield: {n: 'Kalkan', e: '🛡️', p: 6, d: 'Bir tuzaktan ya da saldırıdan korur'},
@@ -784,7 +784,10 @@ function ranksFrom(r) { const me = ME(), bots = PG.ps.filter(q => q !== me).sort
 
 function overview() { PG.follow = null; Object.assign(PG.camT, {x: 0, y: 0, z: 0, d: 44, el: 1.0, yaw: 0}) }
 function focus(p, d = 10.5, el = .86) { Object.assign(PG.camT, {x: p.x, y: (p.gy || p.y) + .6, z: p.z, d, el}); PG.follow = p }
-function zoneGame() { const L = rankList()[0], z = ZONE[L.pos] || 'snow', pair = ZGAMES[z].map(id => GAMES.find(g => g.id === id)); pair.sort((a, b) => (PG.played[a.id] || 0) - (PG.played[b.id] || 0)); const g = PG.lastG === pair[0] ? pair[1] : pair[0]; PG.played[g.id] = PG.round; PG.lastG = g; return {g, z} }
+function zoneGame() { const L = rankList()[0], z = ZONE[L.pos] || 'snow', pair = ZGAMES[z].map(id => GAMES.find(g => g.id === id)); pair.sort((a, b) => (PG.played[a.id] || 0) - (PG.played[b.id] || 0)); let g = PG.lastG === pair[0] ? pair[1] : pair[0], zt = z, rec = []; try { rec = JSON.parse(localStorage.getItem('zp:recent') || '[]') } catch (e) {}
+  // both games of this zone came lately, also counting earlier parties: take the one not seen for the longest time
+  if (rec.slice(-5).includes(g.id)) { const old = GAMES.filter(q => q !== PG.lastG).sort((a, b) => rec.lastIndexOf(a.id) - rec.lastIndexOf(b.id)), n0 = rec.lastIndexOf(old[0].id), same = old.filter(q => rec.lastIndexOf(q.id) === n0); g = same[rnd(same.length)]; zt = 'any' }
+  try { localStorage.setItem('zp:recent', JSON.stringify([...rec, g.id].slice(-12))) } catch (e) {} PG.played[g.id] = PG.round; PG.lastG = g; return {g, z: zt} }
 async function miniGame() {
   PG.cur = null; hud(); overview(); await sleep(500); const {g, z} = zoneGame(); $('#slt').textContent = ''; await slotSpin(g, ZNAME[z]); $('#slot').classList.remove('on');
   if (HUM.n > 1) { const hs = PG.ps.filter(q => !q.bot); hs.sort((a, b) => (a.gm || 0) - (b.gm || 0) || a.i - b.i); const c = PG.champ = hs[0]; c.gm = (c.gm || 0) + 1; banner(c.name + ' OYNUYOR', 'TELEFONU ONA VER'); msg('Bu oyunu ' + c.name + ' oynuyor, ötekilerin sırası sonra', 2600); await sleep(2600) }
