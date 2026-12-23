@@ -50,7 +50,9 @@ function topTex() { // light grain + soft inner glow, tinted per tile by its ins
   x.fillStyle = '#c4c4c4'; x.fillRect(0, 0, 256, 256);
   const g = x.createRadialGradient(118, 110, 10, 128, 128, 190); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.55, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   const d = x.getImageData(0, 0, 256, 256), a = d.data; for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - .5) * 26; a[i] += n; a[i + 1] += n; a[i + 2] += n } x.putImageData(d, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const im = new Image(); im.onload = () => { x.drawImage(im, 10, 10, 236, 236); t.needsUpdate = true }; im.src = 'a/900822b0533b.webp';   // mosaic glass pad from the key art
+  return t }
 function buildBoard() {
   for (const m of [imTop, imBase]) if (m) { W.scene.remove(m); m.geometry.dispose() }
   // glossy bevelled top: a rounded square extruded with a soft bevel, like the key art pads
@@ -67,7 +69,7 @@ function buildBoard() {
   imTop.setColorAt(0, new THREE.Color()); imTop.instanceColor.setUsage(THREE.DynamicDrawUsage);
   // dark steel cell under every pad: the gaps between pads read as the metal frame, holes show the city below
   const bg = new THREE.BoxGeometry(TS - .03, .62, TS - .03); bg.translate(0, -.42, 0);
-  imBase = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({color: '#2b2a33', roughness: .5, metalness: .65}), N * N); imBase.receiveShadow = true; imBase.instanceMatrix.setUsage(THREE.DynamicDrawUsage); imBase.frustumCulled = false;
+  imBase = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({color: '#c88a34', roughness: .38, metalness: .55, emissive: '#5a3208', emissiveIntensity: .5}), N * N); imBase.receiveShadow = true; imBase.instanceMatrix.setUsage(THREE.DynamicDrawUsage); imBase.frustumCulled = false;
   tiles = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) tiles.push({i: tiles.length, gi: i, gj: j, x: -HALF + TS * (i + .5), z: -HALF + TS * (j + .5), c: 0, nc: 0, cd: 0, bump: 0, y: 0, rx: 0, rz: 0, vy: 0, wx: 0, wz: 0, vx: 0, vz: 0, st: 0, t: 0, dl: 0, dead: 0});
   W.scene.add(imBase); W.scene.add(imTop); paint(-1, 0) }
 /* give every tile a new color; the called color is always reachable but never everywhere. The change sweeps from the DJ forward. */
