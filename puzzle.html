@@ -64,7 +64,7 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 .card{background:linear-gradient(160deg,#5a2fb0,#2a1258);border:2px solid #ffd23f;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:center;min-width:240px}
 .btn2{width:100%;border:2px solid rgba(255,255,255,.3);background:rgba(122,70,216,.85);color:#fff;border-radius:14px;padding:9px;font:800 16px system-ui}
 #ban{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
-#ban.on{display:flex}#ban b{font:900 min(14vw,76px)/1 system-ui;background:linear-gradient(#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6a3a00) drop-shadow(0 0 16px rgba(0,0,0,.5));animation:lg .4s ease-in-out infinite alternate}
+#ban.on{display:flex}#ban b{white-space:nowrap;font:900 min(14vw,76px)/1 system-ui;background:linear-gradient(#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6a3a00) drop-shadow(0 0 16px rgba(0,0,0,.5));animation:lg .4s ease-in-out infinite alternate}
 #ban small{font:900 20px system-ui;color:#fff;text-shadow:0 2px 4px #000;margin-top:8px}
 #rwp,#rwc{display:none;width:min(24vw,190px,24vh);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));animation:lg 1.6s ease-in-out infinite alternate}#res.won #rwp,#res.got #rwc{display:block}@media (orientation:landscape){#rwp,#rwc{position:absolute;top:50%;margin-top:-13vh;width:min(20vw,230px,46vh)}#rwp{left:5vw}#rwc{right:5vw}}@media (orientation:portrait){#res.won #rwp{width:min(36vw,170px)}#res.got #rwc{order:5;width:min(30vw,130px)}#newp{order:6}#res .row{order:7}}#res h2{margin:0;font:900 min(11vw,52px)/1 system-ui;background:linear-gradient(#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #8a4a00)}
 .pod{display:flex;align-items:flex-end;gap:10px;margin:6px 0}
@@ -227,7 +227,7 @@ async function newRound() {
   buildBoard(); for (const p of M.ps.slice(1)) drawMini(p); updInfo();
   M.state = 'count'; M.ct = 3.2; if (!ZPORTAL.busy()) banner(R.rot ? 'DÖNDÜR!' : 'TUR ' + M.round, R.rot ? 'Dokun: döndür · Sürükle: yer değiştir' : PZI[M.pid][1]);
 }
-function banner(t, s, ms) { $('#bt').textContent = t; $('#bs').textContent = s || ''; $('#ban').classList.add('on'); clearTimeout(banner.t); if (ms) banner.t = setTimeout(() => $('#ban').classList.remove('on'), ms) }
+function banner(t, s, ms) { $('#bt').textContent = t; $('#bs').textContent = s || ''; $('#ban').classList.add('on'); const b = $('#bt'); b.style.fontSize = ''; requestAnimationFrame(() => { const w = b.scrollWidth, m = innerWidth * .84; if (w > m) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * m / w + 'px' }) /* long words fit small screens, also when translated */; clearTimeout(banner.t); if (ms) banner.t = setTimeout(() => $('#ban').classList.remove('on'), ms) }
 function updInfo() { const me = M.ps[0], N = M.n * M.n; $('#me').innerHTML = `<span style="color:${me.col}">SEN</span> · ${correct(me)}/${N} doğru${me.wins ? ` · <span style="color:#ffd23f">${'★'.repeat(me.wins)}</span>` : ''}`; for (const p of M.ps.slice(1)) { const e = $('#br' + p.i); if (e) e.style.width = (correct(p) / N * 100) + '%'; $('#st' + p.i).textContent = '★'.repeat(p.wins) } lead(); drawPw() }
 /* energy and powers */
 const PW = [{k: 'mag', n: 'Mıknatıs', c: 3}, {k: 'ice', n: 'Dondur', c: 4}, {k: 'ink', n: 'Boya', c: 3}], EMAX = 6;
