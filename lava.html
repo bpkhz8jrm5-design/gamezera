@@ -25,11 +25,11 @@ body{background:#1c0c08}
 /* ZERA! LAVA: a stone ledge in a brick dungeon, lava behind the players. Spiked rollers come out of the machine on the
    right. Jump the steel ones, stay down under the gold ones. A hit knocks you one step back; behind the last step is
    the lava. The last one on the ledge wins. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=193';
+import * as Z from './lib/zcore.js?v=196';
 const {THREE, $, rnd, clamp} = Z;
 const UPI = '<svg viewBox="0 0 24 24" style="width:1.5em;height:1.5em;display:block"><path fill="#fff" d="M12 2l9 9h-5v5H8v-5H3zM8 18h8v3H8z"/></svg>';
 const S = Z.shell({key: 'zlv', title: 'ZERA! LAVA', logo: 'a/b0d086824915.webp', menuBg: 'a/ca572a34e157.webp',
-  help: 'Dikenli silindirler gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN silindir yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Sona kalan kazanır!',
+  help: 'Ejderhanın merdaneleri gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN merdane yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Sona kalan kazanır!',
   buttons: [{id: 'jump', icon: UPI, label: 'ZIPLA', big: 1}]});
 Z.initInput([{id: 'jump', keys: ['Space', 'ArrowUp', 'KeyW', 'KeyK', 'KeyJ', 'Enter']}]);
 { const c = $('#c3'), up = () => { Z.IN.held.jump = 0 }; c.addEventListener('pointerdown', () => { Z.ensureAC(); Z.IN.pressed.jump = Z.IN.held.jump = 1 }); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up) }
@@ -60,10 +60,12 @@ const block = (G, x, y, z, w, h, d, c, r = 0) => G.add(BOX, mtx(x, y, z, 0, r, 0
 function wall(G, axis, at, a0, a1, y0, y1, face, skip) { const W0 = 1.5, H = .66; for (let y = y0, r = 0; y < y1; y += H, r++) for (let a = a0 - (r % 2) * W0 / 2; a < a1; a += W0) { const l = Math.max(a, a0), h = Math.min(a + W0, a1), m = (l + h) / 2; if (h - l < .15 || (skip && skip(m, y + H / 2))) continue; const d = .5 + sr(0, .16), w = h - l - .07; axis === 'x' ? block(G, m, y + H / 2, at - face * (.25 - d / 2 + .1), w, H - .07, d, stone(BRICK)) : block(G, at - face * (.25 - d / 2 + .1), y + H / 2, m, d, H - .07, w, stone(BRICK)) } }
 
 /* the roller: six drums on an axle, covered in spikes, axis along z, length 2 * RL */
-const RL = 3.72; function roller(body, spike) { const G = new Geo(), B = col(body), D = B.clone().multiplyScalar(.55), K = col(spike), n = 6, l = RL * 2 / n, cone = new THREE.ConeGeometry(.085, .27, 4, 1, true), up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), d = new THREE.Vector3();
-  G.add(new THREE.CylinderGeometry(.16, .16, RL * 2 + .5, 6), mtx(0, 0, 0, Math.PI / 2), D);
-  for (let i = 0; i < n; i++) { const z = -RL + l * (i + .5), r = i % 2 ? .36 : .4; G.add(new THREE.CylinderGeometry(r, r, l * .86, 10), mtx(0, 0, z, Math.PI / 2, 0, 0), (nn) => Math.abs(nn.z) > .9 ? D : vary(B, .1)); for (const s of [-1, 1]) G.add(new THREE.CylinderGeometry(r + .05, r + .05, .09, 10), mtx(0, 0, z + s * l * .4, Math.PI / 2), D);
-    for (let k = 0; k < 3; k++) for (let j = 0; j < 7; j++) { const a = (j + (k + i) % 2 * .5) / 7 * 6.283; d.set(Math.cos(a), Math.sin(a), 0); q.setFromUnitVectors(up, d); G.add(cone, new THREE.Matrix4().compose(new THREE.Vector3(d.x * (r + .11), d.y * (r + .11), z + (k - 1) * l * .26), q, new THREE.Vector3(1, 1, 1)), K) } }
+const RL = 3.72;
+/* a rolling pin from the dragon's kitchen: turned wood, copper bands with studs, a handle at each end */
+function roller(body, stud) { const G = new Geo(), B = col(body), D = B.clone().multiplyScalar(.6), K = col(stud), n = 6, l = RL * 2 / n, cone = new THREE.OctahedronGeometry(.1);
+  G.add(new THREE.CylinderGeometry(.11, .11, RL * 2 + .7, 8), mtx(0, 0, 0, Math.PI / 2), D); for (const s of [-1, 1]) G.add(new THREE.SphereGeometry(.2, 8, 6), mtx(0, 0, s * (RL + .3), 0, 0, 0, 1, 1, 1.5), D);
+  for (let i = 0; i < n; i++) { const z = -RL + l * (i + .5), band = i % 2 === 0, r = .41; G.add(new THREE.CylinderGeometry(r, r, l, 12), mtx(0, 0, z, Math.PI / 2, 0, 0), nn => Math.abs(nn.z) > .9 ? D : vary(B, .12));
+    if (band) { G.add(new THREE.CylinderGeometry(r + .05, r + .05, l * .5, 12), mtx(0, 0, z, Math.PI / 2), nn => vary(K, .06)); for (let j = 0; j < 8; j++) { const a = j / 8 * 6.283; G.add(cone, mtx(Math.cos(a) * (r + .08), Math.sin(a) * (r + .08), z), K.clone().lerp(col('#fff'), .35)) } } }
   return G.geo() }
 
 const canvasTex = (s, f) => { const c = document.createElement('canvas'); c.width = c.height = s; f(c.getContext('2d'), s); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t };
@@ -72,7 +74,8 @@ const soft = canvasTex(64, x => { const g = x.createRadialGradient(32, 32, 0, 32
 let W = null, M = null, LV = null, LOW = null, HIGH = null, ROD = null, PLATE = null;
 const D1 = new THREE.Object3D(), C1 = new THREE.Color(); D1.rotation.order = 'YXZ';
 
-/* ---------- the dungeon ---------- */
+let ART = {}; async function preload() { [ART.floor, ART.flag] = await Promise.all([Z.loadTex('a/art_t_lava.webp', {repeat: 1}), Z.loadTex(Z.FLAGS)]) }
+/* ---------- the dragon's kitchen ---------- */
 function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(), L = new Geo();
   W.sun.position.set(-3, 17, 9); W.sun.target.position.set(4, 0, -.5); Object.assign(W.sun.shadow.camera, {left: -12, right: 12, top: 9, bottom: -9, near: 1, far: 40}); W.sun.shadow.camera.updateProjectionMatrix(); W.sun.shadow.mapSize.set(1024, 1024); W.sun.shadow.bias = -.0008; W.sun.shadow.normalBias = .04;
   const glow = new THREE.DirectionalLight('#ff7a26', .75); glow.position.set(-12, 1.5, 5); W.scene.add(glow);
@@ -86,15 +89,23 @@ function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(), L = ne
   for (const s of [-1, 1]) block(G, SP + s * 1.25, 3.3, WZ + .35, .4, 2.6, .8, IRON); block(G, SP, 4.7, WZ + .35, 2.9, .4, .8, IRON); block(G, SP, 2.05, WZ + .4, 2.9, .35, 1, IRON);
   // left wall far across the lava, and a few broken pillars standing in it
   wall(G, 'z', -17, -6, 14, LAVA - .4, 7, 1); for (const [x, z, h, s] of [[-9.8, 3.6, 1.5, 1.1], [-12.8, .8, 2.7, 1.3], [-6.6, 6.7, .8, .9], [3.6, 7.2, .7, 1], [11, 6.9, 1.1, 1.2]]) for (let y = 0; y < h; y += .55) block(G, x + sr(-.08, .08), LAVA + y + .2, z + sr(-.08, .08), s, .5, s, stone(BRICK), sr(-.15, .15));
-  // the machine the rollers come out of
-  for (const s of [-1, 1]) block(G, GATE + 1.6, 1.9, s > 0 ? HZ - .15 : -4, 3.2, 4.2, .5, IRON); block(G, GATE + 1.6, 4.3, -.1, 3.6, .7, HZ + 4.6, IRON); block(G, GATE + 3, 2, -.1, .3, 4.4, HZ + 4, col('#120605')); for (let i = 0; i < 7; i++) G.add(new THREE.ConeGeometry(.22, .6, 4), mtx(GATE - .05, 3.75, -3.3 + i * 1.08, Math.PI), col('#8d8790'));
-  { const g = new THREE.CylinderGeometry(1, 1, .3, 10); for (const [x, y, r] of [[GATE + .9, 5.1, .85], [GATE + 2.3, 5.4, .6]]) { G.add(g, mtx(x, y, HZ - .3, Math.PI / 2, 0, 0, r, 1, r), col('#8a5a2c')); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; G.add(BOX, mtx(x + Math.cos(a) * r * 1.08, y + Math.sin(a) * r * 1.08, HZ - .3, 0, 0, a, .26, .24, .28), col('#a87038')) } } }
+  // the oven the pins roll out of is the open mouth of a dragon: jaws at the sides, snout with teeth above, horns behind
+  { const RD = col('#a8332a'), RD2 = col('#7d2230'), BN = col('#f0dcae'), MZ = (HZ - 4.15) / 2, r2 = () => vary(sr() < .6 ? RD : RD2, .12), cn = new THREE.ConeGeometry(1, 1, 5), sp = new THREE.IcosahedronGeometry(1, 1);
+    for (const s of [-1, 1]) { const z = s > 0 ? HZ - .15 : -4; block(G, GATE + 1.6, 1.9, z, 3.2, 4.2, .5, RD2); for (let i = 0; i < 4; i++) G.add(sp, mtx(GATE + .3 + i * .85, .7 + i * .75, z + s * .2, 0, 0, 0, .8, .8, .35), r2); G.add(cn, mtx(GATE + 2.5, 6.5, MZ + s * 2.1, s * .35, 0, -.7, .42, 2.6, .42), BN); G.add(cn, mtx(GATE + 1.6, 4.6, MZ + s * 4.1, s * 1.2, 0, -.5, .55, 1.7, .25), RD);
+      L.add(sp, mtx(GATE + .35, 5.3, MZ + s * 1.75, 0, 0, 0, .36, .44, .5), col('#ffd23f')); L.add(BOX, mtx(GATE + .02, 5.3, MZ + s * 1.75, 0, 0, 0, .14, .62, .12), col('#3a0c06')); G.add(BOX, mtx(GATE + .5, 5.8, MZ + s * 1.8, s * .3, 0, 0, 1, .24, 1.35), RD2); G.add(sp, mtx(GATE - .75, 4.75, MZ + s * .75, 0, 0, 0, .4, .32, .36), RD); L.add(sp, mtx(GATE - 1.08, 4.78, MZ + s * .75, 0, 0, 0, .1, .12, .13), col('#ff7a1f')) }
+    G.add(sp, mtx(GATE + 1.6, 4.7, MZ, 0, 0, 0, 2, 1.15, HZ * .5 + 2.1), r2); G.add(sp, mtx(GATE + .1, 4.35, MZ, 0, 0, 0, 1.2, .6, 2.6), r2); for (let i = 0; i < 6; i++) G.add(cn, mtx(GATE + 1.1 + i * .5, 5.95 + Math.sin(i) * .1, MZ, 0, 0, -.5, .2, .75, .3), col('#ffb03a'));
+    block(G, GATE + 3, 2, -.1, .3, 4.4, HZ + 4, col('#120605')); for (let i = 0; i < 7; i++) G.add(cn, mtx(GATE - .15, 3.55, -3.3 + i * 1.08, Math.PI, 0, 0, .2, i % 6 ? .55 : .95, .2), BN); L.add(BOX, mtx(GATE + 2.8, 1.9, -.1, 0, 0, 0, .1, 3.4, HZ + 3.4), () => vary(col('#d6420f'), .2)) }
+  // copper pans and pots hang along the wall
+  for (const [x, r] of [[-3.2, .5], [-2.1, .36], [3, .42], [4.1, .55], [5.2, .36], [9, .5], [10.2, .4]]) { const cu = col('#c8713a'); block(G, x, 5.75, WZ + .55, .06, .9, .06, IRON); G.add(new THREE.CylinderGeometry(r, r * .9, .16, 14), mtx(x, 5.3 - r, WZ + .6, Math.PI / 2), n => n.z > .8 ? cu : vary(cu, .1).multiplyScalar(.7)); G.add(new THREE.CylinderGeometry(r * .78, r * .78, .02, 14), mtx(x, 5.3 - r, WZ + .7, Math.PI / 2), col('#8a4526')) } block(G, 3.6, 6.15, WZ + .55, 14.6, .1, .1, IRON);
   // lanterns: iron cage in the static mesh, the flame in the glowing one
   for (const [x, y] of LAMPS) { block(G, x, y + .75, WZ + .55, .1, .1, 1, IRON); block(G, x, y + .42, WZ + 1, .62, .12, .62, IRON); block(G, x, y - .42, WZ + 1, .62, .12, .62, IRON); for (const a of [-1, 1]) for (const b of [-1, 1]) block(G, x + a * .26, y, WZ + 1 + b * .26, .07, .8, .07, IRON); L.add(new THREE.OctahedronGeometry(.24, 0), mtx(x, y, WZ + 1, 0, .4, 0, 1, 1.5, 1), n => col(n.y > 0 ? '#ffe27a' : '#ffab35'));
     const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#ff9a3a', transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending})); s.position.set(x, y, WZ + 1.3); s.scale.setScalar(3.4); W.scene.add(s); W.upd.push((dt, t) => { s.material.opacity = .46 + .06 * Math.sin(t * 7 + x) + .04 * Math.sin(t * 13.7 + x * 2) }) }
-  // team banners between the lamps
-  [-4.6, 1.6, 7.2, 12.8].forEach((x, i) => { const c = col(PCOL[i]).multiplyScalar(.55), y = 3.2, z = WZ + .92; block(G, x, y + .95, z, 1.1, .12, .12, WOOD); G.add(BOX, mtx(x, y, z, 0, 0, 0, .84, 1.8, .06), c); G.add(BOX, mtx(x, y - .9, z, 0, 0, Math.PI / 4, .594, .594, .055), c); G.add(BOX, mtx(x, y + .1, z + .04, 0, 0, Math.PI / 4, .42, .42, .05), col('#ffd98a')) });
+  // team pennants between the lamps
+  Z.flags(W, ART.flag, [-4.6, 1.6, 7.2, 12.8].map((x, i) => [x, 4.55, WZ + 1.02, 2.5, 0, i]));
   const st = new THREE.Mesh(G.geo(), new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .95, metalness: 0})); st.receiveShadow = !lo; W.scene.add(st); W.scene.add(new THREE.Mesh(L.geo(), new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false})));
+
+  // the painted kitchen floor lies on the slabs
+  if (ART.floor) { const w = GATE + 3 - EDGE, d = HZ + 4.2, g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2); ART.floor.repeat.set(w / 9, d / 9); const f = new THREE.Mesh(g, new THREE.MeshLambertMaterial({map: ART.floor, color: '#d9c6bc'})); f.position.set((GATE + 3 + EDGE) / 2, .008, (HZ - 4.2) / 2); f.receiveShadow = !lo; W.scene.add(f) }
 
   // lava: one shader for the pool and the fall, ripples where something drops in
   const FS = `varying vec2 u; uniform float t; uniform vec4 rp; uniform float fall;
@@ -110,7 +121,7 @@ function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(), L = ne
   // one plate per lane and step: calm at the front, glowing hot at the last one
   PLATE = new THREE.InstancedMesh(new THREE.BoxGeometry(GAP - .22, .06, 1.42), new THREE.MeshStandardMaterial({roughness: .8, emissive: '#ffffff', emissiveIntensity: 0}), STEPS * 4); PLATE.receiveShadow = !lo; for (let s = 0; s < STEPS; s++) for (let k = 0; k < 4; k++) { D1.position.set(sx(s), .015, LANE[k]); D1.rotation.set(0, 0, 0); D1.scale.setScalar(1); D1.updateMatrix(); PLATE.setMatrixAt(s * 4 + k, D1.matrix); PLATE.setColorAt(s * 4 + k, C1.set('#888')) } PLATE.frustumCulled = false; W.scene.add(PLATE);
   const im = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.castShadow = !lo; o.frustumCulled = false; o.count = 0; W.scene.add(o); return o }, metal = () => new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .42, metalness: .25});
-  LOW = im(roller('#aeb4c2', '#f2f4fa'), metal(), 14); HIGH = im(roller('#ffb81f', '#fff0a8'), Object.assign(metal(), {emissive: new THREE.Color('#7a4200'), emissiveIntensity: .7}), 8);
+  LOW = im(roller('#c99a62', '#c8713a'), metal(), 14); HIGH = im(roller('#ffb81f', '#e8543a'), Object.assign(metal(), {emissive: new THREE.Color('#7a4200'), emissiveIntensity: .7}), 8);
   ROD = im(new THREE.CylinderGeometry(.06, .06, 6, 5).translate(0, 3, 0), new THREE.MeshStandardMaterial({color: '#5a4a44', roughness: .7}), 16);
   embers(lo ? 50 : 150); W.upd.push(moving) }
 
@@ -132,14 +143,14 @@ function camera(dt, snap) { const a = W.W / W.H, half = Math.tan(W.cam.fov * Mat
   const k = snap ? 1 : Math.min(1, dt * 2.6); camera.p = camera.p || new THREE.Vector3(...want); camera.p.lerp(CV.set(...want), k); CL.lerp(CV.set(...look), k); let ex = 0, ey = 0; if (W.shakeK > 0) { ex = rnd(-1, 1) * W.shakeK * .3; ey = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
   W.cam.position.set(camera.p.x + ex, camera.p.y + ey, camera.p.z); W.cam.lookAt(CL) }
 
-const C = Z.runner({world: {bg: '#1c0a06', sky: '#c9c4e6', ground: '#b0502a', hemiI: 1.05, sunC: '#ffe6c8', sunI: 2.5, exposure: 1.1, fog: ['#2a0f08', 22, 46]}, portalR: 1.05, scenery, onStart: newMatch, step, draw});
+const C = Z.runner({world: {bg: '#1c0a06', sky: '#c9c4e6', ground: '#b0502a', hemiI: 1.05, sunC: '#ffe6c8', sunI: 2.5, exposure: 1.1, fog: ['#2a0f08', 22, 46]}, portalR: 1.05, preload, scenery, onStart: newMatch, step, draw});
 addEventListener('resize', () => { if (M) camera(0, true) });
 
 /* ---------- match ---------- */
 function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, rol: [], next: .2, sp: 6.2, win: null, dead: [], gold: 0, last: ''};
   ps.forEach((p, k) => { p.col = PCOL[k]; p.tint = col(PCOL[k]); p.name = NAMES[k]; p.lab.textContent = p.name; p.lab.style.setProperty('--c', p.col); p.av.ring.material.color.set(p.col); p.av.halo.visible = false; p.av.root.scale.setScalar(SC); p.labH = (p.av.topY + .45) * SC; Object.assign(p, {step: 0, x: sx(0), z: LANE[k], y: 0, inv: 0, stun: 0, buf: 0, hold: 0, clean: 0, run: 0, gone: 0}); face(p) });
   Z.hud(ps, '⏱ 0'); for (const p of ps) { lives(p); const im = $('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.took('jump'); Z.show('game'); camera(0, true);
-  Z.music({bpm: 138, root: 50, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', offhat: 1, busy: .4, seed: 31, lead: 'square', stabs: 1}); Z.banner('HAZIR', 'Silindirler gelince zıpla!', 1500) }
+  Z.music({bpm: 138, root: 50, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', offhat: 1, busy: .4, seed: 31, lead: 'square', stabs: 1}); Z.banner('HAZIR', 'Merdaneler gelince zıpla!', 1500) }
 const face = p => { p.yaw = Math.PI / 2 - (W.portrait ? 0 : .5) }, lives = p => Z.hudSet(p, p.alive ? '❤️ ' + (STEPS - p.step) : '🔥', !p.alive);
 const at = (r, z) => r.x + r.sl * z;   // where the roller crosses a lane
 function add(dx, o = {}) { M.rol.push({x: GATE + 2 + dx, y: o.high ? HIGH_Y : LOW_Y, high: 0, sl: 0, k: 1, vy: 0, hit: {}, ai: {}, hard: 1, ...o}) }
@@ -161,7 +172,7 @@ function jump(p) { p.vy = V_JUMP; p.ground = false; p.buf = 0; p.jt = 0; if (!p.
 function knock(p) { p.step++; p.inv = .6; p.stun = .5; p.run = 0; p.vy = 3.6; p.ground = false; p.hold = 0; p.av.play('hit', {speed: 1.3, force: true}); Z.FX.burst(W, p.x + .3, 1, p.z, ['#fff', '#ffd36a'], 8, 3.2, {add: true, tex: 'star', s: .28}); if (!p.bot) { Z.SFX.bonk(); Z.buzz(60); W.shake(.7); Z.flash(.25) } else Z.noise(.12, 700, 120, .12) }
 function splash(x, z, big) { LV.uniforms.rp.value.set(x, z, 0, big ? 1 : .55); Z.FX.burst(W, x, LAVA + .2, z, ['#ffdc5a', '#ff8a1f', '#ff4a10'], big ? 18 : 5, big ? 3.6 : 2.4, {add: true, s: big ? .5 : .34, up: big ? 1.5 : .9}); Z.noise(big ? .8 : .3, big ? 900 : 420, 60, big ? .4 : .07) }
 function step(dt) { M.t += M.state === 'play' ? dt : 0;
-  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), 'Silindirler gelince zıpla!', 800) } if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.buzz(40); Z.banner('BAŞLA!', '', 700) } return }
+  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), 'Merdaneler gelince zıpla!', 800) } if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.buzz(40); Z.banner('BAŞLA!', '', 700) } return }
   const play = M.state === 'play', s0 = Math.floor(M.t - dt), s1 = Math.floor(M.t); if (play && s1 !== s0) { Z.hudTime('⏱ ' + s1); if (s1 && s1 % 20 === 0) { Z.banner('HIZLANIYOR!', '', 900); Z.SFX.whoosh() } }
   if (play) { M.sp = Math.min(13, 6.2 + M.t * .085); M.next -= dt; if (M.next <= 0) spawn() }
   for (const r of M.rol) { r.x -= M.sp * dt; if (!play) r.k = Math.max(0, r.k - dt * 3); if (!r.high && r.x < EDGE - .25) { r.vy -= 24 * dt; r.y += r.vy * dt; if (r.y < LAVA - .2) { splash(r.x, 0, 0); r.k = 0 } } if (r.x < -15) r.k = 0 } M.rol = M.rol.filter(r => r.k > 0);

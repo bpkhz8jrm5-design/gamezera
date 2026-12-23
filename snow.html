@@ -420,7 +420,7 @@ const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: false, stencil: true}); if (!gl) return null;
   document.body.insertBefore(gc, document.body.firstChild);
-  const VN = 40, SC = ZSNOW.scene(gl);   // most ice pieces in a round; the canyon and the ice
+  const VN = 40, SC = ZSNOW.scene(gl), IMG = new Image(); IMG.onload = () => SC.art(IMG); IMG.src = 'a/art_t_snow.webp';   // most ice pieces in a round; the canyon and the ice
   const vs = `attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec2 vU;varying vec3 vW;varying vec3 vL;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vL=aP;vN=mat3(uM)*aN;vU=aU;gl_Position=uVP*w;}`;
   const fs = `precision mediump float;uniform sampler2D uT;uniform int uMode;uniform vec4 uC;uniform vec3 uCam;uniform vec3 uSun;varying vec3 vN;varying vec2 vU;varying vec3 vW;varying vec3 vL;uniform vec4 uClip;uniform vec2 uClipC;
 void main(){if(uClip.y>0.0){vec2 q=vL.xz-uClipC;float r=length(q);if(r<uClip.x||r>uClip.y)discard;if(uClip.w>0.0){float a=mod(atan(q.y,q.x)-uClip.z,6.2831853);if(a>uClip.w)discard;}}vec4 c=texture2D(uT,vU)*uC;if(c.a<0.04)discard;if(uMode==1){gl_FragColor=c;return;}if(uMode==2){gl_FragColor=vec4(0.02,0.05,0.15,c.a*0.55);return;}
