@@ -1193,6 +1193,17 @@ Bekle… açılınca ilk dokunan kapar!	Wait… first tap after they open takes 
 HEDEF AVI!	TARGET HUNT!	CAÇA AO ALVO!
 Hedeflerin üstünden geç, üst üste vurdukça büyür	Drive over the targets, each hit in a row is bigger	Passe pelos alvos, cada acerto seguido fica maior
 HEDEF!	TARGET!	ALVO!
+Günün Savaşı	Battle of the Day	Batalha do Dia
+📅 Günün Savaşı	📅 Battle of the Day	📅 Batalha do Dia
+📅 Günün Savaşı {}	📅 Battle of the Day {}	📅 Batalha do Dia {}
+Bugün herkes aynı savaşı oynuyor	Everyone plays the same battle today	Hoje todos jogam a mesma batalha
+🥇 # · 🥈 # · 🥉 #+ hamle	🥇 # · 🥈 # · 🥉 #+ turns	🥇 # · 🥈 # · 🥉 #+ jogadas
+En iyi: # hamle	Best: # turns	Recorde: # jogadas
+🥇 # hamle	🥇 # turns	🥇 # jogadas
+🥈 # hamle	🥈 # turns	🥈 # jogadas
+🥉 # hamle	🥉 # turns	🥉 # jogadas
+🥇 için en çok # hamle	🥇 needs # turns or fewer	🥇 pede até # jogadas
+🥈 için en çok # hamle	🥈 needs # turns or fewer	🥈 pede até # jogadas
 BUZ TACI	ICE CROWN	COROA DE GELO
 Tacı taşı: 2 saniyede bir +5. Çarpan kapar!	Wear the crown: +5 every 2 seconds. A bump steals it!	Use a coroa: +5 a cada 2 segundos. Uma batida rouba!
 TACI KAPTI!	CROWN STOLEN!	COROA ROUBADA!

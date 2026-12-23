@@ -92,7 +92,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 #camp .card{width:min(94vw,560px);max-height:94vh;overflow:auto;gap:8px}#cinfo{width:100%;text-align:center;font:700 14px/1.35 system-ui}#cinfo b{font-size:18px;color:#ffe066}#cinfo .go{margin-top:6px;padding:8px 26px;font-size:18px}#cinfo .go2{opacity:.85;font-size:13px}
 #cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%}.lv{position:relative;aspect-ratio:1/1;border:3px solid rgba(255,255,255,.28);border-radius:13px;background:url(a/d5955cf14e23.webp) 0 0/1080% auto;color:#fff;font:900 20px system-ui;text-shadow:0 2px 4px #000,0 0 7px #000;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.lv em{font:900 11px system-ui;font-style:normal;letter-spacing:-1px;min-height:13px}.lv.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ff8a2a}.lv.no{filter:grayscale(.9) brightness(.5)}
 @media (orientation:portrait){#cgrid{grid-template-columns:repeat(3,1fr)}.lv{aspect-ratio:16/9}}
-#cfoot{display:flex;gap:8px;width:100%}#cfoot .btn2{flex:1;white-space:nowrap;margin:0}#cfoot #wvb{flex:2;background:linear-gradient(#35c6e8,#1673b8);color:#fff}#cgift{width:100%;display:flex;gap:6px;justify-content:center}#cgift button{flex:1;max-width:120px;border:0;border-radius:12px;padding:5px 2px;background:rgba(255,255,255,.08);color:#ffd23f;font:900 13px/1.25 system-ui;opacity:.6}#cgift button.can{opacity:1;background:#2fae4e;color:#fff;animation:cgp .9s ease-in-out infinite alternate}#cgift button.got{opacity:.45}#cgift i{font-style:normal;font-size:19px;display:block}@keyframes cgp{to{transform:scale(1.06)}}
+#cfoot{display:flex;gap:8px;width:100%}#cfoot .btn2{flex:1;white-space:nowrap;margin:0}#cfoot #dyb{flex:2;background:linear-gradient(#ff8fc4,#d63384);color:#fff}@media (orientation:portrait){#cfoot{flex-wrap:wrap}#cfoot .btn2{flex:1 1 44%!important}}#cfoot #wvb{flex:2;background:linear-gradient(#35c6e8,#1673b8);color:#fff}#cgift{width:100%;display:flex;gap:6px;justify-content:center}#cgift button{flex:1;max-width:120px;border:0;border-radius:12px;padding:5px 2px;background:rgba(255,255,255,.08);color:#ffd23f;font:900 13px/1.25 system-ui;opacity:.6}#cgift button.can{opacity:1;background:#2fae4e;color:#fff;animation:cgp .9s ease-in-out infinite alternate}#cgift button.got{opacity:.45}#cgift i{font-style:normal;font-size:19px;display:block}@keyframes cgp{to{transform:scale(1.06)}}
 @media (orientation:landscape) and (max-height:480px){#cinfo{position:relative;text-align:left}#cinfo .go{position:absolute;right:0;top:50%;margin:0;transform:translateY(-50%)}#cinfo br:last-of-type{display:none}#cgift i{display:inline;font-size:14px;margin-right:3px}#camp #campx{padding-top:5px;padding-bottom:5px}}
 @media (orientation:landscape){#camp .card{width:min(94vw,680px);padding:10px 14px}#cgrid{grid-template-columns:repeat(9,1fr)}.lv{font-size:17px}#menu #gorow .go{padding-left:20px;padding-right:20px}}
 </style></head><body>
@@ -117,7 +117,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
   <div id="hint"></div>
 </div>
 <div id="look" class="ov"><div class="card"><div class="lbl">Harita</div><div class="row" id="maps"></div><div class="lbl">Görünüm (Mağaza)</div><div class="row" id="skins"></div><button class="btn2" id="lookx">Tamam</button></div></div>
-<div id="camp" class="ov"><div class="card"><div id="cinfo"></div><div id="cgrid"></div><div id="cgift"></div><div id="cfoot"><button class="btn2" id="wvb"></button><button class="btn2" id="campx">Kapat</button></div></div></div>
+<div id="camp" class="ov"><div class="card"><div id="cinfo"></div><div id="cgrid"></div><div id="cgift"></div><div id="cfoot"><button class="btn2" id="dyb"></button><button class="btn2" id="wvb"></button><button class="btn2" id="campx">Kapat</button></div></div></div>
 <div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo">▶ Devam et</button><button class="btn2" id="pmenu">⌂ Menüye dön</button></div></div>
 <div id="res" class="scr"><img class="ti" id="rti" alt=""><div class="stat" id="rstat"></div><div class="row"><button class="go" id="again">TEKRAR</button><button class="go" id="tomenu" style="background:linear-gradient(#c58cff,#7a2fe0);color:#fff;box-shadow:0 5px 0 #6a3010">MENÜ</button></div></div>
 <script>
@@ -165,7 +165,7 @@ const SKINS = {klasik: {n: 'Klasik', p: 0, f: ''}, altin: {n: '✨ Altın', p: 3
 let skin = LS.get('skin', 'klasik'), skinsOwned = LS.get('skins', ['klasik']);
 const goldNow = () => { try { return ZG && ZG.gold ? ZG.gold() : LS.get('gold', 0) } catch (e) { return 0 } };
 function menu() {
-  if (CAMP != null || WAVE) { CAMP = null; WAVE = 0; diff = LS.get('diff', 'normal') } $('#campb').style.display = PARTY ? 'none' : ''; $('#campb').classList.toggle('gift', giftReady());
+  if (CAMP != null || WAVE || DAY) { CAMP = null; WAVE = 0; DAY = null; diff = LS.get('diff', 'normal') } $('#campb').style.display = PARTY ? 'none' : ''; $('#campb').classList.toggle('gift', giftReady());
   $('#diffs').innerHTML = Object.keys(DIFF).map(k => `<button class="chip ${k === diff && !DUO ? 'on' : ''}" data-d="${k}">${DIFF[k].n}</button>`).join('') + (PARTY ? '' : `<button class="chip ${DUO ? 'on' : ''}" data-d="duo">👥 2 Kişi</button>`);
   $('#sizes').innerHTML = [2, 3, 4].map(n => `<button class="chip ${n === tsize ? 'on' : ''}" data-s="${n}">${n} vs ${n}</button>`).join('');
   $('#maps').innerHTML = [['rnd', '🎲 Sürpriz'], ...Object.keys(MAPS).map(k => [k, MAPS[k].n])].map(([k, n]) => `<button class="pick ${k === mapPick ? 'on' : ''}" data-m="${k}"><i ${k === 'rnd' ? '>?' : `style="background-position:${Object.keys(MAPS).indexOf(k) * 20}% 0">`}</i>${n.replace(/^\S+ /, '')}</button>`).join('');
@@ -185,7 +185,20 @@ const LEVELS = [
 // endless: wave after wave with the same team. WAVE is the wave being played (0 = off), CREW the health your characters bring along
 let WAVE = 0, CREW = null;
 const waveLv = n => { const boss = n % 5 === 0; return {m: ['kanyon', 'orman', 'col', 'seker', 'buz', 'gece'][(n - 1) % 6], a: CREW.length, b: boss ? n > 9 ? 2 : 1 : Math.min(4, 1 + Math.floor(n / 3)), d: n < 6 ? 'easy' : n < 15 ? 'normal' : 'hard', h: Math.min(100, 40 + n * 4), big: boss ? 100 + n * 8 : 0, k: [boss ? 'boss' : n % 5 === 3 ? 'wind' : n % 5 === 4 ? 'boom' : 'wave']} };
-const theLevel = () => WAVE ? waveLv(WAVE) : CAMP != null ? LEVELS[CAMP] : null;
+/* battle of the day: the same map, wind and weapons for everybody; the fewer turns, the better the medal. DAY is the battle being played (null = off) */
+let DAY = null;
+const DAYM = [[7, 40], [10, 30], [99, 20]], DAYL = [[3, 3, ['eq'], 75], [2, 3, ['few'], 55], [3, 3, ['wind'], 70], [3, 2, ['boss'], 50, 130], [3, 3, ['boom'], 75], [3, 4, ['few'], 50], [2, 2, ['flood'], 80]];   // [most turns, gold]; Sunday first: yours, rivals, rule, health, giant
+const seeded = k => () => { k = k + 0x6D2B79F5 | 0; let t = Math.imul(k ^ k >>> 15, 1 | k); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+const dayNow = () => { const d = new Date(), no = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), [a, b, k, h, big] = DAYL[d.getDay()]; return {no, m: ['kanyon', 'orman', 'col', 'seker', 'buz', 'gece'][no % 6], a, b, k, h, big: big || 0, d: 'easy'} };
+const dayBest = () => { const r = LS.get('day', {}); return r.no === dayNow().no ? r.t : 0 }, dayMedal = t => DAYM.findIndex(([n]) => t <= n), myTurns = () => Math.ceil(G.turnN / 2);
+function openDay() { openCamp(); const L = dayNow(), t = dayBest(); document.querySelectorAll('#cgrid .on').forEach(e => e.classList.remove('on'));
+  $('#cinfo').innerHTML = `<b>Günün Savaşı</b> · ${MAPS[L.m].n}<br>${CRULE[L.k[0]]}<br><span class="go2">Bugün herkes aynı savaşı oynuyor</span><br><span class="go2">🥇 ${DAYM[0][0]} · 🥈 ${DAYM[1][0]} · 🥉 ${DAYM[1][0]}+ hamle</span>${t ? ` <span class="go2">(<span>En iyi: ${t} hamle</span>)</span>` : ''}<br><button class="go" id="cgo">▶ OYNA</button>`;
+  $('#cgo').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); DUO = false; CAMP = null; WAVE = 0; DAY = L; diff = L.d; startGame() } }
+function dayResults(res) { const win = res === 'win', t = myTurns(), old = dayBest(), m = dayMedal(t), rec = win && (!old || t < old), paid = old ? DAYM[dayMedal(old)][1] : 0, gold = (win ? Math.max(0, DAYM[m][1] - paid) : 0) + 2 + G.stats.kills; if (rec) LS.set('day', {no: DAY.no, t});
+  try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {} if (win) LS.set('wins', LS.get('wins', 0) + 1); try { if (ZG && ZG.mission) { if (win) ZG.mission('wwin', 1); if (G.stats.kills) ZG.mission('wko', G.stats.kills) } } catch (e) {}
+  $('#rti').src = A[win ? 't_win' : res === 'lose' ? 't_lose' : 't_draw'].src;
+  $('#rstat').innerHTML = `${rec && old ? '' : '<div style="justify-content:center"><span>Günün Savaşı</span></div>'}${win ? `<div style="justify-content:center;font-size:26px;color:#ffd23f"><b>${'🥇🥈🥉'.match(/./gu)[m]} ${t} hamle</b></div>` : ''}${rec && old ? '<div style="justify-content:center;color:#8dffa8"><span>YENİ REKOR!</span></div>' : ''}${win && m ? `<div style="justify-content:center"><span>${'🥇🥈'.match(/./gu)[m - 1]} için en çok ${DAYM[m - 1][0]} hamle</span></div>` : ''}<div><span>Elediğin rakip</span><b>${G.stats.kills}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`; show('res') }
+const theLevel = () => DAY || (WAVE ? waveLv(WAVE) : CAMP != null ? LEVELS[CAMP] : null);
 function startWave(n) { if (n === 1) CREW = [100, 100, 100]; WAVE = n; CAMP = null; DUO = false; diff = waveLv(n).d; startGame() }
 function waveResults(res) {
   const n = WAVE, win = res === 'win', best = LS.get('wave', 0), rec = win && n > best, gold = (win ? Math.min(30, 6 + n * 2) : 4) + G.stats.kills; let back = 0;
@@ -204,6 +217,7 @@ $('#cgift').onclick = e => { const b = e.target.closest('[data-g]'), got = LS.ge
 function openCamp(i) { drawGifts(); const st = cStars(), open = Math.min(LEVELS.length - 1, st.length), L = LEVELS[cSel = Math.max(0, Math.min(open, i == null ? open : i))];
   $('#cinfo').innerHTML = `<b>Bölüm ${cSel + 1}</b> · ${MAPS[L.m].n}<br>${L.k.map(k => CRULE[k]).join('<br>')}<br><span class="go2">${L.a} vs ${L.b} · Rakip: ${DIFF[L.d].n}</span><br><span class="go2">⭐ Kazan ⭐ En çok 1 kayıp ⭐ Hiç kayıp verme</span><br><button class="go" id="cgo">▶ OYNA</button>`;
   $('#cgrid').innerHTML = LEVELS.map((l, k) => `<button class="lv ${k === cSel ? 'on' : ''} ${k > open ? 'no' : ''}" data-l="${k}" style="background-position:${Object.keys(MAPS).indexOf(l.m) * 18.37 + 4.08}% 50%"><span>${k > open ? '🔒' : l.k.includes('boss') ? '👑' + (k + 1) : k + 1}</span><em>${k < st.length ? starTxt(st[k]) : ''}</em></button>`).join('');
+  { const t = dayBest(); $('#dyb').textContent = '📅 Günün Savaşı' + (t ? ' ' + '🥇🥈🥉'.match(/./gu)[dayMedal(t)] : ''); $('#dyb').onclick = openDay }
   $('#wvb').textContent = `♾️ SONSUZ · En iyi: ${LS.get('wave', 0)}`; $('#wvb').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); startWave(1) };
   $('#cgo').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); DUO = false; CAMP = cSel; diff = L.d; startGame() }; $('#camp').classList.add('on') }
 const PARTY = !!(ZG && ZG.prank), HP = PARTY ? 70 : 100;   // on the ZERA! PARTY board a match has to be short
@@ -217,7 +231,7 @@ $('#campb').onclick = () => { menu(); openCamp() }; $('#campx').onclick = () => 
 $('#mlook').onclick = () => { menu(); $('#look').classList.add('on') }; $('#lookx').onclick = () => $('#look').classList.remove('on');
 $('#howto').onclick = () => { LS.set('tut', 0); ensureAC(); startGame() };
 $('#again').onclick = () => { ensureAC(); if (WAVE) return startWave(G && G.won === 0 ? WAVE + 1 : 1); if (CAMP != null && G && G.won === 0 && CAMP < LEVELS.length - 1) { CAMP++; diff = LEVELS[CAMP].d } startGame() };
-$('#tomenu').onclick = () => { const c = CAMP != null || WAVE; G = null; musicStop(); menu(); if (c) openCamp() };
+$('#tomenu').onclick = () => { const d = DAY, c = CAMP != null || WAVE; G = null; musicStop(); menu(); if (d) openDay(); else if (c) openCamp() };
 $('#q').onclick = () => { if (G && !G.over) { paused = true; $('#pause').classList.add('on') } };
 $('#pgo').onclick = () => { paused = false; $('#pause').classList.remove('on') };
 $('#pmenu').onclick = () => { paused = false; $('#pause').classList.remove('on'); G = null; musicStop(); menu() };
@@ -380,7 +394,8 @@ let starting = 0;
 async function startGame() { if (starting) return; starting = 1; const L = Object.keys(MAPS), id = window.DBG_MAP || (theLevel() ? theLevel().m : mapPick !== 'rnd' && !PARTY ? mapPick : L.filter(k => k !== lastMap)[Math.random() * (L.length - (lastMap ? 1 : 0)) | 0]); $('#start').classList.add('wait'); try { await Promise.race([Promise.all([loadMap(id), !PARTY && ZG && ZG.heroesP]), new Promise(r => setTimeout(r, 15000))]) } finally { starting = 0; $('#start').classList.remove('wait') } mapId = MAPS[id] && IM[MAPS[id].bg].naturalWidth && IM[MAPS[id].rock].naturalWidth ? id : 'kanyon'; lastMap = mapId; newGame() }
 /* each team gets two surprise weapons per match, chests bring more */
 const SPECIAL = [5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], deal = () => { const a = WEAP.map((w, i) => SPECIAL.includes(i) ? 0 : w.ammo), q = [...SPECIAL].sort(() => Math.random() - .5); a[q[0]] += WEAP[q[0]].ammo; a[q[1]] += WEAP[q[1]].ammo; a[q[2]] += WEAP[q[2]].ammo; return a };
-function newGame() {
+function newGame() { const R = Math.random; if (DAY) Math.random = seeded(DAY.no * 7919); try { setGame() } finally { Math.random = R } }
+function setGame() {
   if (!HEROES()) spareHeroes(); const seed = window.DBG_SEED || 1 + Math.floor(Math.random() * 2e9), info = buildTerrain(seed);
   const ids = charList(), mine = (() => { try { return ZG && ZG.ch ? ZG.ch() : null } catch (e) { return null } })();
   const pool = ids.length < 3 ? Array(8).fill(ids[0] || 'blaze') : ids.filter(i => i !== mine).sort(() => Math.random() - .5);
@@ -393,7 +408,7 @@ function newGame() {
     let art = null; try { if (id && ZG.art) { art = new Image(); art.src = ZG.art('blaze') } } catch (e) {}
     units.push({me: team === 0 && tn0 === 0, id, team, x, y: surfaceY(x, sp[1] - 40) - 1, vx: 0, vy: 0, hp: WAVE && team === 0 ? CREW[tn0] : hp, mx: hp, big, alive: 1, face: (WW / 2 > x) ? 1 : -1, nm, art, air: 0, dmgShow: [], idx: i, bob: Math.random() * 6});
   }
-  G = {units, proj: [], fx: [], pops: [], graves: [], turnTeam: Math.random() < .5 ? 0 : 1, ui: [0, 0], cur: null, state: 'banner', t: 0, timer: 30, wind: 0, aim: -45, power: 0, charging: 0, weapon: 0,
+  G = {units, proj: [], fx: [], pops: [], graves: [], turnTeam: DAY || Math.random() < .5 ? 0 : 1, ui: [0, 0], cur: null, state: 'banner', t: 0, timer: 30, wind: 0, aim: -45, power: 0, charging: 0, weapon: 0,
     ammo: [deal(), deal()], fires: [], shots: 0, target: null, robot: null, water: 880, items: info.items, crane: info.crane, lamps: info.lamps, hook: null, lastPow: .55, gains: [], turnN: 0, over: 0, stats: {dmg: 0, kills: 0, lost: 0}, cam: {x: 0, y: 300}, shake: 0, wave: 0, settle: 0, msg: ''};
   if (cRule('basic')) for (const a of G.ammo) for (const i of SPECIAL) a[i] = 0; if (cRule('boom')) for (const a of G.ammo) for (const i of SPECIAL) a[i] = Math.max(1, a[i]);
   G.cam.x = WW / 2; ZPORTAL.open(units, {ac: AC, vol: SET().sfx === false ? 0 : 1}); show('game'); buildBar(); nextTurn(true); musicStart(); if (!LS.get('tut', 0)) { const g = G, w = setInterval(() => { if (G !== g) return clearInterval(w); if (G.state !== 'banner') { clearInterval(w); tutorial() } }, 150) };
@@ -406,11 +421,11 @@ function nextTurn(first) {
   if (!first && G.turnN % 3 === 2 && G.items.filter(i => i.k === 'chest').length < 3) spawnChest();
   const al = alive(G.turnTeam); if (!al.length) return endCheck(true); if (!first) for (const v of al) v.shield = 0;
   G.ui[G.turnTeam] = (G.ui[G.turnTeam] + (first ? 0 : 1)) % al.length; G.cur = al[G.ui[G.turnTeam] % al.length];
-  G.wind = Math.round((Math.random() * 2 - 1) * 10) / 10; if (cRule('wind')) G.wind = (Math.random() < .5 ? -1 : 1) * (.7 + Math.round(Math.random() * 3) / 10); G.timer = PARTY ? 20 : 30; G.lead = [0, 1].map(t => alive(t).reduce((k, v) => k + v.hp, 0)); G.state = 'banner'; G.t = 0; G.shots = 0; G.target = null; G.robot = null; G.power = 0; G.charging = 0;
+  { const R = DAY ? seeded(DAY.no * 31 + G.turnN) : Math.random; G.wind = Math.round((R() * 2 - 1) * 10) / 10; if (cRule('wind')) G.wind = (R() < .5 ? -1 : 1) * (.7 + Math.round(R() * 3) / 10) } G.timer = PARTY ? 20 : 30; G.lead = [0, 1].map(t => alive(t).reduce((k, v) => k + v.hp, 0)); G.state = 'banner'; G.t = 0; G.shots = 0; G.target = null; G.robot = null; G.power = 0; G.charging = 0;
   G.aim = G.cur.face > 0 ? -40 : -140; G.turnN++;
   const w1 = PARTY || cRule('flood') ? 3 : 8; if (G.turnN > w1) { G.waterTo = Math.max(G.turnN > (PARTY ? 9 : 20) ? 120 : PARTY ? 440 : 560, (G.waterTo || G.water) - (PARTY ? 60 : 34)); if (G.turnN === w1 + 1) pop('t_water', 1) }
   if (DUO) G.myW = null; G.weapon = G.turnTeam === 0 && G.myW != null && WEAP[G.myW].type !== 'jet' && WEAP[G.myW].type !== 'hook' ? G.myW : 0; if (G.ammo[G.turnTeam][G.weapon] <= 0) G.weapon = 0;
-  G.cur.hopT = .45; say(G.cur, 'turn', .6); if (first && WAVE) pop(0, 1.1, 'DALGA ' + WAVE, '#ffd23f'); else if (DUO) pop(0, 1, TN[G.turnTeam] + ' OYNUYOR', TCOL[G.turnTeam]); else if (G.turnN === RAGE) { pop(0, .9, 'HASAR 1,5 KAT!', '#ff7a3d'); SFX.holy() } else pop(G.turnTeam === 0 ? 't_you' : 't_enemy', 1); updUI();
+  G.cur.hopT = .45; say(G.cur, 'turn', .6); if (first && DAY) pop(0, 1.1, 'Günün Savaşı', '#ffd23f'); else if (first && WAVE) pop(0, 1.1, 'DALGA ' + WAVE, '#ffd23f'); else if (DUO) pop(0, 1, TN[G.turnTeam] + ' OYNUYOR', TCOL[G.turnTeam]); else if (G.turnN === RAGE) { pop(0, .9, 'HASAR 1,5 KAT!', '#ff7a3d'); SFX.holy() } else pop(G.turnTeam === 0 ? 't_you' : 't_enemy', 1); updUI();
 }
 function myTurn() { return G && human(G.turnTeam) && (G.state === 'aim' || G.state === 'retreat') }
 function pop(k, s, txt, col) { G.pops = G.pops.filter(p => !p.txt && (!txt || p.t > .9)); G.pops.push({k, t: 0, s: s || 1, txt, col}) }
@@ -777,7 +792,7 @@ function campResults(res) {
 function results(res) { $('#again').textContent = 'TEKRAR';
   musicStop(); $('#rti').style.display = DUO && res !== 'draw' ? 'none' : '';
   if (DUO) { const g = 8, row = t => `<div><span style="color:${TCOL[t]}">${TN[t]}</span><b>${G.units.filter(u => u.team === t && u.alive).length} / ${tsize} ❤️</b></div>`; try { if (ZG && ZG.addGold) ZG.addGold(g) } catch (e) {} $('#rti').src = A.t_draw.src; $('#rstat').innerHTML = (res === 'draw' ? '' : `<div style="font-size:26px;justify-content:center"><b style="color:${TCOL[G.won]}">${TN[G.won]} KAZANDI!</b></div>`) + row(0) + row(1) + `<div class="gold"><span>Kazandığın altın</span><b>+${g} 🪙</b></div>`; return show('res') }
-  if (WAVE) return waveResults(res); if (CAMP != null) return campResults(res);
+  if (DAY) return dayResults(res); if (WAVE) return waveResults(res); if (CAMP != null) return campResults(res);
   const gold = Math.round((res === 'win' ? 24 : res === 'draw' ? 12 : 6) * DIFF[diff].g + G.stats.kills * 2);
   try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {}
   if (res === 'win') LS.set('wins', LS.get('wins', 0) + 1);
