@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zmenu.js"></script><script>window.ZEV=['ruzgar','cokus','kaygan']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zsnowarena.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zmenu.js"></script><script>window.ZEV=['cig','ruzgar','cokus','kaygan']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/zsnowarena.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zfx.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -92,7 +92,7 @@ const buzz = p => { try { if (SET().vib !== false) navigator.vibrate && navigato
 /* pickups on the ice (ChatGPT icons): a bigger ball, speed, an anchor shield and a shock wave */
 const PW = {buz: ['a/f458695dfb05.webp', '#5fd0ff', 'DONDUR!'], dev: ['a/d9e10e47bf53.webp', '#8fe4ff', 'DEV TOP!'], hiz: ['a/75f3a2e7d268.webp', '#ffb52e', 'HIZ!'], kalkan: ['a/2d9969c63f69.webp', '#36c6ff', 'KALKAN!'], sok: ['a/9f9557a53ac5.webp', '#ff8a5a', 'ŞOK DALGASI!']}, PWI = {}; for (const k in PW) { PWI[k] = new Image(); PWI[k].src = PW[k][0] } const ICE = PWI.buz;
 /* rounds two and three each get their own trouble */
-const EV = {ruzgar: ['RÜZGARLI TUR', 'Rüzgar seni kenara iter'], cokus: ['ÇÖKEN ADA', 'Buz kenardan başlayarak kırılır'], kaygan: ['CAM GİBİ BUZ', 'Durmak çok zor']};
+const EV = {cig: ['DEV KARTOPU', 'Kırmızı yoldan çekil!'], ruzgar: ['RÜZGARLI TUR', 'Rüzgar seni kenara iter'], cokus: ['ÇÖKEN ADA', 'Buz kenardan başlayarak kırılır'], kaygan: ['CAM GİBİ BUZ', 'Durmak çok zor']};
 const DIFF = {easy: {n: 'Kolay', look: .45, sp: .72, aim: .5, dash: .25, g: 1}, normal: {n: 'Normal', look: .65, sp: .88, aim: .75, dash: .5, g: 1.4}, hard: {n: 'Zor', look: .8, sp: 1, aim: .95, dash: .8, g: 1.9}};
 let diff = LS.get('diff', 'normal');
 const COLS = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'];
@@ -147,7 +147,7 @@ function newMatch() {
   show('game'); startMusic(); newRound();
 }
 function newRound() {
-  M.round++; const ps = M.ps; skipOn = 0; M.ev = M.round > 1 ? M.evs[M.round - 2] : ''; M.pu = []; M.puT = 3; M.slow = 0; M.wind = {t: 3.5, a: Math.random() * 6.283, k: 0, x: 0, y: 0, ox: 0};
+  M.round++; const ps = M.ps; skipOn = 0; M.ev = M.round > 1 ? M.evs[M.round - 2] : ''; M.pu = []; M.puT = 3; M.slow = 0; M.big = null; M.bigT = 2.5; M.wind = {t: 3.5, a: Math.random() * 6.283, k: 0, x: 0, y: 0, ox: 0};
   if (M.ev) zevent(M.ev, W > H ? 50 : 42, W > H ? 76 : 50); M.co = 0; M.cx = M.cy = 0; M.drop = []; M.pcs = makePieces(); M.brkT = 0; M.left = TIME;   /* the ice platform is cut into random pieces; random ones crack and drop */
   for (const p of M.ps) p.cheer = 0; M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
   ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0, calm: Math.random()}, big: 0, fast: 0, shield: 0, hitT: 0, face: 1, spin: 0, fallT: 0, lastHit: null}) });
@@ -201,6 +201,7 @@ function botThink(p, dt) {
     if (!safeAt(p.x, p.y) || !safeAt(p.x + p.vx * .5, p.y + p.vy * .5)) { let b = null, bd = 1e9; for (const q of M.pcs) if (!q.st) { const dd = (q.cx - p.x) ** 2 + (q.cy - p.y) ** 2; if (dd < bd) { bd = dd; b = q } } if (b) { tx = (b.cx - p.x) * 2 + tx * .2; ty = (b.cy - p.y) * 2 + ty * .2 } }
     const l = Math.hypot(tx, ty) || 1; a.tx = tx / l; a.ty = ty / l }
   // brake every frame when the ball is about to roll off the edge or onto broken ice; easier bots look less far ahead
+  const dg = dodge(p); if (dg && safeAt(p.x + p.vx * .4 + dg[0], p.y + p.vy * .4 + dg[1])) return dg;
   const wk = M.wind.k * .5, nx = p.x + p.vx * D.look + M.wind.x * wk, ny = p.y + p.vy * D.look + M.wind.y * wk;
   if (!safeAt(nx, ny)) { let b = null, bd = 1e9; for (const q of M.pcs) if (!q.st) { const d = (q.cx - p.x) ** 2 + (q.cy - p.y) ** 2 + (q.cx * q.cx + q.cy * q.cy) * .3; if (d < bd) { bd = d; b = q } }
     const gx = (b ? b.cx : 0) - nx, gy = (b ? b.cy : 0) - ny, l = Math.hypot(gx, gy) || 1; return [gx / l, gy / l] }
@@ -217,6 +218,19 @@ function take(p, k) { if (!p.bot) { tone(880, 1320, .16, .14, 'triangle'); buzz(
   else { SFX.thud(1); M.shake = Math.max(M.shake || 0, .5); M.fx.push({k: 'ring', x: p.x, y: p.y, t: 0, l: .55}); for (const o of M.ps) { if (o === p || !o.alive || o.z < -.05) continue; const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 5.5) { const f = (o.shield > 0 ? 2 : 8.5) / Math.max(1, o.r); o.vx += dx / d * f; o.vy += dy / d * f; o.lastHit = p; o.hitT = 3.5; o.hit = .25 } } } }
 function pickups(dt) { M.puT -= dt; if (M.puT <= 0 && M.pu.length < 2) { M.puT = 4 + Math.random() * 3; const ok = M.pcs.filter(q => !q.st && Math.hypot(q.cx, q.cy) < RE - 1.4 && M.ps.every(p => !p.alive || Math.hypot(p.x - q.cx, p.y - q.cy) > 2.4)); if (ok.length) { const q = ok[Math.random() * ok.length | 0], ks = Object.keys(PW); M.pu.push({x: q.cx, y: q.cy, q, k: ks[Math.random() * ks.length | 0], t: 0}) } }
   for (const u of M.pu) { u.t += dt; if (u.q.st > 1 || u.t > 11) { u.gone = 1; continue } for (const p of M.ps) if (p.alive && p.z > -.05 && Math.hypot(p.x - u.x, p.y - u.y) < p.r + .5) { u.gone = 1; take(p, u.k); break } } M.pu = M.pu.filter(u => !u.gone) }
+/* the giant snowball: a red lane shows its path, then it hops over the rim, crosses the ice and drops off the far side */
+function boulder(dt) { if (M.ev !== 'cig') return; M.bigT -= dt; const b = M.big;
+  if (!b) { if (M.bigT > 0) return; const A = M.ps.filter(p => p.alive), g = A[Math.random() * A.length | 0], a = Math.random() * 6.283, dx = Math.cos(a), dy = Math.sin(a), o = Math.max(-RE * .55, Math.min(RE * .55, -g.x * dy + g.y * dx)); M.big = {dx, dy, o, s: -RP - 9, x: 0, y: 0, z: 0, r: 1.9, w: 1.35, v: 9.5, q: [0, 0, 0, 1], hit: new Set()}; tone(220, 330, .5, .16, 'sawtooth'); return }
+  if (b.w > 0) { b.w -= dt; if (b.w <= 0) noise(2.6, 240, 90, .5); return }
+  const e = Math.sqrt(Math.max(0, RP * RP - b.o * b.o)); b.s += b.v * dt; b.x = b.dx * b.s - b.dy * b.o; b.y = b.dy * b.s + b.dx * b.o;
+  if (b.s < -e) b.z = Math.sin(Math.min(1, (-e - b.s) / 8) * 2.6) * 3.4; else if (b.s < e + .4) { if (!b.on) { b.on = 1; M.shake = Math.max(M.shake || 0, .8); SFX.thud(1.4); buzz(35) } b.z = 0; b.vz = 0 } else { b.vz -= 16 * dt; b.z += b.vz * dt }
+  { const an = b.v * dt / b.r / 2, h = Math.sin(an), c = Math.cos(an), X = b.dy * h, Z = -b.dx * h, q = b.q; b.q = [c * q[0] + X * q[3] - Z * q[1], c * q[1] + Z * q[0] - X * q[2], c * q[2] + X * q[1] + Z * q[3], c * q[3] - X * q[0] - Z * q[2]] }
+  if (b.on && b.z === 0) for (let i = 0; i < 3; i++) M.fx.push({k: 'spray', x: b.x - b.dx * b.r * 1.1 + (Math.random() - .5) * 2.4, y: b.y - b.dy * b.r * 1.1 + (Math.random() - .5) * 2.4, z: .1, vx: (Math.random() - .5) * 5 - b.dx * 2, vy: (Math.random() - .5) * 5 - b.dy * 2, vz: 1 + Math.random() * 2, t: 0, l: .4 + Math.random() * .3, s: .3 + Math.random() * .4});
+  if (b.z < 1 && b.z > -.5) for (const p of M.ps) if (p.alive && p.z > -.05) { const x = p.x - b.x, y = p.y - b.y, d = Math.hypot(x, y) || 1, rr = p.r + b.r; if (d >= rr) continue; p.x += x / d * (rr - d); p.y += y / d * (rr - d); if (b.hit.has(p)) continue; b.hit.add(p);
+    const f = (p.shield > 0 ? .25 : 1) * (1.25 - p.r * .25); p.vx = b.dx * 9 * f + x / d * 5 * f; p.vy = b.dy * 9 * f + y / d * 5 * f; p.hit = .3; SFX.thud(1.2); M.shake = Math.max(M.shake || 0, .6); if (!p.bot) buzz([40, 30, 60]); M.fx.push({k: 'pow', x: p.x - x / d * p.r, y: p.y - y / d * p.r, t: 0, l: .55}) }
+  if (b.z < -9) { M.big = null; M.bigT = 2.2 + Math.random() * 2.4 } }
+/* sideways push that takes a bot out of the snowball's lane, or null when it is safe */
+function dodge(p) { const b = M.big; if (!b || b.w > 1 - DIFF[diff].aim * .7) return null; const o = -p.x * b.dy + p.y * b.dx - b.o, s = p.x * b.dx + p.y * b.dy; if (Math.abs(o) > b.r + p.r + .5 || b.s > s + 1) return null; const k = Math.abs(o) < .8 ? (b.o > 0 ? -1 : 1) : Math.sign(o); return [-b.dy * k, b.dx * k] }
 /* gusts: one second of warning, then two and a half seconds of push; heavy balls feel it less */
 function gust(dt) { const w = M.wind; if (M.ev !== 'ruzgar') { w.k = 0; return } const was = w.t; w.t -= dt; if (was > 0 && w.t <= 0) { w.a += (Math.random() - .5) * 3.4; w.x = Math.cos(w.a); w.y = Math.sin(w.a); noise(3.2, 500, 1400, .22, 'bandpass') }
   const g = -w.t; w.on = g > 0; w.k = g < 1 ? 0 : g < 3.5 ? Math.sin((g - 1) / 2.5 * Math.PI) ** .6 : 0; w.ox += w.x * w.k * dt * 9; if (g > 3.7) w.t = 2 + Math.random() * 1.5 }
@@ -227,7 +241,7 @@ function step(dt) {
   if (M.state === 'count') { const p = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== p && M.ct > 0) SFX.beep(0); if (M.ct <= 0) { M.state = 'play'; M.t = 0; SFX.beep(1); buzz(40) } return }
   if (M.state === 'end') { M.et -= dt; if (M.et <= 0) { const [a, b] = standing(); if (M.round >= ROUNDS || a.pts - b.pts > 105 * (ROUNDS - M.round)) results(); else newRound() } return }
   M.left -= dt; clock(); const gone = M.ps.filter(p => !p.alive).length;
-  pickups(dt); gust(dt);
+  pickups(dt); gust(dt); boulder(dt);
   // random pieces crack (1.2 s warning, shaking + glowing cracks) and then drop away
   const c0 = M.ev === 'cokus' ? 3 : 6; M.crumble = Math.max(0, M.t - c0);
   if (M.t > c0) { M.brkT -= dt; if (M.brkT <= 0) { const solid = M.pcs.filter(q => !q.st), n = M.t > 28 && Math.random() < .5 ? 2 : 1; for (let k = 0; k < n && solid.length > 2; k++) { if (M.ev === 'cokus') solid.sort((a, b) => Math.hypot(b.cx, b.cy) - Math.hypot(a.cx, a.cy)); const q = solid.splice(M.ev === 'cokus' ? Math.random() * Math.min(4, solid.length) | 0 : Math.random() * solid.length | 0, 1)[0]; q.st = 1; q.t = 0 } SFX.crack(); M.brkT = Math.max(.8, (M.ev === 'cokus' ? 1.8 : 2.3) - (M.t - c0) * .05) * (.75 + Math.random() * .5) } }
@@ -552,6 +566,10 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; quad(o, at(a, r1), at(b, r1), at(b, r0), at(a, r0), [0, 1, 0], [0, 0, 1, 1]) } const k = PC(p), h = p.hit > 0 ? .5 : 0; drawTris(o.P, o.N, o.U, T.white, 1, [k[0] + h, k[1] + h, k[2] + h, 1]) }
   const FXS = window.ZFX && ZFX.stage({gl, draw: drawTris, tex: c => tex(c, 0), right: () => CAMX}), PC = p => p._rgb || (p._rgb = ZFX.rgb(p.col)), HI = () => USE3D && FXS && SET().gfx !== 'lo';
   const PRT = ZPORTAL.gl(gl, drawTris, c => tex(c, 0), () => CAMX, p => [p.x, .05, p.y, 1.5]);
+  /* red path with chevrons running along it */
+  function lane(b, t) { const e = Math.sqrt(Math.max(0, RP * RP - b.o * b.o)) - .3, w = b.r, y = .05, at = (s, o) => [b.dx * s - b.dy * (b.o + o), y, b.dy * s + b.dx * (b.o + o)], o = {P: [], N: [], U: []}, c = {P: [], N: [], U: []}, uv = [0, 0, 1, 1], up = [0, 1, 0], s0 = Math.max(-e, b.w > 0 ? -e : b.s); if (s0 >= e) return;
+    quad(o, at(s0, -w), at(e, -w), at(e, w), at(s0, w), up, uv); for (let i = -1; i < 12; i++) { const s = -e + ((i * 1.9 + t * 5) % 19 + 19) % 19; if (s < s0 || s > e - 1) continue; for (const k of [-1, 1]) quad(c, at(s, k * w * .75), at(s + .55, k * w * .75), at(s + 1.35, 0), at(s + .8, 0), up, uv) }
+    const f = .5 + .5 * Math.sin(t * 14); gl.depthMask(false); gl.disable(gl.CULL_FACE); drawTris(o.P, o.N, o.U, T.white, 1, [1, .16, .2, .26 + .16 * f]); if (c.P.length) drawTris(c.P, c.N, c.U, T.white, 1, [1, .85, .85, .75]); gl.depthMask(true) }
   let IDLE = null;   // ice shown behind the menu
   function render(t, W, H, DPR) {
     const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(.16 * MOODV[0], .33 * MOODV[1], .6 * MOODV[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); setCam(W, H);
@@ -563,9 +581,11 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     if (HI()) { FXS.add(); const R = R0 * .5;
       for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + .5) / 22) * R * 1.5, s = Math.max(0, Math.sin(t * 1.7 + i * 1.9)) ** 6; if (s > .02 && (!M || onIsland(Math.cos(a) * r, Math.sin(a) * r))) FXS.glint(Math.cos(a) * r, .1, Math.sin(a) * r, .1 + .16 * s, s) }
       SC.lamps.forEach(([x, y, z], i) => FXS.glint(x, y, z, 1.5 + .12 * Math.sin(t * 7 + i * 2) + .08 * Math.sin(t * 17 + i), .55, [1, .66, .28])); FXS.end() }
+    if (M && M.big) lane(M.big, t);
     PRT.floor();
     // snowballs with their shadow and colour ring
     SC.on(); for (const p of ps) { if (!p.alive || ZPORTAL.pose(p).s < .02) continue; if (!p.q) p.q = [0, 0, 0, 1]; const c = PC(p), dk = Math.max(0, Math.min(1, 1 + (p.z + .3) / 9)); SC.ball(new Float32Array(ZPORTAL.mat(p, qmat(p.q, p.r, [p.x, p.z + p.r, p.y]), p.x, 0, p.y)), c.map(v => (.88 + .12 * v) * dk).concat(1), p.z > -.2) }
+    if (M && M.big && M.big.w <= 0) { const b = M.big, k = Math.max(0, Math.min(1, 1 + b.z / 9)); SC.ball(new Float32Array(qmat(b.q, b.r, [b.x, b.z + b.r, b.y])), [1.3 * k, 1.32 * k, 1.36 * k, 1], b.z > -.2 && b.z < .5) }
     gl.useProgram(pr); for (const p of ps) if (p.alive) drawRing(p);
     // characters as billboards
     gl.depthMask(true);

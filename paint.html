@@ -189,6 +189,10 @@ $('#dash').addEventListener('pointerdown', e => { e.preventDefault(); ensureAC()
 /* pressing Turbo in the last half second of the countdown gives a rocket start; pressing far too early does nothing */
 function turbo() { if (M.state === 'play') boost(M.ps[0]); else if (M.state === 'count' && !ZPORTAL.busy()) { M.pre = M.ct; tone(300, 420, .08, .08, 'square') } }
 const K = {}; addEventListener('keydown', e => { K[e.code] = 1; if (e.code === 'Space' && M && !e.repeat) turbo() }); addEventListener('keyup', e => K[e.code] = 0);
+/* speed strips along the four walls, one lap clockwise: drive over one along its arrows for a short burst that does not touch the Turbo button */
+const STRIPS = [[8, 1.45, 0], [13.75, 4.5, Math.PI / 2], [8, 7.2, Math.PI], [2.25, 4.5, -Math.PI / 2]].map(([u, v, a]) => ({x: u, z: v / SN, a, k: 0}));
+function strips(p) { if (p.spin > 0) return; for (const s of STRIPS) { const c = Math.cos(s.a), n = Math.sin(s.a), dx = p.x - s.x, dz = p.z - s.z; if (Math.abs(dx * c + dz * n) > .95 || Math.abs(dz * c - dx * n) > .6 || p.vx * c + p.vz * n < .8) continue;
+  if (!(p.boost > .5)) { if (!(p.boost > 0)) { s.k = 1; if (!p.bot) { SFX.dash(); buzz(15) } } p.boost = .75; p.sp = Math.max(p.sp, TOP * 1.35) } } }
 function boost(p) { if (p.dcd > 0 || p.spin > 0) return; p.boost = 1.3; p.dcd = 4.5; if (!p.bot) { SFX.dash(); buzz(20) } }
 
 
@@ -289,7 +293,7 @@ function step(dt) {
     if (p.spin <= 0) { let da = p.a - pa; da = Math.atan2(Math.sin(da), Math.cos(da)); const jump = Math.hypot(p.x - px0, p.z - pz0), k = Math.max(1, Math.ceil(Math.abs(da) / .08), Math.ceil(jump / .12));
       if (p.last && jump > .9) p.last = null;   // a big shove: restart the stroke instead of painting a streak
       for (let q = 1; q <= k; q++) { const f = q / k, r = rollerAt(p, px0 + (p.x - px0) * f, pz0 + (p.z - pz0) * f, pa + da * f); if (p.last) stroke(p, p.last, r); p.last = r } }
-    for (const u of M.pu) if (!u.got && Math.hypot(u.x - p.x, u.z - p.z) < .8) { u.got = 1; power(p, u) }
+    strips(p); for (const u of M.pu) if (!u.got && Math.hypot(u.x - p.x, u.z - p.z) < .8) { u.got = 1; power(p, u) }
     if (p.drift && Math.random() < dt * 24) for (const sd of [-1, 1]) M.fx.push({k: 'puff', x: p.x - fx * .4 - fz * .45 * sd, z: p.z - fz * .4 + fx * .45 * sd, y: .1, vx: (Math.random() - .5) * .6, vz: (Math.random() - .5) * .6, vy: .6, t: 0, l: .5, c: 'rgba(235,220,200,1)'});
     if (p.boost > 0 && Math.random() < dt * 30) M.fx.push({k: 'puff', x: p.x - fx * .55, z: p.z - fz * .55, y: .2, vx: -fx + (Math.random() - .5), vz: -fz + (Math.random() - .5), vy: 1, t: 0, l: .45, c: ['#fff3b0', '#ffb02e', '#ff5a1f'][Math.random() * 3 | 0]});
   }
@@ -570,6 +574,9 @@ float sp=pow(max(dot(reflect(-uSun,n),uEye),0.0),28.0)*0.45;gl_FragColor=vec4(mi
     const ot = G(), oc = G(), r = CFG.tireRadius; add(ot, lathe([[r * .62, 0], [r * .9, 0], [r, .07], [r, .2], [r * .97, .24], [r, .28], [r, .43], [r * .9, .5], [r * .62, .5]], 28), Tm(0, 0, 0));
     for (let k = 0; k < 18; k++) add(ot, rbox(.03, .2, .07, .02), chain(Ry(k / 18 * Math.PI * 2), Tm(r, .25, 0)));
     add(oc, lathe([[r * .64, .38], [r * .63, .43], [r * .56, .46], [0, .46]], 24), Tm(0, 0, 0)); for (let k = 0; k < 6; k++) add(oc, rbox(.025, .02, .025, .012), chain(Ry(k / 6 * Math.PI * 2), Tm(r * .45, .465, 0)));
+    // speed strip: dark plate, yellow rails, three chevrons
+    const sp = G(), sr = G(), cv3 = G(); add(sp, rbox(.86, .02, .5, .02), Tm(0, .015, 0)); for (const s of [-1, 1]) add(sr, rbox(.88, .035, .05, .03), Tm(0, .03, s * .5));
+    for (const s of [-1, 1]) add(cv3, rbox(.045, .02, .24, .02), chain(Tm(.02, .045, s * .17), Ry(-s * .72))); MS.strip = up(sp); MS.stripr = up(sr); MS.chev = up(cv3);
     MS.otyre = up(ot); MS.ocap = up(oc) }
   // ---- driver: Zera from the character GLB, posed sitting once ----
   const DRV = {};
@@ -590,7 +597,7 @@ float sp=pow(max(dot(reflect(-uSun,n),uEye),0.0),28.0)*0.45;gl_FragColor=vec4(mi
     VP = new Float32Array([fx[0], fy[0], r2[0], 0, fx[1], fy[1], r2[1], 0, fx[2], fy[2], r2[2], 0, fx[3], fy[3], r2[3], 1]) }
   const bind = (b, loc, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0) };
   function draw(m, M4, col, e = 0) { gl.uniformMatrix4fv(L.uM, false, new Float32Array(M4)); gl.uniform4fv(L.uC, col); gl.uniform1f(L.uE, e); bind(m.p, L.aP, 3); bind(m.n, L.aN, 3); bind(m.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.drawElements(gl.TRIANGLES, m.c, gl.UNSIGNED_SHORT, 0) }
-  const DARK = [.16, .15, .17, 1], METAL = [.62, .64, .68, 1], LITE = [1, .96, .78, 1], YEL = [1, .74, .1, 1];
+  const STC = [.2, .16, .36, 1], DARK = [.16, .15, .17, 1], METAL = [.62, .64, .68, 1], LITE = [1, .96, .78, 1], YEL = [1, .74, .1, 1];
   function kart(p, t) { const yaw = Math.PI / 2 - p.a, bob = Math.sin(t * 18 + p.i) * .006 * Math.min(1, Math.abs(p.sp)), lean = -p.steer * .14 * Math.min(1, Math.abs(p.sp) / 2.5), pitch = Math.max(-.09, Math.min(.09, -(p.acc || 0) * .018)) + (p.boost > 0 ? -.05 : 0);
     const base = ZPORTAL.mat(p, chain(Tm(p.x, bob, p.z), Ry(yaw), Sm(KS, KS, KS)), p.x, 0, p.z), body = chain(base, Tm(0, 0, -.3), Rx(pitch), Tm(0, 0, .3), Rz(lean)), col = hex(p.col, p.hit > 0 ? 1.4 : 1), wr = p.wheel / (.235 * KS);
     gl.bindTexture(gl.TEXTURE_2D, WHITE); draw(MS.body, body, col); draw(MS.dark, body, DARK); draw(MS.metal, body, METAL); draw(MS.lite, body, LITE, .8);
@@ -624,6 +631,7 @@ float dr=max(s(L*2.2).a,s(L*1.2).a)*(1.-c.a)*.34;gl_FragColor=vec4(k,c.a+dr);}`;
   function render(t) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); setCam(); if (PNT) wet(t);
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, VP); const sn = [-.45, .85, -.4], sl = Math.hypot(...sn); gl.uniform3fv(L.uSun, sn.map(v => v / sl)); gl.uniform3fv(L.uEye, [0, SN, CSN]);
     gl.bindTexture(gl.TEXTURE_2D, WHITE); for (const [x, z] of TIRES) { const m = Tm(x, 0, z); draw(MS.otyre, m, DARK); draw(MS.ocap, m, YEL) }
+    for (const s of STRIPS) { s.k = Math.max(0, s.k - .04); const m = chain(Tm(s.x, 0, s.z), Ry(-s.a)); draw(MS.strip, m, STC); draw(MS.stripr, m, YEL); for (let k = 0; k < 3; k++) { const f = Math.max(s.k, Math.max(0, Math.sin(t * 7 - k * 1.3)) ** 2); draw(MS.chev, chain(m, Tm(-.5 + k * .46, 0, 0)), [1, .5 + .42 * f, .12 + .45 * f, 1], .75) } }
     for (const p of M.ps) if (ZPORTAL.pose(p).s > .02) kart(p, t) }
   return {render, gc, addDriver};
 })();
