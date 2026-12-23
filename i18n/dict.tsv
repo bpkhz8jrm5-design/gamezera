@@ -721,3 +721,53 @@ DEV BOMBA!	GIANT BOMB!	BOMBA GIGANTE!
 KALP GELİYOR!	HEART INCOMING!	CORAÇÃO CHEGANDO!
 SAAT ÇALIYOR!	THE CLOCK STRIKES!	O RELÓGIO BATE!
 Akrep ödül bırakacak!	The hand will drop prizes!	O ponteiro vai soltar prêmios!
+
+// ---------- round 2026-12-23: Tick, Disco, Snow, Bridge, Paint ----------
+CASUS	SPY	ESPIÃO
+SAĞLAM HALAT	STEEL ROPE	CORDA DE AÇO
+Gizemli kule benim!	The mystery tower is mine!	A torre misteriosa é minha!
+Mıknatıs benim!	The magnet is mine!	O ímã é meu!
+💎# benim!	💎# is mine!	💎# é meu!
+ÇÖKÜYOR!	IT'S FALLING!	ESTÁ CAINDO!
+KAÇTI!	MISSED!	ERROU!
+YEŞİLDE DOKUN, ZIPLA!	TAP ON GREEN TO JUMP!	TOQUE NO VERDE PARA PULAR!
+SON TUR!	LAST ROUND!	ÚLTIMA RODADA!
+Elmaslar iki kat	Double diamonds	Diamantes em dobro
+kişi aynı köprüyü seçerse köprü çöker: yeşilde dokunup zıplayan kurtulur! Büyük ödül riskli, küçük ödül güvenli olabilir… ❓ gizemli ödül 0 da olabilir 10 da! 7 tur sonunda en çok elmas toplayan kazanır.	players pick the same bridge it collapses: tap on green to jump clear! The big prize is risky, the small one may be safe… ❓ the mystery prize can be 0 or 10! After 7 rounds, whoever has the most diamonds wins.	jogadores escolherem a mesma ponte ela cai: toque no verde para pular e se salvar! O prêmio grande é arriscado, o pequeno pode ser seguro… ❓ o prêmio misterioso pode ser 0 ou 10! Depois de 7 rodadas, quem tiver mais diamantes vence.
+{} YASAK!	NOT {}!	{} NÃO!
+{} YASAK	NOT {}	{} NÃO
+{} + {}	{} or {}	{} ou {}
+Diğer renklere kaç	Run to any other colour	Corra para outra cor
+İki renk de güvenli	Both colours are safe	As duas cores são seguras
+Işıklar sönecek, yerini aklında tut	Lights go out, remember your spot	As luzes vão apagar, lembre do seu lugar
+HIZ!	SPEED!	VELOCIDADE!
+ŞOK!	SHOCK!	CHOQUE!
+KURTARMA!	RESCUE!	RESGATE!
+KURTULDUN!	SAVED!	SALVO!
+Hızlı izle ▶▶	Watch faster ▶▶	Assistir rápido ▶▶
+Kendi boyanla bir alanı çevrele, içi senin olsun!	Close a loop with your own paint and the inside is yours!	Feche um contorno com sua tinta e o interior é seu!
+KAPTIN! +#%	CAPTURED! +#%	CAPTUROU! +#%
+BOYA YAĞMURU!	PAINT RAIN!	CHUVA DE TINTA!
+Balon, en yakın kartın renginde patlar	Balloons burst in the nearest kart's colour	O balão estoura na cor do kart mais próximo
+ALTIN BÖLGE!	GOLDEN ZONE!	ZONA DOURADA!
+Süre dolunca en çok boyayan patlatır	Paint most of it before time runs out	Pinte a maior parte antes do tempo acabar
+HERKES DEV!	GIANT ROLLERS!	ROLOS GIGANTES!
+Dev rulolar ve bedava turbo	Giant rollers and free turbo	Rolos gigantes e turbo grátis
+ALTIN PATLAMA!	GOLDEN BLAST!	EXPLOSÃO DOURADA!
+SAYIM...	COUNTING...	CONTAGEM...
+Kar topunu yuvarla, büyüdükçe ağırlaşır! Rakiplere çarp, onları adadan aşağı it. Buz platformu rastgele yerlerden parça parça kırılır. Son kalan kazanır. 3 tur: ne kadar geç düşersen o kadar çok puan. Rakibi sen düşürürsen +10. En çok puan toplayan şampiyon!	Roll your snowball, it gets heavier as it grows! Ram your rivals and push them off the island. The ice breaks apart piece by piece at random spots. Last one standing wins. 3 rounds: the later you fall, the more points you get. Knock a rival off yourself for +10. Most points is the champion!	Role sua bola de neve, ela fica mais pesada conforme cresce! Bata nos rivais e empurre-os para fora da ilha. O gelo quebra pedaço por pedaço em lugares aleatórios. O último de pé vence. 3 rodadas: quanto mais tarde você cair, mais pontos ganha. Derrube um rival e ganhe +10. Quem tiver mais pontos é o campeão!
+DEV TOP!	GIANT BALL!	BOLA GIGANTE!
+RÜZGARLI TUR	WINDY ROUND	RODADA DO VENTO
+Rüzgar seni kenara iter	The wind pushes you to the edge	O vento empurra você para a borda
+ÇÖKEN ADA	CRUMBLING ISLAND	ILHA DESABANDO
+Buz kenardan başlayarak kırılır	The ice breaks from the edge inward	O gelo quebra da borda para dentro
+CAM GİBİ BUZ	GLASS ICE	GELO DE VIDRO
+Durmak çok zor	It is very hard to stop	É muito difícil parar
+DÜŞÜRDÜN! +#	KNOCKED OFF! +#	DERRUBOU! +#
+Son anda!	Just in time!	Por um triz!
+ÇİFT BOMBA!	DOUBLE BOMB!	BOMBA DUPLA!
+İki bomba birden dolaşıyor	Two bombs at once	Duas bombas ao mesmo tempo
+TURBO TUR!	TURBO ROUND!	RODADA TURBO!
+Herkes çok hızlı	Everyone is super fast	Todos estão super rápidos
+HİNDİSTAN CEVİZİ YAĞMURU!	COCONUT RAIN!	CHUVA DE COCOS!
+Gölgelerden kaç	Run from the shadows	Fuja das sombras
