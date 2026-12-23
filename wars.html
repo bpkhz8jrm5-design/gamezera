@@ -69,7 +69,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 @keyframes tmp{to{transform:translateX(-50%) scale(1.08)}}
 #tm svg{width:.78em;height:.78em;flex:none;filter:drop-shadow(0 2px 0 #000)}#tmv{font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
 @media (max-width:760px){#bl,#br{width:calc(var(--s)*.92)}#br{left:calc(var(--sl) + var(--s)*.92 + 6px)}#bf{width:calc(var(--s)*1.14);height:calc(var(--s)*1.14);right:calc(var(--sr) + var(--s)*1.04 + 8px)}#wbar{left:calc(var(--sl) + var(--s)*1.84 + 12px);right:calc(var(--sr) + var(--s)*2.18 + 14px)}#wbar .bar{gap:3px;padding:4px;border-width:2px}}
- @media (orientation:portrait){:root{--s:clamp(54px,16.5vw,84px)}#wbar{left:8px;right:8px;bottom:calc(var(--sb) + var(--s)*1.22 + 10px)}#q{top:calc(var(--st) + 44px)}#tm{font-size:22px;padding:3px 14px;min-width:0}#tm::before,#tm::after{display:none}#hint{bottom:calc(var(--sb) + var(--s)*1.22 + 72px)!important;max-width:94vw}}
+ @media (orientation:portrait){:root{--s:clamp(54px,16.5vw,84px)}#wbar{left:8px;right:8px;bottom:calc(var(--sb) + var(--s)*1.22 + 10px)}#q{top:calc(var(--st) + 44px)}#tm{font-size:22px;padding:3px 14px;min-width:0}#tm::before,#tm::after{display:none}#hint{bottom:calc(var(--sb) + var(--s)*1.22 + 72px)!important;width:max-content;max-width:94vw;box-sizing:border-box;white-space:normal!important;text-align:center}}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--s)*1.02 + 14px);font:800 13px system-ui;background:rgba(14,29,56,.78);border:1px solid rgba(240,174,46,.5);padding:4px 12px;border-radius:12px;white-space:nowrap;opacity:.92}
 .ov{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(20,10,3,.78)}
 .ov.on{display:flex}
@@ -418,11 +418,29 @@ function setGame() {
 }
 function alive(t) { return G.units.filter(u => u.alive && u.team === t) }
 /* special turns: every fifth turn something changes for one turn of each team, so it is the same for both */
-const EVT = {moon: ['AY YERÇEKİMİ!', '#bfe3ff'], dmg: ['ÇİFTE HASAR!', '#ff7a3d'], gift: ['HEDİYE YAĞMURU!', '#ffd23f']};
+const EVT = {moon: ['AY YERÇEKİMİ!', '#bfe3ff'], dmg: ['ÇİFTE HASAR!', '#ff7a3d'], gift: ['HEDİYE YAĞMURU!', '#ffd23f'], port: ['PORTALLAR!', '#c9a2ff']};
 function turnEvent(first) {
-  if (G.ev && --G.ev.n <= 0) G.ev = null; let now = 0;
-  if (!first && !G.ev && !cRule('basic') && G.turnN >= 4 && (G.turnN - 4) % 5 === 0) { const L = Object.keys(EVT).filter(k => k !== G.evL && (k !== 'dmg' || G.turnN + 1 < RAGE)), k = L[(DAY ? seeded(DAY.no * 71 + G.turnN) : Math.random)() * L.length | 0]; G.ev = {k, n: 2}; G.evL = k; now = 1; if (k === 'gift') for (let i = 0; i < 4; i++) spawnChest() }
+  if (G.ev && --G.ev.n <= 0) G.ev = null; let now = 0, pts = null;
+  if (!first && !G.ev && !cRule('basic') && G.turnN >= 4 && (G.turnN - 4) % 5 === 0) { const L = Object.keys(EVT).filter(k => !(k === 'port' && (DAY || !(pts = findPorts()))) && k !== G.evL && (k !== 'dmg' || G.turnN + 1 < RAGE)), k = L[(DAY ? seeded(DAY.no * 71 + G.turnN) : Math.random)() * L.length | 0]; G.ev = {k, n: 2}; G.evL = k; now = 1; if (k === 'port') { G.ev.pt = pts; SFX.tele() } if (k === 'gift') for (let i = 0; i < 4; i++) spawnChest() }
   GRAV = G.ev && G.ev.k === 'moon' ? 430 : 900; return now }
+/* two linked portals in the air, one on each side: a shot that flies into one comes out of the other */
+const PORTR = 46, PORTC = ['255,150,60', '90,170,255'];
+function findPorts() {
+  const free = (x, y) => { for (let a = 0; a < 8; a++) if (solid(x + Math.cos(a * .785) * 62, y + Math.sin(a * .785) * 62)) return false; return !solid(x, y) && !(G.crane && G.crane.alive && Math.hypot(x - G.crane.ax, y - G.crane.ay) < 200) };
+  const one = side => { for (let k = 0; k < 40; k++) { const x = WW / 2 + side * (380 + Math.random() * 330), y = Math.max(40, Math.min(G.water, surfaceY(x, 0)) - 150 - Math.random() * 120); if (free(x, y)) return {x, y} } return null };
+  const a = one(-1), b = one(1); return a && b ? [a, b] : null }
+function portalStep(p, sim) {
+  const T = G.ev && G.ev.pt; if (!T || p.pcd > p.age) return;
+  const i = T.findIndex(o => Math.hypot(o.x - p.x, o.y - p.y) < PORTR); if (i < 0) return;
+  const o = T[1 - i], dx = p.x - T[i].x, dy = p.y - T[i].y; if (!sim) { SFX.tele(); G.fx.push({k: 'flash', x: T[i].x, y: T[i].y, t: 0, r: 110, life: .25}, {k: 'flash', x: o.x, y: o.y, t: 0, r: 130, life: .3}); G.shake = Math.max(G.shake, .15) }
+  p.x = o.x - dx; p.y = o.y - dy; p.pcd = p.age + .5 }   // it leaves on the far side, still flying the same way
+function drawPorts() {
+  const T = G.ev && G.ev.pt; if (!T) return; const t = G.wave, k = 1 + Math.sin(t * 5) * .04;
+  T.forEach((o, i) => { const c = PORTC[i]; ctx.save(); ctx.globalAlpha = 1; ctx.translate(o.x, o.y); ctx.scale(k, k);
+    ctx.fillStyle = 'rgba(16,6,38,.88)'; ctx.beginPath(); ctx.arc(0, 0, PORTR, 0, 7); ctx.fill(); ctx.lineCap = 'round';
+    for (let a = 0; a < 3; a++) { ctx.strokeStyle = `rgba(${c},${.6 + a * .2})`; ctx.lineWidth = 7; ctx.beginPath(); for (let q = 0; q <= 16; q++) { const an = -t * 3.4 + a * 2.09 + q * .2, rr = PORTR * (1 - q / 18); ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) } ctx.stroke() }
+    ctx.strokeStyle = '#2a0f4a'; ctx.lineWidth = 11; ctx.beginPath(); ctx.arc(0, 0, PORTR, 0, 7); ctx.stroke(); ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.5; ctx.setLineDash([16, 26]); ctx.lineDashOffset = t * 60; ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; puff(c, o.x, o.y, PORTR * 2, .35); ctx.restore() }) }
 function nextTurn(first) {
   const evNow = turnEvent(first);
   if (first) G.missRow = [0, 0]; else G.missRow[G.turnTeam] = G.hitThisTurn ? 0 : G.missRow[G.turnTeam] + 1;
@@ -445,7 +463,7 @@ function updUI() {
   $('#wbar').classList.toggle('dim', !mine); if (visBar().join() !== [...document.querySelectorAll('#wbar .sl')].map(e => e.dataset.w).join()) buildBar();
   for (const el of document.querySelectorAll('#wbar .sl')) { const i = +el.dataset.w, am = G.ammo[DUO ? G.turnTeam : 0][i]; el.classList.toggle('on', i === G.weapon); el.classList.toggle('off', am <= 0); el.querySelector('i').textContent = am > 50 ? '' : am }
   $('#bfl').textContent = !mine ? '' : G.state === 'retreat' ? '' : w.type === 'air' ? (G.target ? 'ONAYLA' : 'HEDEF SEÇ') : w.type === 'shield' ? 'KALKAN' : w.type === 'hook' ? 'FIRLAT' : w.type === 'jet' ? (u && u.jetOn ? 'BİTİR' : 'TAK') : w.type === 'robot' ? (G.robot ? 'PATLAT' : 'KUR') : w.type === 'chick' ? (G.robot ? 'PATLAT' : 'UÇUR') : '';
-  $('#hint').textContent = !mine ? 'Rakip düşünüyor…' : u && u.rope ? '◀ ▶ sallan · ⌃ ile bırak' : u && u.jetOn ? '⌃ basılı tut: uç · ◀ ▶ yön' : G.state === 'retreat' ? 'Kaç! Güvenli yere geç' : w.type === 'shield' ? 'Kalkan: sıradaki rakip turunda hasarın yarıya iner' : w.type === 'hook' ? 'Nişan al ve fırlat: kancayla kayalara tutun, sallan' : w.type === 'jet' ? 'Jetpack: tur bitmeden istediğin yere uç, sonra ateş et' : w.type === 'air' ? w.drop ? 'Örs: hedefe dokun, tam tepesine düşsün' : 'Haritada hedefe dokun, sonra ONAYLA' : w.type === 'chick' ? (G.robot ? '◀ ▶ ile tavuğu yönlendir!' : 'Süper Tavuk: uçur, sonra ◀ ▶ ile yönlendir') : w.bees ? 'Arı Kovanı: düştüğü yerden arılar çıkar, rakibi kovalar' : w.paint ? 'Boya Topu: boyanan rakip sonraki vuruşta iki kat hasar alır' : w.pull ? 'Dev Mıknatıs: düştüğü yere yakındaki rakipleri çeker' : w.bunch ? 'Muz Bombası: patlayınca dört muza bölünür' : w.type === 'robot' ? (G.robot ? 'Rakibe yaklaşınca PATLAT!' : 'Koyunu kur: baktığın yöne yürür, düğmeye tekrar basınca patlar') : w.split ? 'Üçlü Roket: tepede üçe ayrılır' : w.drill ? 'Matkap: kayayı delip içeride patlar' : w.burn ? 'Acı Sos: düştüğü yeri iki tur boyunca yakar' : 'Nişan için ekrana dokun · hedefe basılı tut';
+  $('#hint').textContent = !mine ? 'Rakip düşünüyor…' : u && u.rope ? '◀ ▶ sallan · ⌃ ile bırak' : u && u.jetOn ? '⌃ basılı tut: uç · ◀ ▶ yön' : G.state === 'retreat' ? 'Kaç! Güvenli yere geç' : G.ev && G.ev.pt && w.type === 'proj' ? 'Portala ateş et: mermi öteki portaldan çıkar' : w.type === 'shield' ? 'Kalkan: sıradaki rakip turunda hasarın yarıya iner' : w.type === 'hook' ? 'Nişan al ve fırlat: kancayla kayalara tutun, sallan' : w.type === 'jet' ? 'Jetpack: tur bitmeden istediğin yere uç, sonra ateş et' : w.type === 'air' ? w.drop ? 'Örs: hedefe dokun, tam tepesine düşsün' : 'Haritada hedefe dokun, sonra ONAYLA' : w.type === 'chick' ? (G.robot ? '◀ ▶ ile tavuğu yönlendir!' : 'Süper Tavuk: uçur, sonra ◀ ▶ ile yönlendir') : w.bees ? 'Arı Kovanı: düştüğü yerden arılar çıkar, rakibi kovalar' : w.paint ? 'Boya Topu: boyanan rakip sonraki vuruşta iki kat hasar alır' : w.pull ? 'Dev Mıknatıs: düştüğü yere yakındaki rakipleri çeker' : w.bunch ? 'Muz Bombası: patlayınca dört muza bölünür' : w.type === 'robot' ? (G.robot ? 'Rakibe yaklaşınca PATLAT!' : 'Koyunu kur: baktığın yöne yürür, düğmeye tekrar basınca patlar') : w.split ? 'Üçlü Roket: tepede üçe ayrılır' : w.drill ? 'Matkap: kayayı delip içeride patlar' : w.burn ? 'Acı Sos: düştüğü yeri iki tur boyunca yakar' : 'Nişan için ekrana dokun · hedefe basılı tut';
 }
 function buildBar() {
   $('#wbar').innerHTML = '<div class="bar">' + visBar().map(i => `<div class="sl" data-w="${i}"><img alt="${WEAP[i].n}" src="${A[WEAP[i].ic].src}"><i></i></div>`).join('') + '</div>';
@@ -583,7 +601,7 @@ function stepProj(p, dt, sim) {
       const sx = solid(nx, p.y), sy = solid(p.x, ny); if (sx || !sy) p.vx *= -w.bounce; if (sy || !sx) p.vy *= -w.bounce; if (!sx && !sy) { p.vx *= -w.bounce; p.vy *= -w.bounce }
       p.vx *= .92; p.b = (p.b || 0) + 1; if (!sim && Math.abs(p.vy) > 60) SFX.bounce();
     } else { p.x = nx; p.y = ny; return 'boom' }
-  } else { p.x = nx; p.y = ny }
+  } else { p.x = nx; p.y = ny; portalStep(p, sim) }
   p.age += dt; if (p.fuse != null && p.fuse <= 0) return 'boom';
   return null;
 }
@@ -869,6 +887,7 @@ const LV = window.ZLIVE ? [ZLIVE.balloon({x: .2, y: .2, s: 15}), ZLIVE.flock({n:
 /* foes (and friends) outside the picture: a bubble on the edge with their health, pointing at them */
 function edgePointers(ox, oy) {
   const used = []; if (G.bal) { const x = G.bal.x * S + ox, y = (G.bal.y - 30) * S + oy; if (x < 0 || x > W || y < 50 || y > H) { const px = Math.max(24, Math.min(W - 24, x)), py = Math.max(122, Math.min(H * .7, y)); puff('255,210,63', px, py, 26, .8); ctx.globalAlpha = 1; ctx.font = '22px system-ui'; ctx.textAlign = 'center'; ctx.fillText('🎈', px, py + 8); used.push([px, py]) } }
+  if (G.ev && G.ev.pt) G.ev.pt.forEach((o, i) => { const x = o.x * S + ox, y = o.y * S + oy; if (x > -20 && x < W + 20 && y > 20 && y < H) return; const px = Math.max(24, Math.min(W - 24, x)), py = Math.max(122, Math.min(H * .7, y)); ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(16,6,38,.9)'; ctx.beginPath(); ctx.arc(px, py, 14, 0, 7); ctx.fill(); ctx.strokeStyle = `rgb(${PORTC[i]})`; ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); for (let q = 0; q < 14; q++) { const an = -G.wave * 3.4 + q * .5, rr = 10 * (1 - q / 15); ctx.lineTo(px + Math.cos(an) * rr, py + Math.sin(an) * rr) } ctx.stroke(); used.push([px, py]) });
   const m = 26, top = 78, bot = H - Math.max(96, H * .2);
   for (const v of G.units) { if (!v.alive || v === G.cur) continue; const x = v.x * S + ox, y = (v.y - 34) * S + oy; if (x > -8 && x < W + 8 && y > 0 && y < H) continue;
     const foe = v.team === 1, r = foe ? 15 : 11, px = Math.max(m, Math.min(W - m, x)); let py = Math.max(top, Math.min(bot, y)); for (const q of used) if (Math.abs(q[0] - px) < 34 && Math.abs(q[1] - py) < 34) py = q[1] + (q[1] > (top + bot) / 2 ? -36 : 36); used.push([px, py]);
@@ -891,7 +910,7 @@ function draw() {
   ctx.fillStyle = `rgba(${MAPS[mapId].water[2]},.5)`; ctx.fillRect(-400, G.water - 6, WW + 800, 600);
   ctx.drawImage(bcv, 0, 0, WW, WH); ctx.drawImage(tcv, 0, 0, WW, WH);
   for (const g of G.graves) drawImg('u_rip', g.x, g.y - 22, 46);
-  drawWorldExtras(); drawBalloon(); drawFires();
+  drawWorldExtras(); drawPorts(); drawBalloon(); drawFires();
   // units
   for (const u of G.units) { if (!u.alive) continue; const ent = u._pz != null; if (ent) { ZPORTAL.ground(ctx, u, u.x, u.y + 3, 40, .34); if (!ZPORTAL.enter2d(ctx, u, u.x, u.y + 3, 56)) { ZPORTAL.air(ctx, u, u.x, u.y + 3, 40, .34); continue } } const isCur = u === G.cur && !G.over, bob = Math.sin(G.wave * 4 + u.bob) * 1.5;
     { const dt = 1 / 60; if (u.walking > 0) u.walking -= dt; if (u.sq) u.sq *= .86; if (u.hurtT > 0) u.hurtT -= dt; const air = !solid(u.x, u.y + 3);
@@ -978,7 +997,7 @@ function draw() {
   drawFoam();
   // HUD (screen space)
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (G.ev && G.ev.k !== 'gift') { const c = G.ev.k === 'moon' ? '70,90,255' : '255,70,20', R = Math.hypot(W, H) / 2, g = ctx.createRadialGradient(W / 2, H / 2, R * .35, W / 2, H / 2, R); g.addColorStop(0, `rgba(${c},.04)`); g.addColorStop(1, `rgba(${c},${.5 + Math.sin(G.wave * 3) * .08})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H) }
+  if (G.ev && G.ev.k !== 'gift') { const c = G.ev.k === 'moon' ? '70,90,255' : G.ev.k === 'port' ? '130,60,220' : '255,70,20', R = Math.hypot(W, H) / 2, g = ctx.createRadialGradient(W / 2, H / 2, R * .35, W / 2, H / 2, R); g.addColorStop(0, `rgba(${c},.04)`); g.addColorStop(1, `rgba(${c},${.5 + Math.sin(G.wave * 3) * .08})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H) }
   const tmb = G.tmb && G.tmbN-- > 0 ? G.tmb : (G.tmbN = 20, G.tmb = $('#tm').getBoundingClientRect()), ww = Math.min(92, Math.max(72, W * .11)), wx = W / 2 - ww / 2, wy = tmb.bottom + 4, wh = ww * A.u_wind.h / A.u_wind.w; ctx.save(); if (G.wind < 0) { ctx.translate(W / 2, 0); ctx.scale(-1, 1); ctx.translate(-W / 2, 0) } ctx.globalAlpha = Math.abs(G.wind) < .05 ? .45 : 1; if (IM.u_wind.naturalWidth) ctx.drawImage(IM.u_wind, wx, wy, ww, wh); ctx.restore();
   ctx.lineJoin = 'round'; if (G.ev && G.ev.k !== 'gift' && !G.pops.length) { const [t, c] = EVT[G.ev.k], y = wy + wh + 31 + Math.sin(G.wave * 4) * 1.5; ctx.font = '900 14px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,20,40,.85)'; ctx.strokeText(t, W / 2, y); ctx.fillStyle = c; ctx.fillText(t, W / 2, y) }
   ctx.font = '900 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,20,40,.8)'; const wt = G.wind === 0 ? 'RÜZGÂR YOK' : 'RÜZGÂR ' + Math.round(Math.abs(G.wind) * 10); ctx.strokeText(wt, W / 2, wy + wh + 11); ctx.fillStyle = '#fff'; ctx.fillText(wt, W / 2, wy + wh + 11);
