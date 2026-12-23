@@ -992,12 +992,12 @@ En çok düşen	Most falls	Mais caiu
 En çok çalan	Biggest thief	Mais roubou
 En büyük vurgun	Biggest haul	Maior ganho
 En sağlam adım	Safest walker	Mais seguro
-En büyük kapatma	Biggest fill	Maior área fechada
+En büyük kapatma	Biggest fill	Maior área
 En çok savrulan	Most spins	Mais rodou
 Dördüncü	Fourth	Quarto
 En çok paslayan	Most passes	Mais passes
-Bomba taşıyıcısı	Bomb carrier	Carregador da bomba
-En uzun dans serisi	Longest dance streak	Maior sequência
+Bomba taşıyıcısı	Bomb carrier	Leva-bomba
+En uzun dans serisi	Best streak	Maior sequência
 En çok iten	Most shoves	Mais empurrou
 En çok koşan	Ran the most	Mais correu
 YILDIZ YAĞMURU	STAR SHOWER	CHUVA DE ESTRELAS
@@ -1032,7 +1032,15 @@ BOYA HIRSIZI!	PAINT THIEF!	LADRÃO DE TINTA!
 Rakibine çarp, boyasını kap	Ram a rival, grab their paint	Bata no rival e pegue a tinta dele
 Boya hırsızı	Paint thief	Ladrão de tinta
 KAPTI! +#%	GRABBED! +#%	PEGOU! +#%
+KIRMIZI	RED	VERMELHO
+{} OYNUYOR	{}: YOUR TURN	VEZ DE {}
+TELEFONU ONA VER	PASS THE PHONE	PASSE O CELULAR
+Bu oyunu {} oynuyor, ötekilerin sırası sonra	{} plays this one, the others get the next	{} joga este, os outros jogam depois
+Kaç kişi?	Players?	Jogadores?
+# kare kaldı · # 💰	# steps left · # 💰	faltam # casas · # 💰
+ZİRVE · # 💰	TOP · # 💰	TOPO · # 💰
 YILDIZ KAPMACA!	STAR GRAB!	PEGA-ESTRELA!
 Her yıldız tek kişilik	Each star holds one dancer	Cada estrela é para um só
 YILDIZI KAP!	GRAB A STAR!	PEGUE UMA ESTRELA!
 KAPTIRDIN!	TOO LATE!	PERDEU!
+{} + {} elendi	{} and {} are out	{} e {} foram eliminados

@@ -276,7 +276,7 @@ function botThink(p, dt) {
     else if (PK.live().length && M.ct > .3 && Math.random() < D.smart) { const u = PK.live()[0], t = tileAt(u.x, u.z), me = Math.hypot(u.x - p.x, u.z - p.z); if (solid(t) && me < 5.5) { a.tx = u.x; a.tz = u.z } }
     else { const t = tileAt(p.x, p.z); if (t && !t.dead) { a.tx = t.x + rnd(-.5, .5); a.tz = t.z + rnd(-.5, .5) } } // between calls: groove in the middle of my own pad
     // shove a rival that stands on a safe tile next to me
-    if (p.dcd <= 0 && M.state === 'call' && M.mode !== 'don' && M.ct < M.ct0 * .6 && Math.random() < D.smart * .6) for (const o of M.ps) { if (o === p || !o.alive) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < 2.2 && d > .5) { p.vx = (o.x - p.x) / d; p.vz = (o.z - p.z) / d; Z.dash(p, 14, 1.4); break } } }
+    if (p.dcd <= 0 && M.state === 'call' && M.mode !== 'don' && M.ct < M.ct0 * (D.smart > .9 ? .8 : .6) && Math.random() < (D.smart > .9 ? .95 : D.smart * .6)) for (const o of M.ps) { if (o === p || !o.alive) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < (D.smart > .9 ? 2.7 : 2.2) && d > .5) { p.vx = (o.x - p.x) / d; p.vz = (o.z - p.z) / d; Z.dash(p, 14, 1.4); break } } }
   let dx = a.tx - p.x, dz = a.tz - p.z; const l = Math.hypot(dx, dz); if (l < .25) return [0, 0]; const k = Math.min(1, l / .8) * D.sp; return [dx / l * k, dz / l * k] }
 
 function take(p, k) { ZPOD.n(p, 'pw'); if (!p.bot) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
