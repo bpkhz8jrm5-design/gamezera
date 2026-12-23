@@ -105,9 +105,13 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 .op.lead .inf::before{content:"👑";position:absolute;top:-13px;font-size:18px;z-index:2}
 .op .mini div{border-radius:1px}
 #mfoot{display:flex;gap:10px;align-items:center}.alb{border:2px solid #ffe9a8;background:linear-gradient(#7a46d8,#4a219c);color:#fff;border-radius:16px;padding:9px 16px;font:900 15px system-ui;box-shadow:0 5px 0 #2a0f63}
-#album{justify-content:flex-start;background:linear-gradient(rgba(30,14,58,.75),rgba(30,14,58,.95)),url(a/95c37508a024.webp) center/cover}#album h2{margin:0;font:900 24px system-ui}#album .top{display:flex;align-items:center;gap:14px;width:100%;max-width:760px}
+#album{justify-content:flex-start;background:linear-gradient(rgba(30,14,58,.75),rgba(30,14,58,.95)),url(a/95c37508a024.webp) center/cover}#album h2{margin:0;font:900 24px system-ui}#album .top>*{white-space:nowrap}#album .top{display:flex;flex-wrap:wrap;row-gap:4px;align-items:center;gap:14px;width:100%;max-width:760px}
 #ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;width:100%;max-width:760px;overflow:auto;touch-action:pan-y;padding:4px 4px 20px}
-#ag div{text-align:center;font:800 11px system-ui}#ag em{display:block;aspect-ratio:1;border-radius:12px;border:3px solid #ffd45a;background:url(a/d2325dc71f9e.webp) 0 0/600% 400%;box-shadow:0 4px 10px rgba(0,0,0,.4);margin-bottom:3px;position:relative}
+#ag div{text-align:center;font:800 11px system-ui}#ag em{display:block;aspect-ratio:1;border-radius:12px;border:3px solid #ffd45a;background:url(a/334062ff7a23.webp) 0 0/600% 400%;box-shadow:0 4px 10px rgba(0,0,0,.4);margin-bottom:3px;position:relative}
+#ag div:not(.lk){cursor:pointer}#ag div:not(.lk) em::after{content:"▶";position:absolute;right:5px;bottom:5px;width:24px;height:24px;border-radius:50%;background:#ffb21f;color:#4a1d00;font:900 11px/24px system-ui;font-style:normal;padding-left:2px;box-sizing:border-box;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+#sop{width:min(46vw,190px,40vh);aspect-ratio:1;border-radius:16px;border:4px solid #ffd45a;background-size:cover}#sos{display:flex;gap:8px}#sos button{width:84px;font:900 19px system-ui;padding:8px 4px 5px}#sos small{display:block;font:800 11px system-ui;color:#ffe066;margin-top:2px}
+.calm #right{display:none!important}.calm #board{width:min(88vw,56vh)}@media (orientation:landscape){.calm #board{width:min(76vh,50vw)}}.calm #pw>:nth-child(n+3){display:none}.calm #timer span{font-size:17px}
+@media (orientation:landscape) and (max-height:480px){#solo .card{display:grid;grid-template-columns:auto auto;gap:8px 20px;align-items:center}#sop{grid-row:1/5}}
 #ag .lk em{filter:brightness(.28) saturate(.2);border-color:#777}#ag .lk{opacity:.8}
 #newp{display:flex;gap:10px;align-items:center;font:900 14px system-ui}#newp em{width:64px;height:64px;border-radius:10px;border:3px solid #ffd45a;background:0 0/cover;animation:spl .4s cubic-bezier(.2,1.8,.4,1)}
 @media (orientation:landscape) and (max-height:460px){#board{width:min(66vh,42vw)}#mid{gap:2px}#pw button{width:52px;height:46px}#pw button i{width:32px;height:32px}#left{gap:5px}.op .mini{width:min(17vh,17vw,104px)}}
@@ -131,8 +135,9 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
   <div id="right"></div>
 </div>
 <div id="ban"><b id="bt"></b><small id="bs"></small></div>
-<div id="album" class="scr"><div class="top"><button class="alb" id="aback">‹ Menü</button><h2 id="ah"></h2></div><div id="ag"></div></div>
+<div id="album" class="scr"><div class="top"><button class="alb" id="aback">‹ Menü</button><h2 id="ah"></h2><small style="opacity:.85;font:700 13px system-ui">Resme dokun, sakince yap</small></div><div id="ag"></div></div>
 <canvas id="fx"></canvas>
+<div id="solo" class="ov"><div class="card"><div id="sop"></div><b id="son" style="font-size:19px"></b><div class="help">Rakip yok, süre yok. Kaç parça olsun?</div><div id="sos"></div><button class="btn2" id="sox" style="max-width:180px">‹ Geri</button></div></div>
 <div id="hwo" class="ov"><div class="card" style="max-width:min(92vw,560px);max-height:92vh;overflow:auto"><b style="font-size:20px">Nasıl oynanır?</b><div id="hwp"></div><div class="help">Parçaları sürükleyip yer değiştir, resmi herkesten önce tamamla! DÖNDÜR turunda parçaya dokununca döner. Doğru parçalar enerji verir: enerjiyle Mıknatıs, Dondur ve Boya kullan. 2 tur alan şampiyon!</div><button class="btn2" id="hwx" style="max-width:200px">Tamam</button></div></div>
 <div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo">▶ Devam et</button><button class="btn2" id="pmenu">⌂ Menü</button></div></div>
 <div id="res" class="scr"><h2 id="rt">ŞAMPİYON!</h2><div class="pod" id="pod"></div><div class="gold" id="rg"></div><div id="newp"></div><div class="row"><button class="go" id="again">TEKRAR</button><button class="go" id="tomenu" style="background:linear-gradient(#9fe08f,#3a9a4a);color:#fff;box-shadow:0 5px 0 #1a5a2a">MENÜ</button></div></div>
@@ -151,7 +156,7 @@ const COLS = ZHUE.COLS;
 const ROUNDS = [{n: 3, t: 60}, {n: 3, t: 75, rot: 1}, {n: 4, t: 95}];
 $('#mlogo').src = A.logo.src; document.body.style.background = '#5a2c14';
 function menu() { $('#diffs').innerHTML = Object.keys(DIFF).map(k => `<button class="chip ${k === diff ? 'on' : ''}" data-d="${k}">${DIFF[k].n}</button>`).join(''); $('#alb').textContent = `🖼️ Albüm ${album().length}/${PZI.length}`; show('menu') }
-function show(id) { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#game').classList.toggle('on', id === 'game') }
+function show(id) { if (id !== 'game') document.body.classList.remove('calm'); for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#game').classList.toggle('on', id === 'game') }
 $('#diffs').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { diff = b.dataset.d; LS.set('diff', diff); menu() } };
 $('#back').onclick = () => { stopMusic(); if (ZG && ZG.close) ZG.close(); else history.back() };
 $('#start').onclick = $('#again').onclick = () => { ensureAC(); newMatch() };
@@ -181,16 +186,24 @@ const FACES = [0, 1, 2, 3].map(k => { try { return ZG && ZG.art ? ZHUE.pic(ZG.ar
 function nm(id, i) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot'; try { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot' } catch (e) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] } }
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src });
 // each picture is fetched only when a round needs it; the album uses one small sheet (6 columns, same order)
-const PZI = [['a/ffe31b601ee1.webp', 'Ejderha Hazinesi'], ['a/a0cd211a110b.webp', 'Mercan Şehri'], ['a/b3c7be2b3d1e.webp', 'Şeker Köyü'], ['a/8b2e713d95db.webp', 'Uzay Kedisi'], ['a/cc69fc5be5ec.webp', 'Disko Pisti'], ['a/8eaf3f71095e.webp', 'Boya Yarışı'], ['a/709de6d9d8f6.webp', 'Şelale Adası'], ['a/3174c4a08583.webp', 'Saat Kulesi'], ['a/4e7d9bf6ff69.webp', 'Postane'], ['a/6d50422454bc.webp', 'Ejderha Mutfağı'], ['a/6e4a65f6d69c.webp', 'Gözlemevi'], ['a/b637860c94bb.webp', 'Sirk'], ['a/00be4fcb7b69.webp', 'Tropik Koy'], ['a/b0b030e502f8.webp', 'Şekerci Dükkânı'], ['a/40c718d4afc1.webp', 'Su Altı'], ['a/e41e6c199a9c.webp', 'Buz Festivali'], ['a/dfde8b8a9eba.webp', 'Orman Şelalesi'], ['a/c25707b22893.webp', 'Boya İskelesi'], ['a/752a3147cbf6.webp', 'Çöl Pazarı'], ['a/27402b7bbeb4.webp', 'Lunapark']];
+const PZI = [['a/ffe31b601ee1.webp', 'Ejderha Hazinesi'], ['a/a0cd211a110b.webp', 'Mercan Şehri'], ['a/b3c7be2b3d1e.webp', 'Şeker Köyü'], ['a/8b2e713d95db.webp', 'Uzay Kedisi'], ['a/cc69fc5be5ec.webp', 'Disko Pisti'], ['a/8eaf3f71095e.webp', 'Boya Yarışı'], ['a/709de6d9d8f6.webp', 'Şelale Adası'], ['a/3174c4a08583.webp', 'Saat Kulesi'], ['a/4e7d9bf6ff69.webp', 'Postane'], ['a/6d50422454bc.webp', 'Ejderha Mutfağı'], ['a/6e4a65f6d69c.webp', 'Gözlemevi'], ['a/b637860c94bb.webp', 'Sirk'], ['a/00be4fcb7b69.webp', 'Tropik Koy'], ['a/b0b030e502f8.webp', 'Şekerci Dükkânı'], ['a/40c718d4afc1.webp', 'Su Altı'], ['a/e41e6c199a9c.webp', 'Buz Festivali'], ['a/dfde8b8a9eba.webp', 'Orman Şelalesi'], ['a/c25707b22893.webp', 'Boya İskelesi'], ['a/752a3147cbf6.webp', 'Çöl Pazarı'], ['a/27402b7bbeb4.webp', 'Lunapark'], ['a/7f907f51022e.webp', 'Sonbahar Köyü']];
 const album = () => LS.get('album', []).filter(i => i < PZI.length);
-function openAlbum() { const own = album(); $('#ah').textContent = `Albüm ${own.length}/${PZI.length}`; $('#ag').innerHTML = PZI.map(([, name], i) => `<div class="${own.includes(i) ? '' : 'lk'}"><em style="background-position:${i % 6 * 20}% ${(i / 6 | 0) / 3 * 100}%"></em><span>${own.includes(i) ? name : '???'}</span></div>`).join(''); show('album') }
+function openAlbum() { const own = album(); $('#ah').textContent = `Albüm ${own.length}/${PZI.length}`; $('#ag').innerHTML = PZI.map(([, name], i) => `<div data-i="${i}" class="${own.includes(i) ? '' : 'lk'}"><em style="background-position:${i % 6 * 20}% ${(i / 6 | 0) / 3 * 100}%"></em><span>${own.includes(i) ? name : '???'}</span></div>`).join(''); show('album') }
+/* calm play: any picture of the album alone, without rivals or a time limit */
+let solo = null; const bestT = () => LS.get('best', {}), mmss = t => `${t / 60 | 0}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+$('#ag').onclick = e => { const d = e.target.closest('[data-i]'); if (!d || d.classList.contains('lk')) return; ensureAC(); SFX.sel(); const i = +d.dataset.i, b = bestT(); solo = i; loadImg(PZI[i][0]); $('#son').textContent = PZI[i][1]; $('#sop').style.backgroundImage = `url(${PZI[i][0]})`; $('#sos').innerHTML = [3, 4, 5].map(n => `<button class="btn2" data-n="${n}">${n}×${n}<small>${b[i + '_' + n] ? '🏆 ' + mmss(b[i + '_' + n]) : '&nbsp;'}</small></button>`).join(''); $('#solo').classList.add('on') };
+$('#sox').onclick = () => $('#solo').classList.remove('on');
+$('#sos').onclick = e => { const b = e.target.closest('[data-n]'); if (b) soloMatch(solo, +b.dataset.n) };
+async function soloMatch(id, n) { $('#solo').classList.remove('on'); charInfo(); const p = {i: 0, bot: false, col: COLS[0], name: 'SEN', wins: 0, en: 1, ice: 0, ink: 0, safe: 0}, m = M = {ps: [p], solo: n, el: 0, round: 1, over: 0, got: [], n, rot: false, state: 'load', sel: null, pid: id, pic: PZI[id][0]}; document.body.classList.add('calm'); show('game'); $('#right').innerHTML = ''; await loadImg(M.pic); if (M !== m) return;
+  $('#target').style.backgroundImage = `url(${M.pic})`; $('#rnd').textContent = `${n}×${n}`; $('#timer').classList.remove('hot'); $('#timer').style.setProperty('--p', '100%'); $('#timer span').textContent = '0:00'; p.b = shuffled(n); p.r = p.b.map(() => 0); p.best = correct(p); buildBoard(); startMusic(); M.state = 'play'; updInfo(); banner('SAKİN MOD', PZI[id][1], 1400) }
+function endSolo() { M.state = 'end'; dropDrag(); board.classList.add('done'); const d = document.createElement('div'); d.className = 'shine'; board.appendChild(d); FX.rain(); SFX.win(); buzz([30, 40, 30]); const k = M.pid + '_' + M.n, b = bestT(), rec = !b[k] || M.el < b[k], g = {3: 2, 4: 5, 5: 10}[M.n]; if (rec) LS.set('best', {...b, [k]: Math.round(M.el * 10) / 10}); try { ZG && ZG.addGold && ZG.addGold(g) } catch (e) {} updInfo(); banner(rec ? 'YENİ REKOR!' : 'TAMAMLADIN!', `⏱️ ${mmss(M.el)} · +${g} 🪙`); M.et = 4 }
 $('#alb').onclick = openAlbum; $('#aback').onclick = () => menu();
 
 /* ---------- game ---------- */
 let M = null, paused = false;
 function shuffled(n) { const N = n * n; let a; do { a = [...Array(N).keys()]; for (let i = N - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } } while (a.filter((v, i) => v === i).length > (n === 3 ? 1 : 2)); return a }
 const okAt = (p, i) => p.b[i] === i && p.r[i] % 4 === 0, correct = p => p.b.reduce((k, v, i) => k + okAt(p, i), 0);
-async function newMatch() {
+async function newMatch() { document.body.classList.remove('calm');
   const {mine} = charInfo();
   const ps = []; for (let i = 0; i < 4; i++) { const id = mine; ps.push({i, id, bot: i > 0, col: COLS[i], name: i === 0 ? 'SEN' : nm(id, i), get art() { return FACES[i] ? FACES[i].src : null }, wins: 0}) }
   M = {ps, round: 0, over: 0, got: []}; nextPic(); show('game');
@@ -279,7 +292,7 @@ function botMove(p) { const b = p.b, wrong = []; b.forEach((v, i) => { if (!okAt
   if (p.en >= 3 && Math.random() < .4) { const c = M.ps.map(correct), ahead = c[p.i] === Math.max(...c), k = ahead || Math.random() < .4 ? 'mag' : p.en >= 4 && Math.random() < .3 ? 'ice' : 'ink'; if (usePower(p, k)) return }
   if (Math.random() < DIFF[diff].ok) { const here = wrong.filter(i => b[i] === i), s = here.length && Math.random() < .6 ? here[0] : wrong[Math.random() * wrong.length | 0]; if (b[s] === s) p.r[s] = 0; else swap(p, s, b.indexOf(s)) } else { const loose = wrong.filter(i => b[i] !== i); if (loose.length > 1) swap(p, loose[Math.random() * loose.length | 0], loose[Math.random() * loose.length | 0]) }
   gain(p); drawMini(p); updInfo(); checkWin(p) }
-function checkWin(p) { if (M.state !== 'play' || correct(p) !== M.n * M.n) return; endRound(p) }
+function checkWin(p) { if (M.state !== 'play' || correct(p) !== M.n * M.n) return; if (M.solo) return endSolo(); endRound(p) }
 function endRound(w) { M.state = 'end'; dropDrag(); clearInk(); board.classList.remove('ice'); document.querySelectorAll('.op').forEach(e => e.classList.remove('ice', 'ink'));
   const me = M.ps[0], full = correct(me) === M.n * M.n; if (full) { board.classList.add('done'); const d = document.createElement('div'); d.className = 'shine'; board.appendChild(d); FX.rain(); const own = album(); if (!own.includes(M.pid)) { LS.set('album', [...own, M.pid]); M.got.push(M.pid) } }
   if (w) { w.wins++; if (!w.bot) { SFX.win(); buzz([30, 40, 30]); banner(full ? 'TAMAMLADIN!' : 'TUR SENİN!', full && M.got.includes(M.pid) ? 'Yeni resim albümünde!' : '⭐ Tur senin!') } else { SFX.lose(); banner(w.name, correct(w) === M.n * M.n ? 'resmi önce bitirdi!' : 'en çok parçayı buldu!') } } else banner('SÜRE BİTTİ', 'Kimse bitiremedi');
@@ -288,6 +301,7 @@ if (window.ZLIVE) ZLIVE.layer([ZLIVE.motes({n: 26}), ZLIVE.butterflies({n: 3, y0
 let last = performance.now();
 function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts - last) / 1000); last = ts; FX.step(dt); if (!M || M.over || paused) return;
   { const on = ZPORTAL.step(dt); drawArrival(on); if (on) return }
+  if (M.solo) { if (M.state === 'play') { M.el += dt; $('#timer span').textContent = mmss(M.el) } else if (M.state === 'end' && (M.et -= dt) <= 0) { $('#ban').classList.remove('on'); stopMusic(); M.over = 1; openAlbum() } return }
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { SFX.beep(0); banner(String(Math.ceil(M.ct)), 'Parçaları değiştir, resmi tamamla!') } if (M.ct <= 0) { M.state = 'play'; SFX.beep(1); buzz(40); banner('BAŞLA!', '', 700); updInfo() } return }
   if (M.state === 'end') { M.et -= dt; if (M.et <= 0) { $('#ban').classList.remove('on'); if (M.ps.some(p => p.wins >= 2) || M.round >= 3) results(); else newRound() } return }
   if (M.state !== 'play') return;
