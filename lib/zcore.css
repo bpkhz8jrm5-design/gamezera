@@ -77,3 +77,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 .hue.on{border-color:#fff;box-shadow:0 0 0 3px #ffd23f}
 .pod .st{min-height:50px}
 @media (max-height:430px){#res{gap:6px;padding-top:8px;padding-bottom:8px}#res h2{font-size:34px}#res .pod{margin:0}#res .pod b{font-size:20px!important;line-height:1}#res .pod img{width:52px!important;height:52px!important}}
+#res.stage{background:linear-gradient(rgba(20,6,48,.5),transparent 24%,transparent calc(var(--fl,70vh) - 10px),rgba(20,6,44,.82) calc(var(--fl,70vh) + 40px),#170833);justify-content:flex-start;gap:8px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#res.stage h2{margin-bottom:auto}
+#res.stage .pod{position:absolute;inset:0;margin:0;pointer-events:none;display:block}
+#res.stage .pod div{position:absolute;transform:translate(-50%,-50%)}
+#res.stage .pod b{font-size:clamp(20px,4.4vh,34px)!important;line-height:1}
+#res.stage .pod .st{margin-top:2px;min-height:0;border-radius:10px;padding:4px 10px;line-height:1.15;box-shadow:0 3px 0 rgba(0,0,0,.35);white-space:nowrap}
+@media (max-height:430px){#res.stage{flex-flow:row wrap;justify-content:center;align-content:space-between;gap:0 14px}#res.stage h2{flex:0 0 100%;font-size:26px}#res.stage .go{min-height:40px;padding:4px 22px;font-size:17px}#res.stage .gold{font-size:18px}#res.stage .gold small{display:none}#res.stage .pod b{display:none}#res.stage .pod .st{font-size:12px;padding:2px 8px}}

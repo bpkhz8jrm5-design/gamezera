@@ -25,7 +25,7 @@ body{background:#1c0c08}
 /* ZERA! LAVA: a stone ledge in a brick dungeon, lava behind the players. Spiked rollers come out of the machine on the
    right. Jump the steel ones, stay down under the gold ones. A hit knocks you one step back; behind the last step is
    the lava. The last one on the ledge wins. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=206';
+import * as Z from './lib/zcore.js?v=209';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const UPI = '<svg viewBox="0 0 24 24" style="width:1.5em;height:1.5em;display:block"><path fill="#fff" d="M12 2l9 9h-5v5H8v-5H3zM8 18h8v3H8z"/></svg>';
@@ -77,21 +77,25 @@ function hotPlate() { const m = new THREE.MeshLambertMaterial({map: ART.plate ||
 let W = null, M = null, LV = null, LOW = null, HIGH = null, ROD = null, PLATE = null, HEARTS = [], BALLS = null;
 const D1 = new THREE.Object3D(), C1 = new THREE.Color(); D1.rotation.order = 'YXZ';
 
-let ART = {}; async function preload() { [ART.floor, ART.flag] = await Promise.all([Z.loadTex('a/d118d5811802.webp', {repeat: 1}), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/5df34c94f683.webp').then(t => { ART.plate = t })]) }
+let ART = {}; async function preload() { [ART.floor, ART.flag] = await Promise.all([Z.loadTex('a/d118d5811802.webp', {repeat: 1}), Z.loadTex(Z.FLAGS), IT.load(), Z.loadTex('a/5df34c94f683.webp').then(t => { ART.plate = t }), Z.loadTex('a/ecec6ca4ebe8.webp', {repeat: 1}).then(t => { ART.wall = t })]) }
 /* ---------- the dragon's kitchen ---------- */
 function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(), L = new Geo();
   W.sun.position.set(-3, 17, 9); W.sun.target.position.set(4, 0, -.5); Object.assign(W.sun.shadow.camera, {left: -12, right: 12, top: 9, bottom: -9, near: 1, far: 40}); W.sun.shadow.camera.updateProjectionMatrix(); W.sun.shadow.mapSize.set(1024, 1024); W.sun.shadow.bias = -.0008; W.sun.shadow.normalBias = .04;
   const glow = new THREE.DirectionalLight('#ff7a26', .75); glow.position.set(-12, 1.5, 5); W.scene.add(glow);
   // the ledge: slabs on top, bricks down to the lava on its two open sides
   for (let i = 0, x = EDGE; x < GATE + 3; i++) { const wd = i ? 1.75 : 1.05; for (let j = 0, z = -4.2; z < HZ - .05; j++) { const d = Math.min(i % 2 && !j ? .8 : 1.6, HZ - z); block(G, x + wd / 2, -.2, z + d / 2, wd - .05, .4, d - .05, stone(SLAB)); z += d } x += wd }
-  wall(G, 'x', HZ - .1, EDGE, GATE + 3, LAVA - .4, -.42, -1); wall(G, 'z', EDGE + .2, -4.2, HZ, LAVA - .4, -.42, 1); block(G, (EDGE + GATE + 3) / 2, -1.6, -.2, GATE + 2.4 - EDGE, 2.3, HZ + 3.4, col('#2c1711'));
+  /* painted bricks on the big walls, with the light of the lava and the lamps in the corners of a fine grid */
+  const PW = {p: [], c: [], u: []}, pwall = (axis, at, a0, a1, y0, y1, face, skip) => { if (!ART.wall) return wall(G, axis, at, a0, a1, y0, y1, face, skip); const n = Math.ceil((a1 - a0) / 1.1), m = Math.ceil((y1 - y0) / 1.1), v = new THREE.Vector3(), w = col('#d8c4bc');
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const A = [a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n], Y = [y0 + (y1 - y0) * j / m, y0 + (y1 - y0) * (j + 1) / m]; if (skip && skip((A[0] + A[1]) / 2, (Y[0] + Y[1]) / 2)) continue; const o = axis === 'x' === face > 0 ? [0, 1, 3, 0, 3, 2] : [0, 3, 1, 0, 2, 3];
+      for (const k of o) { const a = A[k & 1], y = Y[k >> 1]; axis === 'x' ? v.set(a, y, at) : v.set(at, y, a); const c = lit(w, v, 0); PW.p.push(v.x, v.y, v.z); PW.c.push(c.r * 1.5, c.g * 1.5, c.b * 1.5); PW.u.push(a / 5.2, y / 4.1) } } };
+  pwall('x', HZ + .12, EDGE, GATE + 3, LAVA - .4, -.42, 1); pwall('z', EDGE - .04, -4.2, HZ + .12, LAVA - .4, -.42, -1); block(G, (EDGE + GATE + 3) / 2, -1.6, -.2, GATE + 2.4 - EDGE, 2.3, HZ + 3.4, col('#2c1711'));
   for (let x = EDGE + .3; x < GATE + 3; x += 2.3) block(G, x, -.62, HZ + .08, .34, .36, .4, WOOD);       // beam ends under the lip
   // back wall with buttresses, a ledge of darker stone and the spout the lava falls from
-  const SP = -8.2; wall(G, 'x', WZ, -21, GATE + 6, LAVA - .4, 8.6, 1, (x, y) => Math.abs(x - SP) < 1.1 && y > 2.2 && y < 4.4); block(G, 0, 3, WZ - .75, 48, 13, .3, col('#24110c'));
+  const SP = -8.2; pwall('x', WZ + .3, -21, GATE + 6, LAVA - .4, 8.6, 1, (x, y) => Math.abs(x - SP) < 1.1 && y > 2.2 && y < 4.4); block(G, 0, 3, WZ - .75, 48, 13, .3, col('#24110c'));
   for (const x of [-12.6, -4.6, 1.6, 7.2, 12.8]) { for (let y = LAVA - .4; y < 8.6; y += .95) block(G, x, y + .45, WZ + .42, 1.05 + (y < 0 ? .35 : 0), .88, .75, stone(BRICK)); if (x > EDGE) block(G, x, .35, WZ + .5, 1.5, .7, .95, stone(SLAB)) }
   for (const s of [-1, 1]) block(G, SP + s * 1.25, 3.3, WZ + .35, .4, 2.6, .8, IRON); block(G, SP, 4.7, WZ + .35, 2.9, .4, .8, IRON); block(G, SP, 2.05, WZ + .4, 2.9, .35, 1, IRON);
   // left wall far across the lava, and a few broken pillars standing in it
-  wall(G, 'z', -17, -6, 14, LAVA - .4, 7, 1); for (const [x, z, h, s] of [[-9.8, 3.6, 1.5, 1.1], [-12.8, .8, 2.7, 1.3], [-6.6, 6.7, .8, .9], [3.6, 7.2, .7, 1], [11, 6.9, 1.1, 1.2]]) for (let y = 0; y < h; y += .55) block(G, x + sr(-.08, .08), LAVA + y + .2, z + sr(-.08, .08), s, .5, s, stone(BRICK), sr(-.15, .15));
+  pwall('z', -16.7, -6, 14, LAVA - .4, 7, 1); for (const [x, z, h, s] of [[-9.8, 3.6, 1.5, 1.1], [-12.8, .8, 2.7, 1.3], [-6.6, 6.7, .8, .9], [3.6, 7.2, .7, 1], [11, 6.9, 1.1, 1.2]]) for (let y = 0; y < h; y += .55) block(G, x + sr(-.08, .08), LAVA + y + .2, z + sr(-.08, .08), s, .5, s, stone(BRICK), sr(-.15, .15));
   // the oven the pins roll out of is the open mouth of a dragon: jaws at the sides, snout with teeth above, horns behind
   { const RD = col('#a8332a'), RD2 = col('#7d2230'), BN = col('#f0dcae'), MZ = (HZ - 4.15) / 2, r2 = () => vary(sr() < .6 ? RD : RD2, .12), cn = new THREE.ConeGeometry(1, 1, 5), sp = new THREE.IcosahedronGeometry(1, 1);
     for (const s of [-1, 1]) { const z = s > 0 ? HZ - .15 : -4; block(G, GATE + 1.6, 1.9, z, 3.2, 4.2, .5, RD2); for (let i = 0; i < 4; i++) G.add(sp, mtx(GATE + .3 + i * .85, .7 + i * .75, z + s * .2, 0, 0, 0, .8, .8, .35), r2); G.add(cn, mtx(GATE + 2.5, 6.5, MZ + s * 2.1, s * .35, 0, -.7, .42, 2.6, .42), BN); G.add(cn, mtx(GATE + 1.6, 4.6, MZ + s * 4.1, s * 1.2, 0, -.5, .55, 1.7, .25), RD);
@@ -105,7 +109,8 @@ function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = new Geo(), L = ne
     const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#ff9a3a', transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending})); s.position.set(x, y, WZ + 1.3); s.scale.setScalar(3.4); W.scene.add(s); W.upd.push((dt, t) => { s.material.opacity = .46 + .06 * Math.sin(t * 7 + x) + .04 * Math.sin(t * 13.7 + x * 2) }) }
   // team pennants between the lamps
   Z.flags(W, ART.flag, [-4.6, 1.6, 7.2, 12.8].map((x, i) => [x, 4.55, WZ + 1.02, 2.5, 0, i]));
-  const st = new THREE.Mesh(G.geo(), new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .95, metalness: 0})); st.receiveShadow = !lo; W.scene.add(st); W.scene.add(new THREE.Mesh(L.geo(), new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false})));
+  const st = new THREE.Mesh(G.geo(), new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .95, metalness: 0})); st.receiveShadow = !lo; W.scene.add(st);
+  if (PW.p.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(PW.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(PW.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(PW.u, 2)); g.computeVertexNormals(); const q = new THREE.Mesh(g, new THREE.MeshLambertMaterial({map: ART.wall, vertexColors: true, side: THREE.DoubleSide})); q.receiveShadow = !lo; W.scene.add(q) } W.scene.add(new THREE.Mesh(L.geo(), new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false})));
 
   // the painted kitchen floor lies on the slabs
   if (ART.floor) { const w = GATE + 3 - EDGE, d = HZ + 4.2, g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2); ART.floor.repeat.set(w / 9, d / 9); const f = new THREE.Mesh(g, new THREE.MeshLambertMaterial({map: ART.floor, color: '#d9c6bc'})); f.position.set((GATE + 3 + EDGE) / 2, .008, (HZ - 4.2) / 2); f.receiveShadow = !lo; W.scene.add(f) }
