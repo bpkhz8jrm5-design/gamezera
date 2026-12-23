@@ -1364,3 +1364,14 @@ BÜYÜK FİNAL!	GRAND FINAL!	GRANDE FINAL!
 # parçalık dev resim	A giant picture with # pieces	Uma imagem gigante de # peças
 TOP ATIŞI!	CANNON SHOT!	TIRO DE CANHÃO!
 {} # kare ileri fırlıyor!	{}: # tiles forward!	{}: # casas para frente!
+Hedef Talimi	Target Practice	Tiro ao Alvo
+🎯 Hedef Talimi	🎯 Target Practice	🎯 Tiro ao Alvo
+🎯 Hedef Talimi {}	🎯 Target Practice {}	🎯 Tiro ao Alvo {}
+ATIŞ	SHOT	TIRO
+ATIŞ #	SHOT #	TIRO #
+PUAN	POINTS	PONTOS
+# PUAN	# POINTS	# PONTOS
+{} # puan	{} # points	{} # pontos
+{} için # puan	# points for {}	# pontos para {}
+Vurduğun hedef	Targets hit	Alvos acertados
+En iyi puan	Best score	Melhor pontuação
