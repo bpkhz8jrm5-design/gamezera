@@ -419,7 +419,7 @@ function nextTurn(first) {
   if (first) G.missRow = [0, 0]; else G.missRow[G.turnTeam] = G.hitThisTurn ? 0 : G.missRow[G.turnTeam] + 1;
   if (!first) G.turnTeam = 1 - G.turnTeam;
   for (const v of G.units) { if (v.rope) releaseRope(v); v.jetOn = 0 } G.hook = null;
-  if (!first && G.turnN % 3 === 2 && G.items.filter(i => i.k === 'chest').length < 3) spawnChest();
+  if (!first && G.turnN % 3 === 2 && G.items.filter(i => i.k === 'chest').length < 3) spawnChest(); if (!first && !G.bal && !cRule('basic') && G.turnN >= (G.balN || 2)) putBalloon();
   const al = alive(G.turnTeam); if (!al.length) return endCheck(true); if (!first) for (const v of al) v.shield = 0;
   G.ui[G.turnTeam] = (G.ui[G.turnTeam] + (first ? 0 : 1)) % al.length; G.cur = al[G.ui[G.turnTeam] % al.length];
   { const R = DAY ? seeded(DAY.no * 31 + G.turnN) : Math.random; G.wind = Math.round((R() * 2 - 1) * 10) / 10; if (cRule('wind')) G.wind = (R() < .5 ? -1 : 1) * (.7 + Math.round(R() * 3) / 10) } G.timer = PARTY ? 20 : 30; G.lead = [0, 1].map(t => alive(t).reduce((k, v) => k + v.hp, 0)); G.state = 'banner'; G.t = 0; G.shots = 0; G.target = null; G.robot = null; G.power = 0; G.charging = 0;
@@ -719,7 +719,22 @@ function spill(x, y, n) { for (let i = 0; i < n; i++) G.fires.push({x: x + (i - 
 function stepFires(dt) { for (const f of G.fires) { if (!solid(f.x, f.y + 2)) { f.vy += GRAV * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.vy > 0 && solid(f.x, f.y)) { let k = 0; while (solid(f.x, f.y) && k++ < 30) f.y--; f.vy = f.vx = 0 } } if (f.y > G.water || G.turnN > f.end) f.gone = 1 } G.fires = G.fires.filter(f => !f.gone);
   if (G.fires.length) for (const v of G.units) { v.burnT = Math.max(0, (v.burnT || 0) - dt); if (v.alive && !v.burnT && G.fires.some(f => Math.abs(f.x - v.x) < 17 && Math.abs(f.y - v.y) < 26)) { v.burnT = 1.1; hurt(v, 6, G.turnTeam); say(v, 'ouch', .4) } } }
 function drawFires() { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const f of G.fires) for (let i = 0; i < 3; i++) { const k = (G.wave * 1.9 + f.p + i / 3) % 1; puff(k < .35 ? '255,210,90' : '255,90,30', f.x + Math.sin(f.p * 9 + i * 2 + G.wave * 5) * 4 * k, f.y - 4 - k * 26, 13 * (1 - k * .6), .8 * (1 - k)) } ctx.restore() }
+/* a chest under balloons drifts between the teams: whoever shoots it gets a gift and the whole team 10 health */
+function putBalloon() { const R = DAY ? seeded(DAY.no * 53 + G.turnN) : Math.random; for (let k = 0; k < 30; k++) { const x = WW / 2 + (R() - .5) * 700, y = Math.max(-40, Math.min(G.water, surfaceY(x, 0)) - 190 - R() * 110); if ([-70, -35, 0, 35].every(d => !solid(x, y + d))) { G.bal = {x0: x, x, y0: y, y, t: 0}; return } } }
+function stepBalloon(dt) {
+  const b = G.bal; if (!b) return; b.t += dt; b.x = b.x0 + Math.sin(b.t * .5) * 70; b.y = b.y0 + Math.sin(b.t * 1.3) * 12;
+  const cy = b.y - 34, near = (x, y, x2, y2) => { const dx = x2 - x, dy = y2 - y, k = Math.max(0, Math.min(1, ((b.x - x) * dx + (cy - y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x + dx * k - b.x, (y + dy * k - cy) * .75) < 38 };
+  if (!G.proj.some(p => p.kind !== 'robot' && !p.dig && near(p.x, p.y, p.x - (p.vx || 0) * dt, p.y - (p.vy || 0) * dt)) && !G.fx.some(f => f.k === 'ray' && near(f.x, f.y, f.x2, f.y2))) return;
+  G.bal = null; G.balN = G.turnN + 5; const u = G.cur; for (const c of INK) puff2(b.x, cy, c); G.fx.push({k: 'flash', x: b.x, y: cy, t: 0, r: 90, life: .25}); noise(.12, 2600, 500, .3); pop(0, .85, 'HEDİYE BALONU!', '#ffd23f');
+  if (u && u.alive) collect(u, {x: b.x, y: b.y + 90}); for (const v of alive(G.turnTeam)) if (v.hp > 0) { v.hp = Math.max(v.hp, Math.min(v.mx, v.hp + 10)); G.gains.push({x: v.x, y: v.y - 84, txt: '+10 ❤️', t: 0, col: '#7dffb0'}) } updUI() }
+const puff2 = (x, y, c) => { for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, sp = 120 + Math.random() * 220; G.fx.push({k: 'rock', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, t: 0, r: 3 + Math.random() * 4, c, sp: 9}) } };
+function drawBalloon() {
+  const b = G.bal; if (!b) return; ctx.save(); ctx.globalAlpha = Math.min(1, b.t * 2); ctx.translate(b.x, b.y); ctx.rotate(Math.sin(b.t * 1.1) * .06);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6; for (const [x, y] of [[-20, -48], [20, -48], [0, -62]]) { ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(x, y + 18); ctx.stroke() }
+  [[-20, -50, '#ff4fc3'], [20, -50, '#35d6ff'], [0, -66, '#ffd23f']].forEach(([x, y, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, 17, 21, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 4, y + 25); ctx.lineTo(x + 4, y + 25); ctx.lineTo(x, y + 19); ctx.fill(); ctx.strokeStyle = 'rgba(40,10,60,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 17, 21, 0, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(x - 6, y - 8, 4, 7, .5, 0, 7); ctx.fill() });
+  ctx.restore(); drawImg('d_chest', b.x, b.y, 40, Math.sin(b.t * 1.1) * .06) }
 function frameExtras(dt) {
+  stepBalloon(dt);
   stepFires(dt);
   const c = G.crane; if (c && c.alive && !G.units.some(v => v.rope && v.rope.crane)) { c.av += (-Math.sin(c.ang) * 900 / c.len + G.wind * .25) * dt; c.av *= 1 - .35 * dt; c.ang += c.av * dt }
   const u = G.cur; if (u && u.alive && myTurn() && !u.rope && !(u.noGrab > 0) && !solid(u.x, u.y + 3) && u.vy > -60) craneGrab(u, false); if (u && u.noGrab > 0) u.noGrab -= dt;
@@ -838,7 +853,8 @@ function drawFoam() { const wl = G.water; ctx.fillStyle = 'rgba(255,255,255,.75)
 const LV = window.ZLIVE ? [ZLIVE.balloon({x: .2, y: .2, s: 15}), ZLIVE.flock({n: 7, y0: .16, y1: .34, size: 6, col: 'rgba(90,35,95,.65)'}), ZLIVE.flock({n: 3, y0: .1, y1: .3, size: 9, every: 29, seed: 4, col: 'rgba(80,30,80,.7)'})] : [];
 /* foes (and friends) outside the picture: a bubble on the edge with their health, pointing at them */
 function edgePointers(ox, oy) {
-  const m = 26, top = 78, bot = H - Math.max(96, H * .2), used = [];
+  const used = []; if (G.bal) { const x = G.bal.x * S + ox, y = (G.bal.y - 30) * S + oy; if (x < 0 || x > W || y < 50 || y > H) { const px = Math.max(24, Math.min(W - 24, x)), py = Math.max(122, Math.min(H * .7, y)); puff('255,210,63', px, py, 26, .8); ctx.globalAlpha = 1; ctx.font = '22px system-ui'; ctx.textAlign = 'center'; ctx.fillText('🎈', px, py + 8); used.push([px, py]) } }
+  const m = 26, top = 78, bot = H - Math.max(96, H * .2);
   for (const v of G.units) { if (!v.alive || v === G.cur) continue; const x = v.x * S + ox, y = (v.y - 34) * S + oy; if (x > -8 && x < W + 8 && y > 0 && y < H) continue;
     const foe = v.team === 1, r = foe ? 15 : 11, px = Math.max(m, Math.min(W - m, x)); let py = Math.max(top, Math.min(bot, y)); for (const q of used) if (Math.abs(q[0] - px) < 34 && Math.abs(q[1] - py) < 34) py = q[1] + (q[1] > (top + bot) / 2 ? -36 : 36); used.push([px, py]);
     const a = Math.atan2(y - py, x - px); ctx.save(); ctx.translate(px, py); ctx.globalAlpha = foe ? .95 : .7; ctx.save(); ctx.rotate(a); ctx.fillStyle = TCOL[v.team]; ctx.beginPath(); ctx.moveTo(r + 9, 0); ctx.lineTo(r - 2, -8); ctx.lineTo(r - 2, 8); ctx.fill(); ctx.restore();
@@ -860,7 +876,7 @@ function draw() {
   ctx.fillStyle = `rgba(${MAPS[mapId].water[2]},.5)`; ctx.fillRect(-400, G.water - 6, WW + 800, 600);
   ctx.drawImage(bcv, 0, 0, WW, WH); ctx.drawImage(tcv, 0, 0, WW, WH);
   for (const g of G.graves) drawImg('u_rip', g.x, g.y - 22, 46);
-  drawWorldExtras(); drawFires();
+  drawWorldExtras(); drawBalloon(); drawFires();
   // units
   for (const u of G.units) { if (!u.alive) continue; const ent = u._pz != null; if (ent) { ZPORTAL.ground(ctx, u, u.x, u.y + 3, 40, .34); if (!ZPORTAL.enter2d(ctx, u, u.x, u.y + 3, 56)) { ZPORTAL.air(ctx, u, u.x, u.y + 3, 40, .34); continue } } const isCur = u === G.cur && !G.over, bob = Math.sin(G.wave * 4 + u.bob) * 1.5;
     { const dt = 1 / 60; if (u.walking > 0) u.walking -= dt; if (u.sq) u.sq *= .86; if (u.hurtT > 0) u.hurtT -= dt; const air = !solid(u.x, u.y + 3);
