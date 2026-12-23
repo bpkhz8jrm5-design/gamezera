@@ -63,7 +63,11 @@ body{background:#0b0e18 var(--bgi) center/cover no-repeat}#joy,#dash{display:non
 #pick{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:8px;pointer-events:auto}#pick.on{display:flex}
 #pick button{min-width:74px;border:3px solid rgba(255,255,255,.35);background:rgba(10,40,60,.85);color:#fff;border-radius:16px;padding:6px 10px;font:900 18px system-ui;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 #pick button small{font-size:12px;opacity:.7}#pick button.on{border-color:#ffd23f;background:linear-gradient(#ffe066,#ffb21f);color:#5a2500;transform:translateY(-4px)}
-#cv{pointer-events:auto}/* narrow upright phones: score pills wrap beside the pause button instead of covering it */@media (orientation:portrait) and (max-width:600px){#hud{left:64px;right:8px;transform:none;flex-wrap:wrap;justify-content:center;gap:5px}#hud .p{white-space:nowrap}}</style><style>#menu.scr{background:linear-gradient(rgba(6,20,60,.15),rgba(6,20,60,.75)),url(a/1864e05876b9.webp) center/cover no-repeat}</style></head><body>
+#cv{pointer-events:auto}/* narrow upright phones: score pills wrap beside the pause button instead of covering it */@media (orientation:portrait) and (max-width:600px){#hud{left:64px;right:8px;transform:none;flex-wrap:wrap;justify-content:center;gap:5px}#hud .p{white-space:nowrap}}</style><style>/* tall screens: the jungle canyon painted for upright phones */@media (max-aspect-ratio:4/5){body{background:#0b2a34 url(a/5ee5b328df0b.webp) center/cover no-repeat}}
+#pw{position:absolute;left:0;right:0;bottom:max(112px,calc(env(safe-area-inset-bottom) + 112px));display:none;justify-content:center;gap:12px;pointer-events:none}#pw.on{display:flex}#pw button{pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:46px;border:2px solid #ffd23f;border-radius:24px;background:linear-gradient(#5b2aa8,#33125e);color:#fff;font:900 14px system-ui;padding:4px 14px 4px 6px;box-shadow:0 4px 0 #1d0840}#pw button img,#pw button svg{width:34px;height:34px}#pw button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d0840}#pw button.used{opacity:.35;pointer-events:none;border-color:#aaa}#pw button.act{background:linear-gradient(#7dff8a,#2f9a4a);opacity:1}
+@media (min-aspect-ratio:4/3){#pw{left:auto;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));flex-direction:column}}
+#pick button i{display:flex;gap:3px;height:9px;font-size:0}#pick button i b{width:9px;height:9px;border-radius:50%;border:1px solid #fff}
+</style><style>#menu.scr{background:linear-gradient(rgba(6,20,60,.15),rgba(6,20,60,.75)),url(a/1864e05876b9.webp) center/cover no-repeat}</style></head><body>
 <canvas id="cv"></canvas>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>
@@ -72,7 +76,7 @@ body{background:#0b0e18 var(--bgi) center/cover no-repeat}#joy,#dash{display:non
   <button class="go" id="start">▶ OYNA</button>
   <div class="help">Her turda 4 köprünün ucunda farklı ödüller var. Süre bitmeden bir köprü seç! Köprüye <b>tek</b> gidersen ödülü alırsın, <b>iki veya daha fazla</b> kişi aynı köprüyü seçerse köprü çöker ve kimse bir şey alamaz. Büyük ödül riskli, küçük ödül güvenli olabilir… ❓ gizemli ödül 0 da olabilir 10 da! 7 tur sonunda en çok elmas toplayan kazanır.</div>
 </div>
-<div id="ui"><button id="q">✕</button><div id="hud"></div><div id="joy"><div id="knob"></div></div><div id="pick"><button data-b="0"></button><button data-b="1"></button><button data-b="2"></button><button data-b="3"></button></div><div id="dash"><i id="dcd"></i><b>🦘 ZIPLA</b></div></div>
+<div id="ui"><button id="q">✕</button><div id="hud"></div><div id="joy"><div id="knob"></div></div><div id="pick"><button data-b="0"></button><button data-b="1"></button><button data-b="2"></button><button data-b="3"></button></div><div id="pw"><button id="pw0"><svg viewBox="0 0 40 40"><path d="M3 20Q20 3 37 20 20 37 3 20z" fill="#fff" stroke="#2a1405" stroke-width="2.5"/><circle cx="20" cy="20" r="8" fill="#36c6ff" stroke="#2a1405" stroke-width="2.5"/><circle cx="20" cy="20" r="3.4" fill="#2a1405"/><circle cx="23" cy="17" r="2" fill="#fff"/></svg><span>CASUS</span></button><button id="pw1"><img alt="" src="a/2d9969c63f69.webp"><span>SAĞLAM HALAT</span></button></div><div id="dash"><i id="dcd"></i><b>🦘 ZIPLA</b></div></div>
 <div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo">▶ Devam et</button><button class="btn2" id="pmenu">⌂ Menü</button></div></div>
 <div id="res" class="scr"><h2 id="rt">KAZANDIN!</h2><div class="pod" id="pod"></div><div class="gold" id="rg"></div><div class="row"><button class="go" id="again">TEKRAR</button><button class="go" id="tomenu" style="background:linear-gradient(#9fd8ff,#3a8ae0);color:#fff;box-shadow:0 5px 0 #1a4a8a">MENÜ</button></div></div>
 <script>
@@ -129,26 +133,33 @@ const HEAD = TOW.map(([x, y]) => { const l = Math.hypot(x, y); return [x / l * 2
 const FOOT = TOW.map(([x, y]) => { const l = Math.hypot(x, y); return [x - x / l * 1.72, y - y / l * 1.72] });
 const IDLEYAW = .55; /* face the camera, turned a little to the right like the key art */
 const SEAT = [[1.3, .8], [-.6, -1.1], [.6, -1.1], [-1.3, .8]];
-let M = null, paused = false;
+let M = null, paused = false; const MAG = new Image(); MAG.src = 'a/0e75736e11c0.webp';
+/* chance that a bot makes the emergency jump, and how wide the green zone is for the player */
+const JUMP = {easy: [.2, .26], normal: [.35, .2], hard: [.5, .15]};
 function charInfo() { return {ids: ['blaze'], mine: 'blaze'} }
 function art(id, k) { id = 'blaze'; try { if (ZG && ZG.art) { const i = new Image(), src = k && ZG.artBot ? ZG.artBot() : ZG.art(id); if (!k || !HUES[k]) { i.src = src; return i } const o = new Image(); o.onload = () => { try { i.src = recolor(o, HUES[k]).toDataURL(); const e = document.querySelector('#hp' + k + ' img'); if (e) e.src = i.src } catch (e) { i.src = src } }; o.src = src; i.src = src; return i } } catch (e) {} return null }
 function nm(id, i) { return 'Bot ' + i; try { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot' } catch (e) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] } }
 function newMatch() {
   const {ids, mine} = charInfo(), pool = ['blaze', 'blaze', 'blaze'];
   const ps = []; for (let i = 0; i < 4; i++) { const id = i === 0 ? mine : pool[i - 1] || null; ps.push({i, id, bot: i > 0, col: COLS[i], hue: HUES[i], name: i === 0 ? 'SEN' : nm(id, i), art: id ? art(id, i) : null, gems: 0, x: SEAT[i][0], y: SEAT[i][1], z: 0, vx: 0, vy: 0, r: .3, face: 1, hit: 0, stun: 0, pick: -1, hist: []}) }
-  M = {ps, round: 0, fx: [], over: 0, bridges: [], state: 'intro', st: 1.2}; ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0});
+  M = {ps, round: 0, fx: [], over: 0, bridges: [], state: 'intro', st: 1.2, pw: [1, 1], zk: 0}; ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0});
   $('#hud').innerHTML = ps.map(p => `<div class="p" style="--c:${p.col}" id="hp${p.i}">${p.art ? `<img alt="" src="${p.art.src}">` : ''}<span>💎 0</span></div>` ).join('') + `<div class="p tm" id="tm">TUR 1/${ROUNDS}</div>`;
   show('game'); startMusic(); newRound();
 }
-function rollRewards() { const base = [1, 2, 3, 5].sort(() => Math.random() - .5); const r = base.map(v => ({v, myst: 0})); if (Math.random() < .55) { const k = Math.random() * 4 | 0; r[k] = {v: [0, 0, 1, 4, 6, 8, 10][Math.random() * 7 | 0], myst: 1} } if (M.round === ROUNDS) r.forEach(o => { if (!o.myst) o.v *= 2 }); return r }
+function rollRewards() { const base = [1, 2, 3, 5].sort(() => Math.random() - .5); const r = base.map(v => ({v, myst: 0})); if (Math.random() < .55) { const k = Math.random() * 4 | 0; r[k] = {v: [0, 0, 1, 4, 6, 8, 10][Math.random() * 7 | 0], myst: 1} } if (M.round > 1 && M.round < ROUNDS && Math.random() < .4) { const L = r.map((o, i) => i).filter(i => !r[i].myst && r[i].v < 5); r[L[Math.random() * L.length | 0]] = {v: 3, myst: 0, steal: 1} }
+  if (M.round === ROUNDS) r.forEach(o => { if (!o.myst) o.v *= 2 }); return r }
 function newRound() {
   M.round++; M.rew = rollRewards(); M.state = 'choose'; M.st = 7; M.bridges = TOW.map(() => ({fall: 0, t: 0, planks: null}));
-  for (const p of M.ps) { p.pick = -1; p._yaw = IDLEYAW; p.x = SEAT[p.i][0]; p.y = SEAT[p.i][1]; p.z = 0; p.alpha = 1; p.dead = 0; p.got = 0 }
-  for (const p of M.ps) if (p.bot) p.pickAt = 1.2 + Math.random() * 4;
-  $('#tm').textContent = `TUR ${M.round}/${ROUNDS}`; $('#pick').classList.toggle('on', !ZPORTAL.busy()); updPick();
+  for (const p of M.ps) { p.pick = -1; p._yaw = IDLEYAW; p.x = SEAT[p.i][0]; p.y = SEAT[p.i][1]; p.z = 0; p.alpha = 1; p.dead = 0; p.got = 0; p.coy = 0; p.jmp = null; p.saved = 0; p.talk = null; p.rope = 0 } M.qte = null; M.spy = 0; M.fast = 0; $('#pw0').className = M.pw[0] ? '' : 'used'; $('#pw1').className = M.pw[1] ? '' : 'used'; if (M.round === ROUNDS) SFX.warn();
+  for (const p of M.ps) if (p.bot) p.pickAt = 1.2 + Math.random() * 3.4;
+  $('#tm').textContent = `TUR ${M.round}/${ROUNDS}`; $('#pick').classList.toggle('on', !ZPORTAL.busy()); $('#pw').classList.toggle('on', !ZPORTAL.busy()); updPick();
 }
 function updHud() { const lead = Math.max(...M.ps.map(p => p.gems)); M.ps.forEach(p => { const e = $('#hp' + p.i); e.querySelector('span').textContent = '💎 ' + p.gems; e.classList.toggle('lead', lead > 0 && p.gems === lead) }) }
-const ev = r => r.myst ? 4 : r.v;
+const ev = r => r.myst ? 4 : r.steal ? 4 : r.v;
+/* bots talk while they think: a threat that is true about two times out of three */
+function botTalk(p) { if (Math.random() > .42) return; const V = M.rew.map((_, k) => k), k = Math.random() < .65 ? p.pick : V[Math.random() * 4 | 0], q = M.rew[k]; p.talk = {t: 2.6, txt: q.myst ? 'Gizemli kule benim!' : q.steal ? 'Mıknatıs benim!' : '💎' + q.v + ' benim!'} }
+function usePw(i) { if (!M || M.state !== 'choose' || !M.pw[i]) return; ensureAC(); M.pw[i] = 0; buzz(25); SFX.gem(); if (i === 0) { M.spy = 1; for (const p of M.ps) if (p.bot && p.pick < 0) p.pick = botPick(p); $('#pw0').className = 'act' } else { M.ps[0].rope = 1; $('#pw1').className = 'act' } updPick() }
+$('#pw0').addEventListener('pointerdown', e => { e.preventDefault(); usePw(0) }); $('#pw1').addEventListener('pointerdown', e => { e.preventDefault(); usePw(1) });
 /* bot choice: softmax over value × chance to be alone (level-k thinking) */
 function botPick(p) { const D = DIFF[diff], n = M.ps.length, V = M.rew.map(ev);
   const naive = (() => { const w = V.map(v => Math.pow(v + .3, 1.4)), s = w.reduce((a, b) => a + b, 0); return w.map(v => v / s) })();
@@ -166,11 +177,11 @@ function botPick(p) { const D = DIFF[diff], n = M.ps.length, V = M.rew.map(ev);
 const PK = $('#pick');
 function arrowOf(k) { try { const [x, y] = P(TOW[k][0], TOW[k][1], 0), [cx, cy] = P(0, 0, 0); return x < cx ? (y < cy ? '↖' : '↙') : (y < cy ? '↗' : '↘') } catch (e) { return ['↖', '↗', '↙', '↘'][k] } }
 const setCam_k = () => W + 'x' + H + M.round;
-function updPick() { PK.querySelectorAll('[data-b]').forEach(b => { const k = +b.dataset.b, r = M.rew[k]; b.classList.toggle('on', k === M.ps[0].pick); const ar = arrowOf(k); b.style.order = '↖↗↙↘'.indexOf(ar); b.innerHTML = `<small>${ar}</small>${r.myst ? '❓' : '💎' + r.v}` }) }
+function updPick() { PK.querySelectorAll('[data-b]').forEach(b => { const k = +b.dataset.b, r = M.rew[k]; b.classList.toggle('on', k === M.ps[0].pick); const ar = arrowOf(k); b.style.order = '↖↗↙↘'.indexOf(ar); b.innerHTML = `<small>${ar}</small>${r.myst ? '❓' : r.steal ? '🧲' + r.v : '💎' + r.v}` + (M.spy ? `<i>${M.ps.filter(p => p.bot && p.pick === k).map(p => `<b style="background:${p.col}"></b>`).join('')}</i>` : '') }) }
 PK.addEventListener('pointerdown', e => { const b = e.target.closest('[data-b]'); if (!b || !M || M.state !== 'choose') return; e.preventDefault(); ensureAC(); choose(+b.dataset.b) });
-let cvTap = e => { if (!M || M.state !== 'choose') return; ensureAC(); let best = -1, bd = 1e9; TOW.forEach(([x, y], k) => { for (const [px, py] of [[x, y], [(x + HEAD[k][0]) / 2, (y + HEAD[k][1]) / 2]]) { const [sx, sy] = G3.proj(px, py, .5), d = Math.hypot(sx - e.clientX, sy - e.clientY); if (d < bd) { bd = d; best = k } } }); if (bd < Math.min(W, H) * .22) choose(best) };
+let cvTap = e => { if (M && M.qte && qteTap()) return; if (!M || M.state !== 'choose') return; ensureAC(); let best = -1, bd = 1e9; TOW.forEach(([x, y], k) => { for (const [px, py] of [[x, y], [(x + HEAD[k][0]) / 2, (y + HEAD[k][1]) / 2]]) { const [sx, sy] = G3.proj(px, py, .5), d = Math.hypot(sx - e.clientX, sy - e.clientY); if (d < bd) { bd = d; best = k } } }); if (bd < Math.min(W, H) * .22) choose(best) };
 function choose(k) { const me = M.ps[0]; if (me.pick === k) return; me.pick = k; SFX.pick(); buzz(12); updPick() }
-const K = {}; addEventListener('keydown', e => { if (M && M.state === 'choose' && /^Digit[1-4]$/.test(e.code)) choose(+e.code[5] - 1) });
+const K = {}; addEventListener('pointerdown', e => { if (M && M.qte && !paused && e.target !== cv) qteTap() }); addEventListener('keydown', e => { if (e.code === 'Space' && M && M.qte && !e.repeat && !paused) { e.preventDefault(); qteTap() } if (e.repeat) return; if (e.code === 'KeyQ') usePw(0); if (e.code === 'KeyE') usePw(1); if (M && M.state === 'choose' && /^Digit[1-4]$/.test(e.code)) choose(+e.code[5] - 1) });
 
 /* ---------- simulation ---------- */
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -178,18 +189,27 @@ function moveTo(p, x, y, dt) { const nx = x, ny = y; p.vx = (nx - p.x) / Math.ma
 function step(dt) {
   M.t = (M.t || 0) + dt; for (const f of M.fx) { f.t += dt; if (f.vx != null) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 12 * dt } } M.fx = M.fx.filter(f => f.t < f.l);
   for (const b of M.bridges) if (b.fall) { b.t += dt; for (const pl of b.planks) { if (b.t < pl.d * 1.1) { pl.z = Math.sin(b.t * 40 + pl.d * 9) * .03 - b.t * .15; continue } pl.vz -= 16 * dt; pl.z += pl.vz * dt; pl.rot += pl.vr * dt } }
-  const S = M.state, wait = ZPORTAL.step(dt); if (S === 'choose') $('#pick').classList.toggle('on', !wait); if (wait) return; M.st -= dt;
-  if (S === 'choose') { for (const p of M.ps) if (p.bot && p.pick < 0 && 7 - M.st > p.pickAt) p.pick = botPick(p);
+  for (const p of M.ps) if (p.talk && (p.talk.t -= dt) <= 0) p.talk = null;
+  const S = M.state, wait = ZPORTAL.step(dt); if (S === 'choose') { $('#pick').classList.toggle('on', !wait); $('#pw').classList.toggle('on', !wait) } { const me = M.ps[0], z = me.pick >= 0 && (S === 'cross' || S === 'reward' || (S === 'go' && M.st < .3)) ? 1 : 0; M.zk += (z - M.zk) * Math.min(1, dt * 3.2) } if (wait) return; M.st -= dt;
+  if (S === 'choose') { for (const p of M.ps) if (p.bot && p.pick < 0 && 7 - M.st > p.pickAt) { p.pick = botPick(p); botTalk(p); if (M.spy) updPick() }
+    if (!M.fast && M.st > 1.6 && M.ps.every(p => p.pick >= 0) && M.ps[0].pick >= 0) { M.fast = 1; M.st = 1.6 }   // everyone has chosen: no need to wait
     const pc = Math.ceil(M.st + dt); if (Math.ceil(M.st) !== pc && M.st < 3 && M.st > 0) SFX.tick();
-    if (M.st <= 0) { $('#pick').classList.remove('on'); for (const p of M.ps) if (p.bot && p.pick < 0) p.pick = botPick(p); const me = M.ps[0]; if (me.pick >= 0) { const mx = Math.max(...M.rew.map(ev)); me.hist.push(ev(M.rew[me.pick]) === mx ? 'max' : 'other') } M.state = 'go'; M.st = .9; for (const p of M.ps) { p.sx = p.x; p.sy = p.y } } return }
+    if (M.st <= 0) { $('#pick').classList.remove('on'); $('#pw').classList.remove('on'); for (const p of M.ps) if (p.bot && p.pick < 0) p.pick = botPick(p); const me = M.ps[0]; if (me.pick >= 0) { const mx = Math.max(...M.rew.map(ev)); me.hist.push(ev(M.rew[me.pick]) === mx ? 'max' : 'other') } M.state = 'go'; M.st = .9; for (const p of M.ps) { p.sx = p.x; p.sy = p.y } } return }
   if (S === 'go') { const k = ease(1 - Math.max(0, M.st) / .9); for (const p of M.ps) { if (p.pick < 0) { p.vx = p.vy = 0; continue } const slot = M.ps.filter(q => q.pick === p.pick).indexOf(p), n = M.ps.filter(q => q.pick === p.pick).length, [hx, hy] = HEAD[p.pick], off = (slot - (n - 1) / 2) * .55, l = Math.hypot(hx, hy); moveTo(p, lerp(p.sx, hx - hy / l * off * .3 - hx / l * slot * .45, k), lerp(p.sy, hy + hx / l * off * .3 - hy / l * slot * .45, k), dt) }
     if (M.st <= 0) { M.state = 'cross'; M.st = 2.4; for (const p of M.ps) { p.sx = p.x; p.sy = p.y } M.cnt = TOW.map((_, k) => M.ps.filter(p => p.pick === k).length) } return }
   if (S === 'cross') { const k = 1 - Math.max(0, M.st) / 2.4;
     for (const p of M.ps) { if (p.pick < 0) { p.vx = p.vy = 0; continue } const crowd = M.cnt[p.pick] > 1, [fx, fy] = FOOT[p.pick], kk = crowd ? Math.min(k, .45) : k, slot = M.ps.filter(q => q.pick === p.pick).indexOf(p), lag = slot * .07;
+      if (p.jmp) { const j = p.jmp, u = Math.min(1, (j.t += dt) / .62); const lx = fx + (fx - p.sx) * .14 - (fy - p.sy) * (slot - .7) * .2, ly = fy + (fy - p.sy) * .14 + (fx - p.sx) * (slot - .7) * .2; moveTo(p, lerp(j.x, lx, u), lerp(j.y, ly, u), dt); p.z = Math.sin(u * Math.PI) * 1.5; if (u >= 1) { p.z = 0; p.vx = p.vy = 0; p.jmp = null; p.landed = 1; SFX.pick() } continue }
+      if (p.landed) { p.vx = p.vy = 0; continue }
+      if (p.coy > 0) { p.coy -= dt; const l = Math.hypot(fx - p.sx, fy - p.sy) || 1; p.vx = (fx - p.sx) / l * 6; p.vy = (fy - p.sy) / l * 6; p.z = Math.sin(M.t * 30 + p.i) * .03; if (p.coy <= 0) { if (p.saved || p.rope) { p.jmp = {t: 0, x: p.x, y: p.y}; if (!p.bot) SFX.gem() } else { p.dead = 1; p.vz = 2; p.hit = .5; if (!p.bot) { SFX.fall(); buzz(80) } } } continue }
       if (!p.dead) moveTo(p, lerp(p.sx, fx, ease(Math.max(0, Math.min(1, (kk - lag) / (1 - lag))))), lerp(p.sy, fy, ease(Math.max(0, Math.min(1, (kk - lag) / (1 - lag))))), dt);
       if (crowd && k >= .45 && !M.bridges[p.pick].fall) collapse(p.pick);
       if (p.dead) { p.vx *= .9; p.vy *= .9; p.vz = (p.vz || 0) - 16 * dt; p.z += p.vz * dt; p.alpha = Math.max(0, 1 + p.z / 9) } }
-    if (M.st <= 0) { M.state = 'reward'; M.st = 1.6; for (const p of M.ps) if (p.pick >= 0 && M.cnt[p.pick] === 1) { const r = M.rew[p.pick]; p.got = r.v; p.gems += r.v; M.fx.push({k: 'pop', x: TOW[p.pick][0], y: TOW[p.pick][1], t: 0, l: 1.4, c: r.v ? '#7fe0ff' : '#ff8a8a', txt: r.v ? '+' + r.v + ' 💎' : 'BOŞ!'}); if (!p.bot) { if (r.v) SFX.gem(); else SFX.lose(); buzz(r.v ? [20, 30, 20] : 60) } for (let q = 0; q < 14 && r.v; q++) M.fx.push({k: 'spark', x: TOW[p.pick][0], y: TOW[p.pick][1], z: 1.4, vx: (Math.random() - .5) * 5, vy: (Math.random() - .5) * 5, vz: 3 + Math.random() * 3, t: 0, l: .8, c: '#7fe0ff'}) } updHud() } return }
+    if (M.qte) { M.qte.t += dt; if (M.qte.t > M.qte.T + .35) M.qte = null }
+    if (M.ps.some(p => p.coy > 0 || p.jmp)) M.st = Math.max(M.st, .4);
+    if (M.st <= 0) { M.state = 'reward'; M.st = 1.6; for (const p of M.ps) { p.landed = 0; if (p.pick < 0 || p.dead) continue; const r = M.rew[p.pick], n = M.ps.filter(q => q.pick === p.pick && !q.dead).length; let got = n > 1 ? Math.max(r.v ? 1 : 0, Math.floor(r.v / n)) : r.v, from = null;
+      if (r.steal) { from = M.ps.filter(q => q !== p && !(q.pick === p.pick && !q.dead)).sort((a, b) => b.gems - a.gems)[0]; got = from ? Math.min(got, from.gems) : 0; if (from) { from.gems -= got; if (got) M.fx.push({k: 'pop', x: from.x, y: from.y, t: 0, l: 1.5, c: '#ff8a8a', txt: '-' + got + ' 💎'}) } }
+      p.got = got; p.gems += got; const Rv = {v: got}; M.fx.push({k: 'pop', x: TOW[p.pick][0], y: TOW[p.pick][1], t: 0, l: 1.4, c: got ? '#7fe0ff' : '#ff8a8a', txt: got ? '+' + got + ' 💎' : 'BOŞ!'}); if (!p.bot) { if (got) SFX.gem(); else SFX.lose(); buzz(got ? [20, 30, 20] : 60) } for (let q = 0; q < 14 && Rv.v; q++) M.fx.push({k: 'spark', x: TOW[p.pick][0], y: TOW[p.pick][1], z: 1.4, vx: (Math.random() - .5) * 5, vy: (Math.random() - .5) * 5, vz: 3 + Math.random() * 3, t: 0, l: .8, c: '#7fe0ff'}) } updHud() } return }
   if (S === 'reward') { for (const p of M.ps) { p.vx = p.vy = 0 } if (M.st <= 0) { M.state = 'back'; M.st = .7 } return }
   if (S === 'back') { for (const p of M.ps) p.alpha = Math.max(0, M.st / .7) * (p.dead ? 0 : 1); if (M.st <= 0) { if (M.round >= ROUNDS) finish(); else newRound() } return }
   if (S === 'end') { if (M.st <= 0) results() }
@@ -197,7 +217,15 @@ function step(dt) {
 function collapse(k) { const b = M.bridges[k]; b.fall = 1; b.t = 0; SFX.crack(); buzz([50, 30, 80]); M.shake = .6;
   const [hx, hy] = HEAD[k], [fx, fy] = FOOT[k], n = 11; b.planks = []; for (let i = 0; i < n; i++) { const u = (i + .5) / n; b.planks.push({x: lerp(hx, fx, u), y: lerp(hy, fy, u), z: 0, vz: Math.random() * 1.5, rot: 0, vr: (Math.random() - .5) * 6, d: Math.abs(u - .45) }) }
   for (let q = 0; q < 26; q++) { const u = .3 + Math.random() * .4; M.fx.push({k: 'spark', x: lerp(hx, fx, u), y: lerp(hy, fy, u), z: .2, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, vz: 2 + Math.random() * 4, t: 0, l: .9, c: q % 3 ? '#a0682e' : '#e8c27a'}) }
-  let said = 0; for (const p of M.ps) if (p.pick === k) { p.dead = 1; p.vz = 2; p.hit = .5; if (!p.bot) SFX.fall(); if (!said++) M.fx.push({k: 'pop', x: p.x, y: p.y, t: 0, l: 1.2, c: '#ff6a5a', txt: 'ÇÖKTÜ!'}) } }
+  const L = M.ps.filter(p => p.pick === k), me = L.includes(M.ps[0]) && !M.ps[0].rope, J = JUMP[diff];
+  L.forEach((p, i) => { p.coy = me ? 1.25 + i * .04 : .5 + i * .12; if (p.bot) p.saved = Math.random() < J[0] ? 1 : 0 }); if (me) { const a = .42 + Math.random() * (.5 - J[1]); M.qte = {t: 0, T: 1.2, a, b: a + J[1], hit: 0, pos: 0} }
+  M.fx.push({k: 'pop', x: (HEAD[k][0] + FOOT[k][0]) / 2, y: (HEAD[k][1] + FOOT[k][1]) / 2, t: 0, l: 1.2, c: '#ff6a5a', txt: 'ÇÖKÜYOR!'}) }
+/* the bridge is gone under your feet: one tap inside the green zone jumps you to the tower */
+function qteTap() { const q = M.qte; if (!q || q.hit || q.t > q.T) return !!q; q.pos = q.t / q.T; const me = M.ps[0]; if (q.pos >= q.a && q.pos <= q.b) { q.hit = 1; me.saved = 1; me.coy = Math.min(me.coy, .06); SFX.gem(); buzz([20, 30, 40]) } else { q.hit = -1; SFX.lose(); me.coy = Math.min(me.coy, .25) } q.T = Math.min(q.T, q.t + .01); return true }
+function drawQTE(t) { const q = M.qte; if (!q) return; const w = Math.min(W * .8, 420), h = 34, x = (W - w) / 2, y = W > H ? H * .72 : H * .66, pos = q.hit ? q.pos : Math.min(1, q.t / 1.2); ctx.save(); ctx.globalAlpha = q.hit || q.t > 1.2 ? Math.max(0, 1 - (q.t - q.T) / .35) : 1;
+  ctx.fillStyle = 'rgba(12,8,30,.85)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(x - 6, y - 6, w + 12, h + 12, 23); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7a2230'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 17); ctx.fill(); ctx.fillStyle = q.hit > 0 ? '#c8ff9a' : '#3fe06a'; ctx.fillRect(x + w * q.a, y, w * (q.b - q.a), h);
+  ctx.fillStyle = q.hit < 0 ? '#ff5a5a' : '#ffd23f'; ctx.strokeStyle = '#2a1405'; ctx.beginPath(); ctx.roundRect(x + w * pos - 6, y - 12, 12, h + 24, 6); ctx.fill(); ctx.stroke();
+  const s = Math.min(34, W * .08) * (1 + .06 * Math.sin(t * 18)); ctx.font = `900 ${s}px system-ui`; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#06203f'; const tx = q.hit > 0 ? 'KURTULDUN!' : q.hit < 0 ? 'KAÇTI!' : 'YEŞİLDE DOKUN, ZIPLA!'; ctx.strokeText(tx, W / 2, y - 24); ctx.fillStyle = q.hit > 0 ? '#7dff5a' : q.hit < 0 ? '#ff8a8a' : '#ffd23f'; ctx.fillText(tx, W / 2, y - 24); ctx.restore() }
 function finish() { M.state = 'end'; M.st = 3.8; const mx = Math.max(...M.ps.map(p => p.gems)), top = M.ps.filter(p => p.gems === mx); M.win = top.length === 1 ? top[0] : null; if (M.win) M.win.cheer = 1; if (M.win && !M.win.bot) SFX.win(); else SFX.lose(); for (const p of M.ps) { p.x = SEAT[p.i][0]; p.y = SEAT[p.i][1]; p.alpha = 1; p.z = 0; p.dead = 0; p.pick = -1 } M.bridges.forEach(b => b.fall = 0) }
 function results() {
   stopMusic(); M.over = 1; const order = [...M.ps].sort((a, b) => b.gems - a.gems), me = M.ps[0], won = M.win === me;
@@ -217,9 +245,11 @@ const P = (x, y, z) => G3.proj(x, y, z);
 function drawLabel(p, t) { if (ZPORTAL.pose(p).s < .6) return; if ((p.alpha ?? 1) < .3) return; const [sx, sy] = P(p.x, p.y, 2.1 + p.z); ctx.font = '900 12px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#06203f'; ctx.strokeText(p.name, sx, sy); ctx.fillStyle = p.col; ctx.fillText(p.name, sx, sy);
   const [hx, hy] = P(p.x, p.y, 2.1 + p.z);
   if (!p.bot) { ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#06203f'; ctx.lineWidth = 3; ctx.beginPath(); const ay = hy - 30 + Math.sin(t * 6) * 4; ctx.moveTo(hx - 9, ay); ctx.lineTo(hx + 9, ay); ctx.lineTo(hx, ay + 11); ctx.closePath(); ctx.stroke(); ctx.fill() }
+  if (p.talk && M.state === 'choose') { ctx.save(); ctx.font = '900 14px system-ui'; const w = ctx.measureText(p.talk.txt).width + 20, a = Math.min(1, p.talk.t * 3), bx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, hx + (p.x < 0 ? -30 : 30))), by = hy - 58; ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.strokeStyle = p.col; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(bx - w / 2, by, w, 26, 13); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hx - 5, by + 25); ctx.lineTo(hx + 5, by + 25); ctx.lineTo(hx, by + 33); ctx.fill(); ctx.fillStyle = '#1a1030'; ctx.fillText(p.talk.txt, bx, by + 18); ctx.restore() }
   if (M.state === 'choose' && p.bot) { ctx.font = '16px system-ui'; ctx.fillText(p.pick >= 0 ? '✅' : '🤔', hx, hy - 16) } }
-function drawRewards(t) { M.rew.forEach((r, k) => { const [x, y] = TOW[k], [sx, sy0] = P(x, y, 1.5), sy = sy0 - 22 + Math.sin(t * 2 + k) * 3; const txt = r.myst ? '❓' : '💎' + r.v; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center'; const w = ctx.measureText(txt).width + 18; ctx.fillStyle = r.myst ? 'rgba(80,30,120,.85)' : 'rgba(10,40,60,.85)'; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 16, w, 30, 15); ctx.fill(); ctx.strokeStyle = r.myst ? '#c58bff' : '#7fe0ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillText(txt, sx, sy + 7);
+function drawRewards(t) { M.rew.forEach((r, k) => { const [x, y] = TOW[k], [sx, sy0] = P(x, y, 1.5), sy = sy0 - 22 + Math.sin(t * 2 + k) * 3; const txt = r.myst ? '❓' : r.steal ? '🧲' + r.v : '💎' + r.v; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center'; const w = ctx.measureText(txt).width + 18; ctx.fillStyle = r.myst ? 'rgba(80,30,120,.85)' : 'rgba(10,40,60,.85)'; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 16, w, 30, 15); ctx.fill(); ctx.strokeStyle = r.myst ? '#c58bff' : '#7fe0ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillText(txt, sx, sy + 7);
     if (M.state === 'choose') { const [bx, by] = P((x + HEAD[k][0]) / 2, (y + HEAD[k][1]) / 2, .3); const sel = M.ps[0].pick === k; ctx.font = '900 14px system-ui'; ctx.fillStyle = sel ? '#ffd23f' : 'rgba(255,255,255,.8)'; ctx.lineWidth = 4; ctx.strokeStyle = '#06203f'; const s = sel ? '★' : ''; ctx.strokeText(s, bx, by); ctx.fillText(s, bx, by) }
+    if (M.spy && M.state === 'choose') { const L = M.ps.filter(p => p.bot && p.pick === k); L.forEach((p, i) => { ctx.fillStyle = p.col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx + (i - (L.length - 1) / 2) * 20, sy - 28, 8, 0, 7); ctx.fill(); ctx.stroke() }) }
     if (M.state !== 'choose' && M.cnt && M.state !== 'end' && M.cnt[k] > 1) { ctx.font = '900 13px system-ui'; ctx.fillStyle = '#ff6a5a'; ctx.fillText('✖ ' + M.cnt[k] + ' kişi', sx, sy + 30) } }) }
 const LV = window.ZLIVE ? [ZLIVE.butterflies({n: 6}), ZLIVE.flock({n: 4, y0: .1, y1: .3, size: 9, col: 'rgba(255,90,70,.95)', every: 13, cross: 9})] : [];
 function drawFX(t) { for (const f of M.fx) { const k = f.t / f.l; if (f.k === 'spark') { const [x, y] = P(f.x, f.y, Math.max(0, f.z)); ctx.globalAlpha = 1 - k; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); ctx.globalAlpha = 1 }
@@ -231,9 +261,10 @@ function frame(ts) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); G3.gc.style.display = M ? 'block' : 'none'; if (!M) return;
   if (!paused && !M.over) step(dt);
   if (M.shake > 0) M.shake = Math.max(0, M.shake - dt * 2);
-  G3.render(t, W, H, DPR); if (M.state === 'choose' && M._arr !== setCam_k()) { M._arr = setCam_k(); updPick() } drawRewards(t); for (const p of M.ps) drawLabel(p, t); drawFX(t); LV.forEach(f => f(ctx, W, H, t));
+  G3.render(t, W, H, DPR); if (M.state === 'choose' && M._arr !== setCam_k()) { M._arr = setCam_k(); updPick() } drawRewards(t); for (const p of M.ps) drawLabel(p, t); drawFX(t); drawQTE(t); LV.forEach(f => f(ctx, W, H, t));
   if (M.state === 'choose') { const s = Math.max(0, Math.ceil(M.st)); $('#tm').textContent = `TUR ${M.round}/${ROUNDS} · ⏱${s}`; $('#tm').classList.toggle('hot', s <= 3); ctx.save(); ctx.font = '900 15px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#06203f'; const ht = M.ps[0].pick < 0 ? 'Bir köprü seç! Aynı köprüye 2 kişi giderse çöker!' : 'Rakipler de seçiyor… fikrini değiştirebilirsin'; { const tw = ctx.measureText(ht).width; if (tw > W - 16) ctx.font = `900 ${Math.max(9, Math.floor(15 * (W - 16) / tw))}px system-ui` } ctx.strokeText(ht, W / 2, H - 86); ctx.fillStyle = '#ffd23f'; ctx.fillText(ht, W / 2, H - 86); ctx.restore() } else $('#tm').classList.remove('hot');
-  if (M.state === 'reward') { const me = M.ps[0]; banner(me.pick < 0 ? 'SEÇMEDİN!' : M.cnt[me.pick] > 1 ? 'KÖPRÜ ÇÖKTÜ!' : me.got ? '+' + me.got + ' 💎' : 'BOŞ ÇIKTI!', '', 1 - M.st / 1.6, .2) }
+  if (M.state === 'reward') { const me = M.ps[0]; banner(me.pick < 0 ? 'SEÇMEDİN!' : me.dead ? 'KÖPRÜ ÇÖKTÜ!' : me.got ? '+' + me.got + ' 💎' : 'BOŞ ÇIKTI!', '', 1 - M.st / 1.6, .2) }
+  if (M.state === 'choose' && M.round === ROUNDS && M.st > 5.2 && !ZPORTAL.busy()) banner('SON TUR!', 'Elmaslar iki kat', (7 - M.st) / 1.8, .24);
   if (M.state === 'end') banner(M.win ? (M.win.bot ? M.win.name : 'KAZANDIN!') : 'BERABERE', M.win ? (M.win.bot ? 'en çok elmas onda' : 'En çok elmas sende! 💎') : '', 1 - M.st / 3.8);
 }
 
@@ -351,7 +382,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   const tex = (src, rep) => { const t = gl.createTexture(), up = im => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); const pot = (im.width & (im.width - 1)) === 0 && (im.height & (im.height - 1)) === 0; if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const AX = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic'); if (AX) gl.texParameterf(gl.TEXTURE_2D, AX.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(AX.MAX_TEXTURE_MAX_ANISOTROPY_EXT))) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); const w = rep && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); t.ok = 1 };
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([230, 240, 255, 255]));
     if (src instanceof HTMLCanvasElement) up(src); else { const im = new Image(); im.onload = () => { let s = im; if (rep) { const c = document.createElement("canvas"), n = Math.min(1024, 1 << Math.ceil(Math.log2(Math.max(im.width, im.height, 2)))); c.width = c.height = n; c.getContext("2d").drawImage(im, 0, 0, n, n); s = c } up(s) }; im.src = src } return t };
-  const T = {wall: tex(A.t_wall.src, 1), top: tex(A.t_top.src, 0), plank: tex(A.t_plank.src, 1)}; const RW = {Altin: tex(A.r_altin.src), Elmas: tex(A.r_elmas.src), Sandik: tex(A.r_sandik.src), Gizem: tex(A.r_gizem.src)};
+  const T = {wall: tex(A.t_wall.src, 1), top: tex(A.t_top.src, 0), plank: tex(A.t_plank.src, 1)}; const RW = {Altin: tex(A.r_altin.src), Elmas: tex(A.r_elmas.src), Sandik: tex(A.r_sandik.src), Gizem: tex(A.r_gizem.src), Miknatis: tex(MAG.src)};
   { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); T.blob = tex(c) }
   { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 4, 4); T.white = tex(c) }
   const CT = {}; const charTex = im => { if (!im || !im.naturalWidth) return null; if (!CT[im.src]) CT[im.src] = tex(im.src); return CT[im.src] };
@@ -365,6 +396,8 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   const bind = (b, loc, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0) };
   function drawTris(P, N, U, tx, mode, col) { if (!P.length) return; gl.bindBuffer(gl.ARRAY_BUFFER, dyn.p); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, dyn.n); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(N), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, dyn.u); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(U), gl.DYNAMIC_DRAW);
     bind(dyn.p, L.aP, 3); bind(dyn.n, L.aN, 3); bind(dyn.u, L.aU, 2); gl.uniformMatrix4fv(L.uM, false, ID); gl.uniform1i(L.uMode, mode); gl.uniform4fv(L.uC, col || [1, 1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, tx); gl.drawArrays(gl.TRIANGLES, 0, P.length / 3) }
+  /* meshes that never change are uploaded once */
+  function drawStatic(o, tx, col) { if (!o.b) { o.b = [[o.P, 3], [o.N, 3], [o.U, 2]].map(([a]) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b }); o.n = o.P.length / 3 } bind(o.b[0], L.aP, 3); bind(o.b[1], L.aN, 3); bind(o.b[2], L.aU, 2); gl.uniformMatrix4fv(L.uM, false, ID); gl.uniform1i(L.uMode, 0); gl.uniform4fv(L.uC, col || [1, 1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, tx); gl.drawArrays(gl.TRIANGLES, 0, o.n) }
   const quad = (o, a, b, c, d, n, uv) => { o.P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) o.N.push(...n); o.U.push(uv[0], uv[1], uv[2], uv[1], uv[2], uv[3], uv[0], uv[1], uv[2], uv[3], uv[0], uv[3]) };
   // matrices
   const persp = (f, a, n, fa) => { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0] };
@@ -377,7 +410,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   function setCam(W, H) { const a = W / H, land = a > 1.3, ROT = CAMFIT.rot && a < .8, fov = land ? .62 : .95, el = CAMFIT.el[land ? 0 : 1], sh = M && M.shake ? (Math.random() - .5) * M.shake * .4 : 0;
     setCam.rot = ROT; if (setCam.k !== W + 'x' + H) { setCam.k = W + 'x' + H; [setCam.d, setCam.tz] = fitCam(W, H, a, fov, el, ROT) }
     // tall screens can turn the camera 90° so the long side of the arena runs up the screen (the joystick is remapped in step)
-    const dist = setCam.d, tgt = ROT ? [setCam.tz, CAMFIT.ty, sh] : [sh, CAMFIT.ty, setCam.tz], eye = ROT ? [tgt[0] + Math.cos(el) * dist, tgt[1] + Math.sin(el) * dist, tgt[2]] : [tgt[0], tgt[1] + Math.sin(el) * dist, tgt[2] + Math.cos(el) * dist]; const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(fov, a, .5, 140), lk.m); CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H }
+    const dist0 = setCam.d, zk = M && M.zk > .001 ? M.zk * M.zk * (3 - 2 * M.zk) : 0, tgt = ROT ? [setCam.tz, CAMFIT.ty, sh] : [sh, CAMFIT.ty, setCam.tz]; if (zk) { const p0 = M.ps[0], k = zk * .75; tgt[0] += (p0.x - tgt[0]) * k; tgt[2] += (p0.y - tgt[2]) * k } const dist = dist0 * (1 - .36 * zk), eye = ROT ? [tgt[0] + Math.cos(el) * dist, tgt[1] + Math.sin(el) * dist, tgt[2]] : [tgt[0], tgt[1] + Math.sin(el) * dist, tgt[2] + Math.cos(el) * dist]; const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(fov, a, .5, 140), lk.m); CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H }
   // closest camera that keeps the whole arena on screen, clear of the HUD on top and the thumb controls below
   function fitCam(W, H, a, fov, el, rot) { const land = a > 1.3, top = CAMFIT.top, bot = land ? CAMFIT.bot[0] : Math.min(CAMFIT.bot[1], H * .22), side = 4, pr = persp(fov, a, .5, 140), pts = CAMFIT.pts.map(([x, y, z]) => rot ? [-z, y, x] : [x, y, z]);
     const fits = (d, tz) => { const t = [0, CAMFIT.ty, tz], e = [0, CAMFIT.ty + Math.sin(el) * d, tz + Math.cos(el) * d], m = mul(pr, look(e, t, [0, 1, 0]).m); let y0 = 1e9, y1 = -1e9;
@@ -467,16 +500,17 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   function propM(id, Mw, tint) { const md = MD[id]; if (!md || !md.tex) return; gl.uniformMatrix4fv(L.uM, false, new Float32Array(Mw)); gl.uniform1i(L.uMode, 0); gl.uniform4fv(L.uC, tint || [1, 1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, md.tex); for (const b of md.prs) { bind(b.p, L.aP, 3); bind(b.n, L.aN, 3); bind(b.u, L.aU, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.cnt, gl.UNSIGNED_SHORT, 0) } }
   const HASP = k => MD[k] && MD[k].tex;
   // prize on each small tower, drawn from the reward art (coins, chest, diamond, mystery box)
-  const rwKey = r => r.myst ? 'Gizem' : r.v >= 5 ? 'Elmas' : r.v >= 3 ? 'Sandik' : 'Altin';
+  const rwKey = r => r.myst ? 'Gizem' : r.steal ? 'Miknatis' : r.v >= 5 ? 'Elmas' : r.v >= 3 ? 'Sandik' : 'Altin';
+  const BRS = [];
   function drawSet(t) {
-    drawTris(ST.wl.P, ST.wl.N, ST.wl.U, T.wall, 0, [.9, .86, .8, 1]);
-    drawTris(ST.top.P, ST.top.N, ST.top.U, T.top, 0, [.92, .88, .8, 1]);
-    drawTris(ST.rim.P, ST.rim.N, ST.rim.U, T.wall, 0, [.98, .94, .88, 1]);
-    drawTris(ST.band.P, ST.band.N, ST.band.U, T.band, 0, [1, .97, .92, 1]);
-    drawTris(ST.win.P, ST.win.N, ST.win.U, T.arch, 0, [1, .97, .92, 1]);
-    drawTris(ST.vine.P, ST.vine.N, ST.vine.U, T.vine, 0, [1, 1, 1, 1]);
+    drawStatic(ST.wl, T.wall, [.9, .86, .8, 1]);
+    drawStatic(ST.top, T.top, [.92, .88, .8, 1]);
+    drawStatic(ST.rim, T.wall, [.98, .94, .88, 1]);
+    drawStatic(ST.band, T.band, [1, .97, .92, 1]);
+    drawStatic(ST.win, T.arch, [1, .97, .92, 1]);
+    drawStatic(ST.vine, T.vine, [1, 1, 1, 1]);
     if (!T.rope2) T.rope2 = mkc(256, 64, x => { x.fillStyle = '#b88a4c'; x.fillRect(0, 0, 256, 64); for (let i = -64; i < 320; i += 22) { const g = x.createLinearGradient(i, 0, i + 22, 0); g.addColorStop(0, '#7a5326'); g.addColorStop(.45, '#e2bf82'); g.addColorStop(1, '#8a6230'); x.fillStyle = g; x.beginPath(); x.moveTo(i, 64); x.lineTo(i + 22, 64); x.lineTo(i + 52, 0); x.lineTo(i + 30, 0); x.fill() } x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, 0, 256, 6); x.fillRect(0, 58, 256, 6) });
-    { const br = {P: [], N: [], U: []}, ro = {P: [], N: [], U: []}; for (let k = 0; k < NB; k++) { const b = M.bridges[k]; if (b && b.fall && b.t > 3) continue; bridgeMesh(br, ro, k, b && b.fall ? b.planks : null, M.wob && M.wob[k] ? Math.sin(t * 22) * .05 * M.wob[k] : 0) } drawTris(br.P, br.N, br.U, T.plank, 0, [.74, .6, .5, 1]); drawTris(ro.P, ro.N, ro.U, T.rope2, 0) }
+    { const br = {P: [], N: [], U: []}, ro = {P: [], N: [], U: []}; for (let k = 0; k < NB; k++) { const b = M.bridges[k]; if (b && b.fall && b.t > 3) continue; if (!(b && b.fall)) { let c = BRS[k]; if (!c) { c = BRS[k] = [{P: [], N: [], U: []}, {P: [], N: [], U: []}]; bridgeMesh(c[0], c[1], k, null, 0) } drawStatic(c[0], T.plank, [.74, .6, .5, 1]); drawStatic(c[1], T.rope2); continue } bridgeMesh(br, ro, k, b && b.fall ? b.planks : null, M.wob && M.wob[k] ? Math.sin(t * 22) * .05 * M.wob[k] : 0) } drawTris(br.P, br.N, br.U, T.plank, 0, [.74, .6, .5, 1]); drawTris(ro.P, ro.N, ro.U, T.rope2, 0) }
     const S = M.state;
     if (M.rew) TOW.forEach(([x, z], k) => { const r = M.rew[k], win = (S === 'reward' || S === 'back') && M.ps.some(p => p.pick === k && !p.dead), tx = RW[rwKey(r)];
       const h = (r.myst ? 1.25 : r.v >= 5 ? 1.35 : r.v >= 3 ? 1.35 : 1.25) * (win ? 1 + .12 * Math.abs(Math.sin(t * 6)) : 1), y = .02 + (r.v >= 5 && !r.myst ? .25 + Math.sin(t * 2.4 + k) * .08 : 0) + (win ? .3 : 0), w = h, R = CAMX, U = CAMY, bx = x, bz = z;
