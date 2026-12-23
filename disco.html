@@ -156,6 +156,13 @@ async function scenery(w) { W = w;
   if (spk2G) for (const x of [-3.1, 3.1]) { const g = Z.propFrom(spk2G, 2.3); g.position.set(x, FY, SZ - .2); g.rotation.y = -Math.PI / 2 - x * .06; W.scene.add(g); W.upd.push((dt, t) => { const k = 1 + Math.pow(Math.max(0, Math.cos(t * Math.PI * 2 * BPM / 60)), 8) * .06; g.scale.set(k, k, k) }) }
   if (dj) W.upd.push((dt, t) => { const b = t * Math.PI * 2 * BPM / 60; dj.position.y = FY + .1 + Math.abs(Math.sin(b / 2)) * .1; dj.material.rotation = Math.sin(b / 2) * .04 });
   ball = spr('top', 1.5, 0, 5, SZ - 1.4, .5); if (ball && sg) ball.visible = false; // the stage art brings its own mirror ball, this one only places the sparks
+  // party guests around the stage: a cactus that dances, a jukebox, smoke machines, and golden records on the side lounges
+  { const D = {kaktus: '0675c8055514', juke: '0d7d15a4d2a9', duman: '188e9b8b6076', isik: '9ba20d9213d3', plak: 'cacd33690d1a'}, k = Object.keys(D), tx = await Promise.all(k.map(n => ld(`a/${D[n]}.webp`))); k.forEach((n, i) => DTX[n] = tx[i]);
+    const beat = t => t * Math.PI * 2 * BPM / 60, put = (n, h, x, z, f) => { const m = spr(n, h, x, FY, z); if (m && f) { const w = m.scale.x; W.upd.push((dt, t) => f(m, t, w, h)) } return m };
+    put('kaktus', 1.75, -4.75, SZ + .5, (m, t, w, h) => { const b = beat(t), q = Math.abs(Math.sin(b / 2)); m.scale.set(w * (1.06 - .1 * q), h * (.94 + .12 * q), 1); m.material.rotation = Math.sin(b / 2) * .13; m.position.y = FY + q * .12 });
+    put('juke', 1.9, 4.75, SZ + .5, (m, t) => m.material.color.setScalar(.92 + .3 * Math.pow(Math.max(0, Math.cos(beat(t))), 4)));
+    put('isik', 1.6, -8.6, -HALF + .6); put('plak', 1.6, 8.6, -HALF + .6, (m, t) => { m.material.rotation = Math.sin(beat(t) / 4) * .05 });
+    put('duman', 1, -7.1, -HALF - .2); let sm = 0; if (!Z.LO()) W.upd.push(dt => { if ((sm -= dt) < 0) { sm = .16; Z.FX.add(W, {x: -6.6, y: FY + .6, z: -HALF - .2, c: '#e2b4ff', vx: rnd(.5, 1.1), vz: rnd(-.2, .3), vy: rnd(.2, .6), g: -.2, s: .3, s1: 1, l: rnd(.8, 1.3)}) } }) }
   // stage glow strip under the booth
   // moving spotlights on the side lounges (purple left, cyan right like the key art) + two more from the stage
   const bm = new THREE.MeshBasicMaterial({color: '#fff', transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false});

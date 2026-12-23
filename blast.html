@@ -37,7 +37,7 @@ body{background:#06140f}
    three ring paths joined by spokes, wooden gear boxes on the posts, bombs that burn along the ring and along the spoke. Skulls glow on every stone a
    bomb will reach. Three rounds: last one standing +50, every knock-out +25. The dial and the gear box faces are painted art, the rest is modelled in code. */
 import * as Z from './lib/zcore.js?v=229';
-import {items} from './lib/zitems.js?v=198';
+import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const BOMBI = '<svg viewBox="0 0 40 40"><circle cx="17" cy="24" r="13" fill="#1d1a22"/><circle cx="12.5" cy="19" r="3.6" fill="#fff" opacity=".5"/><path d="M24 12l5-5 4 4-5 5z" fill="#3a3440"/><path d="M31 8q3-5 6-3" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="37" cy="5" r="2.8" fill="#fff27a"/></svg>';
 const S = Z.shell({key: 'zbl', title: 'ZERA! BLAST', logo: 'a/5bbb15bb841d.webp', menuBg: 'a/79d4415df2d3.webp',
@@ -121,7 +121,7 @@ let W = null, M = null, STONE = null, CRATE = null, SKULL = null, FIRE = null, P
 let HAND = null, FARM = null, WALLM = null, MIDL = null, LAMPK = 1;
 const D1 = new THREE.Object3D(), C1 = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), SPIN = NODE.map(() => 0), CROT = NODE.map(() => 0), PSC = [1, .9, 1, 1.16, 1.02, 1.04], TINT = NODE.map(() => 1), SQ = NODE.map(() => 1);
 
-let ART = {}; async function preload() { [ART.dial, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/677487b25416.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(2), Z.loadTex('a/24d60ca536f0.webp').then(t => { ART.top = t }), Z.loadTex('a/d26e7f7b5fd5.webp', {repeat: 1}).then(t => { ART.wall = t }), Z.loadTex('a/edbc20b927b6.webp').then(t => { ART.prop = t })]); await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { ICON[k] = a === '*' ? IT.icon(k) : a === 'i' ? 'a/c970799fd088.webp' : await Z.gzaURL(a).catch(() => '');
+let ART = {}; async function preload() { [ART.dial, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/677487b25416.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(2), Z.loadTex('a/24d60ca536f0.webp').then(t => { ART.top = t }), Z.loadTex('a/d26e7f7b5fd5.webp', {repeat: 1}).then(t => { ART.wall = t }), Z.loadTex('a/edbc20b927b6.webp').then(t => { ART.prop = t }), Z.loadTex('a/09270b11444d.webp').then(t => { ART.maker = t })]); await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { ICON[k] = a === '*' ? IT.icon(k) : a === 'i' ? 'a/c970799fd088.webp' : await Z.gzaURL(a).catch(() => '');
   if (ICON[k]) ITX[k] = await new Promise(r => new THREE.TextureLoader().load(ICON[k], t => { t.colorSpace = THREE.SRGBColorSpace; r(t) }, undefined, () => r(null))) })) }
 
 /* ---------- inside the clock tower ---------- */
@@ -132,6 +132,7 @@ function scenery(w) { W = w; seed = 5; const lo = Z.LO(), G = new Geo(), F = new
   // the outer ring: posts with a dark gear box on each, and candles
   for (let i = 0; i < RIMN; i++) { const a = i / RIMN * TAU + .04, x = Math.cos(a) * RIM, z = Math.sin(a) * RIM; pillar(G, mtx(x, sr(-.12, .05), z, 0, sr(0, 6), 0, .95, 1, .95), .72); EDGE.push(mtx(x, 0, z, 0, -a + sr(-.08, .08), sr(-.02, .02), 1.2)) }
   Z.cards(W, ART.prop, 3, [[0, -13.2, -1, -1.5, 3, .3, -.5], [1, -13, -1, 1.5, 2.4, .3, -.5], [8, 13.4, -1, -1.5, 3, -.3, -.5], [7, 13, -1, 1.5, 2.6, -.3, -.5]], '#a88670');
+  Z.cards(W, ART.maker, 2, [[0, -9.3, -1, -9.3, 3.6, .25, -.45], [3, 9.3, -1, -9.3, 3.5, -.25, -.45]], '#a88670');
   const CAND = [[.31], [1.25], [2.2], [2.98], [3.93], [4.4], [5.2], [5.82]].map(([a]) => [Math.cos(a) * RIM, 1.2, Math.sin(a) * RIM]); for (const [x, y, z] of CAND) G.add(new THREE.CylinderGeometry(.1, .13, .5, 7), mtx(x, y + .24, z), col('#e8d9a8'));
   // far below: the dial of the clock, and the oak floor of the tower around it
   F.add(new THREE.RingGeometry(12.6, 34, 48), mtx(0, -6.6, 0, -Math.PI / 2), () => vary(col('#4a3222'), .2));
@@ -202,7 +203,8 @@ function hud() { for (const p of M.ps) Z.hudSet(p, p.pts, !p.alive); Z.hudLead(M
 
 /* ---------- items ---------- */
 function dropItem(n) { const it = ITEM[n]; if (it) { W.scene.remove(it.s); W.scene.remove(it.g); it.s.material.dispose(); it.g.material.dispose(); ITEM[n] = null } }
-function putItem(n, k) { if (ITEM[n] || GONE[n]) return; const p = NODE[n], s = new THREE.Sprite(new THREE.SpriteMaterial({map: ITX[k] || soft, transparent: true, fog: false})); s.position.set(p.x, .8, p.z); W.scene.add(s); ITEM[n] = {k, s, t: 0, g: flat(new THREE.PlaneGeometry(2.3, 2.3), addMat(k === 'skull' ? '#b05cff' : '#ffd98a', .55), p.x, p.z, .07, 3)} }
+const PG = {i: new THREE.PlaneGeometry(2.3, 2.3), b: new THREE.PlaneGeometry(2.6, 2.6), r: new THREE.RingGeometry(.5, .6, 28)};   // shared: every bomb and item used to leave its own copy in memory
+function putItem(n, k) { if (ITEM[n] || GONE[n]) return; const p = NODE[n], s = new THREE.Sprite(new THREE.SpriteMaterial({map: ITX[k] || soft, transparent: true, fog: false})); s.position.set(p.x, .8, p.z); W.scene.add(s); ITEM[n] = {k, s, t: 0, g: flat(PG.i, addMat(k === 'skull' ? '#b05cff' : '#ffd98a', .55), p.x, p.z, .07, 3)} }
 function curse(p, k, t = 9) { p.curse = {k, t}; Z.FX.burst(W, p.x, 1, p.z, ['#b05cff', '#fff'], 12, 3, {add: true}); if (!p.bot) { Z.tone(300, 120, .4, .15, 'sawtooth'); Z.pop(W, p.x, 2.6, p.z, CURSES[k], '#d6a8ff') } }
 function take(p, n) { let k = ITEM[n].k; dropItem(n); if (k === 'mystery') { const L = ['range', 'bomb', 'speed', 'kick', 'shield', 'party', 'freeze', 'big']; k = L[Math.random() * L.length | 0] }
   if (k === 'skull') { const L = Object.keys(CURSES); curse(p, L[Math.random() * L.length | 0]) } else { if (k === 'range' || k === 'party') p.range = Math.min(7, p.range + 1); if (k === 'bomb' || k === 'party') p.max = Math.min(6, p.max + 1); if (k === 'speed') p.speed = Math.min(6.5, p.speed + .4); if (k === 'kick') p.kick = true; if (k === 'shield') p.shield = true; if (k === 'big') p.mega = true; if (k === 'ice') p.ice = true;
@@ -213,7 +215,7 @@ function take(p, n) { let k = ITEM[n].k; dropItem(n); if (k === 'mystery') { con
 /* ---------- bombs ---------- */
 function reach(n, range) { const out = [[n, 0]], seen = new Set([n]); for (const l of NODE[n].L) { let from = n, at = l.m, d = l.d; for (let i = 1; i <= range; i++) { if (GONE[at]) break; if (!seen.has(at)) { seen.add(at); out.push([at, i]) } if (CR[at] || ITEM[at] || bombAt(at)) break; const o = onward(from, at, d); if (!o) break; from = at; at = o.m; d = o.d } } return out }
 function mkBomb(n, p, o = {}) { const g = new THREE.Group(), body = new THREE.Mesh(BOMBG, BOMBM), q = NODE[n]; body.castShadow = !Z.LO(); g.add(body); const sp = (c, s, y, a) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: c, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); m.scale.setScalar(s); m.position.y = y; g.add(m); return m };
-  const fire = sp('#ff9a2f', .9, 1.08, 1), core = sp('#fff2b0', .4, 1.05, 1), base = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), addMat('#ff8a2a', .6)), ring = new THREE.Mesh(new THREE.RingGeometry(.5, .6, 28), addMat(p.col, .9, null)); base.rotation.x = ring.rotation.x = -Math.PI / 2; base.position.y = .06; ring.position.y = .065; base.renderOrder = ring.renderOrder = 3; g.add(base, ring); g.position.set(q.x, 0, q.z); W.scene.add(g);
+  const fire = sp('#ff9a2f', .9, 1.08, 1), core = sp('#fff2b0', .4, 1.05, 1), base = new THREE.Mesh(PG.b, addMat('#ff8a2a', .6)), ring = new THREE.Mesh(PG.r, addMat(p.col, .9, null)); base.rotation.x = ring.rotation.x = -Math.PI / 2; base.position.y = .06; ring.position.y = .065; base.renderOrder = ring.renderOrder = 3; g.add(base, ring); g.position.set(q.x, 0, q.z); W.scene.add(g);
   const b = {n, x: q.x, z: q.z, t: FUSE, owner: p, range: p.curse && p.curse.k === 'tiny' ? 1 : p.mega ? 9 : p.range, big: p.mega ? 1.4 : 1, g, body, fire, core, base, mv: null, fly: null, ...o}; B.push(b); return b }
 function putBomb(p) { const n = occ(p); if (!p.alive || p.used >= p.max || (p.curse && p.curse.k === 'noBomb') || blocked(n)) return false; const b = mkBomb(n, p, p.ice ? {ice: 1, range: Math.max(4, p.range + 1), big: 1.15} : {}); if (b.ice) { p.ice = false; b.body.material = BOMBM.clone(); b.body.material.vertexColors = false; b.body.material.color.set('#7fd4ff'); if (b.body.material.emissive) b.body.material.emissive.set('#1f7fc0'); b.fire.material.color.set('#4fc8ff'); b.core.material.color.set('#e8fbff'); b.base.material.color.set('#3fb4ff'); hud() } else if (p.mega) { p.mega = false; hud() } p.used++; if (ITEM[n]) dropItem(n); if (!p.bot) { Z.tone(240, 120, .12, .25, 'triangle'); Z.noise(.25, 3000, 5000, .08, 'highpass') } return true }
 const SKY = {col: '#ffd23f', bot: true, used: 0, range: 1};   // owner of the bombs that rain down
