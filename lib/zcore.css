@@ -22,6 +22,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 .go.alt{background:linear-gradient(#b48bff,#6a35d0);color:#fff;box-shadow:0 6px 0 #3a1680,0 10px 24px rgba(0,0,0,.4)}
 .help{font-size:14px;opacity:.95;text-align:center;max-width:520px;line-height:1.45;text-shadow:0 1px 3px #000;background:rgba(20,6,45,.55);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:10px 14px}
 .help b{color:#ffd23f}
+.hwc .go{position:sticky;bottom:0;z-index:1}.help.tips{text-align:left;display:grid;gap:5px;font-size:15px;line-height:1.32}.help.tips i{font-style:normal;position:relative;padding-left:17px}.help.tips i:before{content:'';position:absolute;left:2px;top:.42em;width:7px;height:7px;border-radius:50%;background:#ffd23f}
+@media (orientation:landscape) and (max-height:430px){.hwc .help.tips{grid-template-columns:1fr 1fr;gap:3px 14px;font-size:12.5px;line-height:1.28}.hwc:has(.how) .help.tips{grid-template-columns:1fr;max-height:calc(94vh - 124px);overflow:auto}}
 #ld{font:800 14px system-ui;opacity:.85;min-height:18px}
 #ld i{display:inline-block;width:160px;height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;vertical-align:middle;margin-left:8px}
 #ld i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff7a2f);transition:width .2s}
