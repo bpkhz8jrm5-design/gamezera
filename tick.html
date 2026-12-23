@@ -138,6 +138,7 @@ async function scenery(w) { W = w; seed = 11;
   W.upd.push((dt, t) => { glows.forEach((s, i) => { const k = .8 + Math.sin(t * 11 + i * 2) * .1 + Math.sin(t * 23 + i) * .08; s.scale.setScalar(1.5 * k); s.material.opacity = .55 + k * .3 });
     if (Z.LO() && Math.random() < .5) return; for (const [x, y, z] of flames) if (Math.random() < dt * 14) Z.FX.add(W, {x: x + rnd(-.08, .08), y, z: z + rnd(-.08, .08), c: Math.random() < .5 ? '#ffb02e' : '#ff5a1f', vy: rnd(1, 2), g: 0, s: .3, s1: .05, l: .45, add: true}) });
   // footprints and dust need the sand height only; build the pools now
+  W.bake && W.bake();   // everything fixed so far becomes a few meshes
   // seagulls circling high over the island
   const gulls = []; for (let k = 0; k < 4; k++) { const g = new THREE.Group(), wm = mat('gull', {color: '#ffffff', roughness: .6, side: THREE.DoubleSide}), body = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .3, 3, 6), wm); body.rotation.x = Math.PI / 2; g.add(body);
     for (const sd of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, -.08); sh.lineTo(.55 * sd, .02); sh.lineTo(.75 * sd, -.1); sh.lineTo(0, .1); const w = new THREE.Mesh(new THREE.ShapeGeometry(sh), wm); w.rotation.x = -Math.PI / 2; const piv = new THREE.Group(); piv.add(w); piv.userData.sd = sd; g.add(piv) }
