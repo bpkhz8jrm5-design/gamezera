@@ -183,7 +183,7 @@ async function scenery(w) { W = w;
 }
 
 /* ---------- camera: fixed, the whole grid and the DJ stage in frame like the key art ---------- */
-function fitCam() { const w = W.W, h = W.H, por = h > w, el = por ? 1.0 : .9, cam = W.cam, top = por ? 150 : 96, bot = por ? Math.min(210, h * .24) : 22, side = 4;
+function fitCam() { const w = W.W, h = W.H, por = h > w, el = por ? 1.0 : .9, cam = W.cam, low = !por && h < 430, top = por ? 150 : low ? 72 : 96, bot = por ? Math.min(210, h * .24) : low ? 12 : 22, side = 4;
   const pts = [[-HALF, 0, -HALF], [HALF, 0, -HALF], [-HALF, -.65, HALF], [HALF, -.65, HALF], [-3.6, 1.6, -HALF - 1.9], [3.6, 1.6, -HALF - 1.9]].map(p => new THREE.Vector3(...p)), v = new THREE.Vector3();
   const fits = (d, tz) => { cam.position.set(0, Math.sin(el) * d, tz + Math.cos(el) * d); cam.lookAt(0, 0, tz); cam.updateMatrixWorld(); let y0 = 1e9, y1 = -1e9;
     for (const p of pts) { v.copy(p).project(cam); const sx = (v.x * .5 + .5) * w, sy = (-v.y * .5 + .5) * h; if (sx < side || sx > w - side || v.z > 1) return null; y0 = Math.min(y0, sy); y1 = Math.max(y1, sy) }
