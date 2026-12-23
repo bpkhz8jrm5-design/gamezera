@@ -26,7 +26,7 @@ body{background:#14100f}
    take it is to punch it off somebody's head and be the first to pick it up. Containers, plank bridges and crates give
    high ground to run to, and the floodlight sweeps to a new spot now and then: the crown counts double in its light.
    Everything in the yard is modelled in code: one merged mesh, one painted ground, one fence mesh. */
-import * as Z from './lib/zcore.js?v=209';
+import * as Z from './lib/zcore.js?v=213';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const FIST = '<svg viewBox="0 0 32 32"><path fill="#fff" d="M9 5h11c4 0 7 3 7 7v5c0 3-2 5-4 6H10c-3-1-5-3-5-7v-2c0-2 1-3 3-3V6z"/><path fill="#fff" d="M10 25h13v4H10z"/><path fill="none" stroke="#b02a1c" stroke-width="2" stroke-linecap="round" d="M8 12h8c2 0 3 1 3 3s-1 3-3 3h-3"/></svg>';
@@ -236,8 +236,8 @@ function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps
     p.av.root.updateWorldMatrix(true, true); if (p.bones.H) { p.bones.H.getWorldPosition(A1); p.headUp = p.av.topY * SC - (A1.y - p.av.root.position.y) - .16 }
     Object.assign(p, {x: sp[k][0], z: sp[k][1], y: 0, vy: 0, ground: true, stun: 0, inv: 0, jcd: 0, fast: 0, mega: 0, shield: 0, mag: 0, pu: null, pcd: 0, hand: 0, big: 0, combo: 0, comboT: 0, pts: 0, dt: 0, ai: {t: rnd(0, .3), g: null, gt: 0, w: null, lx: 0, lz: 0, st: 0}}); p.yaw = Math.atan2(-p.x, -p.z) });
   Z.hud(ps, '⏱ ' + DUR); for (const p of ps) { Z.hudSet(p, '👑 0'); const im = $('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game'); camera(0, true);
-  Z.music({bpm: 112, root: 50, scale: 'dor', prog: [0, 5, 3, 4], drums: 'break', clap: 1, stabs: 1, busy: .4, seed: 52, lead: 'square', offhat: 1}); Z.banner('HAZIR', 'Yumrukla, tacı kap!', 1500) }
-function take(p) { cheer(p.bot ? .6 : 1); M.holder = p; M.free = 0; M.acc = 0; p.inv = Math.max(p.inv, 1.3); Z.SFX.coin(); Z.FX.burst(W, p.x, p.y + 2.3, p.z, ['#ffd23f', '#fff'], 14, 4, {add: true, tex: 'star', s: .28}); if (!p.bot) { Z.banner('TAÇ SENDE!', 'Kaç!', 900); Z.buzz(40) } }
+  Z.ambient('crowd'); Z.music({bpm: 112, root: 50, scale: 'dor', prog: [0, 5, 3, 4], drums: 'break', clap: 1, stabs: 1, busy: .4, seed: 52, lead: 'square', offhat: 1}); Z.banner('HAZIR', 'Yumrukla, tacı kap!', 1500) }
+function take(p) { cheer(p.bot ? .6 : 1); Z.crowd(p.bot ? .35 : 1); Z.mood(p, Math.random() < .6 ? 'king' : 'cool'); if (M.last && M.last !== p) Z.mood(M.last, Math.random() < .6 ? 'angry' : 'cry'); M.holder = p; M.free = 0; M.acc = 0; p.inv = Math.max(p.inv, 1.3); Z.SFX.coin(); Z.FX.burst(W, p.x, p.y + 2.3, p.z, ['#ffd23f', '#fff'], 14, 4, {add: true, tex: 'star', s: .28}); if (!p.bot) { Z.banner('TAÇ SENDE!', 'Kaç!', 900); Z.buzz(40) } }
 /* the crown flies off a head: away from the puncher, onto a spot people can reach */
 function loosen(p, nx, nz) { M.holder = null; M.last = p; M.lock = 1.1; M.free = 1; let tx = p.x, tz = p.z; for (let i = 0; i < 30; i++) { const a = Math.atan2(nz, nx) + rnd(-1.1, 1.1) * (1 + i / 10), r = rnd(1.2, 2.2), n = N[nodeAt(clamp(p.x + Math.cos(a) * r, -X1 + .6, X1 - .6), clamp(p.z + Math.sin(a) * r, ZB + .6, ZF - .6), p.y)]; if (Math.hypot(n.x - p.x, n.z - p.z) < 3.4 && n.y <= p.y + .4) { tx = n.x; tz = n.z; break } }
   const T = .5; Object.assign(M, {cx: p.x, cz: p.z, cy: p.y + 2.3, cvx: (tx - p.x) / T, cvz: (tz - p.z) / T, cvy: 3.8}); if (!p.bot) { Z.banner('TAÇ GİTTİ!', '', 800) } else Z.pop(W, p.x, p.y + 3, p.z, 'TAÇ DÜŞTÜ!', '#ffd23f') }
@@ -255,7 +255,7 @@ function cannonStep(dt) { M.gun -= dt; if (M.gun <= 0 && IT.list.length < 3) { M
 function hit(p, q, nx, nz) { if (q.shield > 0) { q.shield = 0; q.inv = .6; p.vx = -nx * 8; p.vz = -nz * 8; p.stun = .4; p.pu = null; Z.FX.burst(W, q.x, q.y + 1.2, q.z, ['#4fe0d0', '#fff'], 18, 4, {add: true}); Z.pop(W, q.x, q.y + 3, q.z, 'KALKAN!', '#4fe0d0'); if (!p.bot || !q.bot) Z.SFX.bonk(); return }
   if (p.mega > 0) p.mega--; const big = p.big, pw = big ? 13 : 8.5; q.vx = nx * pw; q.vz = nz * pw; q.vy = big ? 6.5 : 3.6; q.ground = false; q.stun = big ? 1.25 : .75; q.inv = q.stun + .55; q.pu = null; q.state = null; q.av.play('hit', {speed: big ? .9 : 1.25, force: true}); const hx = q.x - nx * .3, hy = q.y + 1.45, hz = q.z - nz * .3, near = !p.bot || !q.bot;
   Z.FX.burst(W, hx, hy, hz, ['#fff', '#ffe08a', p.col], big ? 18 : 11, big ? 6 : 4, {tex: 'star', s: big ? .42 : .32, add: true, l: .5}); Z.FX.add(W, {x: hx, y: hy, z: hz, s: .5, s1: big ? 3.6 : 2.4, l: .16, g: 0, c: '#fff2d0', add: true}); if (big || !p.bot || !q.bot) Z.pop(W, q.x, q.y + 2.5, q.z, big ? 'GÜÜÜM!' : 'PAT!', big ? '#ff6a3a' : '#fff');
-  if (near) { Z.SFX.bonk(); Z.tone(big ? 130 : 180, 45, .22, big ? .5 : .32); W.shake(big ? .75 : .4); Z.buzz(q.bot ? 25 : [50, 30, 40]); M.hs = big ? .09 : .05 } if (q === M.holder) loosen(q, nx, nz) }
+  if (near) { Z.SFX.bonk(); Z.tone(big ? 130 : 180, 45, .22, big ? .5 : .32); W.shake(big ? .75 : .4); Z.buzz(q.bot ? 25 : [50, 30, 40]); M.hs = big ? .09 : .05; Z.impact(W, q.x, q.y + 1.2, q.z, big ? 1.3 : .8) } if (big) { cheer(.8); Z.crowd(.6) } if (q === M.holder) loosen(q, nx, nz) }
 
 /* ---------- bots ---------- */
 const lit = p => Math.hypot(p.x - FL.x, p.z - FL.z) < SPR;

@@ -25,7 +25,7 @@ body{background:#1c0c08}
 /* ZERA! LAVA: a stone ledge in a brick dungeon, lava behind the players. Spiked rollers come out of the machine on the
    right. Jump the steel ones, stay down under the gold ones. A hit knocks you one step back; behind the last step is
    the lava. The last one on the ledge wins. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=209';
+import * as Z from './lib/zcore.js?v=213';
 import {items} from './lib/zitems.js?v=198';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const UPI = '<svg viewBox="0 0 24 24" style="width:1.5em;height:1.5em;display:block"><path fill="#fff" d="M12 2l9 9h-5v5H8v-5H3zM8 18h8v3H8z"/></svg>';
@@ -163,7 +163,7 @@ addEventListener('resize', () => { if (M) camera(0, true) });
 function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: 0, rol: [], next: .2, sp: 6.2, win: null, dead: [], hearts: [], heartT: Z.PARTY ? 5 : 11, breath: 0, gold: 0, last: ''};
   ps.forEach((p, k) => { p.col = PCOL[k]; p.tint = col(PCOL[k]); p.name = NAMES[k]; p.lab.textContent = p.name; p.lab.style.setProperty('--c', p.col); p.av.ring.material.color.set(p.col); p.av.halo.visible = false; p.av.root.scale.setScalar(SC); p.labH = (p.av.topY + .45) * SC; Object.assign(p, {step: 0, x: sx(0), z: LANE[k], y: 0, inv: 0, stun: 0, buf: 0, hold: 0, clean: 0, run: 0, gone: 0}); face(p) });
   Z.hud(ps, '⏱ 0'); for (const p of ps) { lives(p); const im = $('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.took('jump'); Z.show('game'); camera(0, true);
-  Z.music({bpm: 138, root: 50, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', offhat: 1, busy: .4, seed: 31, lead: 'square', stabs: 1}); Z.banner('HAZIR', 'Merdaneler gelince zıpla!', 1500) }
+  Z.ambient('lava'); Z.music({bpm: 138, root: 50, scale: 'min', prog: [0, 5, 3, 4], drums: 'four', offhat: 1, busy: .4, seed: 31, lead: 'square', stabs: 1}); Z.banner('HAZIR', 'Merdaneler gelince zıpla!', 1500) }
 const face = p => { p.yaw = Math.PI / 2 - (W.portrait ? 0 : .5) }, lives = p => Z.hudSet(p, p.alive ? '❤️ ' + (STEPS - p.step) : '🔥', !p.alive);
 const at = (r, z) => r.x + r.sl * z;   // where the roller crosses a lane
 function add(dx, o = {}) { M.rol.push({x: GATE + 2 + dx, y: o.high ? HIGH_Y : LOW_Y, high: 0, sl: 0, k: 1, vy: 0, hit: {}, ai: {}, hard: 1, ...o}) }
@@ -184,7 +184,7 @@ const pickR = a => a[(Math.random() * a.length) | 0];
 
 /* ---------- simulation ---------- */
 function jump(p) { p.vy = V_JUMP; p.ground = false; p.buf = 0; p.jt = 0; if (!p.bot) { Z.SFX.jump(); Z.buzz(12) } Z.FX.puff(W, p.x, 0, p.z, 3, '#d8b090') }
-function knock(p) { p.step++; p.inv = .6; p.stun = .5; p.run = 0; p.vy = 3.6; p.ground = false; p.hold = 0; p.av.play('hit', {speed: 1.3, force: true}); Z.FX.burst(W, p.x + .3, 1, p.z, ['#fff', '#ffd36a'], 8, 3.2, {add: true, tex: 'star', s: .28}); if (!p.bot) { Z.SFX.bonk(); Z.buzz(60); W.shake(.7); Z.flash(.25) } else Z.noise(.12, 700, 120, .12) }
+function knock(p) { p.step++; p.inv = .6; p.stun = .5; p.run = 0; p.vy = 3.6; p.ground = false; p.hold = 0; p.av.play('hit', {speed: 1.3, force: true}); Z.FX.burst(W, p.x + .3, 1, p.z, ['#fff', '#ffd36a'], 8, 3.2, {add: true, tex: 'star', s: .28}); if (!p.bot) { Z.SFX.bonk(); Z.buzz(60); W.shake(.7); Z.flash(.25); Z.impact(W, p.x + .3, p.y + 1, p.z, 1, '#ffd36a') } else { Z.noise(.12, 700, 120, .12); Z.mood(p, Math.random() < .5 ? 'shock' : 'angry', .5) } }
 function splash(x, z, big) { LV.uniforms.rp.value.set(x, z, 0, big ? 1 : .55); Z.FX.burst(W, x, LAVA + .2, z, ['#ffdc5a', '#ff8a1f', '#ff4a10'], big ? 18 : 5, big ? 3.6 : 2.4, {add: true, s: big ? .5 : .34, up: big ? 1.5 : .9}); Z.noise(big ? .8 : .3, big ? 900 : 420, 60, big ? .4 : .07) }
 function step(dt) { M.t += M.state === 'play' ? dt : 0;
   if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), 'Merdaneler gelince zıpla!', 800) } if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.buzz(40); Z.banner('BAŞLA!', '', 700) } return }
@@ -203,7 +203,7 @@ function step(dt) { M.t += M.state === 'play' ? dt : 0;
   if (!lost.length) { if (!play) { M.et -= dt; if (M.et <= 0 && !M.over) finish() } return }
   // everybody left was hit in the same instant: the one with more clean jumps holds on
   const left = M.ps.filter(p => p.alive && !lost.includes(p)); if (!left.length && lost.length > 1) { lost.sort((a, b) => a.clean - b.clean); if (lost[lost.length - 1].clean > lost[lost.length - 2].clean) { const p = lost.pop(); left.push(p); p.inv = 1; Z.pop(W, p.x, 2.7, p.z, 'KIL PAYI!', p.col) } }
-  for (const p of lost) { p.alive = false; p.at = M.t; M.dead.unshift(p); p.vy = 5; p.ground = false; p.av.play('fall', {speed: 1.2, force: true}); lives(p); if (p.bot) Z.pop(W, p.x, 2.6, p.z, p.name + ' elendi', p.col); else { Z.banner('LAVA DÜŞTÜN!', left.length > 1 ? left.length + ' kişi kaldı' : '', 1500); Z.SFX.fall(); Z.buzz([60, 40, 120]) } }
+  for (const p of lost) { for (const q of left) Z.mood(q, Math.random() < .5 ? 'tease' : 'laugh', .4); p.alive = false; p.at = M.t; M.dead.unshift(p); p.vy = 5; p.ground = false; p.av.play('fall', {speed: 1.2, force: true}); lives(p); if (p.bot) Z.pop(W, p.x, 2.6, p.z, p.name + ' elendi', p.col); else { Z.banner('LAVA DÜŞTÜN!', left.length > 1 ? left.length + ' kişi kaldı' : '', 1500); Z.SFX.fall(); Z.buzz([60, 40, 120]) } }
   if (left.length > 1) return; M.state = 'end'; M.et = 3.2; M.win = left[0] || null; if (M.win) { const w = M.win; w.state = 'win'; w.y = w.vy = 0; w.ground = true; w.yaw = W.portrait ? -Math.PI / 2 : 0; Z.FX.confetti(W, w.x, 2.6, w.z, 60); Z.banner(w.bot ? w.name + ' kazandı!' : 'KAZANDIN!', 'Sona kalan kazanır', 2600) } else Z.banner('BERABERE', '', 2200) }
 function draw(dt) { const d = C.paused ? 0 : dt; for (const p of M.ps) { if (p.gone) { Z.placeLabel(W, p); continue } p.vx = p.vz = 0; Z.animate(p, d, W.tm); if (!p.alive) { p.av.root.rotation.z = Math.min(1.3, M.t - p.at + .3) } Z.placeLabel(W, p) } camera(d); W.render(d) }
 function finish() { M.over = 1; const me = M.ps[0], won = M.win === me, order = [...(M.win ? [M.win] : []), ...M.dead]; if (!M.win && order[0] === me) order.push(...order.splice(0, 1)); const best = Math.max(S.ls.get('best', 0), Math.floor(me.at || M.t)); S.ls.set('best', best); if (won) S.ls.set('wins', S.ls.get('wins', 0) + 1);
