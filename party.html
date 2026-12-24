@@ -624,7 +624,8 @@ float dc=length(uCam-vW);c=mix(c,uFog,clamp((dc-70.0)/260.0,0.0,0.8));gl_FragCol
     const old = LMT; LMT = tex(c); if (old) gl.deleteTexture(old) }
 
   const M4 = new Float32Array(16); M4[15] = 1;
-  const seen = (x, y, z, r) => { const m = VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < -r) return false; const q = Math.max(w, .1) + r * 1.6, a = m[0] * x + m[4] * y + m[8] * z + m[12], b = m[1] * x + m[5] * y + m[9] * z + m[13]; return Math.abs(a) < q + r && Math.abs(b) < q + r };
+  // is a ball in view? kx and ky are the zoom across and up: on tall phones the zoom across is much larger
+  const seen = (x, y, z, r) => { const m = VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < -r) return false; const q = Math.max(w, .1) + r, kx = Math.hypot(m[0], m[4], m[8]), ky = Math.hypot(m[1], m[5], m[9]), a = m[0] * x + m[4] * y + m[8] * z + m[12], b = m[1] * x + m[5] * y + m[9] * z + m[13]; return Math.abs(a) < q + r * kx && Math.abs(b) < q + r * ky };
   function inst(m, x, y, z, ry = 0, sx = 1, sy = sx, rz = 0) { const c = Math.cos(ry), s = Math.sin(ry), cz = Math.cos(rz), n = Math.sin(rz); M4[0] = c * cz * sx; M4[1] = n * sx; M4[2] = -s * cz * sx; M4[4] = -c * n * sy; M4[5] = cz * sy; M4[6] = s * n * sy; M4[8] = s * sx; M4[9] = 0; M4[10] = c * sx; M4[12] = x; M4[13] = y; M4[14] = z; gl.uniformMatrix4fv(PW.uM, false, M4); if (inst.m !== m) { mbind(m); inst.m = m } gl.drawArrays(gl.TRIANGLES, 0, m.k) }
   let lastA = 0; const FWK = [];
   let HI = !LITE; const AIRL = {sun: [.98, .83, .6], sky: [.54, .66, .84], gnd: [.42, .38, .42], fog: FOG};
@@ -708,7 +709,7 @@ float dc=length(uCam-vW);c=mix(c,uFog,clamp((dc-70.0)/260.0,0.0,0.8));gl_FragCol
   const bill3 = (o, x, y, z, r) => { const a = CAMX, b = CAMY, p = (i, j) => [x + (a[0] * i + b[0] * j) * r, y + (a[1] * i + b[1] * j) * r, z + (a[2] * i + b[2] * j) * r]; quad(o, p(-1, 1), p(1, 1), p(1, -1), p(-1, -1), [0, 0, 1], [0, 0, 1, 1]) };
   // the viewer: a real lens, low and close in play, high over the whole island between turns
   const VIEW = {fov: .66, mx: 27, mz: 15};
-  function camSet(W, H) { const a = W / H, C = PG.cam, D = C.d / 2 / Math.tan(VIEW.fov / 2), el = C.el, tgt = [C.x, C.y, C.z], eye = [tgt[0] + Math.sin(C.yaw) * Math.cos(el) * D, tgt[1] + Math.sin(el) * D, tgt[2] + Math.cos(C.yaw) * Math.cos(el) * D]; const g = PG.final ? .5 : Math.max(.8, land(eye[0], eye[2]) + 1.2); if (eye[1] < g) eye[1] = g;
+  function camSet(W, H) { const a = W / H, C = PG.cam, D = C.d / 2 / Math.tan(VIEW.fov / 2), el = C.el, up = H > W && !PG.final ? D * .07 : 0 /* tall screens look a little further ahead */, tgt = [C.x - Math.sin(C.yaw) * up, C.y, C.z - Math.cos(C.yaw) * up], eye = [tgt[0] + Math.sin(C.yaw) * Math.cos(el) * D, tgt[1] + Math.sin(el) * D, tgt[2] + Math.cos(C.yaw) * Math.cos(el) * D]; const g = PG.final ? .5 : Math.max(.8, land(eye[0], eye[2]) + 1.2); if (eye[1] < g) eye[1] = g;
     const lk = look(eye, tgt, [0, 1, 0]); VP = mul(persp(VIEW.fov, a, Math.max(.4, D * .04), D + 190), lk.m); CAM = eye; CAMX = lk.x; CAMY = lk.y; Vw = W; Vh = H; VIEW.D = D }
   const hueTex = (md, k) => { if (!md.src) return md.tex; const h = md.texH || (md.texH = {}); if (!h[k]) { try { h[k] = tex(ZWEAR.bodyTex(md.src, md.M.prims[0], k)) } catch (e) { console.warn('outfit', e); h[k] = tex(md.src) } } return h[k] };
   /* how a king sits: knees over the edge of the throne, one arm on the rest, the other with the cup */
