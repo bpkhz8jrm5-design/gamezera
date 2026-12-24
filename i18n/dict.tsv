@@ -421,7 +421,24 @@ Partiden çık?	Leave the party?	Sair da festa?
 Çık	Leave	Sair
 Devam	Continue	Continuar
 PARTY yatay oynanır	PARTY is played in landscape	PARTY é jogado na horizontal
-Zar at, dağa tırman, mini oyunlarda öne geç! Eşyalarla rakiplerini engelle. Zirvedeki kaleye ilk varan kazanır!	Roll the dice, climb the mountain, get ahead in mini games! Block your rivals with items. First to reach the castle at the top wins!	Jogue o dado, escale a montanha, saia na frente nos minigames! Atrapalhe os rivais com itens. Quem chegar primeiro ao castelo no topo vence!
+Altın biriktir, haritadaki sandığa rakiplerinden önce ulaş. 2 sandık açan kazanır!	Collect gold and reach the chest on the map before your rivals. First to open 2 chests wins!	Junte ouro e chegue ao baú do mapa antes dos rivais. Quem abrir 2 baús primeiro vence!
+Barikat kuruldu!	Barricade placed!	Barricada montada!
+Sandığa en yakın sensin	You are the closest to the chest	Você é quem está mais perto do baú
+Köprüde biri var	Someone is on the bridge	Há alguém na ponte
+{}: # kare geri	{}: # squares back	{}: # casas para trás
+İLK SANDIK: # ALTIN	FIRST CHEST: # GOLD	PRIMEIRO BAÚ: # DE OURO
+YENİ SANDIK!	NEW CHEST!	NOVO BAÚ!
+{}: #/# SANDIK	{}: #/# CHESTS	{}: #/# BAÚS
+EN BÜYÜK ZAR İLK OYNAR	HIGHEST ROLL GOES FIRST	MAIOR DADO COMEÇA
+SANDIK AVI: 2 SANDIK AÇAN KAZANIR	CHEST HUNT: OPEN 2 CHESTS TO WIN	CAÇA AO BAÚ: ABRA 2 BAÚS E VENÇA
+İNDİRİM! SANDIK # ALTIN	SALE! CHEST FOR # GOLD	OFERTA! BAÚ POR # DE OURO
+Sandığa en yakın rakibin önüne bomba	A bomb ahead of the rival nearest the chest	Bomba à frente do rival mais perto do baú
+Durduğun kareyi kapatır, gelen durur	Blocks your square, whoever comes stops	Bloqueia sua casa, quem vier para
+Sandığa en yakın rakiple yer değiştirirsin	Swap with the rival nearest the chest	Troque com o rival mais perto do baú
+En öndeki rakip bir tur oynayamaz	The leading rival misses a turn	O rival líder perde uma rodada
+Sandığa doğru 3 kare!	3 squares towards the chest!	3 casas rumo ao baú!
+Sandığa doğru 4 kare!	4 squares towards the chest!	4 casas rumo ao baú!
+Sonuncuysan 6, değilsen 2 kare koş	Run 6 squares if last, otherwise 2	Corra 6 casas se for o último, senão 2
 PARTİYİ BAŞLAT	START THE PARTY	COMEÇAR A FESTA
 Mini Oyunlar	Mini Games	Minigames
 MİNİ OYUNLAR	MINI GAMES	MINIGAMES
@@ -719,7 +736,7 @@ Acı Sos +#	Hot Sauce +#	Molho Picante +#
 Kurmalı Koyun +#	Wind-up Sheep +#	Ovelha de Corda +#
 // ---------- PARTY quick mode ----------
 ⚡ Hızlı (zarlar 2 kat)	⚡ Quick (double dice)	⚡ Rápida (dados em dobro)
-⛰️ Uzun	⛰️ Long	⛰️ Longa
+🗺️ Uzun	🗺️ Long	🗺️ Longa
 HIZLI PARTİ · ZARLAR 2 KAT	QUICK PARTY · DOUBLE DICE	FESTA RÁPIDA · DADOS EM DOBRO
 Dikenli silindirlerin üstünden atla, lavdan kaç!	Jump the spiked rollers and escape the lava!	Pule os rolos com espinhos e fuja da lava!
 ZAR DÜELLOSU	DICE DUEL	DUELO DE DADOS
