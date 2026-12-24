@@ -828,7 +828,8 @@ function buildTiles() {
   return T
 }
 const dirAt = i => { const a = WP[NBR[i][0]], b = WP[NBR[i][1]], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l] };
-function slotPos(p) { const same = PG.ps.filter(q => q.pos === p.pos && !q.tw), n = same.length, k = same.indexOf(p), [x, y, z] = WP[p.pos]; if (n <= 1 || (PG.cur === p && !PG.line)) return [x, y, z];
+function slotPos(p) { const same = PG.ps.filter(q => q.pos === p.pos && !q.tw), n = same.length, k = same.indexOf(p), [x, y, z] = WP[p.pos]; if (n <= 1) return [x, y, z];
+  if (!PG.line && PG.cur && PG.cur.pos === p.pos && !PG.cur.tw) { if (p === PG.cur) return [x, y, z + .5]; const o = same.filter(q => q !== PG.cur), j = o.indexOf(p) - (o.length - 1) / 2; return [x + j * 1.05, y, z - .7 + Math.abs(j) * .25] }   // whose turn it is stands in front, the others behind
   if (PG.line) return [x + (k - 1.5) * .98, y, z];   // side by side for the viewer
   const [dx, dz] = dirAt(p.pos), px = -dz, pz = dx, O = n === 2 ? [[-.5, 0], [.5, 0]] : n === 3 ? [[-.55, -.3], [.55, -.3], [0, .45]] : [[-.5, -.4], [.5, -.4], [-.5, .4], [.5, .4]], [a, b] = O[k] || [0, 0]; return [x + px * a + dx * b, y, z + pz * a + dz * b] }
 /* one to four people on the same phone; computers fill the empty places */
@@ -1210,7 +1211,7 @@ function frame(ts) { requestAnimationFrame(frame);
   const C = PG.cam, T2 = PG.camT, V2 = PG.camV || (PG.camV = {}); for (const k of ['x', 'y', 'z', 'd', 'el', 'yaw']) { const w = k === 'yaw' ? 3 : PG.follow && PG.follow.tw && k !== 'd' && k !== 'el' ? 8 : 5, g = (T2[k] ?? 0) - C[k]; V2[k] = (V2[k] || 0) + (g * w * w - (V2[k] || 0) * 2 * w) * dt; C[k] += V2[k] * dt }   // a spring that never overshoots
   G3.render(t, W, H, DPR * SHARP);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  if (PG.mode === 'party' && !PG.final) for (const p of PG.ps) { const isC = p === PG.cur, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.75); if ((!isC && p.bot) || ZPORTAL.pose(p).s < .6) continue;
+  if (PG.mode === 'party' && !PG.final) for (const p of PG.ps) { const isC = p === PG.cur, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.75); if ((!isC && (p.bot || PG.cur && !PG.line && PG.cur.pos === p.pos)) || ZPORTAL.pose(p).s < .6) continue;
     if (!p.steps && !(PG.dirs && isC)) { const b = Math.sin(t * 6) * 3, lbl = p.bot || HUM.n > 1 ? p.name : 'SEN'; ctx.font = '900 12px system-ui'; const w = ctx.measureText(lbl).width + 14; ctx.fillStyle = p.col; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 22 + b, w, 18, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - 5, sy - 4 + b); ctx.lineTo(sx + 5, sy - 4 + b); ctx.lineTo(sx, sy + 2 + b); ctx.fill(); ctx.fillStyle = '#1b0c40'; ctx.fillText(lbl, sx, sy - 13 + b) }
     if (p.steps > 0 && !PG.dirs) { const [qx, qy] = G3.proj(p.x, p.z, p.y + 2.3); ctx.font = gzNote.font(24); ctx.lineWidth = 5; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(p.steps, qx, qy - 26); ctx.fillStyle = '#fff'; ctx.fillText(p.steps, qx, qy - 26) } }
   if (PG.mode === 'party' && !PG.final) for (const f of PG.flags) { f.t += dt; const [x, y, z] = WP[f.n], [sx, sy] = G3.proj(x, z, y + .05), [, s2] = G3.proj(x, z, y + 1.5), h = sy - s2; if (h < 5 || sx < -40 || sx > W + 40 || sy < -20 || sy > H + 60) continue; const w = h * .62, pop = Math.min(1, f.t * 4), X = sx + h * .42, Y = sy - h * .05, sw = Math.sin(t * 4 + f.n) * h * .06;
