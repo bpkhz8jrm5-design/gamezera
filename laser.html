@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! LASER</title><link rel="stylesheet" href="lib/zcore.css">
 <style>:root{--th:#241a34;--th2:#7a4a8c}
@@ -31,7 +31,7 @@ body{background:#0b0a14}
    deck. Red beams are low: jump them. Blue ones are a wall: get out of the way. Three lives, last one standing wins.
    Everything in the scene is modelled in code. The beams light the deck and the players inside the materials' own
    shaders, so there are no extra lights to pay for. */
-import * as Z from './lib/zcore.js?v=236';
+import * as Z from './lib/zcore.js?v=237';
 import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const JUMPI = '<svg viewBox="0 0 40 40"><path fill="#fff" d="M20 4l13 14h-8v9H15v-9H7z"/><path d="M9 34h22" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
