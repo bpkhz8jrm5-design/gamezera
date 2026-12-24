@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zflair.js"></script><script src="lib/zchars.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! CROWN</title><link rel="stylesheet" href="lib/zcore.css">
 <style>:root{--th:#3d1a0c;--th2:#c8642c}
@@ -26,7 +26,7 @@ body{background:#14100f}
    take it is to punch it off somebody's head and be the first to pick it up. Containers, plank bridges and crates give
    high ground to run to, and the floodlight sweeps to a new spot now and then: the crown counts double in its light.
    Everything in the yard is modelled in code: one merged mesh, one painted ground, one fence mesh. */
-import * as Z from './lib/zcore.js?v=237';
+import * as Z from './lib/zcore.js?v=238';
 import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const FIST = '<svg viewBox="0 0 32 32"><path fill="#fff" d="M9 5h11c4 0 7 3 7 7v5c0 3-2 5-4 6H10c-3-1-5-3-5-7v-2c0-2 1-3 3-3V6z"/><path fill="#fff" d="M10 25h13v4H10z"/><path fill="none" stroke="#b02a1c" stroke-width="2" stroke-linecap="round" d="M8 12h8c2 0 3 1 3 3s-1 3-3 3h-3"/></svg>';
@@ -300,7 +300,7 @@ function cannonStep(dt) { M.gun -= dt; if (M.gun <= 0 && IT.list.length < 3) { M
     if (M.fuse <= 0) { let n = null; for (let i = 0; i < 40; i++) { n = N[Math.random() * N.length | 0]; if ((n.y < .1 || n.y > 2) && Math.abs(n.x) < X1 - 1.5 && M.ps.every(p => Math.hypot(p.x - n.x, p.z - n.z) > 3) && !IT.near(n.x, n.z, 4)) break } IT.add(pick2(['speed', 'power', 'magnet', 'shield']), n.x, n.y, n.z, {fly: {x: MZ[0], y: MZ[1], z: MZ[2], T: 1.15, top: 5}, life: 16}); Z.SFX.boom(); W.shake(.45); Z.FX.puff(W, MZ[0], MZ[1], MZ[2], 12, '#e8d8c8'); Z.FX.confetti(W, MZ[0], MZ[1], MZ[2], 26); Z.FX.add(W, {x: MZ[0], y: MZ[1], z: MZ[2], g: 0, s: 1, s1: 5, l: .2, c: '#ffb45a', add: true}) } }
   for (const p of M.ps) { for (const k of ['fast', 'shield', 'mag']) if (p[k] > 0) p[k] -= dt; if (p.stun > 0) continue; const k = IT.touch(p, 1.15); if (!k) continue; if (k === 'speed') p.fast = 7; if (k === 'power') p.mega = 3; if (k === 'shield') p.shield = 12; if (k === 'magnet') p.mag = 10; if (!p.bot) { IT.sound(k); Z.buzz(25) } Z.pop(W, p.x, p.y + 3, p.z, PNAME[k], p.bot ? p.col : '#ffd23f') } }
 function hit(p, q, nx, nz) { if (q.shield > 0) { q.shield = 0; q.inv = .6; p.vx = -nx * 8; p.vz = -nz * 8; p.stun = .4; p.pu = null; Z.FX.burst(W, q.x, q.y + 1.2, q.z, ['#4fe0d0', '#fff'], 18, 4, {add: true}); Z.pop(W, q.x, q.y + 3, q.z, 'KALKAN!', '#4fe0d0'); if (!p.bot || !q.bot) Z.SFX.bonk(); return }
-  if (p.mega > 0) p.mega--; const big = p.big, pw = big ? 13 : 8.5; q.vx = nx * pw; q.vz = nz * pw; q.vy = big ? 6.5 : 3.6; q.ground = false; q.stun = big ? 1.25 : .75; q.inv = q.stun + .55; q.pu = null; q.state = null; q.av.play('hit', {speed: big ? .9 : 1.25, force: true}); const hx = q.x - nx * .3, hy = q.y + 1.45, hz = q.z - nz * .3, near = !p.bot || !q.bot;
+  if (!p.bot) Z.gone(q, p, p.big ? .95 : .7); if (p.mega > 0) p.mega--; const big = p.big, pw = big ? 13 : 8.5; q.vx = nx * pw; q.vz = nz * pw; q.vy = big ? 6.5 : 3.6; q.ground = false; q.stun = big ? 1.25 : .75; q.inv = q.stun + .55; q.pu = null; q.state = null; q.av.play('hit', {speed: big ? .9 : 1.25, force: true}); const hx = q.x - nx * .3, hy = q.y + 1.45, hz = q.z - nz * .3, near = !p.bot || !q.bot;
   Z.FX.burst(W, hx, hy, hz, ['#fff', '#ffe08a', p.col], big ? 18 : 11, big ? 6 : 4, {tex: 'star', s: big ? .42 : .32, add: true, l: .5}); Z.FX.add(W, {x: hx, y: hy, z: hz, s: .5, s1: big ? 3.6 : 2.4, l: .16, g: 0, c: '#fff2d0', add: true}); if (big || !p.bot || !q.bot) Z.pop(W, q.x, q.y + 2.5, q.z, big ? 'GÜÜÜM!' : 'PAT!', big ? '#ff6a3a' : '#fff');
   if (near) { Z.SFX.bonk(); Z.tone(big ? 130 : 180, 45, .22, big ? .5 : .32); W.shake(big ? .75 : .4); Z.buzz(q.bot ? 25 : [50, 30, 40]); M.hs = big ? .09 : .05; Z.impact(W, q.x, q.y + 1.2, q.z, big ? 1.3 : .8) } if (big) { cheer(.8); Z.crowd(.6) } if (q === M.holder) loosen(q, nx, nz) }
 
