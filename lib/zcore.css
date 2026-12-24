@@ -6,7 +6,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 .scr.on{display:flex}
 #menu{background:radial-gradient(ellipse at 50% 30%,rgba(40,10,80,.15),rgba(12,4,30,.78) 80%),var(--mbg,#241046) center/cover no-repeat}
 /* sideways: the picture keeps the left side, logo and buttons sit on the right */
-@media (orientation:landscape){#menu{align-items:center;gap:clamp(8px,2.6vh,18px);padding-left:calc(50vw + 10px);padding-right:max(2vw,env(safe-area-inset-right));background:linear-gradient(90deg,rgba(20,6,45,.05) 40%,rgba(20,6,45,.72) 66%,#14062d 88%),var(--mbg,#241046) right 12vw center/max(100vw,178vh) auto no-repeat #14062d!important}#menu .mlogo{width:min(36vw,440px,62vh)!important}}
+@media (orientation:landscape){#menu{--pw:min(42vw,560px);--pr:max(3vw,env(safe-area-inset-right));align-items:center;gap:clamp(8px,2.6vh,20px);padding-left:calc(100vw - var(--pw) - var(--pr) + 14px);padding-right:calc(var(--pr) + 14px);background:linear-gradient(90deg,transparent 42%,color-mix(in srgb,var(--th,#2a1060) 78%,transparent) 72%,var(--th,#2a1060) 90%),var(--mbg,#241046) right 12vw center/max(100vw,178vh) auto no-repeat var(--th,#2a1060)!important}#menu .mlogo{width:min(36vw,440px,56vh)!important}
+/* the framed board behind logo and buttons, in the colour of the game */
+#menu:before{content:'';position:fixed;z-index:-1;right:var(--pr);top:max(4vh,14px);bottom:max(4vh,14px);width:var(--pw);border-radius:30px;border:3px solid #ffd23f;background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--th2,#7a3fe0) 75%,transparent),transparent 62%),linear-gradient(color-mix(in srgb,var(--th,#2a1060) 72%,transparent),color-mix(in srgb,var(--th,#2a1060) 94%,#000));box-shadow:0 0 0 5px color-mix(in srgb,var(--th,#2a1060) 80%,#000),inset 0 0 0 2px rgba(255,255,255,.14),0 18px 50px rgba(0,0,0,.55)}}
+@media (orientation:landscape) and (min-height:560px){#menu .chip{min-height:48px;font-size:18px;padding:8px 24px;border-radius:24px}#menu .go{min-height:72px;min-width:min(30vw,320px);font-size:30px;border-radius:24px}}
+#start{position:relative;overflow:hidden}#start:after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:26%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-18deg);animation:zsh 3.4s ease-in-out infinite}@keyframes zsh{0%,60%{left:-40%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#start:after,#menu .mlogo{animation:none}}
+/* drawn icons, tinted by the text colour */
+.zi{display:inline-block;width:1em;height:1em;margin-right:.4em;vertical-align:-.12em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.zpl{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3.500c0-1.500 1.500-2.300 2.800-1.500l13 8.300c1.200.8 1.200 2.600 0 3.400l-13 8.300C6.500 22.800 5 22 5 20.500z'/%3E%3C/svg%3E")}
+.zq{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 1 0 24 12 12 0 0 1 0-24zm-1.700 16.500v3h3.200v-3zM7 9h3.100c0-1.200.8-2 2-2s1.900.7 1.900 1.700c0 1-.6 1.500-1.600 2.300-1.300 1-2 1.900-2 3.900h3c0-1.200.6-1.700 1.700-2.600 1.200-1 2.100-2 2.100-3.800C17.200 5.900 15.100 4.300 12.200 4.300 9.200 4.300 7 6 7 9z'/%3E%3C/svg%3E")}
+.zre{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.500c2.600 0 5 1 6.800 2.700L21.500 2.500v8h-8l3-3A6.300 6.300 0 1 0 18 14h3.300A9.600 9.600 0 1 1 12 2.500z'/%3E%3C/svg%3E")}
+.zho{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.500 24 12h-3v10h-6.500v-7h-5v7H3V12H0z'/%3E%3C/svg%3E")}
+.zg{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:.28em;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 @media (orientation:portrait){#menu{padding-bottom:max(7vh,env(safe-area-inset-bottom))!important}#menu .mlogo{margin:max(58px,8vh) 0 auto}}
 .hwb{border-color:#ffd23f;color:#ffe9a8}.hwc{width:min(94vw,640px);max-height:94vh;overflow:auto}.hwc .help{max-width:none;flex:none}.hwc .go{flex:none}#hwp{width:100%}#hwp:empty{display:none}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.how figure{margin:0;display:flex;flex-direction:column;gap:5px}.how img{width:100%;aspect-ratio:1;border-radius:12px;display:block}.how figcaption{font:800 13px/1.2 system-ui;text-align:center;text-wrap:balance}.how figcaption i{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:4px;border-radius:50%;background:#ffd23f;color:#4a1500;font-style:normal}
@@ -33,6 +45,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 .hp{display:flex;align-items:center;gap:5px;background:rgba(18,6,40,.72);border:2px solid var(--c);border-radius:22px;padding:2px 10px 2px 2px;font:900 14px system-ui;min-width:58px;transition:transform .2s}
 .hp img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top;background:var(--c)}
 .hp:not(:has(img)){padding-left:12px}
+.hp{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 46%,transparent),transparent 75%),rgba(18,6,40,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 0 rgba(0,0,0,.4)}
+.hp img{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+@media (min-width:1000px) and (min-height:600px){.hp{border-width:3px;border-radius:30px;padding:3px 16px 3px 3px;gap:9px;min-width:92px}.hp img{width:42px;height:42px}.hp .nm{font-size:13px}.hp .sc{font-size:20px}.tm{border-width:3px;border-radius:24px;font-size:24px;padding:8px 18px}#hud{gap:10px}}
 .hp.out{opacity:.38;filter:grayscale(1)}
 .hp.lead{transform:scale(1.08);box-shadow:0 0 0 2px #ffd23f,0 0 14px #ffd23f88}
 .hp .nm{color:var(--c);font-size:11px;display:block;line-height:1}
@@ -59,21 +74,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 #pause{backdrop-filter:blur(5px)}#pause .card{position:relative;padding-top:62px;animation:zcd .28s cubic-bezier(.2,1.5,.4,1)}#pause .pzz{position:absolute;top:-52px;left:50%;width:112px;height:112px;margin-left:-56px;filter:drop-shadow(0 5px 8px #0008);animation:zzz 2.4s ease-in-out infinite alternate}@keyframes zcd{from{transform:scale(.8);opacity:0}}@keyframes zzz{to{transform:translateY(5px) rotate(4deg)}}#pgo{background:linear-gradient(#ffe066,#ffb21f)!important;color:#5a2500;border-color:#fff6d0}
 @media (max-height:430px){#pause .card{padding:12px 16px 12px 128px;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,560px)}#pause .card>b{grid-column:1/-1;text-align:center}#pause .pzz{top:50%;left:8px;margin:-56px 0 0}#pause .btn2{min-height:44px}#pause .btn2:last-child:nth-child(odd){grid-column:1/-1}}
 .card{background:linear-gradient(160deg,#4a1f8a,#22094a);border:3px solid #ffd23f;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:center;min-width:250px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
-.btn2{width:100%;min-height:46px;border:2px solid rgba(255,255,255,.3);background:linear-gradient(#6a35d0,#4a1fa0);color:#fff;border-radius:14px;padding:9px;font:900 16px system-ui}
-#ban{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:0 10px}
-#ban.on{display:flex}
-/* the match is over: the text moves up off the winner and the controls go away */
-.fin #ban{justify-content:flex-start;padding-top:max(96px,15vh)}.fin #ban b{font-size:min(12vw,60px)}.fin #joy,.fin #btns{opacity:0;transition:opacity .4s;pointer-events:none}
-@media (max-height:430px){.fin #ban{padding-top:58px}.fin #ban b{font-size:40px}}
-#ban b{font:900 min(15vw,84px)/1.05 system-ui;background:linear-gradient(#fff,#ffd23f 70%,#ff9a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #5a1a8a) drop-shadow(0 0 18px rgba(0,0,0,.55));animation:zbn .45s cubic-bezier(.2,1.6,.4,1)}
-#ban small{font:900 min(5.5vw,24px) system-ui;color:#fff;text-shadow:0 2px 5px #000,0 0 12px #000;margin-top:10px;max-width:92vw}
-@keyframes zbn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.btn2{box-shadow:inset 0 1px 0 rgba(255,255,255,.3);width:100%;min-height:46px;border:2px solid rgba(255,255,255,.3);background:linear-gradient(#6a35d0,#4a1fa0);color:#fff;border-radius:14px;padding:9px;font:900 16px system-ui}
+/* text during play: lib/ztext.js */
+#ban{display:none!important}
+.fin #joy,.fin #btns{opacity:0;transition:opacity .4s;pointer-events:none}
+/* after the first seconds everybody knows who is who: rings and hair show the colour, only the arrow over you stays */
+.quiet .pl{font-size:0}
 #lbl{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-.pl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:900 13px system-ui;color:var(--c);text-shadow:0 0 3px #000,0 2px 3px #000,0 0 6px #000;white-space:nowrap;text-align:center;will-change:transform}
+.pl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:800 11px GZT,system-ui;color:var(--c);opacity:.85;text-shadow:0 0 2px #000,0 1px 2px #000;white-space:nowrap;text-align:center;will-change:transform}
 .pl.me::after{content:'';display:block;margin:2px auto 0;width:0;height:0;border:8px solid transparent;border-top:10px solid #ffd23f;border-bottom:0;animation:zbo .6s ease-in-out infinite alternate}
 @keyframes zbo{to{transform:translateY(5px)}}
-.pop{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:900 22px system-ui;color:var(--c,#ffd23f);text-shadow:0 0 4px #000,0 3px 4px #000;white-space:nowrap;animation:zpop 1s ease-out forwards}
-@keyframes zpop{0%{opacity:0;margin-top:10px;scale:.5}15%{opacity:1;scale:1.2}100%{opacity:0;margin-top:-50px;scale:1}}
+.pop{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:800 15px GZT,system-ui;color:var(--c,#ffd23f);text-shadow:0 0 2px #000,0 1px 3px #000;white-space:nowrap;animation:zpop .72s ease-out forwards}
+@keyframes zpop{0%{opacity:0;margin-top:10px;scale:.5}15%{opacity:1;scale:1.2}100%{opacity:0;margin-top:-34px;scale:1}}
 #res{background:radial-gradient(ellipse at 50% 35%,rgba(70,20,130,.6),rgba(12,4,30,.92))}
 #res.won{background:linear-gradient(rgba(30,8,60,.35),rgba(18,5,40,.72)),url(../a/5b893559251a.webp) center 62%/cover}
 @media (orientation:landscape){#res.won{background-image:linear-gradient(rgba(30,8,60,.35),rgba(18,5,40,.72)),url(../a/2f06fe94e217.webp)}}

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! CROWN</title><link rel="stylesheet" href="lib/zcore.css">
-<style>
+<style>:root{--th:#3d1a0c;--th2:#c8642c}
 body{background:#14100f}
 #menu{background:radial-gradient(ellipse at 50% 30%,rgba(28,18,12,.1),rgba(14,9,8,.84) 80%),var(--mbg,#2a1c14) center/cover no-repeat}
 #menu .help{max-width:560px;background:rgba(24,15,11,.74)}
 .chip{background:rgba(74,46,28,.86)}
 #back,.btn2{background:linear-gradient(#a8562a,#6b3018);box-shadow:0 4px 0 #331409}
 .card{background:linear-gradient(160deg,#6a3a20,#24130c)}
-.hp,.tm{background:rgba(20,13,11,.8)}
+.tm{background:rgba(20,13,11,.8)}
 #res{background:radial-gradient(ellipse at 50% 35%,rgba(150,82,34,.45),rgba(14,9,8,.94))}
 .ab svg{width:1.5em;height:1.5em;display:block}
 .ab.punch{background:radial-gradient(circle at 38% 28%,#ffb08a,#e8432c 52%,#9c1d14);box-shadow:0 5px 0 #5c0f0a,0 10px 22px rgba(0,0,0,.45)}
@@ -26,7 +26,7 @@ body{background:#14100f}
    take it is to punch it off somebody's head and be the first to pick it up. Containers, plank bridges and crates give
    high ground to run to, and the floodlight sweeps to a new spot now and then: the crown counts double in its light.
    Everything in the yard is modelled in code: one merged mesh, one painted ground, one fence mesh. */
-import * as Z from './lib/zcore.js?v=234';
+import * as Z from './lib/zcore.js?v=236';
 import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const FIST = '<svg viewBox="0 0 32 32"><path fill="#fff" d="M9 5h11c4 0 7 3 7 7v5c0 3-2 5-4 6H10c-3-1-5-3-5-7v-2c0-2 1-3 3-3V6z"/><path fill="#fff" d="M10 25h13v4H10z"/><path fill="none" stroke="#b02a1c" stroke-width="2" stroke-linecap="round" d="M8 12h8c2 0 3 1 3 3s-1 3-3 3h-3"/></svg>';
@@ -256,7 +256,7 @@ function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps
     Object.assign(p, {x: sp[k][0], z: sp[k][1], y: 0, vy: 0, ground: true, stun: 0, inv: 0, jcd: 0, fast: 0, mega: 0, shield: 0, mag: 0, pu: null, pcd: 0, hand: 0, big: 0, combo: 0, comboT: 0, pts: 0, dt: 0, ai: {t: rnd(0, .3), g: null, gt: 0, w: null, lx: 0, lz: 0, st: 0}}); p.yaw = Math.atan2(-p.x, -p.z) });
   Z.hud(ps, '⏱ ' + DUR); for (const p of ps) { Z.hudSet(p, '👑 0'); const im = $('#hp' + p.i + ' img'); if (p.i && im && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, s => { im.src = s }).src } Z.show('game'); camera(0, true);
   Z.ambient('crowd'); Z.music({bpm: 112, root: 50, scale: 'dor', prog: [0, 5, 3, 4], drums: 'break', clap: 1, stabs: 1, busy: .4, seed: 52, lead: 'square', offhat: 1}); Z.banner('HAZIR', 'Yumrukla, tacı kap!', 1500) }
-function take(p) { cheer(p.bot ? .6 : 1); Z.crowd(p.bot ? .35 : 1); Z.mood(p, Math.random() < .6 ? 'king' : 'cool'); if (M.last && M.last !== p) Z.mood(M.last, Math.random() < .6 ? 'angry' : 'cry'); M.holder = p; M.free = 0; M.acc = 0; p.inv = Math.max(p.inv, 1.3); Z.SFX.coin(); Z.FX.burst(W, p.x, p.y + 2.3, p.z, ['#ffd23f', '#fff'], 14, 4, {add: true, tex: 'star', s: .28}); if (!p.bot) { Z.banner('TAÇ SENDE!', 'Kaç!', 900); Z.buzz(40) } }
+function take(p) { cheer(p.bot ? .6 : 1); Z.crowd(p.bot ? .35 : 1); Z.mood(p, Math.random() < .6 ? 'king' : 'cool'); if (M.last && M.last !== p) Z.mood(M.last, Math.random() < .6 ? 'angry' : 'cry'); M.holder = p; M.free = 0; M.acc = 0; p.inv = Math.max(p.inv, 1.3); Z.SFX.coin(); Z.FX.burst(W, p.x, p.y + 2.3, p.z, ['#ffd23f', '#fff'], 14, 4, {add: true, tex: 'star', s: .28}); if (!p.bot) { Z.pop(W, M.ps[0].x, M.ps[0].y + 3, M.ps[0].z, 'TAÇ SENDE!', '#ffd23f'); Z.buzz(40) } }
 /* the crown flies off a head: away from the puncher, onto a spot people can reach */
 function loosen(p, nx, nz) { M.holder = null; M.last = p; M.lock = 1.1; M.free = 1; let tx = p.x, tz = p.z; for (let i = 0; i < 30; i++) { const a = Math.atan2(nz, nx) + rnd(-1.1, 1.1) * (1 + i / 10), r = rnd(1.2, 2.2), n = N[nodeAt(clamp(p.x + Math.cos(a) * r, -X1 + .6, X1 - .6), clamp(p.z + Math.sin(a) * r, ZB + .6, ZF - .6), p.y)]; if (Math.hypot(n.x - p.x, n.z - p.z) < 3.4 && n.y <= p.y + .4) { tx = n.x; tz = n.z; break } }
   const T = .5; Object.assign(M, {cx: p.x, cz: p.z, cy: p.y + 2.3, cvx: (tx - p.x) / T, cvz: (tz - p.z) / T, cvy: 3.8}); if (!p.bot) { Z.banner('TAÇ GİTTİ!', '', 800) } else Z.pop(W, p.x, p.y + 3, p.z, 'TAÇ DÜŞTÜ!', '#ffd23f') }
