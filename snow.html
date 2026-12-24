@@ -154,7 +154,7 @@ function newMatch() {
 }
 function newRound() {
   M.round++; const ps = M.ps; skipOn = 0; M.ev = M.round > 1 ? M.evs[M.round - 2] : ''; M.pu = []; M.puT = 3; M.slow = 0; M.big = null; M.bigT = 2.5; M.gey = []; M.geyT = 2; M.pen = null; M.penT = 1.6; M.tos = []; M.bmp = null; M.puk = null; M.crn = M.ev === 'buztac' ? {x: 0, y: 0, h: null, t: 0, w: 1, cd: 0, n: 0} : null; M.wind = {t: 3.5, a: Math.random() * 6.283, k: 0, x: 0, y: 0, ox: 0}; M.tl = {x: 0, y: 0, vx: 0, vy: 0, c: 0, a: Math.random() * 6.283};
-  if (M.ev) zevent(M.ev, W > H ? 50 : 42, W > H ? 76 : 50); M.co = 0; M.cx = M.cy = 0; M.drop = []; M.pcs = makePieces(); M.brkT = 0; M.left = TIME;   /* the ice platform is cut into random pieces; random ones crack and drop */
+  if (M.ev) zevent(M.ev); M.co = 0; M.cx = M.cy = 0; M.drop = []; M.pcs = makePieces(); M.brkT = 0; M.left = TIME;   /* the ice platform is cut into random pieces; random ones crack and drop */
   for (const p of M.ps) p.cheer = 0; M.t = 0; M.state = 'count'; M.ct = 3.2; M.crumble = 0; M.fx = []; M.flakes = M.flakes || Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), s: .5 + Math.random(), v: .3 + Math.random() * .5}));
   ps.forEach((p, k) => { const a = k * Math.PI / 2 + Math.PI / 4; Object.assign(p, {x: Math.cos(a) * R0 * .55, y: Math.sin(a) * R0 * .55, vx: 0, vy: 0, r: .95, roll: 0, alive: 1, z: 0, vz: 0, dcd: 0, dashT: 0, hit: 0, ai: {t: 0, tx: 0, ty: 0, calm: Math.random()}, big: 0, fast: 0, shield: 0, hitT: 0, air: 0, face: 1, spin: 0, fallT: 0, lastHit: null}) });
   if (M.round === 1) ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0});
