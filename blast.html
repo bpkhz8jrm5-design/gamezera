@@ -2,7 +2,7 @@
 <html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! BLAST</title><link rel="stylesheet" href="lib/zcore.css">
-<style>
+<style>:root{--th:#0d3a31;--th2:#2f9a7a}
 body{background:#06140f}
 #menu{background:radial-gradient(ellipse at 50% 30%,rgba(6,24,20,.1),rgba(3,12,10,.84) 80%),var(--mbg,#0b2a24) center/cover no-repeat}
 #menu .help{max-width:560px;background:rgba(5,22,18,.72)}
@@ -13,30 +13,27 @@ body{background:#06140f}
 .pod .st{min-height:50px}
 #ban b{filter:drop-shadow(0 5px 0 #0c4034) drop-shadow(0 0 18px rgba(0,0,0,.6))}
 #vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,8,8,0) 50%,rgba(0,8,8,.5) 100%)}
-/* score panels along the bottom: thin frame in the player's colour, the portrait leans out of it */
-#hud{top:auto;bottom:max(8px,env(safe-area-inset-bottom));gap:min(2.4vw,34px);flex-wrap:nowrap;padding:0 8px}
-.hp{position:relative;width:min(15vw,132px);min-width:0;height:36px;justify-content:flex-end;border-radius:4px;border-width:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 38%,transparent),rgba(3,14,12,.78) 60%);padding:0 10px 0 0}
-.hp img{position:absolute;left:-7px;bottom:-5px;width:46px;height:46px;border-radius:50%;border:2px solid var(--c);background:var(--c)}
-.hp .nm{display:none}.hp .sc{font-size:21px;color:var(--c);text-shadow:0 1px 2px #000}
-.hp.out{opacity:1;filter:none}.hp.out img{filter:grayscale(1) brightness(.45)}
-.hp.lead{transform:none;box-shadow:0 0 0 1px var(--c),0 0 14px var(--c)}
+/* score plates along the bottom */
+#hud{top:auto;bottom:max(8px,env(safe-area-inset-bottom));gap:min(1.6vw,20px);flex-wrap:nowrap;padding:0 8px}
+.hp.out{opacity:.7;filter:none}.hp.out img{filter:grayscale(1) brightness(.45)}
 .tm{--k:1;position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + 58px);top:max(6px,env(safe-area-inset-top));width:50px;min-width:0;height:50px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;font-size:21px;background:radial-gradient(circle,#071c18 60%,transparent 62%),conic-gradient(#3fb4ff calc(var(--k)*360deg),rgba(63,180,255,.18) 0)}
 .tm.hot{background:radial-gradient(circle,#2a0a08 60%,transparent 62%),conic-gradient(#ff5a3a calc(var(--k)*360deg),rgba(255,90,58,.2) 0)}
-#pips{position:absolute;left:50%;top:max(9px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:4px}#pips i{width:34px;height:7px;border-radius:2px;background:rgba(255,255,255,.18);box-shadow:0 1px 3px rgba(0,0,0,.5)}
-#pw{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;gap:7px;background:rgba(3,14,12,.66);border-radius:10px;padding:3px 8px;font:900 14px system-ui}
-#pw span{display:flex;align-items:center;gap:2px}#pw img{width:22px;height:22px;object-fit:contain}
+#pips{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:4px 14px;border-radius:20px;border:2px solid #ffd23f;background:rgba(5,26,22,.82);font:900 15px system-ui;color:#ffe9a8;box-shadow:0 3px 0 rgba(0,0,0,.4)}#pips:empty{display:none}#pips i{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.4)}#pips i.now{border-color:#ffd23f;animation:zpu .7s infinite alternate}
+#pw{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;max-width:min(34vw,300px);gap:6px;font:900 15px system-ui}
+#pw span{display:flex;align-items:center;gap:3px;min-height:34px;padding:2px 10px 2px 4px;border-radius:18px;border:2px solid rgba(255,210,63,.75);background:rgba(5,26,22,.8);box-shadow:0 3px 0 rgba(0,0,0,.4)}#pw img{width:26px;height:26px;object-fit:contain}
+@media (orientation:portrait){#pw{max-width:38vw}#pips{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}}
 .ab.bomb{background:radial-gradient(circle at 38% 28%,#ffd98a,#f2731c 50%,#a8330a);border-color:#ffd98a;box-shadow:0 5px 0 #5c1c05,0 10px 22px rgba(0,0,0,.5)}
 .ab.bomb i svg{width:1.7em;height:1.7em;display:block}
 @media (orientation:landscape){#zco .g{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 52px)!important}}
 @media (max-height:430px){#menu .mlogo{width:min(34vw,36vh)}#menu{gap:9px;padding-top:8px;padding-bottom:8px}}
-@media (orientation:portrait){#zco .g{top:auto!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + min(36vw,170px) + 112px)!important}#hud{bottom:calc(max(18px,env(safe-area-inset-bottom)) + min(36vw,170px) + 44px)}.hp{width:22vw}}
+@media (orientation:portrait){#zco .g{top:auto!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + min(36vw,170px) + 112px)!important}#hud{bottom:calc(max(18px,env(safe-area-inset-bottom)) + min(36vw,170px) + 44px)}.hp{min-width:0;padding-right:7px;gap:4px}.hp img{width:26px;height:26px}}
 </style></head><body>
 <div id="vig"></div>
 <script type="module">
 /* ZERA! BLAST: the round works of a giant clock tower at dusk. Stone hour posts with brass collars stand over the dial,
    three ring paths joined by spokes, wooden gear boxes on the posts, bombs that burn along the ring and along the spoke. Skulls glow on every stone a
    bomb will reach. Three rounds: last one standing +50, every knock-out +25. The dial and the gear box faces are painted art, the rest is modelled in code. */
-import * as Z from './lib/zcore.js?v=234';
+import * as Z from './lib/zcore.js?v=235';
 import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const BOMBI = '<svg viewBox="0 0 40 40"><circle cx="17" cy="24" r="13" fill="#1d1a22"/><circle cx="12.5" cy="19" r="3.6" fill="#fff" opacity=".5"/><path d="M24 12l5-5 4 4-5 5z" fill="#3a3440"/><path d="M31 8q3-5 6-3" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="37" cy="5" r="2.8" fill="#fff27a"/></svg>';
@@ -210,7 +207,7 @@ function fresh(p, n) { Object.assign(p, {n, to: -1, u: 0, dir: '', alive: true, 
 /* put the stone and its crate where they belong (they sink when the arena falls apart) */
 function place(i, y = 0, sx = 0) { const n = NODE[i], s = PSC[n.row]; D1.rotation.set(0, SPIN[i], 0); D1.position.set(n.x + sx, y, n.z); D1.scale.set(s * SQ[i], 1, s / SQ[i]); D1.updateMatrix(); STONE.setMatrixAt(i, GONE[i] && y === 0 ? ZERO : D1.matrix); STONE.setColorAt(i, C1.setScalar(SOOT[i] * TINT[i])); if (CR[i]) { D1.rotation.set(0, CROT[i], 0); D1.scale.setScalar(1.14); D1.updateMatrix(); CRATE.setMatrixAt(i, D1.matrix) } else CRATE.setMatrixAt(i, ZERO); STONE.instanceMatrix.needsUpdate = STONE.instanceColor.needsUpdate = CRATE.instanceMatrix.needsUpdate = true }
 const occ = p => p.to >= 0 && p.u > .5 ? p.to : p.n, bombAt = n => B.find(b => b.n === n && !b.fly), blocked = n => n < 0 || CR[n] || GONE[n] || !!bombAt(n);
-function hud() { for (const p of M.ps) Z.hudSet(p, p.pts, !p.alive); Z.hudLead(M.ps, 'pts'); $('#pips').innerHTML = ROUNDS < 2 ? '' : Array.from({length: ROUNDS}, (_, i) => `<i style="${M.won[i] !== undefined ? 'background:' + (M.won[i] ? M.won[i].col : '#cfd8d4') : ''}"></i>`).join('');
+function hud() { for (const p of M.ps) Z.hudSet(p, p.pts, !p.alive); Z.hudLead(M.ps, 'pts'); $('#pips').innerHTML = ROUNDS < 2 ? '' : '<span>TUR</span>' + Array.from({length: ROUNDS}, (_, i) => `<i class="${i === M.round - 1 && M.won[i] === undefined ? 'now' : ''}" style="${M.won[i] !== undefined ? 'background:' + (M.won[i] ? M.won[i].col : '#cfd8d4') : ''}"></i>`).join('');
   const p = M.ps[0], ic = (k, t) => `<span><img alt="" src="${ICON[k] || ''}">${t}</span>`; $('#pw').innerHTML = ic('bomb', p.max) + ic('range', p.range) + ic('speed', Math.round((p.speed - 4.5) / .4) + 1) + (p.kick ? ic('kick', '') : '') + (p.mega ? ic('big', '') : '') + (p.ice ? ic('ice', '') : '') + (p.shield ? ic('shield', '') : '') + (p.curse ? ic('skull', Math.ceil(p.curse.t)) : '') }
 
 /* ---------- items ---------- */

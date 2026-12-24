@@ -2,7 +2,7 @@
 <html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! LAVA</title><link rel="stylesheet" href="lib/zcore.css">
-<style>
+<style>:root{--th:#4a1808;--th2:#e0641e}
 body{background:#1c0c08}
 #menu{background:radial-gradient(ellipse at 50% 30%,rgba(60,18,6,.1),rgba(24,8,4,.84) 80%),var(--mbg,#3a160a) center/cover no-repeat}
 #menu .help{max-width:560px;background:rgba(40,14,6,.7)}
@@ -12,7 +12,7 @@ body{background:#1c0c08}
 .ab.jump{background:radial-gradient(circle at 38% 28%,#ffe9a0,#ff9a1f 52%,#c8420b);box-shadow:0 5px 0 #7a2406,0 10px 22px rgba(0,0,0,.45)}
 #res{background:radial-gradient(ellipse at 50% 35%,rgba(170,64,20,.5),rgba(28,9,4,.93))}
 #ban b{filter:drop-shadow(0 5px 0 #8a2a08) drop-shadow(0 0 18px rgba(0,0,0,.6))}
-.hp,.tm{background:rgba(40,14,8,.8)}
+.tm{background:rgba(40,14,8,.8)}
 #joy{display:none}                                   /* one button: the whole screen jumps */
 .tm{position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + 56px);top:max(12px,env(safe-area-inset-top))}
 @media (orientation:landscape){#hud{top:auto;bottom:max(10px,env(safe-area-inset-bottom));gap:12px;padding:0 130px}#zco .g{bottom:66px!important}}
@@ -25,7 +25,7 @@ body{background:#1c0c08}
 /* ZERA! LAVA: a stone ledge in a brick dungeon, lava behind the players. Spiked rollers come out of the machine on the
    right. Jump the steel ones, stay down under the gold ones. A hit knocks you one step back; behind the last step is
    the lava. The last one on the ledge wins. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=234';
+import * as Z from './lib/zcore.js?v=235';
 import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const UPI = '<svg viewBox="0 0 24 24" style="width:1.5em;height:1.5em;display:block"><path fill="#fff" d="M12 2l9 9h-5v5H8v-5H3zM8 18h8v3H8z"/></svg>';
