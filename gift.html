@@ -2,7 +2,7 @@
 <html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! GIFT</title><link rel="stylesheet" href="lib/zcore.css">
-<style>
+<style>:root{--th:#10285a;--th2:#4a8af0}
 body{background:#0b1730}
 #menu{background:radial-gradient(ellipse at 50% 30%,rgba(10,28,66,.1),rgba(5,12,32,.82) 80%),var(--mbg,#12264e) center/cover no-repeat}
 #menu .help{max-width:560px;background:rgba(8,20,48,.66)}
@@ -13,7 +13,7 @@ body{background:#0b1730}
 .ab.dash{background:radial-gradient(circle at 38% 28%,#c9f6ff,#35b4ec 52%,#1660b4);box-shadow:0 5px 0 #0d3a78,0 10px 22px rgba(0,0,0,.45)}
 #res{background:radial-gradient(ellipse at 50% 35%,rgba(40,90,170,.5),rgba(5,12,32,.92))}
 #ban b{filter:drop-shadow(0 5px 0 #17478c) drop-shadow(0 0 18px rgba(0,0,0,.55))}
-.hp,.tm{background:rgba(8,20,48,.76)}
+.tm{background:rgba(8,20,48,.76)}
 #vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(4,10,30,0) 52%,rgba(4,10,30,.62) 100%)}
 </style></head><body>
 <div id="vig"></div>
@@ -21,7 +21,7 @@ body{background:#0b1730}
 /* ZERA! GIFT: a moonlit snow hollow seen from above. Four fenced yards, each with a lit Christmas tree in its
    player's colour, face the middle, where a blue portal tosses out glowing presents. Carry them to your own tree,
    raid the others, dash into a carrier to take what they hold. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=234';
+import * as Z from './lib/zcore.js?v=235';
 import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
