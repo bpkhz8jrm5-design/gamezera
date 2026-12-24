@@ -321,10 +321,6 @@ Kırılan köprüde elmasları topla!	Collect gems on the breaking bridge!	Pegue
 Bombalardan kaç, son ayakta kalan ol!	Dodge the bombs, be the last one standing!	Fuja das bombas, seja o último de pé!
 Sırayla atış yap, rakip takımı yık!	Take turns shooting, wipe out the rival team!	Atire na sua vez, derrube o time rival!
 Bulmacayı herkesten hızlı çöz!	Solve the puzzle faster than everyone!	Resolva o quebra-cabeça mais rápido que todos!
-KAR KÖYÜ	SNOW VILLAGE	VILA DA NEVE
-KIŞ PANAYIRI	WINTER FAIR	FEIRA DE INVERNO
-BUZ GEÇİDİ	ICE PASS	PASSO DE GELO
-ZİRVE KALESİ	SUMMIT CASTLE	CASTELO DO TOPO
 Çift Zar	Double Dice	Dado Duplo
 İki zar atarsın	You roll two dice	Você joga dois dados
 Bir tuzaktan ya da saldırıdan korur	Protects you from one trap or attack	Protege de uma armadilha ou ataque
@@ -382,8 +378,6 @@ ALTIN YAĞMURU	GOLD SHOWER	CHUVA DE OURO
 Herkese +3 altın	+3 gold for everyone	+3 de ouro para todos
 GERİ DÖN	GO BACK	VOLTE
 2 kare geri	2 tiles back	2 casas para trás
-ÇIĞ!	AVALANCHE!	AVALANCHE!
-Kalkan çığı durdurdu!	The shield stopped the avalanche!	O escudo parou a avalanche!
 {} 4 kare geri kaydı!	{} slid back 4 tiles!	{} escorregou 4 casas para trás!
 4 kare geri kaydı!	slid back 4 tiles!	escorregou 4 casas para trás!
 IŞINLANMA!	TELEPORT!	TELETRANSPORTE!
@@ -421,7 +415,6 @@ Partiden çık?	Leave the party?	Sair da festa?
 Çık	Leave	Sair
 Devam	Continue	Continuar
 PARTY yatay oynanır	PARTY is played in landscape	PARTY é jogado na horizontal
-Altın biriktir, haritadaki sandığa rakiplerinden önce ulaş. 2 sandık açan kazanır!	Collect gold and reach the chest on the map before your rivals. First to open 2 chests wins!	Junte ouro e chegue ao baú do mapa antes dos rivais. Quem abrir 2 baús primeiro vence!
 Barikat kuruldu!	Barricade placed!	Barricada montada!
 Sandığa en yakın sensin	You are the closest to the chest	Você é quem está mais perto do baú
 Köprüde biri var	Someone is on the bridge	Há alguém na ponte
@@ -430,7 +423,6 @@ Köprüde biri var	Someone is on the bridge	Há alguém na ponte
 YENİ SANDIK!	NEW CHEST!	NOVO BAÚ!
 {}: #/# SANDIK	{}: #/# CHESTS	{}: #/# BAÚS
 EN BÜYÜK ZAR İLK OYNAR	HIGHEST ROLL GOES FIRST	MAIOR DADO COMEÇA
-SANDIK AVI: 2 SANDIK AÇAN KAZANIR	CHEST HUNT: OPEN 2 CHESTS TO WIN	CAÇA AO BAÚ: ABRA 2 BAÚS E VENÇA
 İNDİRİM! SANDIK # ALTIN	SALE! CHEST FOR # GOLD	OFERTA! BAÚ POR # DE OURO
 Sandığa en yakın rakibin önüne bomba	A bomb ahead of the rival nearest the chest	Bomba à frente do rival mais perto do baú
 Durduğun kareyi kapatır, gelen durur	Blocks your square, whoever comes stops	Bloqueia sua casa, quem vier para
@@ -1392,3 +1384,13 @@ PUAN	POINTS	PONTOS
 {} için # puan	# points for {}	# pontos para {}
 Vurduğun hedef	Targets hit	Alvos acertados
 En iyi puan	Best score	Melhor pontuação
+LİMAN	HARBOR	PORTO
+NEHİR KÖYÜ	RIVER VILLAGE	VILA DO RIO
+PANAYIR	FAIRGROUND	PARQUE
+KRAL TEPESİ	KING'S HILL	COLINA DO REI
+KAYA YUVARLANIYOR!	ROLLING ROCK!	PEDRA ROLANDO!
+Kalkan kayayı durdurdu!	The shield stopped the rock!	O escudo parou a pedra!
+SANDIK AVI: # KUPA ALAN KRAL OLUR	CHEST HUNT: # CUPS MAKE YOU KING	CAÇA AO BAÚ: # TAÇAS E VOCÊ É REI
+Altın biriktir, haritadaki sandığa rakiplerinden önce ulaş. İçindeki kupayı al, # kupayla kral ol!	Collect gold and reach the chest before your rivals. Take the cup inside, # cups make you king!	Junte ouro e chegue ao baú antes dos rivais. Pegue a taça, com # taças você vira rei!
+{}: #/# KUPA	{}: #/# CUPS	{}: #/# TAÇAS
+KRAL: {}	KING: {}	REI: {}
