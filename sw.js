@@ -1,5 +1,5 @@
 // Small shell is cached on install; games and their assets are cached the first time they are opened.
-const C='gz-v390',AS='gz-assets-1';   // AS: content-addressed files, kept across updates so games are downloaded once
+const C='gz-v391',AS='gz-assets-1';   // AS: content-addressed files, kept across updates so games are downloaded once
 const SHELL=['./','./index.html','./gz-i18n.js','./gz-fx.js','./lib/zwear.js','./lib/zchars.js','./lib/zfx.js','./lib/zflair.js','./lib/zportal.js','./lib/ztext.js','./lib/zsnowarena.js','./lib/zlive.js','./lib/zcoach.js','./lib/gzload.js','./lib/zshop.js','./lib/zhub.js','./lib/zseason.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./lib/zmath.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==AS).map(x=>caches.delete(x)))).then(()=>trim()).then(()=>self.clients.claim()))});
