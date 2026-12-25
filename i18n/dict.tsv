@@ -700,7 +700,7 @@ SON 10 SANİYE!	LAST 10 SECONDS!	ÚLTIMOS 10 SEGUNDOS!
 Mor	Purple	Roxo
 Turkuaz	Turquoise	Turquesa
 // ---------- LAVA ----------
-Ejderhanın merdaneleri gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN merdane yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Kalbi zıplayıp yakala, bir adım geri kazan! Sona kalan kazanır! Jet botları kaparsan havada bir daha zıplarsın.	JUMP when the dragon's rolling pins come, hold the button for a longer jump. The GOLD pin passes overhead: don't jump, stay down! Every hit knocks you one step back, and behind the last step is lava. Jump to catch a heart and win a step back! Last one left wins! Grab the jet boots to jump again in mid-air.	PULE quando os rolos do dragão vierem, segure para pular mais longe. O rolo DOURADO passa por cima: não pule, fique no chão! Cada batida te joga um passo para trás, e depois do último passo é lava. Pule para pegar um coração e recuperar um passo! O último que sobrar vence! Pegue as botas a jato para pular de novo no ar.
+Ejderhanın merdaneleri gelince ZIPLA, basılı tutarsan daha uzun zıplarsın. ALTIN merdane yukarıdan geçer: ona zıplama, yerde kal! Her çarpma seni bir adım geri atar, son adımdan sonrası lav. Kalbi zıplayıp yakala, bir adım geri kazan! Sona kalan kazanır! Jet botları kaparsan havada bir daha zıplarsın. ACI BİBERİ kap: öndeki rakibe ateş topu gider, vurursa bir adım kazanırsın!	JUMP when the dragon's rolling pins come, hold the button for a longer jump. The GOLD pin passes overhead: don't jump, stay down! Every hit knocks you one step back, and behind the last step is lava. Jump to catch a heart and win a step back! Last one left wins! Grab the jet boots to jump again in mid-air. Catch the HOT PEPPER: a fireball goes to the rival in front, and if it hits you win a step!	PULE quando os rolos do dragão vierem, segure para pular mais longe. O rolo DOURADO passa por cima: não pule, fique no chão! Cada batida te joga um passo para trás, e depois do último passo é lava. Pule para pegar um coração e recuperar um passo! O último que sobrar vence! Pegue as botas a jato para pular de novo no ar. Pegue a PIMENTA: uma bola de fogo vai no rival da frente e, se acertar, você ganha um passo!
 Lavdan Kaç	Escape the Lava	Fuja da Lava
 Merdaneler gelince zıpla!	Jump when the pins come!	Pule quando os rolos vierem!
 ALTIN GELİYOR!	GOLD INCOMING!	LÁ VEM O DOURADO!
@@ -1406,3 +1406,7 @@ Işık sarıdayken bas: +2 altın	Tap while the light is on gold: +2 gold	Toque 
 Bomba sendeyken önünde rakip varsa FIRLAT! Kırmızı halkadan çıkan kurtulur.	Holding the bomb with a rival ahead? THROW it! Step out of the red ring to dodge.	Com a bomba e um rival à frente? LANCE! Saia do anel vermelho para escapar.
 Güvenli karede dururken ritimde dokun: 5 nota bir kurtarma verir!	Standing on a safe tile, tap on the beat: 5 notes give a rescue!	Parado num piso seguro, toque no ritmo: 5 notas dão um resgate!
 Sürükle, sür	Drag to drive	Arraste para dirigir
+ACI BİBER!	HOT PEPPER!	PIMENTA!
+Zıpla ve kap, rakibe ateş gönder!	Jump and catch it, send fire to a rival!	Pule e pegue, mande fogo no rival!
+ATEŞ!	FIRE!	FOGO!
+DİKKAT!	WATCH OUT!	CUIDADO!
