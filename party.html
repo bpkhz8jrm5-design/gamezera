@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zmath.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<!DOCTYPE html><html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zmath.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zreward.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -67,9 +67,11 @@ canvas#gl3{position:fixed;inset:0}
 .ci{width:15px;height:15px;vertical-align:-2px;margin-right:2px}
 #hud{padding:0 108px 0 62px!important;gap:6px!important}.pl{padding:3px 9px 3px 3px!important}
 #quit{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:25;width:42px;height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(30,14,70,.85);color:#fff;font:900 18px system-ui}
-#roll{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:6;width:112px;height:112px;border-radius:30px;border:0;background:linear-gradient(#fff6c0,#ffc21f 45%,#ff8a00);color:#5a2500;font:900 18px system-ui;box-shadow:0 7px 0 #a04400,0 0 30px #ffb21f99;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#roll{position:fixed;right:max(32px,calc(env(safe-area-inset-right) + 14px));bottom:max(28px,calc(env(safe-area-inset-bottom) + 14px));z-index:6;width:112px;height:112px;border-radius:30px;border:0;background:linear-gradient(#fff6c0,#ffc21f 45%,#ff8a00);color:#5a2500;font:900 18px system-ui;box-shadow:0 7px 0 #a04400,0 0 30px #ffb21f99;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 #roll.on{transform:scale(1);animation:wob 1.1s ease-in-out infinite .3s}
 #roll img{height:62px;margin:-14px 0 -2px;display:inline-block;filter:drop-shadow(0 3px 2px rgba(90,37,0,.45))}#roll span{font-size:38px;display:block;line-height:1}
+#rg{position:absolute;inset:-18px;border-radius:50%;pointer-events:none;background:conic-gradient(from var(--z,0deg),#ffe45c 0 74deg,rgba(26,10,60,.72) 76deg 358deg,#ffe45c);-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 83%);mask:radial-gradient(closest-side,transparent 82%,#000 83%);filter:drop-shadow(0 0 5px #ffd23f)}#rg u{position:absolute;inset:0;background:conic-gradient(from -9deg,#fff 0 18deg,transparent 18deg)}#roll.on #rg u{animation:ndl 1.35s linear infinite}@keyframes ndl{to{transform:rotate(360deg)}}
+#roll.hit #rg{animation:rgh .5s ease-out}@keyframes rgh{0%{transform:scale(1);filter:brightness(2.4)}60%{transform:scale(1.35);filter:brightness(1.6)}to{transform:scale(1);filter:none}}
 #roll:active{transform:translateY(5px) scale(.96);box-shadow:0 2px 0 #a04400}
 @keyframes wob{50%{transform:scale(1.06) rotate(-3deg)}}
 #dirs{position:fixed;inset:0;z-index:7;pointer-events:none;visibility:hidden}#dirs.on{visibility:visible}#dirs button{position:absolute;left:0;top:0;width:56px;height:56px;border:0;border-radius:50%;padding:0;background:rgba(29,12,76,.82);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 4px 0 rgba(8,3,30,.6);color:#fff;pointer-events:none}#dirs.on button{pointer-events:auto}#dirs .best{background:linear-gradient(#ffe36b,#ff9d1f);box-shadow:inset 0 0 0 3px #fff,0 4px 0 #8a3a00;color:#4a1d00}#dirs i{position:absolute;inset:0;display:block}#dirs i::before{content:'';position:absolute;right:-15px;top:50%;margin-top:-12px;border:12px solid transparent;border-left:15px solid #fff;border-right:0;filter:drop-shadow(0 2px 1px rgba(8,3,30,.7))}#dirs .best i::before{border-left-color:#ffc53a}#dirs span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;font:900 15px system-ui}#dirs span img{width:18px;height:18px}.chi{width:18px;height:18px;vertical-align:-4px;margin-right:2px}@media (max-width:640px){.chi,.pl .ci{width:13px;height:13px;margin-right:1px;vertical-align:-2px}.pl .v{gap:4px!important;font-size:12px!important}.pl .av{width:24px!important;height:24px!important}.pl{gap:4px!important;padding-right:5px!important}}
@@ -160,7 +162,7 @@ canvas#gl3{position:fixed;inset:0}
 <div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">PARTY yatay oynanır</div><button class="gzrb" onclick="try{parent.ZG.close()}catch(e){}">‹ GAMEZERA</button></div>
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="round"></div><div id="goal"></div><button id="quit">✕</button>
-<button id="ff">⏩ Hızlandır</button><div id="items"></div><button id="roll"><span><img alt="" src="a/6483dbf7eae7.webp"></span>ZAR AT</button>
+<button id="ff">⏩ Hızlandır</button><div id="items"></div><button id="roll"><i id="rg"><u></u></i><span><img alt="" src="a/6483dbf7eae7.webp"></span>ZAR AT</button>
 <div class="ov on" id="intro"><div class="col"><div class="logo" role="img" aria-label="ZERA! PARTY"><span class="a">ZERA!</span><span class="b"><i>P</i><i>A</i><i>R</i><i>T</i><i>Y</i></span></div>
 <p>Altın biriktir, haritadaki sandığa rakiplerinden önce ulaş. İçindeki kupayı al, 3 kupayla kral ol!</p>
 <div id="mode"><button data-q="1">⚡ Hızlı (zarlar 2 kat)</button><button data-q="0">🗺️ Uzun</button></div><div id="hum"><span>Kaç kişi?</span><button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
@@ -518,10 +520,11 @@ precision mediump float;
 #endif
 uniform sampler2D uSh;uniform sampler2D uLm;uniform sampler2D uNz;uniform vec3 uCam;uniform vec3 uMoon;uniform vec3 uTint;uniform vec3 uSunC;uniform vec3 uSky;uniform vec3 uGnd;uniform vec3 uFog;varying float vCl;uniform vec2 uPx;uniform float uHi;uniform float uTw;uniform float uNear;uniform float uT;uniform float uLk;uniform float uNi;varying vec3 vN;varying vec4 vC;varying vec3 vW;varying vec3 vS;
 float dep(vec2 p){return dot(texture2D(uSh,p),vec4(1.0,1.0/255.0,1.0/65025.0,0.0));}
+vec3 row(vec2 c,float z){return vec3(step(z,dep(c-vec2(uPx.x,0.0))),step(z,dep(c)),step(z,dep(c+vec2(uPx.x,0.0))));}
 void main(){vec3 n=normalize(vN);float nd=max(dot(n,uMoon),0.0),s=0.0,z=vS.z-0.0022;
 
 #ifndef FAR
-if(nd<0.001)s=0.0;else if(uHi>0.5){vec2 q=uPx*0.8;s=step(z,dep(vS.xy+q*vec2(-1.0,-0.4)))+step(z,dep(vS.xy+q*vec2(0.4,-1.0)))+step(z,dep(vS.xy+q*vec2(1.0,0.4)))+step(z,dep(vS.xy+q*vec2(-0.4,1.0)));s*=0.25;}else s=step(z,dep(vS.xy));
+if(nd<0.001)s=0.0;else if(uHi>0.5){vec2 t=vS.xy/uPx,f=fract(t),c=(t-f+0.5)*uPx;vec3 a=row(c-vec2(0.0,uPx.y),z),b=row(c,z),d=row(c+vec2(0.0,uPx.y),z),r=a*(1.0-f.y)+b+d*f.y;s=0.25*(r.x*(1.0-f.x)+r.y+r.z*f.x);}else s=step(z,dep(vS.xy));
 #else
 if(nd>0.001)s=step(z,dep(vS.xy));
 #endif
@@ -1019,13 +1022,13 @@ async function land(p) {
   await sleep(700)
 }
 async function hitDie(p, human) { const D = {p, s: Math.random() * 9, sc: .01}; PG.dice.push(D); const spin = human ? setInterval(SFX.roll, 160) : 0;
-  if (human) await waitRoll(); else await sleep(900 + Math.random() * 500);
+  if (human) await waitRoll(); else { await sleep(900 + Math.random() * 500); if (PG.cur === p && Math.random() < .4) { addCoins(p, LUCK, true); gainTag(p, `🎯 +${LUCK}💰`) } }
   clearInterval(spin); const v = p.pick || 1 + rnd(6); p.pick = 0; p.jump = .5; await sleep(230); PG.dice = PG.dice.filter(d => d !== D); SFX.hit(); burst(p.x, p.gy + 2.6, p.z, [1, 1, 1], 8); spr(1, p.x, p.gy + 2.3, p.z, 1.6, .5, .3); buzz(30); PG.nums.push({v, t: 0, p}); if (v === 6 && !PG.line) p.aw.six++; return v }
 const ONEC = 3; // coins for rolling a one
 async function turn(p) {
   PG.cur = p; $('#ff').classList.toggle('on', p.bot); hud(); focus(p); await sleep(SPD.quick && p.bot ? 350 : 650);
   if (p.frozen) { p.frozen = false; banner(`${p.name} DONMUŞ!`, '', 'freeze'); spr(3, p.x, p.gy + 1, p.z, 2.4, 1, .3); await sleep(1600); PG.cur = null; hud(); return }
-  if (!p.bot) { banner(HUM.n > 1 ? p.name + ' OYNUYOR' : 'SENİN SIRAN!'); await sleep(500); itemBar(p, true) } else await botItems(p);
+  if (!p.bot) { banner(HUM.n > 1 ? p.name + ' OYNUYOR' : 'SENİN SIRAN!', PG.tip > 1 ? '' : 'Işık sarıdayken bas: +2 altın'); PG.tip = (PG.tip || 0) + 1; await sleep(500); itemBar(p, true) } else await botItems(p);
   const chosen = p.pick; let v = await hitDie(p, !p.bot); p.aw.roll += v; p.aw.n++; itemBar(p, false); await sleep(650);
   const one = chosen ? 0 : v; if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
   else if (one === 6) {   // a six gives one more roll, a one gives a few coins
@@ -1068,10 +1071,13 @@ $('#mode').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) retu
 $('#hum').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; HUM.n = +b.dataset.n; document.querySelectorAll('#hum button').forEach(q => q.classList.toggle('on', q === b)); ac(); SFX.tick() };
 $('#ff').onclick = () => { SPD.on = SPD.on ? 0 : 1; $('#ff').classList.toggle('go', !!SPD.on); SFX.tick() };
 function ask(title, txt, y = 'Evet', n = 'Hayır') { return new Promise(res => { $('#askt').textContent = title; $('#askp').textContent = txt; $('#askY').textContent = y; $('#askN').textContent = n; $('#ask').classList.add('on'); const f = v => { $('#ask').classList.remove('on'); $('#askY').onclick = $('#askN').onclick = null; res(v) }; $('#askY').onclick = () => f(true); $('#askN').onclick = () => f(false) }) }
-let rollRes = null; function waitRoll() { return new Promise(res => { rollRes = res; $('#roll').classList.add('on'); const me = res; setTimeout(() => { if (rollRes === me && !PG.busy) doRoll() }, 8000) }) }
+let rollRes = null; function waitRoll() { return new Promise(res => { rollRes = res; $('#roll').style.setProperty('--z', rnd(360) + 'deg'); $('#roll').classList.remove('hit'); $('#roll').classList.add('on'); const me = res; setTimeout(() => { if (rollRes === me && !PG.busy) doRoll() }, 8000) }) }
 const doRoll = () => { if (rollRes) { const r = rollRes; rollRes = null; $('#roll').classList.remove('on'); r() } };
-$('#roll').onclick = () => { ac(); doRoll() };
-addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { if (rollRes) { if (!PG.busy) doRoll() } else if (rdyOn) $('#rdy') && $('#rdy').click() } });
+/* the light runs round the die: a tap while it is in the gold part pays a little */
+const LUCK = 2; function timed() { try { const m = new DOMMatrix(getComputedStyle($('#rg u')).transform), a = (Math.atan2(m.b, m.a) * 57.2958 + 360) % 360, z = parseFloat($('#roll').style.getPropertyValue('--z')) || 0, d = (a - z + 360) % 360; return d < 82 || d > 352 } catch (e) { return false } }
+function tapRoll() { ac(); if (!rollRes) return; const p = PG.cur || PG.ps.find(q => !q.bot); if (p && timed()) { $('#roll').classList.add('hit'); SFX.star(); if (window.GZT) GZT.buzz('good'); addCoins(p, LUCK, true); gainTag(p, `🎯 +${LUCK}💰`); burst(p.x, p.gy + 1.4, p.z, [1, .85, .3], 14) } doRoll() }
+$('#roll').onclick = tapRoll;
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { if (rollRes) { if (!PG.busy) tapRoll() } else if (rdyOn) $('#rdy') && $('#rdy').click() } });
 // ---------- mini game frame ----------
 function gameSource(g) { try { const el = window.parent.document.getElementById(g.s); if (el) return Promise.resolve(el.textContent.replace(/<\\\/script/g, '</' + 'script').replace(/<\\!--/g, '<' + '!--')) } catch (e) {} return (window.parent && window.parent.GZL8 ? window.parent.GZL8.get(g.id + '.html') : fetch(g.id + '.html').then(r => r.text())).then(t => (window.parent && window.parent.gzHyd) ? window.parent.gzHyd(t) : t) }
 function hook(src) { return src.replace('try { ZG && ZG.addGold && ZG.addGold(gold);', 'try { ZG && ZG.prank && ZG.prank(order.map((p, k) => p.i != null ? p.i : k)); ZG && ZG.addGold && ZG.addGold(gold);')
