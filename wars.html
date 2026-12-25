@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zlive.js"></script><script src="lib/zflair.js"></script><script src="gz-fx.js" defer></script><script>window.__GZ_LAND=1</script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zlive.js"></script><script src="lib/zflair.js"></script><script src="gz-fx.js" defer></script><script>window.__GZ_LAND=1</script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#5a2a0e,#1a0d05 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -333,6 +333,16 @@ for (const [id, p] of [['orman', 'j_'], ['buz', 'i_'], ['seker', 'c_'], ['col', 
 
 /* the grass strip in the colour of the map */
 function turf(D) { if (D.tc) return D.tc; const im = IM.strip, c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0); if (D.turf) { x.globalCompositeOperation = D.snow || D.frost ? 'source-atop' : 'color'; x.globalAlpha = D.snow || D.frost ? .82 : 1; x.fillStyle = D.turf; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0) } return D.tc = c }
+/* light on the rock, painted once: tops that see the sky are bright, the inside gets darker, and a soft shadow lifts the land off the sky */
+const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function sunlight(D) { const q = 14, w = Math.ceil(WW / q), h = Math.ceil(WH / q), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }, a = mk(), x = a.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high';
+  // halve step by step: one big jump would skip most of the picture
+  let src = tcv, sw = tcv.width, sh = tcv.height; while (sw > w * 2.2) { const c = document.createElement('canvas'); c.width = sw = sw >> 1; c.height = sh = sh >> 1; c.getContext('2d').drawImage(src, 0, 0, sw, sh); src = c } x.drawImage(src, 0, 0, w, h);
+  const I = x.getImageData(0, 0, w, h), A0 = new Float32Array(w * h); for (let i = 0; i < w * h; i++) A0[i] = I.data[i * 4 + 3] / 255; const at = (X, Y) => Y < 0 ? 0 : A0[Math.min(h - 1, Y) * w + Math.max(0, Math.min(w - 1, X))];
+  const B = new Float32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let v = 0, k = 0; for (let b = -3; b <= 3; b++) for (let c = -3; c <= 3; c++) { const g = 1 / (1 + b * b + c * c); v += at(i + c, j + b) * g; k += g } B[j * w + i] = v / k }
+  const S0 = MAPS[mapId] === MAPS.gece ? [190, 170, 255] : rgbOf(D.dust), dk = [26, 8, 40], O = x.createImageData(w, h), P = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const n = j * w + i, up = B[Math.max(0, j - 2) * w + Math.max(0, i - 1)], v = B[n], l = Math.max(0, .62 - up) * .62, d = Math.max(0, Math.min(1, (v - .6) / .4)) * (D.snow || D.frost ? .32 : .46), c = l > d ? S0 : dk; for (let m = 0; m < 3; m++) O.data[n * 4 + m] = c[m]; O.data[n * 4 + 3] = Math.abs(l - d) * 255; P.data[n * 4] = 20; P.data[n * 4 + 1] = 6; P.data[n * 4 + 2] = 40; P.data[n * 4 + 3] = Math.min(1, v * 1.5) * 105 }
+  const o = mk(); o.getContext('2d').putImageData(O, 0, 0); tctx.save(); tctx.imageSmoothingQuality = 'high'; tctx.globalCompositeOperation = 'source-atop'; tctx.drawImage(o, 0, 0, w * q, h * q); tctx.restore();
+  o.getContext('2d').putImageData(P, 0, 0); bctx.save(); bctx.globalCompositeOperation = 'destination-over'; bctx.drawImage(o, 3, 5, w * q, h * q); bctx.restore() }
 function buildTerrain(seed) {
   const flip = seed % 2 === 1, FX = x => flip ? WW - x : x;
   tcv = document.createElement('canvas'); tcv.width = MW; tcv.height = MH; tctx = tcv.getContext('2d');
@@ -362,6 +372,7 @@ function buildTerrain(seed) {
   tctx.fillStyle = '#9a5a2a'; tctx.beginPath(); tctx.moveTo(FX(B0), by(B0)); for (let x = B0; x <= B1; x += 6) tctx.lineTo(FX(x), by(x)); for (let x = B1; x >= B0; x -= 6) tctx.lineTo(FX(x), by(x) + 11); tctx.closePath(); tctx.fill() }
   // depth shading
   tctx.globalCompositeOperation = 'source-atop'; { const g = tctx.createLinearGradient(0, 260, 0, WH); g.addColorStop(0, D.lit[0]); g.addColorStop(.45, 'rgba(0,0,0,0)'); g.addColorStop(1, D.lit[1]); tctx.fillStyle = g; tctx.fillRect(0, 0, WW, WH) } tctx.globalCompositeOperation = 'source-over';
+  sunlight(D);
   const id = tctx.getImageData(0, 0, MW, MH).data; mask = new Uint8Array(MW * MH); for (let i = 0; i < MW * MH; i++) mask[i] = id[i * 4 + 3] > 120 ? 1 : 0;
   // golden grass on open tops (not on stairs, bridge or covered tunnel floors)
   const st = turf(D), sw = st.width, sh = st.height, GH = 34, skip = x => noGrass.some(r => { const a = FX(r[0]), b = FX(r[1]); return x >= Math.min(a, b) && x <= Math.max(a, b) }) || bridges.some(([B0, B1]) => x > Math.min(FX(B0), FX(B1)) + 4 && x < Math.max(FX(B0), FX(B1)) - 4);
@@ -393,7 +404,10 @@ function buildTerrain(seed) {
   // crane hook position (ring in the art is at 240/260 x, 68/194 y)
   let crane = null; if (LAY.crane) { const [cx, cy, cw] = LAY.crane, ch = cw * A.d_crane.h / A.d_crane.w; dImg('d_crane', cx, cy, cw); crane = {ax: FX(cx - cw / 2 + cw * 240 / 260), ay: cy - ch + ch * 80 / 194 + 2, len: 175, ang: .25, av: 0, alive: 1} }
   const tnt = LAY.tnt.map(([x, y]) => ({k: 'tnt', x: FX(x), y})), chests = LAY.chests.map(([x, y]) => ({k: 'chest', x: FX(x), y, vy: 0})), side = a => a.map(([x, y]) => [FX(x), y]);
-  MAP = {flip, FX, crane, lamps, items: [...tnt, ...chests], sideA: side(LAY.sideA), sideB: side(LAY.sideB)};
+  // torches, candles, fires and lit windows glow: [half height of the light above the ground, size, colour]
+  const GLOW = {j_torch: [.88, 46, '255,150,50'], n_cand: [.8, 40, '255,170,70'], s_fire: [.6, 62, '255,130,40'], k_lamp: [.8, 40, '255,180,80'], n_pump: [.45, 38, '255,140,40'], n_tower: [.55, 90, '255,170,70'], i_hut: [.4, 80, '255,170,80'], c_hut: [.4, 70, '255,200,140'], s_tent: [.35, 70, '255,160,80'], n_pot: [.7, 46, '90,255,170'], i_ice: [.45, 40, '120,220,255']};
+  const glow = []; for (const [k, x, y, w] of LAY.decor) if (GLOW[k] && A[k]) { const [u, R, c] = GLOW[k]; glow.push({x: FX(x), y: y - w * A[k].h / A[k].w * u, r: R, c, p: x % 7}) }
+  MAP = {flip, FX, crane, lamps, glow, items: [...tnt, ...chests], sideA: side(LAY.sideA), sideB: side(LAY.sideB)};
   return MAP;
 }
 function carve(x, y, r) {
@@ -430,7 +444,7 @@ function setGame() {
     units.push({me: team === 0 && tn0 === 0, id, team, x, y: surfaceY(x, sp[1] - 40) - 1, vx: 0, vy: 0, hp: WAVE && team === 0 ? CREW[tn0] : hp, mx: hp, big, alive: 1, face: (WW / 2 > x) ? 1 : -1, nm, art, air: 0, dmgShow: [], idx: i, bob: Math.random() * 6});
   }
   G = {units, proj: [], fx: [], pops: [], graves: [], turnTeam: DAY || Math.random() < .5 ? 0 : 1, ui: [0, 0], cur: null, state: 'banner', t: 0, timer: 30, wind: 0, aim: -45, power: 0, charging: 0, weapon: 0,
-    ammo: [deal(), deal()], fires: [], shots: 0, target: null, robot: null, water: 880, items: info.items, crane: info.crane, lamps: info.lamps, hook: null, lastPow: .55, gains: [], turnN: 0, over: 0, stats: {dmg: 0, kills: 0, lost: 0}, cam: {x: 0, y: 300}, shake: 0, wave: 0, settle: 0, msg: ''};
+    ammo: [deal(), deal()], fires: [], shots: 0, target: null, robot: null, water: 880, items: info.items, crane: info.crane, lamps: info.lamps, glow: info.glow || [], hook: null, lastPow: .55, gains: [], turnN: 0, over: 0, stats: {dmg: 0, kills: 0, lost: 0}, cam: {x: 0, y: 300}, shake: 0, wave: 0, settle: 0, msg: ''};
   if (cRule('basic')) for (const a of G.ammo) for (const i of SPECIAL) a[i] = 0; if (cRule('boom')) for (const a of G.ammo) for (const i of specials()) a[i] = Math.max(1, a[i]);
   G.cam.x = WW / 2; ZPORTAL.open(units, {ac: AC, vol: SET().sfx === false ? 0 : 1}); show('game'); buildBar(); nextTurn(true); musicStart(); if (!LS.get('tut', 0)) { const g = G, w = setInterval(() => { if (G !== g) return clearInterval(w); if (G.state !== 'banner') { clearInterval(w); tutorial() } }, 150) };
 }
@@ -590,6 +604,8 @@ function hurt(u, d, by) { d = Math.round(d * heat()); if (!u.alive || d <= 0) re
 const SOFT = {}; function soft(col) { if (SOFT[col]) return SOFT[col]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, `rgba(${col},1)`); g.addColorStop(.35, `rgba(${col},.6)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return SOFT[col] = c }
 const puff = (col, x, y, r, a) => { if (a <= 0 || r <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(soft(col), x - r, y - r, r * 2, r * 2) };
 const LOW = () => SET().gfx === 'lo';
+/* how much an explosion nearby lights up a character */
+const fireLit = u => { let q = 0; for (const f of G.fx) if (f.k === 'light' && f.t >= 0) q = Math.max(q, (1 - f.t / f.life) * (1 - Math.hypot(u.x - f.x, u.y - 40 - f.y) / (f.r * .9))); return Math.min(.75, q) };
 function blastFx(x, y, r) {
   const n = LOW() ? .4 : 1, R = Math.random; G.fx.push({k: 'flash', x, y, t: 0, r: r * 3.2, life: .22}, {k: 'ring', x, y, t: 0, r: r * 2.3, life: .42});
   for (let i = 0; i < 9 * n; i++) { const a = R() * 6.28, d = R() * r * .6; G.fx.push({k: 'smoke', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * 34 + G.wind * 40, vy: -36 - R() * 60, r: r * (.35 + R() * .35), t: -R() * .18, life: 1.5 + R() * .7, c: R() < .5 ? '92,58,66' : '140,96,92'}) }
@@ -602,7 +618,7 @@ function drawHeat() { if (!G.hot || !G.hot.length) return; G.hot = G.hot.filter(
 function explode(x, y, r, dmg, holy) {
   if (G.supOn) { r *= 1.25; G.fx.push({k: 'ring', x, y, t: 0, r: r * 3, life: .55}); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; G.fx.push({k: 'ember', x, y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, t: 0, life: .7, r: 4}) } }
   blastFx(x, y, r);
-  carve(x, y, r); if (!holy) embers(x, y, r); SFX.boom(r > 80); for (let i = 0; i < 6 + r / 6; i++) { const a = -Math.PI * Math.random(), sp = 160 + Math.random() * 320; G.fx.push({k: 'rock', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, t: 0, r: 3 + Math.random() * 5, c: MAPS[mapId].chip[Math.random() * 3 | 0], sp: (Math.random() - .5) * 14}) } if (holy) SFX.holy(); G.shake = Math.min(1, r / 60); G.fx.push({k: holy ? 'fx3' : 'fx1', x, y, t: 0, s: r / 50}); G.fx.push({k: 'fx2', x, y: y - r * .3, t: -.15, s: r / 60});
+  carve(x, y, r); G.glow = G.glow.filter(l => Math.hypot(l.x - x, l.y - y) > r + l.r * .3); if (!holy) embers(x, y, r); SFX.boom(r > 80); for (let i = 0; i < 6 + r / 6; i++) { const a = -Math.PI * Math.random(), sp = 160 + Math.random() * 320; G.fx.push({k: 'rock', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, t: 0, r: 3 + Math.random() * 5, c: MAPS[mapId].chip[Math.random() * 3 | 0], sp: (Math.random() - .5) * 14}) } if (holy) SFX.holy(); G.shake = Math.min(1, r / 60); G.fx.push({k: holy ? 'fx3' : 'fx1', x, y, t: 0, s: r / 50}); G.fx.push({k: 'fx2', x, y: y - r * .3, t: -.15, s: r / 60});
   if (RNG && G.tg) for (const o of G.tg) { const d = Math.hypot(o.x - x, o.y - y); if (!o.gone && d < r + 30) hitTarget(o, o.last != null ? Math.min(o.last, d) : d < 17 ? d : d < 40 ? 30 : 60) }
   let killed = 0, foes = 0, sum = 0;
   for (const u of G.units) { if (!u.alive) continue; const cx = u.x, cy = u.y - 28, d = Math.hypot(cx - x, cy - y); if (d > r + 26) continue;
@@ -611,6 +627,7 @@ function explode(x, y, r, dmg, holy) {
   for (const v of G.units) if (v.alive && v.team !== G.turnTeam) { const dd = Math.hypot(v.x - x, v.y - 28 - y); if (dd > r + 26 && dd < r + 130) { v.fearT = .9; say(v, 'miss', .5) } }
   for (const it of G.items) { const d = Math.hypot(it.x - x, it.y - 16 - y); if (d > r + 24) continue; if (it.k === 'tnt' && it.lit == null) it.lit = .2 + Math.random() * .18; if (it.k === 'chest') { it.vy = -260 * (1 - d / (r + 24)); it.y -= 2 } }
   const c = G.crane; if (c && c.alive && Math.hypot(x - c.ax, y - c.ay) < r + 60) { const ok = [[0, -34], [-14, -34], [-40, -40]].some(([ox, oy]) => tctx.getImageData((c.ax + ox * (MAP.flip ? -1 : 1)) | 0, (c.ay + oy) | 0, 1, 1).data[3] > 40); if (!ok) { c.alive = 0; for (const v of G.units) if (v.rope && v.rope.crane) releaseRope(v) } }
+  if (foes) G.stop = Math.min(.12, .05 + sum * .0012);   // a short stop makes a hit land
   if (holy || killed >= 2) pop('t_super', 1);
   else if (foes >= 2) pop(0, .85, foes > 2 ? 'ÜÇÜ BİRDEN!' : 'İKİSİ BİRDEN!', '#7dffb0');
   else if (sum >= 42) pop(0, .85, 'TAM İSABET!', '#ffd23f');
@@ -930,6 +947,8 @@ function holdItem(u, fx, fy) { const wd = w0(), k = wd.pr || 'p_rocket', im = IM
 function drawImg(k, x, y, w, rot, flip, alpha) { const im = IM[k]; if (!im || !im.naturalWidth) return; const h = w * A[k].h / A[k].w; ctx.save(); { const sk = SKINS[skin]; if (sk && sk.f && /^(p_|fx)/.test(k)) ctx.filter = sk.f } ctx.translate(x, y); if (rot) ctx.rotate(rot); if (flip) ctx.scale(-1, 1); if (alpha != null) ctx.globalAlpha = alpha; ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore() }
 function drawRope(x0, y0, x1, y1) { ctx.lineCap = 'round'; ctx.strokeStyle = '#5a3416'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.strokeStyle = '#d9a866'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]) }
 function drawWorldExtras() {
+  // torches and windows; the hour of the map decides how strong they are
+  if (G.glow.length) { const z = S || 1, x0 = G.cam.x - W / z / 2 - 90, x1 = G.cam.x + W / z / 2 + 90, a = mapId === 'gece' ? .55 : mapId === 'buz' ? .42 : .3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const l of G.glow) { if (l.x < x0 || l.x > x1) continue; const f = 1 + Math.sin(G.wave * 9 + l.p) * .05 + Math.sin(G.wave * 21 + l.p * 3) * .04; puff(l.c, l.x, l.y, l.r * f * 1.25, a * f); puff(l.c, l.x, l.y, l.r * .4 * f, a) } ctx.restore(); ctx.globalAlpha = 1 }
   // lantern glow in the mines
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const l of G.lamps) { const f = .85 + Math.sin(G.wave * 7 + l.x) * .06 + Math.sin(G.wave * 23 + l.x * 3) * .04, R = 76 * f, g = ctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, R); g.addColorStop(0, 'rgba(255,200,100,.55)'); g.addColorStop(.4, 'rgba(255,150,60,.18)'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.fillRect(l.x - R, l.y - R, 2 * R, 2 * R) } ctx.restore();
   // crane rope
@@ -995,7 +1014,7 @@ function draw() {
       if (HF) { u.rigged = 0; const F = HF.fr, k = 86 / HF.body, hw = HF.fw * k, hh = HF.fh * k, fy = HF.foot * k, ang = Math.atan2(Math.sin(a0()), Math.abs(Math.cos(a0()))), pick = (a, v) => a[Math.max(0, Math.min(a.length - 1, v | 0))]; let f, aim = -1;
         if (u.hurtT > 0 && !air) f = pick(F.hit, 1 + (1 - Math.min(1, u.hurtT / .5)) * 3); else if (air && u.air === 1) f = F.fly[0]; else if (air) f = pick(F.jump, u.vy < -60 ? 1 : u.vy < 90 ? 3 : 4); else if (won || u.cheerT > 0) f = F.win[(G.wave * 12 + u.bob * 3 | 0) % F.win.length]; else if (u.fearT > 0) f = F.fear[(G.wave * 8 | 0) % F.fear.length];
         else if (wk) f = F.run[(ph / 6.2832 * F.run.length | 0) % F.run.length]; else if (aiming || fireK > 0) { aim = Math.max(0, Math.min(F.aim.length - 1, Math.round((-ang + .95) / 2.2 * F.aim.length))); f = F.aim[aim] } else f = F.idle[(G.wave * 4 + u.bob | 0) % F.idle.length];
-        if (wk || (air && u.air !== 1)) ctx.rotate(-tilt * .8); if (aim >= 0 && aiming) holdItem(u, -hw / 2 + HF.hand.aim[aim][0] * k, -fy + HF.hand.aim[aim][1] * k); ctx.drawImage(f, -hw / 2, -fy, hw, hh);
+        if (wk || (air && u.air !== 1)) ctx.rotate(-tilt * .8); if (aim >= 0 && aiming) holdItem(u, -hw / 2 + HF.hand.aim[aim][0] * k, -fy + HF.hand.aim[aim][1] * k); ctx.drawImage(f, -hw / 2, -fy, hw, hh); { const q = fireLit(u); if (q > .03) { ctx.save(); ctx.globalAlpha = q; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(f, -hw / 2, -fy, hw, hh); ctx.restore() } }
         if (u.hurtT > 0 && (u.hurtT * 20 | 0) % 2) { ctx.globalAlpha = .55; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(f, -hw / 2, -fy, hw, hh) } } else
       { u.rigged = 0; const fr = SPI[u.id] ? (u.hurtT > 0 && !air ? 5 : air && u.air === 1 ? 6 : air ? 3 : won || u.cheerT > 0 ? 7 : u.fearT > 0 ? 5 : wk ? 1 + ((ph / Math.PI | 0) % 2) : hop > .3 && !isCur ? 3 : aiming || fireK > 0 ? 4 : 0) : -1;
       if (fr >= 0 && SPI[u.id][fr].naturalWidth) { const f = SP[u.id][fr], k = 86 / SP[u.id][0].h, ww = f.w * k, hh = f.h * k; if (fr >= 3 && fr !== 4) ctx.rotate(-tilt * .7); if (fr === 4 && aiming) holdItem(u, -ww / 2 + ww * (FIST[u.id] || FIST.blaze)[0], -hh + hh * (FIST[u.id] || FIST.blaze)[1]); const hb = {x: -ww / 2 + ww * .12, y: -hh, w: ww * .76, h: hh * .48}, bb = {x: -ww / 2, y: -hh * .65, w: ww, h: hh * .65}; if (u.me) GZA(ctx, hb, bb, true); ctx.drawImage(SPI[u.id][fr], -ww / 2, -hh, ww, hh); if (u.me) GZA(ctx, hb, bb, false); if (u.hurtT > 0 && (u.hurtT * 20 | 0) % 2) { ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = .45; ctx.fillStyle = '#fff'; ctx.fillRect(-ww / 2, -hh, ww, hh) } }
@@ -1083,10 +1102,10 @@ function draw() {
   if (G.conf) for (const c of G.conf) { c.x += (c.vx + Math.sin(c.y / 30) * 30) / 60; c.y += c.vy / 60; c.r += c.vr / 60; if (c.y > H + 20) continue; ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.r); ctx.scale(1, Math.abs(Math.cos(c.r * 2)) + .2); ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -3, c.w, 6); ctx.restore() }
   // pops
   if (!ZPORTAL.busy()) for (const p of G.pops) { if (p.txt) { const k = p.t / .9, z = 16 * (k < .12 ? .7 + k / .12 * .3 : 1), py = wy + wh + 32; ctx.save(); ctx.globalAlpha = k > .75 ? 1 - (k - .75) / .25 : 1; ctx.font = window.gzNote ? gzNote.font(z) : `900 ${z}px system-ui`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#2a0e06'; ctx.strokeText(p.txt, W / 2, py); ctx.fillStyle = p.col; ctx.fillText(p.txt, W / 2, py); ctx.restore(); continue }
-    const a = A[p.k]; if (!a) continue; const k = p.t / .9, w = 104 * (k < .12 ? .6 + k / .12 * .4 : 1), h = w * a.h / a.w; ctx.save(); ctx.globalAlpha = k > .75 ? 1 - (k - .75) / .25 : 1; { const im = IM[p.k], iw = im.naturalWidth, ih = im.naturalHeight; if (iw) ctx.drawImage(im, 4, 4, iw - 8, ih - 8, W / 2 - w / 2, wy + wh + 40 - h / 2, w, h) } ctx.restore() }
+    const a = A[p.k]; if (!a) continue; const k = p.t / .9, w = 104 * (k < .12 ? .6 + k / .12 * .4 : 1), h = w * a.h / a.w; ctx.save(); ctx.globalAlpha = k > .75 ? 1 - (k - .75) / .25 : 1; { const im = IM[p.k], iw = im.naturalWidth, ih = im.naturalHeight; if (iw) ctx.drawImage(im, 4, 4, iw - 8, ih - 8, W / 2 - w / 2, wy + wh + 54 - h / 2, w, h) } ctx.restore() }
 }
 let last = performance.now();
-function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts - last) / 1000); last = ts; if (G && !paused) { let d = dt; if (G.slow > 0) { G.slow -= dt; d *= .35 } else if (!human(G.turnTeam) && G.bot && !G.proj.length) d = Math.min(.05, d * 1.5); /* rivals think and aim a bit faster than they fight */ update(Math.round(d / DT) * DT || DT) } draw() }
+function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts - last) / 1000); last = ts; if (G && !paused && G.stop > 0) G.stop -= dt; else if (G && !paused) { let d = dt; if (G.slow > 0) { G.slow -= dt; d *= .35 } else if (!human(G.turnTeam) && G.bot && !G.proj.length) d = Math.min(.05, d * 1.5); /* rivals think and aim a bit faster than they fight */ update(Math.round(d / DT) * DT || DT) } draw() }
 requestAnimationFrame(frame); menu();
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over) { paused = true; $('#pause').classList.add('on') } });
 </script></body></html>
