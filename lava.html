@@ -184,6 +184,9 @@ function moving(dt, t) { if (!DOTS || DOTS.parent !== W.scene) { DOTS = new THRE
 
 /* wide screens see the ledge from the side, a phone held upright looks along it with the rollers coming from the top */
 const CP = new THREE.Vector3(), CL = new THREE.Vector3(), CV = new THREE.Vector3();
+/* lying down, the top middle of the screen is free here: short messages go there, off the players' heads */
+function noteTop() { if (window.gzNote) window.gzNote.top = innerWidth > innerHeight ? 8 : 0 }
+addEventListener('resize', noteTop); noteTop();
 function camera(dt, snap) { const a = W.W / W.H, half = Math.tan(W.cam.fov * Math.PI / 360), end = M && M.state === 'end' && M.win; let want, look;
   if (W.portrait) { const d = Math.max(13, 5.2 / (half * a)); look = [2.6, 0, 0]; want = [2.6 - d * .8, d * .72, 0] } else { const d = clamp(9.7 / (half * a), 12.6, 20); look = [2.5, .15, 0]; want = [2.5 - d * .24, .15 + d * .62, d * .78] }
   if (end) { const p = M.win; look = [p.x + (W.portrait ? 1 : 1.2), .9, p.z * .6]; const l = CV.set(want[0], want[1], want[2]).sub(CP.set(...(W.portrait ? [2.6, 0, 0] : [2.9, .15, 0]))).multiplyScalar(.68); want = [look[0] + l.x, look[1] + l.y, look[2] + l.z] }

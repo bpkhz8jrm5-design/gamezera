@@ -203,6 +203,9 @@ function gear(dt, t) { rn = 0; GUN.forEach(([x, z], i) => { const T = M && M.gun
 
 /* the whole deck fits a wide screen; on small screens the camera comes closer and leans toward you */
 const CT = {x: 0, z: 0, d: 20}, FOV = 54;
+/* lying down, the top middle of the screen is free here: short messages go there, off the players' heads */
+function noteTop() { if (window.gzNote) window.gzNote.top = innerWidth > innerHeight ? 8 : 0 }
+addEventListener('resize', noteTop); noteTop();
 function camera(dt, snap) { const me = M && M.ps[0], por = W.portrait, sm = !por && W.H < 520, fv = por ? 62 : FOV; if (W.cam.fov !== fv) { W.cam.fov = fv; W.cam.updateProjectionMatrix() }
   const half = Math.tan(fv * Math.PI / 360), e0 = por ? 1.04 : .93, el = CT.el || e0; let d = clamp(10.6 / (half * W.W / W.H) + 5, 17.7, 27), lean = .05; if (sm) { d = 17.2; lean = .16 } if (por) { d = 18; lean = .8 }
   const win = M && M.state === 'end' && M.win, on = me && me.alive, fx = win ? win.x * .7 : on ? me.x * lean : 0, fz = win ? win.z * .7 : on ? me.z * lean : 0, k = snap ? 1 : Math.min(1, dt * 3), u = M && M.state === 'count' ? ZPORTAL.part() : 1, e = 1 - (1 - u) ** 3; if (win) d *= .62; CT.el = el + ((win ? .36 : e0) - el) * (snap ? 1 : Math.min(1, dt * 1.6));
