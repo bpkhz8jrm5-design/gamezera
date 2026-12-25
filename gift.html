@@ -16,6 +16,8 @@ body{background:#0b1730}
 #ban b{filter:drop-shadow(0 5px 0 #17478c) drop-shadow(0 0 18px rgba(0,0,0,.55))}
 .tm{background:rgba(8,20,48,.76)}
 #vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(4,10,30,0) 52%,rgba(4,10,30,.62) 100%)}
+@media (orientation:landscape) and (max-height:520px){#hud{top:auto;bottom:max(8px,env(safe-area-inset-bottom));gap:min(1.4vw,12px);flex-wrap:nowrap;padding:0 min(25vw,215px) 0 min(17vw,150px)}#hud .hp{min-width:0;padding-right:8px}.tm{position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + 56px);top:max(12px,env(safe-area-inset-top))}}   /* a phone lying down: names at the bottom, so the far side of the arena stays in sight */
+@media (orientation:landscape) and (max-height:520px) and (max-width:760px){#hud{gap:3px;padding:0 200px 0 136px}#hud .hp{padding:2px 5px 2px 2px;gap:3px;font-size:11px}#hud .hp img{width:22px;height:22px}}
 </style></head><body>
 <div id="vig"></div>
 <script type="module">
@@ -250,8 +252,11 @@ function actors(dt, t) { if (!M) { for (const m of KIND) m.count = 0; if (POOLS)
 
 /* the whole hollow fits a wide screen; on small screens the camera comes closer and leans toward you */
 const CT = {x: 0, z: 0, d: 18};
-function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math.min(W.W, W.H) < 520, el = CT.el || .94, half = Math.tan(W.cam.fov * Math.PI / 360); let d = clamp(14.2 / (half * a), 21.2, 27), lean = .06; if (small && !W.portrait) { d = 17; lean = .42 } if (W.portrait) { d = 15.5; lean = .82 }
-  const wn = M && M.state === 'end' && M.win, go = me && M.state !== 'end', tx = go ? me.x * lean : wn ? wn.x : 0, tz = wn ? wn.z : (go ? me.z * lean * (W.portrait ? .9 : .8) : 0) + .45, k = snap ? 1 : Math.min(1, dt * 3.5); if (wn) d *= .5; CT.el = (CT.el || .94) + ((wn ? .27 : .94) - (CT.el || .94)) * (snap ? 1 : Math.min(1, dt * 1.5)); CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
+/* a phone lying down has a free top edge: short messages go there */
+function noteTop() { if (window.gzNote) window.gzNote.top = innerWidth > innerHeight && innerHeight <= 520 ? 8 : 0 }
+addEventListener('resize', noteTop); noteTop();
+function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math.min(W.W, W.H) < 520, el = CT.el || .94, half = Math.tan(W.cam.fov * Math.PI / 360); let d = clamp(14.2 / (half * a), 21.2, 27), lean = .06; if (small && !W.portrait) { d = 18; lean = .42 } if (W.portrait) { d = 15.5; lean = .82 }
+  const wn = M && M.state === 'end' && M.win, go = me && M.state !== 'end', tx = go ? me.x * lean : wn ? wn.x : 0, tz = wn ? wn.z : (go ? me.z * lean * (W.portrait ? .9 : small ? 1.15 : .8) : 0) + (small && !W.portrait ? -.2 : .45), k = snap ? 1 : Math.min(1, dt * 3.5); if (wn) d *= .5; CT.el = (CT.el || .94) + ((wn ? .27 : .94) - (CT.el || .94)) * (snap ? 1 : Math.min(1, dt * 1.5)); CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
   W.cam.position.set(CT.x + sx, Math.sin(el) * CT.d + sy, CT.z + Math.cos(el) * CT.d); W.cam.lookAt(CT.x, (.94 - el) * 3.6, CT.z) }
 
 const C = Z.runner({world: {bg: '#241a4c', sky: '#9aa0f2', ground: '#56408c', sunC: '#ffd2b8', sunI: 1.75, exposure: 1.12, fog: ['#2a1e55', 26, 50], shadowSize: 17}, portalR: 1.35, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); if (GOB) GOB.o.visible = PEN.visible = SHIP.o.visible = false }});
