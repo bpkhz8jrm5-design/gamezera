@@ -1215,7 +1215,7 @@ newBoard(); overview();
 
 // ---------- frame loop ----------
 let last = 0, SHARP = 1, slowT = 0, slowN = 0, slowP = 0, slowStop = 0;
-try { SHARP = Math.min(1, Math.max(.55, +localStorage.getItem('zpt:sharp') || 1)) } catch (e) {}
+try { SHARP = Math.min(1, Math.max(.55, (+localStorage.getItem('zpt:sharp') || 1) + .15)) } catch (e) {}
 /* every 45 frames: too slow means less points; when less points did not help (a phone that saves power shows 30 pictures anyway), take the step back and stop */
 function pace(ms) { if (slowStop) return; if (slowP && ms > slowP * .93) { SHARP = Math.min(1, SHARP + .15); slowStop = 1 } else if (ms > 22) { if (SHARP > .56) { SHARP = Math.max(.55, SHARP - .15); slowP = ms } else { G3.cheap(); slowStop = 1 } } else slowP = 0; try { localStorage.setItem('zpt:sharp', SHARP.toFixed(2)) } catch (e) {} }
 function frame(ts) { requestAnimationFrame(frame);
