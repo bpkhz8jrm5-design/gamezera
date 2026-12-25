@@ -330,7 +330,7 @@ function results() {
 
 /* ---------- 2D overlay ---------- */
 const cv = $('#cv'), ctx = cv.getContext('2d'); let W, H, DPR;
-function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR }
+function resize() { W = innerWidth; H = innerHeight; DPR = ZQ.dpr(W, H); cv.width = W * DPR; cv.height = H * DPR }
 addEventListener('resize', resize); resize();
 cv.style.pointerEvents = 'auto'; cv.addEventListener('pointerdown', e => cvTap && cvTap(e));
 const P = (x, y, z) => G3.proj(x, y, z);
@@ -397,7 +397,7 @@ function drawFX(t) { for (const f of M.fx) { const k = f.t / f.l; if (f.k === 'p
 function banner(txt, sub) { gzNote(txt, M.state === 'end' ? '!' + sub : sub, 1600, M.state === 'end' ? 'end' : '') }
 let last = performance.now();
 function frame(ts) {
-  requestAnimationFrame(frame); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
+  requestAnimationFrame(frame); ZQ.tick(ts - last, resize); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
   if (ZPOD.run(M && M.over, ctx, G3.gc, t, dt, W, H, DPR, l => G3.stage(l, t, W, H, DPR))) return;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); G3.gc.style.display = M ? 'block' : 'none'; if (LNC && !(M && (DUSK === 5 || DUSK === 2 || DUSK === 3))) LNC.canvas.style.display = 'none'; if (!M) return;
   if (!paused && !M.over) step(dt);

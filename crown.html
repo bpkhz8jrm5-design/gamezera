@@ -26,7 +26,7 @@ body{background:#14100f}
    take it is to punch it off somebody's head and be the first to pick it up. Containers, plank bridges and crates give
    high ground to run to, and the floodlight sweeps to a new spot now and then: the crown counts double in its light.
    Everything in the yard is modelled in code: one merged mesh, one painted ground, one fence mesh. */
-import * as Z from './lib/zcore.js?v=241';
+import * as Z from './lib/zcore.js?v=242';
 import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const FIST = '<svg viewBox="0 0 32 32"><path fill="#fff" d="M9 5h11c4 0 7 3 7 7v5c0 3-2 5-4 6H10c-3-1-5-3-5-7v-2c0-2 1-3 3-3V6z"/><path fill="#fff" d="M10 25h13v4H10z"/><path fill="none" stroke="#b02a1c" stroke-width="2" stroke-linecap="round" d="M8 12h8c2 0 3 1 3 3s-1 3-3 3h-3"/></svg>';
@@ -246,7 +246,7 @@ function camera(dt, snap) { const a = W.W / W.H, me = M && M.ps[0], small = Math
   const wn = M && M.state === 'end' && M.win, go = me && M.state !== 'end', k = snap ? 1 : Math.min(1, dt * 3.5), tx = go ? me.x * lean : wn ? wn.x : 0, tz = wn ? wn.z + .2 : (go ? me.z * lean * .85 : 0) - .7; if (wn) d *= .5; CT.el = (CT.el || .9) + ((wn ? .3 : .9) - (CT.el || .9)) * (snap ? 1 : Math.min(1, dt * 1.5)); CT.x += (tx - CT.x) * k; CT.z += (tz - CT.z) * k; CT.y += ((go ? me.y * lean : wn ? wn.y + .8 : 0) - CT.y) * k * .6; CT.d += (d - CT.d) * (snap ? 1 : Math.min(1, dt * 1.6)); let sx = 0, sy = 0; if (W.shakeK > 0) { sx = rnd(-1, 1) * W.shakeK * .3; sy = rnd(-1, 1) * W.shakeK * .3; W.shakeK = Math.max(0, W.shakeK - dt * 2.2) }
   W.cam.position.set(CT.x + sx, CT.y + Math.sin(el) * CT.d + sy, CT.z + Math.cos(el) * CT.d); W.cam.lookAt(CT.x, CT.y + (.9 - el) * 1.2, CT.z) }
 
-const C = Z.runner({world: {bg: '#17110f', sky: '#8a93b8', ground: '#5a3d28', hemiI: 2.5, sunC: '#ffd9ae', sunI: 2.8, exposure: 1.15, fog: ['#1a1312', 26, 52], shadowSize: 17}, portalR: 1.3, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); if (ROAR) ROAR.visible = false; $('#cind').style.display = 'none' }});
+const C = Z.runner({world: {bg: '#17110f', sky: '#8a93b8', ground: '#7d5c48', hemiI: 2.9, sunC: '#ffd9ae', sunI: 2.8, exposure: 1.15, fog: ['#1a1312', 26, 52], shadowSize: 17}, portalR: 1.3, preload, scenery, onStart: newMatch, step, draw, onEnd: () => { IT.clear(); if (ROAR) ROAR.visible = false; $('#cind').style.display = 'none' }});
 
 /* ---------- match ---------- */
 function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps, over: 0, state: 'count', ct: 3.2, t: DUR, ball: null, bt: Z.PARTY ? [32] : [50, 24], holder: null, last: null, lock: 0, gun: Z.PARTY ? 6 : 10, fuse: 0, dark: 0, darks: Z.PARTY ? [24] : [40, 21], toms: Z.PARTY ? [15] : [51, 30], roar: null, lions: Z.PARTY ? [36] : [46, 27], tn: 0, tt: 0, tom: [], cx: .6, cy: 9, cz: .9, cvx: 0, cvy: 0, cvz: 0, free: 1, acc: 0, hs: 0, amb: 4}; FL.k = 0; FL.t = 14;
