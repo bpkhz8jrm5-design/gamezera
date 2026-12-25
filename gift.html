@@ -21,7 +21,7 @@ body{background:#0b1730}
 /* ZERA! GIFT: a moonlit snow hollow seen from above. Four fenced yards, each with a lit Christmas tree in its
    player's colour, face the middle, where a blue portal tosses out glowing presents. Carry them to your own tree,
    raid the others, dash into a carrier to take what they hold. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=242';
+import * as Z from './lib/zcore.js?v=243';
 import {items} from './lib/zitems.js?v=199';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const CHEV = '<svg viewBox="0 0 34 20" style="width:1.9em;height:1.2em;display:block"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8zM15 2h7l8 8-8 8h-7l8-8z"/></svg>';
@@ -334,7 +334,7 @@ function step(dt) { M.t += dt;
   for (const p of M.ps) { if (p.bcd > 0) p.bcd -= dt; if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.fast > 0) p.fast -= dt; if (p.shield > 0) p.shield -= dt; if (p.stun > 0) { p.stun -= dt; if (p.stun <= 0) { p.state = null; IT.thaw(p) } else if (p.stun < .45 && !p._ice) p.state = 'dizzy' }
     if (p.stun <= 0) { const k = IT.touch(p, 1.1); if (k) power(p, k) }
     if (p.mag > 0) { p.mag -= dt; if (!p.carry && p.stun <= 0) { let b = null, bd = 5.5; for (const g of M.gifts) { const d = Math.hypot(g.x - p.x, g.z - p.z); if (!g.fly && d < bd) { bd = d; b = g } } if (b) { const k = dt * 7.5 / Math.max(.3, bd); b.x += (p.x - b.x) * k; b.z += (p.z - b.z) * k; if (Math.random() < dt * 24) Z.FX.add(W, {x: b.x, y: .5, z: b.z, g: 0, vx: (p.x - b.x) * 2, vz: (p.z - b.z) * 2, vy: .6, s: .22, s1: .03, l: .4, c: '#c77dff', add: true}) } } }
-    let ax = 0, az = 0; if (p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); ax = sx; az = sy; if (Z.took('dash')) { const m = Math.hypot(ax, az) > .1; dash(p, m ? ax : Math.sin(p.yaw), m ? az : Math.cos(p.yaw)) } if (Z.took('snow')) { const m = Math.hypot(ax, az) > .1; if (p.carry) Z.pop(W, p.x, 2.9, p.z, 'ELLERİN DOLU!', '#ffd23f'); else throwSnow(p, m ? ax : Math.sin(p.yaw), m ? az : Math.cos(p.yaw)) } } } else if (!p.bot) { Z.took('dash'); Z.took('snow') }
+    let ax = 0, az = 0; if (p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); ax = sx; az = sy; if (Z.took('dash')) p.want = .22; if (p.want > 0 && (p.want -= dt) && p.dcd <= 0) { p.want = 0; const m = Math.hypot(ax, az) > .1; dash(p, m ? ax : Math.sin(p.yaw), m ? az : Math.cos(p.yaw)) } if (Z.took('snow')) { const m = Math.hypot(ax, az) > .1; if (p.carry) Z.pop(W, p.x, 2.9, p.z, 'ELLERİN DOLU!', '#ffd23f'); else throwSnow(p, m ? ax : Math.sin(p.yaw), m ? az : Math.cos(p.yaw)) } } } else if (!p.bot) { Z.took('dash'); Z.took('snow') }
     const top = (p.carry ? (p.carry.k === 3 ? 4.3 : 5.2) : 6.4) * (p.fast > 0 ? 1.4 : 1); if (p.dt > 0 || p.stun > 0) { const k = Math.exp(-dt * (p.stun > 0 ? 4 : 2)); p.vx *= k; p.vz *= k } else { const ice = onIce(p); Z.steer(p, ax, az, dt, ice ? top * 1.22 : top, (p.carry ? 6.5 : 9) * (ice ? .26 : 1)); if (ice && Math.hypot(p.vx, p.vz) > 3 && Math.random() < dt * 22) Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: .1, z: p.z + rnd(-.2, .2), vx: rnd(-.6, .6), vz: rnd(-.6, .6), vy: rnd(.5, 1.6), g: 5, s: .16, s1: .03, l: .4, c: '#dff6ff', add: true}) }
     if (p.dt > 0) Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: rnd(.3, 1.5), z: p.z + rnd(-.2, .2), g: 0, s: .3, s1: .05, l: .3, c: p.col, add: true, a: .8});
     for (let i = 0; i < 2; i++) { p.x += p.vx * dt / 2; p.z += p.vz * dt / 2; solid(p, PR) }
