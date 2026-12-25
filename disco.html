@@ -17,7 +17,7 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=242';
+import * as Z from './lib/zcore.js?v=245';
 import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=2';
 const {THREE, $, rnd, clamp} = Z;
 const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp', booth: 'a/50a2ff60c42c.glb', spk2: 'a/a479e0cb269e.glb'}; // booth/spk2: Tripo 3D from the ChatGPT designs
@@ -55,6 +55,7 @@ function topTex() { // light grain + soft inner glow, tinted per tile by its ins
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const im = new Image(); im.onload = () => { x.drawImage(im, 10, 10, 236, 236); t.needsUpdate = true }; im.src = 'a/900822b0533b.webp';   // mosaic glass pad from the key art
   return t }
+const FLU = {uFl: {value: new THREE.Vector2()}, uFp: {value: [0, 1, 2, 3].map(() => new THREE.Vector4())}, uFc: {value: [0, 1, 2, 3].map(() => new THREE.Color())}};
 function buildBoard() {
   for (const m of [imTop, imBase]) if (m) { W.scene.remove(m); m.geometry.dispose() }
   // glossy bevelled top: a rounded square extruded with a soft bevel, like the key art pads
@@ -65,8 +66,18 @@ function buildBoard() {
   { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / TS + .5, p.getZ(i) / TS + .5) }
   aG = new THREE.InstancedBufferAttribute(new Float32Array(N * N).fill(.4), 1); aG.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aG', aG);
   const mat = new THREE.MeshStandardMaterial({roughness: .32, metalness: 0, map: topTex()});
-  mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute float aG;\nvarying float vG;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = aG;');
-    sh.fragmentShader = 'varying float vG;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vG;') };
+  /* light inside the glass: a neon rim, a pulse from the middle on the beat, sparks of the mirror ball sliding over the floor,
+     the stage shining in the back rows, and every dancer's colour spilling around their feet (FLU, set in syncTiles) */
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, FLU); sh.vertexShader = 'attribute float aG;\nvarying float vG;\nvarying vec4 vTp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = aG; vTp = vec4((instanceMatrix * vec4(position, 1.)).xz, position.xz / ' + TS.toFixed(2) + ');');
+    sh.fragmentShader = 'varying float vG;\nvarying vec4 vTp;\nuniform vec2 uFl;\nuniform vec4 uFp[4];\nuniform vec3 uFc[4];\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec2 l = abs(vTp.zw); float ed = max(l.x, l.y), rim = smoothstep(.37, .415, ed) * smoothstep(.47, .435, ed), mid = 1. - smoothstep(.0, .5, length(vTp.zw));
+      vec3 gc = diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, .7) * 1.35;
+      totalEmissiveRadiance += gc * (vG * (.7 + .5 * mid) + rim * (.8 + vG * 1.6) + mid * mid * uFl.y * .35);
+      float ca = cos(uFl.x * .16), sa = sin(uFl.x * .16); vec2 w = mat2(ca, sa, -sa, ca) * vTp.xy * .62 + vec2(uFl.x * .10, 0.), c = floor(w); w = fract(w) - .5;
+      float h = fract(sin(dot(c, vec2(12.9, 78.2))) * 437.5), dt = smoothstep(.17, .07, length(w + (h - .5) * .5)) * step(.35, h);
+      totalEmissiveRadiance += mix(vec3(1., .75, .95), vec3(.7, .9, 1.), h) * dt * (.13 + .12 * uFl.y);
+      totalEmissiveRadiance += vec3(.75, .28, 1.) * smoothstep(-2.5, -${(HALF + 1).toFixed(2)}, vTp.y) * (.16 + .12 * sin(vTp.x * 2.1 + uFl.x * 2.)) * smoothstep(7., 2., abs(vTp.x));
+      for (int i = 0; i < 4; i++) { vec2 d = vTp.xy - uFp[i].xy; totalEmissiveRadiance += uFc[i] * uFp[i].z * (exp(-dot(d, d) * 1.1) * .42 + smoothstep(.10, .0, abs(length(d) - uFp[i].w)) * .5 * max(0., 1. - uFp[i].w * .45)); } }`) };
   imTop = new THREE.InstancedMesh(geo, mat, N * N); imTop.receiveShadow = true; imTop.instanceMatrix.setUsage(THREE.DynamicDrawUsage); imTop.frustumCulled = false;
   imTop.setColorAt(0, new THREE.Color()); imTop.instanceColor.setUsage(THREE.DynamicDrawUsage);
   // dark steel cell under every pad: the gaps between pads read as the metal frame, holes show the city below
@@ -87,6 +98,7 @@ function paint(callIdx, wave = 1) {
   for (const t of live) { t.cd = wave ? .02 + (t.z + HALF) / (2 * HALF) * .32 : 0; if (!wave) t.c = t.nc } }
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color(), _w = new THREE.Color('#fff'), _red = new THREE.Color('#ff2a1a'), _dk = new THREE.Color('#2a2740'), _ic = new THREE.Color('#bdf3ff');
 function syncTiles() { const tm = W.tm, beat = Math.pow(Math.max(0, Math.cos(tm * Math.PI * 2 * BPM / 60)), 6), call = M && M.state === 'call', dark = call && M.mode === 'dark' ? clamp((M.ct0 * .62 - M.ct) * 4, 0, 1) : 0, warn = call && !dark && M.ct < 1.05;
+  FLU.uFl.value.set(tm % 1000, RM ? .3 : beat); for (let i = 0; i < 4; i++) { const p = M && M.ps[i], v = FLU.uFp.value[i], on = p && p.alive && p.ground !== false && solid(tileAt(p.x, p.z)); v.z += ((on ? 1 : 0) - v.z) * .25; if (!p) continue; if (on && !p._lnd) p._rg = 0; p._lnd = on; p._rg = Math.min(3, (p._rg ?? 3) + .07); v.w = p._rg; v.x = p.x; v.y = p.z; FLU.uFc.value[i].set(p.col || '#ffffff') }
   for (const t of tiles) { const gone = t.st === 2, k = gone ? 0 : t.st === 1 ? clamp(1 - t.t * .9, 0, 1) : 1; let y = t.y + t.bump * .14, g = .26, jx = 0, jz = 0;
     if (call && !gone) { if (dark > .5) g = .05; else if (M.mode === 'sira') g = .28 + beat * .14; /* no hint: the order has to be remembered */ else if (safe(t)) g = .34 + beat * .4; else if (warn) { const f = Math.sin(tm * 38 + t.i) > 0; g = f ? 0 : .2; if (!RM) { jx = rnd(-.03, .03); jz = rnd(-.03, .03) } } else g = .18 }
     if (t.st === 1) g = .15;
