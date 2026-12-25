@@ -36,7 +36,7 @@ import {items} from './lib/zitems.js?v=200';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const JUMPI = '<svg viewBox="0 0 40 40"><path fill="#fff" d="M20 4l13 14h-8v9H15v-9H7z"/><path d="M9 34h22" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 const S = Z.shell({key: 'zlz', title: 'ZERA! LASER', logo: 'a/e5655e79b0fa.webp', menuBg: 'a/ff5c7ff976e1.webp',
-  help: 'Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç, göktaşı halkasında durma. Güçleri topla! 3 canın var, son ayakta kalan kazanır! UFO gelirse ışık dairesinden kaç, yoksa seni havaya fırlatır!',
+  help: 'Teleskoplar güverteyi lazerle tarıyor! İnce çizgi ateşin geleceği yeri gösterir. Kırmızı lazerin üstünden ZIPLA, mavi lazer duvarından kaç, göktaşı halkasında durma. Güçleri topla! 3 canın var, son ayakta kalan kazanır! UFO gelirse ışık dairesinden kaç, yoksa seni havaya fırlatır! Havadayken bir daha ZIPLA dersen gittiğin yöne atılırsın.',
   buttons: [{id: 'jump', icon: JUMPI, label: 'ZIPLA', big: 1}]});
 Z.initInput([{id: 'jump', keys: ['Space', 'KeyK', 'KeyJ']}]);
 
@@ -46,7 +46,7 @@ const JUMPV = 8.4, GRAV = 21, BH = .62, CLEAR = .5, TIP = 1.3;   // BH: beam hei
 const PCOL = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'], NAMES = ['SEN', 'Mor', 'Turkuaz', 'Kırmızı'], START = [[0, 5.2], [-7.4, -.4], [0, -5.4], [7.4, -.4]];
 const GUN = [[-5.3, -5.1], [5.3, -5.1], [-5.6, 4.1], [5.6, 4.1]];
 // jump: how often a bot clears a beam, rate: how fast the turrets work
-const BD = {easy: {jump: .6, rate: .84}, normal: {jump: .86, rate: 1}, hard: {jump: .95, rate: 1.16}};
+const BD = {easy: {jump: .6, rate: .84}, normal: {jump: .78, rate: .96}, hard: {jump: .9, rate: 1.12}};
 let LX = HX, LZ = HZ;   // the free deck; the energy fence makes it smaller late in the match
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -267,7 +267,7 @@ function extras(dt) { M.itT -= dt; if (M.itT <= 0 && IT.list.length < 2) { M.itT
 
 /* ---------- players ---------- */
 function mirror(dt) { const R = M.ref; if (!R) return; R.t += dt; if (R.t > .55) { M.ref = null; return } if (R.t > .12) { const c = Math.cos(R.a), s = Math.sin(R.a); for (const q of M.ps) { if (R.seen[q.i] || !q.alive || q.inv > 0 || q.y > CLEAR) continue; const dx = q.x - R.x, dz = q.z - R.z; if (dx * c + dz * s > 0 && Math.abs(dx * s - dz * c) < PR * .8) { R.seen[q.i] = 1; hit(q, R); return } } } }
-function jump(p) { if (!p.ground || p.stun > 0) return; p.vy = JUMPV; p.ground = false; p.dg = 0; p.av.play('jump', {speed: 1.05, force: true}); if (!p.bot) { Z.SFX.jump(); Z.buzz(12) } }
+function jump(p) { if (!p.ground || p.stun > 0) return; p.vy = JUMPV; p.ground = false; p.dg = 0; p.ad = 1; p.av.play('jump', {speed: 1.05, force: true}); if (!p.bot) { Z.SFX.jump(); Z.buzz(12) } }
 function hit(p, T) { p.run = 0; if (p.shield > 0) { p.shield = 0; { let q = null, bd = 1e9; for (const o of M.ps) { const d = Math.hypot(o.x - p.x, o.z - p.z); if (o !== p && o.alive && d < bd && d > .4) { bd = d; q = o } }   // the shield is a mirror: the beam goes to the nearest rival
     if (q) { M.ref = {x: p.x, z: p.z, by: p, a: Math.atan2(q.z - p.z, q.x - p.x), t: 0, seen: {[p.i]: 1}, kind: T.kind === 'wall' ? 'wall' : 'aim', dir: 1}; Z.tone(1800, 500, .3, .12, 'sawtooth'); Z.tone(900, 1900, .18, .08, 'triangle'); W.shake(.35); Z.pop(W, p.x, 3.6, p.z, 'AYNA!', '#9ffcf0'); Z.mood(p, 'cool', .8) } } p.inv = 1.2; Z.FX.burst(W, p.x, 1.1, p.z, ['#4fe0d0', '#fff'], 18, 4, {add: true}); Z.pop(W, p.x, 3, p.z, 'KALKAN!', '#4fe0d0'); Z.SFX.bonk(); return } const c = Math.cos(T.a), s = Math.sin(T.a), side = (p.x - T.x) * -s + (p.z - T.z) * c >= 0 ? 1 : -1, push = T.kind === 'sweep' ? T.dir : side; p.hp--; p.inv = 1.7; p.stun = .4; p.vx = -s * push * 6; p.vz = c * push * 6; Z.hearts(p, p.hp, 3, p.hp <= 0);
   const h = $('#hp' + p.i); if (h) { h.classList.remove('hurt'); void h.offsetWidth; h.classList.add('hurt') } if (!p.bot) { Z.SFX.bonk(); Z.buzz([40, 30, 40]); W.shake(.6); Z.flash(.25); Z.impact(W, p.x, p.y + 1, p.z, 1, '#ff8a9a') } else { Z.noise(.16, 1500, 200, .2); Z.mood(p, p.hp > 0 ? (Math.random() < .5 ? 'shock' : 'angry') : 'cry', .7) } if (p.hp <= 0) for (const q of M.ps) if (q !== p && q.hp > 0) Z.mood(q, Math.random() < .5 ? 'laugh' : 'tease', .3);
@@ -292,8 +292,9 @@ function step(dt) {
   M.t += dt * (M.ps[0].alive ? 1 : 2.5); const pl = Math.ceil(M.left); M.left -= dt; const nl = Math.max(0, Math.ceil(M.left)); if (nl !== pl) { Z.hudTime(String(nl), nl <= 10); if (nl <= 10 && nl > 0) Z.SFX.beep(nl < 4) }
   if (M.off > 0) { M.off -= dt; if (Math.random() < dt * 14) { const T = GUN[Math.random() * 4 | 0]; Z.FX.add(W, {x: T[0] + rnd(-.7, .7), y: rnd(.6, 1.6), z: T[1] + rnd(-.7, .7), vy: .3, g: 0, s: .3, s1: .05, l: .8, tex: 'star', c: '#bff0ff', add: true}) } } else guns(dt); fence(dt); extras(dt); lowGrav(dt); ufo(dt);
   for (const p of M.ps) { if (!p.alive) continue; if (p.inv > 0) p.inv -= dt; let ax = 0, az = 0;
-    if (p.stun > 0) { p.stun -= dt; if (!p.bot) Z.took('jump') } else if (p.bot) [ax, az] = bot(p, dt); else { [ax, az] = Z.stick(); if (Z.took('jump')) p.want = .14; if (p.want > 0) { p.want -= dt; if (p.ground) { p.want = 0; jump(p) } } }
-    if (p.stun > 0) { const k = Math.exp(-dt * 4); p.vx *= k; p.vz *= k } else Z.steer(p, ax, az, dt, p.fast > 0 ? 8.4 : 6.2, p.ground ? 10 : 5);
+    if (p.stun > 0) { p.stun -= dt; if (!p.bot) Z.took('jump') } else if (p.bot) [ax, az] = bot(p, dt); else { [ax, az] = Z.stick(); if (Z.took('jump') && !(p.ad && !p.ground && p.vy > -4 && Math.hypot(ax, az) > .3 && airDash(p, ax, az))) p.want = .14; if (p.want > 0) { p.want -= dt; if (p.ground) { p.want = 0; jump(p) } } }
+    if (p.bot && p.ad && !p.ground && p.stun <= 0 && Math.hypot(ax, az) > 3 && Math.random() < dt * .8) { const m = Math.hypot(ax, az); airDash(p, ax / m, az / m) }
+    if (p.stun > 0) { const k = Math.exp(-dt * 4); p.vx *= k; p.vz *= k } else if (p.adt > 0) p.adt -= dt; else Z.steer(p, ax, az, dt, p.fast > 0 ? 8.4 : 6.2, p.ground ? 10 : 5);
     p.x += p.vx * dt; p.z += p.vz * dt; fallDown(p, dt); solid(p);
     dodge(p); if (p === M.ps[0]) mirror(dt); if (p.inv <= 0) for (const T of beams()) { if (T.st !== 'fire' || T.t < .04 || (T.kind !== 'wall' && p.y > CLEAR) || off(T, T.a, p.x, p.z) > PR * .72) continue; hit(p, T); break } }
   for (const [a, b] of [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]].map(([i, j]) => [M.ps[i], M.ps[j]])) if (a.alive && b.alive) Z.collide([a, b], PR * 2);
@@ -301,6 +302,8 @@ function step(dt) {
   const al = M.ps.filter(p => p.alive); if (al.length > 1 && M.left > 0) return;
   IT.clear(); M.met = null; M.whl = []; M.wh = M.ufo = null; UFO.o.visible = false; ROCK.o.visible = ROCK.w.visible = FNC.g.visible = false; M.state = 'end'; M.et = 3.4; for (const T of M.gun) { T.st = 'idle'; T.t = 0 } const mx = Math.max(0, ...al.map(p => p.hp)), top = al.filter(p => p.hp === mx); M.win = top.length === 1 ? top[0] : null; for (const p of al) { p.inv = 0; p.state = p === M.win ? 'win' : M.win ? 'sad' : null }
   if (M.win) { M.win.yaw = 0; Z.FX.confetti(W, M.win.x, 2.5, M.win.z, 50) } Z.banner(M.win ? (M.win.bot ? M.win.name : 'KAZANDIN!') : 'BERABERE', M.win ? (M.win.bot ? 'son kalan oldu' : 'Son kalan sensin!') : '', 3000) }
+/* once per jump: a burst through the air in the direction of the stick */
+function airDash(p, ax, az) { const l = Math.hypot(ax, az) || 1, dx = ax / l, dz = az / l; p.ad = 0; p.adt = .17; p.vx = dx * 14; p.vz = dz * 14; p.vy = Math.max(p.vy, 2.4); p.yaw = Math.atan2(dx, dz); p.av.play('dash', {speed: 1.5, force: true}); for (let i = 0; i < 10; i++) Z.FX.add(W, {x: p.x - dx * i * .09 + rnd(-.2, .2), y: p.y + rnd(.3, 1.4), z: p.z - dz * i * .09 + rnd(-.2, .2), vx: -dx * rnd(1, 5), vz: -dz * rnd(1, 5), g: 0, s: rnd(.25, .5), s1: .04, l: rnd(.25, .5), c: i % 3 ? p.col : '#ffffff', add: true}); if (!p.bot) { Z.SFX.dash(); Z.buzz(16) } return true }
 /* every beam that passes under a jumping player counts: the notes climb, and the sixth in a row earns the mirror shield */
 function dodge(p) { if (p.bot || p.ground || p.dg || p.stun > 0) return; for (const T of beams()) if (T.st === 'fire' && T.t >= .04 && T.kind !== 'wall' && off(T, T.a, p.x, p.z) < PR) { p.dg = 1; const n = p.run = (p.run || 0) + 1, u = (n - 1) % 6; Z.tone(440 * Math.pow(2, [0, 2, 4, 7, 9, 12][u] / 12), 460 * Math.pow(2, [0, 2, 4, 7, 9, 12][u] / 12), .13, .07, 'triangle'); Z.buzz(8 + u * 3);
   for (let i = 0; i <= u; i++) { const a = i / 6 * 6.28; Z.FX.add(W, {x: p.x + Math.cos(a) * .7, y: p.y + .3, z: p.z + Math.sin(a) * .7, vx: Math.cos(a) * 1.4, vz: Math.sin(a) * 1.4, vy: 1.6, g: 0, s: .42, s1: .06, l: .55, tex: 'star', c: '#7df0ff', add: true}) }
