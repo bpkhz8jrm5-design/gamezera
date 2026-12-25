@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['dtop','plak','adim','yilan','lazer','yildiz','don','spot']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script>window.ZEV=['dtop','plak','adim','yilan','lazer','yildiz','don','spot']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zflair.js"></script><script src="lib/zchars.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! DISCO</title><link rel="stylesheet" href="lib/zcore.css"><script src="lib/zpodium.js"></script>
 <style>@media (orientation:portrait) and (max-width:600px){#hud{padding:0 58px;gap:4px;flex-wrap:nowrap}.hp{min-width:0;gap:4px;padding-right:8px}.hp img{width:26px;height:26px}.hp .nm{display:none}}#joy{background:url(a/6960ca1533c0.webp) center/cover!important;border:0!important}#knob{background:url(a/f3a580d3f489.webp) center/cover!important}#cn{white-space:nowrap}#call{--tx:-50%;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(var(--tx));z-index:6;display:none;align-items:center;gap:7px;padding:4px 12px 4px 5px;border-radius:999px;background:rgba(20,8,40,.72);border:2px solid var(--c,#fff);box-shadow:0 0 10px var(--c,#fff);font:800 16px GZT,system-ui,sans-serif;color:#fff;letter-spacing:.5px}
@@ -17,7 +17,7 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=238';
+import * as Z from './lib/zcore.js?v=241';
 import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=2';
 const {THREE, $, rnd, clamp} = Z;
 const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp', booth: 'a/50a2ff60c42c.glb', spk2: 'a/a479e0cb269e.glb'}; // booth/spk2: Tripo 3D from the ChatGPT designs
@@ -510,7 +510,7 @@ function plunge(p) { const n = Z.LO() ? 8 : 22, y = -2.3, {x, z} = p;
     Z.FX.puff(W, x, y, z, 9, '#dff6ff'); for (let k = 0; k < n / 3; k++) Z.FX.add(W, {x: x + rnd(-.7, .7), y, z: z + rnd(-.7, .7), c: '#bff2ff', vz: rnd(-1.2, -.5), vy: rnd(.8, 1.8), g: 0, s: .14, s1: .34, l: rnd(1.1, 1.9), add: true}) }
   else if (NT.uzay) { for (let k = 0; k < 5; k++) Z.tone(1760 - k * 220, 1500 - k * 220, .16, .05, 'sine', k * .06); for (let k = 0; k < n; k++) { const a = k / n * 6.283, v = k % 2 ? 5 : 2.8; Z.FX.add(W, {x, y, z, c: k % 3 ? '#ffe9a0' : p.col, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rnd(.5, 3), g: 0, s: .5, s1: .06, l: rnd(.7, 1.2), tex: 'star', vr: rnd(-6, 6), add: true}) } }
   else { Z.noise(.22, 5200, 1800, .12, 'highpass'); Z.FX.burst(W, x, y, z, [p.col, '#ffffff', NT.hz[0]], n, 4.4, {s: .3, add: true, up: 1.2}) } }
-function out(p) { p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
+function out(p) { Z.gone(p, null, 1.2, -1.2); p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
   if (!p.bot) { Z.buzz([60, 40, 60]); Z.banner('DÜŞTÜN!', left + ' kişi kaldı', 1400) } }
 function results() { M.over = 1; const order = M.order.length === 4 ? M.order : [...M.order, ...M.ps.filter(p => !M.order.includes(p))]; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
   const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins); const best = Math.max(ls.get('best', 0), M.calls); ls.set('best', best); SKIP.reset(); basH.style.display = 'none';

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zmenu.js"></script><script src="lib/zpodium.js"></script><script src="lib/zpause.js"></script><script>window.ZEV=['yagmur','duello','acik','kap','hizli','timsah','dost','hazine','elmas','ruzgar','sis','maymun']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zlive.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zmenu.js"></script><script src="lib/zpodium.js"></script><script src="lib/zpause.js"></script><script>window.ZEV=['yagmur','duello','acik','kap','hizli','timsah','dost','hazine','elmas','ruzgar','sis','maymun']</script><script src="lib/zevent.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/zlive.js"></script><script src="lib/zwear.js"></script><script src="lib/zflair.js"></script><script src="lib/zchars.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -293,7 +293,7 @@ function step(dt) {
       if (p.coy > 0) { p.coy -= dt; const l = Math.hypot(fx - p.sx, fy - p.sy) || 1; p.vx = (fx - p.sx) / l * 6; p.vy = (fy - p.sy) / l * 6; p.z = Math.sin(M.t * 30 + p.i) * .03; if (p.coy <= 0) { if (p.saved || p.rope) { p.jmp = {t: 0, x: p.x, y: p.y}; if (!p.bot) SFX.gem() } else { p.dead = 1; ZPOD.n(p, 'drop'); p.vz = 2; p.hit = .5; if (!p.bot) { SFX.fall(); buzz(80) } } } continue }
       if (!p.dead && p.duw) { const l = Math.hypot(fx - p.x, fy - p.y), v = Math.min(l, 4.6 * dt); if (l > .02) moveTo(p, p.x + (fx - p.x) / l * v, p.y + (fy - p.y) / l * v, dt); else p.vx = p.vy = 0 } else if (!p.dead) moveTo(p, lerp(p.sx, fx, ease(Math.max(0, Math.min(1, (kk - lag) / (1 - lag))))), lerp(p.sy, fy, ease(Math.max(0, Math.min(1, (kk - lag) / (1 - lag))))), dt);
       if (crowd && k >= .45 && !M.bridges[p.pick].fall) collapse(p.pick); if (!crowd && k >= .45 && M.cr && M.cr.j < 0 && M.cr.at === p.pick) crocLunge(p);
-      if (p.dead) { p.vx *= .9; p.vy *= .9; p.vz = (p.vz || 0) - 16 * dt; p.z += p.vz * dt; p.alpha = Math.max(0, 1 + p.z / 9); if (p.z < -6 && !p.plg) { p.plg = 1; plunge(p) } } }
+      if (p.dead) { p.vx *= .9; p.vy *= .9; p.vz = (p.vz || 0) - 16 * dt; p.z += p.vz * dt; p.alpha = Math.max(0, 1 + p.z / 9); if (p.z < -6 && !p.plg) { p.plg = 1; plunge(p); if (FLN) ZFLAIR.out(p, null, p.x, -2.4, p.y, 1.5) } } }
     if (M.cr && M.cr.j >= 0) { const c = M.cr; c.j += dt; if (c.sn >= 0) c.sn += dt; else if (c.p.jmp || c.p.dead) { c.sn = 0; SFX.hit(); noise(.12, 2400, 500, .3) } }
     if (M.qte) { M.qte.t += dt; if (M.qte.t > M.qte.T + .35) M.qte = null }
     if (M.ps.some(p => p.coy > 0 || p.jmp)) M.st = Math.max(M.st, .4);
@@ -506,6 +506,7 @@ const GLBM = (() => {
 
 const USE3D = (SET().gfx || 'hi') !== 'lo'; const GFM = {"blaze": "@@GZA:92e61591e812@@", "p_bgem": "@@GZA:01cde8f37a8a@@"};
 const CAMFIT = {rot: 1, el: [.8, 1.12], ty: -.3, top: 58, bot: [70, 120], pts: [[-8.6, .3, -5.9], [8.6, .3, -5.9], [-8.6, .3, 5.9], [8.6, .3, 5.9], [-6.9, 2, -5.4], [6.9, 2, -5.4]]};
+let FLN = null;   // shop effects, lib/zflair.js
 const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: true}); if (!gl) return null;
@@ -660,6 +661,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
       const o = {P: [], N: [], U: []}, c = (a, b) => [bx + R[0] * w * a + U[0] * h * b, y + R[1] * w * a + U[1] * h * b, bz + R[2] * w * a + U[2] * h * b]; quad(o, c(-.5, 1), c(.5, 1), c(.5, 0), c(-.5, 0), [0, 0, 1], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, tx, 1, [1, 1, 1, 1]);
       if (win && HASP('p_bgem')) for (let q = 0; q < 3; q++) { const a = t * 2.2 + q * 2.094, rr = .75, up = 1 + .25 * Math.sin(t * 3 + q); drawProp('p_bgem', x + Math.cos(a) * rr, up, z + Math.sin(a) * rr, .55, t * 3 + q, [1, 1, 1, 1]) } });
     return true }
+  FLN = window.ZFLAIR && ZFLAIR.game(gl);
   const PRT = ZPORTAL.gl(gl, drawTris, c => tex(c, 0), () => CAMX, p => [p.x, .07, p.y, .8]);
   /* the winners on the podium (see lib/zpodium.js) */
   function stage(slots, t, W, H, DPR) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.useProgram(pr); gl.uniform3fv(L.uCam, [0, 0, 60]); gl.uniform3fv(L.uSun, [.3, .55, .78]); gl.uniform1f(L.uMist, 0); gl.uniform3fv(L.uTn, [1.05, 1, 1.03]);
@@ -683,7 +685,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
       const rx = CAMX, cl = Math.cos(lean), sl2 = Math.sin(lean), R = [rx[0] * cl, sl2, rx[2] * cl], U = [-rx[0] * sl2, cl, -rx[2] * sl2], f = p.face < 0 ? -1 : 1;
       const o = {P: [], N: [], U: []}, c0 = [p.x - R[0] * w / 2 * f, bobY, p.y - R[2] * w / 2 * f + .05], pt = (a, b) => [c0[0] + R[0] * w * a * f + U[0] * h * b, c0[1] + R[1] * w * a * f + U[1] * h * b, c0[2] + R[2] * w * a * f + U[2] * h * b];
       quad(o, pt(0, 1), pt(1, 1), pt(1, 0), pt(0, 0), [-CAMX[2], .3, CAMX[0]], [0, 0, 1, 1]); drawTris(o.P, o.N, o.U, tx, 1, [1, 1, 1, p.alpha ?? 1]) }
-    drawPoofs(DUSK === 3 ? [1, .59, .24] : DUSK === 2 ? [1, .95, .97] : DUSK === 5 ? [.8, .66, .98] : DUSK === 1 ? [1, .84, .89] : [.96, .98, 1]); PRT.air();
+    drawPoofs(DUSK === 3 ? [1, .59, .24] : DUSK === 2 ? [1, .95, .97] : DUSK === 5 ? [.8, .66, .98] : DUSK === 1 ? [1, .84, .89] : [.96, .98, 1]); PRT.air(); if (FLN) FLN(VP, pr, t, M && M.ps, p => !p.dead && p.z > -.05 && p._pz == null ? [p.x, p.z, p.y, 1] : null);
   }
   return {stage, render, proj, gc, addModel, get rot() { return !!setCam.rot }};
 })();
