@@ -1,0 +1,13 @@
+{
+	// Cloudflare publishes the game from here on every push to main.
+	"name": "gamezera",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"assets": {
+		"directory": ".",
+		// The service worker needs index.html and the game pages served without redirects.
+		"html_handling": "none",
+		"not_found_handling": "none"
+	}
+}
