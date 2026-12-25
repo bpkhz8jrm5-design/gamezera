@@ -33,7 +33,7 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=245';
+import * as Z from './lib/zcore.js?v=246';
 import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=2';
 const {THREE, $, rnd, clamp} = Z;
 // ChatGPT "ZERA! TICK" pack: sunset sea, sand, palms, tikis, torches, rope fence, lava rocks, hut, bomb sprites, blast
@@ -204,9 +204,9 @@ async function scenery(w) { W = w; seed = 11;
     if (gc <= 0 && dipOn) { gc = rnd(2, 5); for (let k = 0; k < 4; k++) { const f = rnd(380, 720); Z.tone(f, f * 2.1, .07, .03, 'sine', k * .09 + rnd(0, .04)) } } else if (gc <= 0) { gc = rnd(6, 12); const f = rnd(1500, 1900); Z.tone(f, f * .7, .16, .03, 'triangle'); Z.tone(f * 1.05, f * .65, .2, .025, 'triangle', .22) } });
   prints.init();
   // the bombs: the ChatGPT sprite, swapped to the red one when the fuse is almost out, each with a red danger ring
-  for (let k = 0; k < 2; k++) { let g, spr = null; if (TTX.bomba) { g = new THREE.Group(); spr = new THREE.Sprite(new THREE.SpriteMaterial({map: TTX.bomba, transparent: true, alphaTest: .05})); const h = .95; spr.scale.set(h * TTX.bomba.image.width / TTX.bomba.image.height, h, 1); spr.center.set(.5, .32); g.add(spr) }
+  for (let k = 0; k < 2; k++) { let g, spr = null; if (TTX.bomba) { g = new THREE.Group(); spr = new THREE.Sprite(new THREE.SpriteMaterial({map: TTX.bomba, transparent: true, alphaTest: .05})); const h = 1.2; spr.scale.set(h * TTX.bomba.image.width / TTX.bomba.image.height, h, 1); spr.center.set(.5, .32); g.add(spr) }
     else g = new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 14), new THREE.MeshStandardMaterial({color: '#222', roughness: .3}));
-    const ring = new THREE.Mesh(new THREE.RingGeometry(.62, .82, 40), new THREE.MeshBasicMaterial({color: '#ff3a1f', transparent: true, opacity: .8, depthWrite: false})); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; W.scene.add(g, ring); g.visible = ring.visible = false; BS.push({g, spr, ring}) }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.66, .9, 40), new THREE.MeshBasicMaterial({color: '#ff3a1f', transparent: true, opacity: .8, depthWrite: false})); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; W.scene.add(g, ring); g.visible = ring.visible = false; BS.push({g, spr, ring}) }
   // a warm lamp that travels with the bomb, so the late rounds at night glow around the holder
   lamp = new THREE.PointLight('#ff8a3a', 0, 9, 1.6); lamp.userData.extra = 1; W.scene.add(lamp);
   // coconuts for the coconut rain, each with a growing shadow that warns where it lands
@@ -305,19 +305,19 @@ function smash(o, p) { const x = o.hx, z = o.hz; o[0] = 999; o.g.visible = false
   if (p && !p.bot) { W.shake(.45); Z.buzz(35) } if (Math.random() < .4) PK.drop(x, z, ['hiz', 'kalkan', 'sok'][Math.random() * 3 | 0]) }
 function stacks(dt) { for (const o of OBS) { if (o.back > 0) { o.back -= dt; if (o.back <= 0) { if (M.ps.some(p => p.alive && Math.hypot(p.x - o.hx, p.z - o.hz) < 2.2)) { o.back = .5; continue } o[0] = o.hx; o.g.visible = true; o.drop = 1 } } if (o.drop > 0) { o.drop = Math.max(0, o.drop - dt * 2.6); o.g.position.y = o.drop * o.drop * 7; if (!o.drop) { Z.SFX.bonk(); Z.FX.puff(W, o.hx, .1, o.hz, 8, '#efcf9a') } } } }
 /* trampolines on the four diagonals: step on one and fly over everybody, out of reach until you land; the pad needs a few seconds to wind up again */
-const PADS = [];
+const PADS = [], CM = new THREE.Matrix4(); let COILS = null;
 function pads() { PADS.length = 0; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), star = (r0, r1, f) => { x.fillStyle = f; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832 - 1.571, r = i % 2 ? r1 : r0; x.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r) } x.fill() };
   x.fillStyle = '#8a3fe0'; x.fillRect(0, 0, 128, 128); x.lineWidth = 9; x.strokeStyle = '#ffc93a'; x.beginPath(); x.arc(64, 64, 56, 0, 7); x.stroke(); x.lineWidth = 3; x.strokeStyle = '#a968f2'; x.beginPath(); x.arc(64, 64, 45, 0, 7); x.stroke(); star(37, 17, '#c98a12'); star(33, 15, '#ffd84d'); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   const std = (col, o) => new THREE.MeshStandardMaterial(Object.assign({color: col, roughness: .5}, o)), yel = std('#ffc02e'), pur = std('#5b2aa6'), met = std('#d5dbe6', {metalness: .3, roughness: .3});
   const feet = new THREE.Group(); W.scene.add(feet);   // the parts that never move: one mesh per colour for all four pads
+  COILS = new THREE.InstancedMesh(new THREE.TorusGeometry(.5, .045, 6, 22).rotateX(Math.PI / 2), met, 12); COILS.receiveShadow = true; COILS.frustumCulled = false; COILS.instanceMatrix.setUsage(THREE.DynamicDrawUsage); COILS.userData.dyn = true; W.scene.add(COILS);   // the springs of all four pads in one draw call
   for (let k = 0; k < 4; k++) { const a = (k + .5) * Math.PI / 2, g = new THREE.Group(), foot = new THREE.Group(), top = new THREE.Group(), add = (p, geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = o.receiveShadow = true; p.add(o); return o };
     add(foot, new THREE.CylinderGeometry(.86, .95, .16, 24), pur, .08); for (let i = 0; i < 8; i++) { const q = i / 8 * 6.2832, b = add(foot, new THREE.BoxGeometry(.3, .18, .12), yel, .09); b.position.x = Math.cos(q) * .9; b.position.z = Math.sin(q) * .9; b.rotation.y = -q + Math.PI / 2 }
-    const coil = [0, 1, 2].map(() => { const t = add(g, new THREE.TorusGeometry(.5, .045, 6, 22), met, .2); t.rotation.x = Math.PI / 2; t.castShadow = false; return t });
     add(top, new THREE.CylinderGeometry(.84, .8, .13, 28), yel, 0); const face = add(top, new THREE.CircleGeometry(.78, 28), new THREE.MeshStandardMaterial({map: tx, roughness: .55, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: .2}), .07); face.rotation.x = -Math.PI / 2; g.add(top);
-    g.userData.dyn = true; g.position.set(Math.cos(a) * 7.1, 0, Math.sin(a) * 7.1); foot.position.copy(g.position); feet.add(foot); W.scene.add(g); PADS.push({x: g.position.x, z: g.position.z, top, coil, face, cd: 0, k: 0, v: 0}) }
+    g.userData.dyn = true; g.position.set(Math.cos(a) * 7.1, 0, Math.sin(a) * 7.1); foot.position.copy(g.position); feet.add(foot); W.scene.add(g); PADS.push({x: g.position.x, z: g.position.z, top, face, cd: 0, k: 0, v: 0}) }
   mergeStatic(feet) }
-function padStep(dt, live) { for (const o of PADS) { if (o.cd > 0) { o.cd -= dt; if (o.cd <= 0) Z.FX.burst(W, o.x, .5, o.z, ['#ffd23f', '#b05cff'], 8, 2.5, {add: true}) }
-    o.v += (-o.k * 260 - o.v * 9) * dt; o.k += o.v * dt; const y = Math.max(.24, (o.cd > .5 ? .3 : .46) + o.k); o.top.position.y = y; o.coil.forEach((c, i) => c.position.y = .16 + (y - .16) * (i + .5) / 3); o.face.material.emissiveIntensity = o.cd > 0 ? 0 : .22 + .2 * Math.sin(M.t * 5); o.face.material.color.setScalar(o.cd > 0 ? .5 : 1);
+function padStep(dt, live) { COILS.instanceMatrix.needsUpdate = true; for (const o of PADS) { if (o.cd > 0) { o.cd -= dt; if (o.cd <= 0) Z.FX.burst(W, o.x, .5, o.z, ['#ffd23f', '#b05cff'], 8, 2.5, {add: true}) }
+    o.v += (-o.k * 260 - o.v * 9) * dt; o.k += o.v * dt; const y = Math.max(.24, (o.cd > .5 ? .3 : .46) + o.k); o.top.position.y = y; for (let i = 0, n = PADS.indexOf(o) * 3; i < 3; i++) COILS.setMatrixAt(n + i, CM.makeTranslation(o.x, .16 + (y - .16) * (i + .5) / 3, o.z)); o.face.material.emissiveIntensity = o.cd > 0 ? 0 : .22 + .2 * Math.sin(M.t * 5); o.face.material.color.setScalar(o.cd > 0 ? .5 : 1);
     if (!live || o.cd > 0) continue; for (const p of M.ps) if (p.alive && !(p.air > 0) && p.stun <= 0 && Math.hypot(p.x - o.x, p.z - o.z) < .95) { spring(o, p); break } } }
 /* jump the way you run; a jump that would end past the fence goes to the middle instead */
 function spring(o, p) { const T = .95, sp = 8.4; o.cd = 5; o.v = 9; let l = Math.hypot(p.vx, p.vz), dx = p.vx / (l || 1), dz = p.vz / (l || 1); if (l < 1.5 || Math.hypot(o.x + dx * sp * T, o.z + dz * sp * T) > AR - 1) { l = Math.hypot(o.x, o.z); dx = -o.x / l; dz = -o.z / l }
@@ -504,14 +504,14 @@ function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' 
   for (const p of M.ps) { if (p.shM) { p.shM.visible = p.alive && p.shield > 0; if (p.shM.visible) p.shM.material.opacity = p.shield < 1.5 && Math.sin(t * 20) > 0 ? .08 : .2 + .07 * Math.sin(t * 6) } if (p.alive && p.fast > 0 && Math.random() < dt * 40) Z.FX.add(W, {x: p.x + rnd(-.3, .3), y: rnd(.3, 1.6), z: p.z + rnd(-.3, .3), c: '#ffd23f', g: 0, s: .3, s1: .04, l: .35, add: true}) }
   for (const p of M.ps) halo(p); const gold = M.ev === 'altin'; PK.draw(t); let lx = null;
   BS.forEach((o, i) => { const b = M.bs[i], h = b && b.h, bomb = o.g, dring = o.ring; bomb.visible = dring.visible = !!(h && h.alive); if (!bomb.visible) return;
-    const k = 1 - M.fuse / M.fuse0, beat = Math.max(0, Math.sin(t * (6 + k * 26))), pulse = 1 + beat * (.08 + k * .22); handPos(h, HV);
+    const k = 1 - M.fuse / M.fuse0, beat = Math.max(0, Math.sin(t * (6 + k * 26))), pulse = 1 + k * k * .4 + beat * (.08 + k * .22); handPos(h, HV);
     if (b.fly) { b.fly.t += dt; const u = Math.min(1, b.fly.t / .22), e = u * u * (3 - 2 * u); bomb.position.set(b.fly.x + (HV.x - b.fly.x) * e, b.fly.y + (HV.y - b.fly.y) * e + Math.sin(u * Math.PI) * 1.1, b.fly.z + (HV.z - b.fly.z) * e); bomb.rotation.z = u * 6;
       Z.FX.add(W, {x: bomb.position.x, y: bomb.position.y + .2, z: bomb.position.z, c: '#ffcf4a', g: 0, s: .35, s1: .05, l: .3, add: true}); if (u >= 1) b.fly = null }
     else { bomb.position.copy(HV); bomb.rotation.z = 0 }
     bomb.scale.setScalar(pulse); if (o.spr) { o.spr.material.map = gold ? TTX.altin || TTX.bomba : M.fuse < 3 && Math.sin(t * 22) > 0 && TTX.bombak ? TTX.bombak : TTX.bomba; o.spr.material.rotation = Math.sin(t * 9) * .12 }
-    const fy = bomb.position.y + .62 * pulse, fx = bomb.position.x + .1, fz = bomb.position.z;
+    const fy = bomb.position.y + .78 * pulse, fx = bomb.position.x + .1, fz = bomb.position.z;
     if (Math.random() < dt * (30 + k * 40)) Z.FX.add(W, {x: fx + rnd(-.05, .05), y: fy, z: fz + rnd(-.05, .05), c: Math.random() < .6 ? '#ffd23f' : '#fff', vx: rnd(-1.5, 1.5), vz: rnd(-1.5, 1.5), vy: rnd(1, 3), g: 6, s: .14, s1: .02, l: .35, add: true});
-    if (!lx || h === me) lx = [h.x, h.z, beat, k]; dring.position.set(h.x, .05, h.z); dring.scale.setScalar(SC * (1 + beat * .18)); dring.material.opacity = .45 + beat * .45; dring.material.color.set(gold ? '#ffd23f' : '#ff3a1f') });
+    if (!lx || h === me) lx = [h.x, h.z, beat, k]; dring.geometry.setDrawRange(0, 6 * Math.max(1, Math.ceil(40 * clamp(1 - k, 0, 1)))); /* the ring burns down with the fuse */ dring.position.set(h.x, .05, h.z); dring.scale.setScalar(SC * (1 + beat * .18)); dring.material.opacity = .45 + beat * .45; dring.material.color.set(gold ? '#ffd23f' : '#ff3a1f') });
   if (lamp) { lamp.intensity = lx ? (6 + 26 * night) * (.8 + lx[2] * (.2 + lx[3] * .6)) : 0; if (lx) lamp.position.set(lx[0], 2.2, lx[1]) }
   // danger cues: red screen edge + heartbeat when I hold the bomb late, arrow to the bomb when it is off screen
   { const mine = !!me.bomb && me.alive, near = mine ? null : BS.find(o => o.g.visible), k = mine && !gold ? clamp(1.25 - M.fuse / 4, 0, 1) : 0, v = $('#vig'); v.style.opacity = k ? (.2 + .6 * k) * (.6 + .4 * Math.max(0, Math.sin(t * (8 + k * 10)))) : 0;
