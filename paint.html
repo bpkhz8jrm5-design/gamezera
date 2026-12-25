@@ -550,7 +550,7 @@ function sea() { if (SEA) return SEA; const U = 100, w = 16 * U, h = 9 * U, rx =
   for (const [x1, y1, f] of [[c.width, 0, rx / c.width], [0, c.height, ry / c.height]]) { const g = x.createLinearGradient(0, 0, x1, y1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(f, '#000'); g.addColorStop(1 - f, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height) }
   return SEA = c }
 const cv = $('#cv'), ctx = cv.getContext('2d'); let W, H, DPR;
-function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; gnd.width = Math.round(W * DPR); gnd.height = Math.round(H * DPR);
+function resize() { W = innerWidth; H = innerHeight; DPR = ZQ.dpr(W, H); cv.width = W * DPR; cv.height = H * DPR; gnd.width = Math.round(W * DPR); gnd.height = Math.round(H * DPR);
   const rot = H > W * 1.15, VW = rot ? H : W, VH = rot ? W : H, top = 58, tch = !document.documentElement.classList.contains('gznotouch');
   // show the floor (u 0.8…15.2, v 0.45…8.55) as big as possible under the HUD; landscape phones let the thumbs overlap the water corners
   const fw = 14.4, fh = 8.1, padT = rot ? 6 : top, padL = rot ? top : 4, S = Math.min((VW - padL - 4) / fw, (VH - padT - 4) / fh);
@@ -627,7 +627,7 @@ function coach(t) { const tch = !document.documentElement.classList.contains('gz
   if (tch) { tip(joy, 'Gitmek istediğin yöne çek'); tip($('#dash'), 'Turbo') } else { const s = 'Yön tuşları / WASD ile sür · Boşluk: Turbo'; ctx.strokeText(s, W / 2, H - 28); ctx.fillText(s, W / 2, H - 28) } ctx.restore() }
 let last = performance.now();
 function frame(ts) {
-  requestAnimationFrame(frame); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
+  requestAnimationFrame(frame); ZQ.tick(ts - last, resize); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
   if (G3 && ZPOD.run(M && M.over, ctx, G3.gc, t, dt, W, H, DPR, l => G3.stage(l, t))) return;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); gnd.style.display = M ? 'block' : 'none'; if (G3) G3.gc.style.display = M ? 'block' : 'none'; if (!M) return;
   if (!paused && !M.over) step(dt);
