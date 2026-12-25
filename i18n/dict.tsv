@@ -665,7 +665,7 @@ Kalkan +#	Shield +#	Escudo +#
 Meteor +#	Meteor +#	Meteoro +#
 Jetpack +#	Jetpack +#	Jetpack +#
 ◀ ▶ ile yürü, ⌃ ile zıpla. Merdivenler, madenler ve ip köprü seni her yere götürür. Sıran gelince 30 saniyen var.	Walk with ◀ ▶, jump with ⌃. Stairs, mines and the rope bridge take you everywhere. You get 30 seconds on your turn.	Ande com ◀ ▶, pule com ⌃. Escadas, minas e a ponte de corda levam você a todo lugar. Você tem 30 segundos no seu turno.
-Nişan butonuna basılı tut, güç dolsun. Bırakınca atış yapar. Noktalı çizgi topun gideceği yolu gösterir.	Hold the target button to charge power. Let go to fire. The dotted line shows where the shot will fly.	Segure o botão de mira para carregar a força. Solte para atirar. A linha pontilhada mostra o caminho do tiro.
+Nişan butonuna basılı tut, güç dolsun. Bırakınca atış yapar. Ya da karakterini parmağınla geri çekip bırak!	Hold the target button to charge power and let go to fire. Or pull your character back with your finger and let go!	Segure o botão de mira para carregar e solte para atirar. Ou puxe seu personagem para trás com o dedo e solte!
 Alttaki çubuktan silahını seç. Kanca ile kayalara tutunup sallan, jetpack ile uç: bunlar turunu bitirmez, sonra ateş edebilirsin!	Pick your weapon from the bar below. Swing on the hook, fly with the jetpack: they don't end your turn, you can still fire after!	Escolha a arma na barra de baixo. Balance no gancho, voe de jetpack: eles não encerram seu turno, você ainda pode atirar depois!
 Sandık ve TNT	Chests and TNT	Baús e TNT
 Parlayan sandıklara yürü: can ya da ekstra silah verir. Kırmızı TNT fıçılarını vur, zincirleme patlasın! Vinçteki ipe zıplayarak tutunabilirsin.	Walk into glowing chests for health or extra weapons. Shoot the red TNT barrels for chain explosions! Jump to grab the rope on the crane.	Ande até os baús brilhantes para ganhar vida ou armas extras. Atire nos barris vermelhos de TNT para explosões em cadeia! Pule para agarrar a corda do guindaste.
@@ -1406,6 +1406,7 @@ Işık sarıdayken bas: +2 altın	Tap while the light is on gold: +2 gold	Toque 
 Bomba sendeyken önünde rakip varsa FIRLAT! Kırmızı halkadan çıkan kurtulur.	Holding the bomb with a rival ahead? THROW it! Step out of the red ring to dodge.	Com a bomba e um rival à frente? LANCE! Saia do anel vermelho para escapar.
 Güvenli karede dururken ritimde dokun: 5 nota bir kurtarma verir!	Standing on a safe tile, tap on the beat: 5 notes give a rescue!	Parado num piso seguro, toque no ritmo: 5 notas dão um resgate!
 Sürükle, sür	Drag to drive	Arraste para dirigir
+Karakterini geri çek ve bırak: ateş!	Pull your character back and let go: fire!	Puxe seu personagem para trás e solte: fogo!
 ACI BİBER!	HOT PEPPER!	PIMENTA!
 Zıpla ve kap, rakibe ateş gönder!	Jump and catch it, send fire to a rival!	Pule e pegue, mande fogo no rival!
 ATEŞ!	FIRE!	FOGO!
