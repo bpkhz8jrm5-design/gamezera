@@ -29,7 +29,7 @@
 #barr img{position:absolute;inset:9px;width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 #barr i{position:absolute;inset:0;transform:rotate(var(--a));}
 #barr i::after{content:'';position:absolute;right:-8px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:12px solid #ff4a1f;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
-</style></head><body>
+#b_dash.thr{filter:hue-rotate(-28deg) saturate(1.5) brightness(1.12)}</style></head><body>
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
@@ -282,7 +282,7 @@ function newMatch(c) {
 // news stands under the timer, not under the tall player list
 function noteTop() { const r = ($('#tm') || document.body).getBoundingClientRect(); if (window.gzNote) gzNote.top = innerHeight > innerWidth ? 134 : r.height && r.bottom < innerHeight * .4 ? r.bottom + 6 : 66 }
 addEventListener('resize', () => setTimeout(noteTop, 60));
-function give(b, p, from) { const gold = M.ev === 'altin'; if (from) ZPOD.n(gold ? p : from, gold ? 'steal' : 'pass'); const prev = b.h, i = M.bs.indexOf(b), g = BS[i].g; if (prev) prev.bomb = null; b.h = p; p.bomb = b; b.last = from; b.lastT = gold ? 1.1 : .7;
+function give(b, p, from) { const gold = M.ev === 'altin'; if (from) ZPOD.n(gold ? p : from, gold ? 'steal' : 'pass'); const prev = b.h, i = M.bs.indexOf(b), g = BS[i].g; if (prev) prev.bomb = null; b.thr = null; b.h = p; p.bomb = b; b.last = from; b.lastT = gold ? 1.1 : .7;
   if (from) { Z.SFX.pick(); Z.SFX.whoosh(); b.fly = {t: 0, x: g.position.x, y: g.position.y, z: g.position.z}; p.av.play('hit', {speed: 1.2, force: true}); if (from.av) from.av.play('push', {speed: 1.1, force: true});
     Z.FX.burst(W, p.x, 1.5, p.z, ['#ffd23f', '#ff5a1f'], 12, 4, {add: true}); if (gold) { if (!p.bot) { Z.banner('ALTIN BOMBA SENDE!', 'Kaç, kaptırma!', 900); Z.SFX.coin(); Z.buzz([20, 20, 40]) } else if (!from.bot) { Z.pop(W, from.x, 2.8, from.z, 'Kaptırdın!', '#ff8a5a'); Z.buzz(40) } } else if (!p.bot) { Z.banner('BOMBA SENDE!', 'Birine çarp!', 900); Z.buzz([40, 30, 40]) } else if (!from.bot) { Z.pop(W, p.x, 2.8, p.z, M.fuse < 2.5 ? 'Son anda!' : 'Kurtuldun!', '#7dff5a'); if (M.fuse < 2.5) M.slow = .35 } }
   else b.fly = null }
@@ -416,11 +416,13 @@ function coco(dt) { if (M.state === 'play' && M.ev === 'koko') { M.cocoT -= dt; 
 /* Bots look at a ring of possible steps and take the best one: away from the bomb, off the fence, round the barrels, past a pickup when it is safe. */
 function botThink(p, dt) {
   const D = S.D(), a = p.ai; a.t -= dt; if (p.stun > 0) return [0, 0];
+  for (const b of M.bs) { const q = b.thr; if (!q || b.h === p || Math.hypot(q.x - p.x, q.z - p.z) > 1.7) continue; const w = q['w' + p.i] ??= Math.random() < .15 + D.smart * .45 ? 1 : -1; if (w > 0 && q.t > .2) { const x = p.x - q.x, z = p.z - q.z, l = Math.hypot(x, z) || 1; a.tx = p.x + x / l * 2.4; a.tz = p.z + z / l * 2.4; a.t = .15 } }
   if (a.t <= 0) { a.t = D.react * rnd(.5, 1.1); const gold = M.state === 'play' && M.ev === 'altin', hs = gold ? M.ps.filter(o => o !== p && o.alive) : M.bs.filter(b => b.h).map(b => b.h), pk = PK.live();
     if (gold ? !p.bomb : p.bomb) { let best = null, bd = 1e9; for (const o of M.ps) { if (o === p || !o.alive || (gold ? !o.bomb : o.bomb || (o === p.bomb.last && p.bomb.lastT > 0))) continue; const d = Math.hypot(o.x - p.x, o.z - p.z) + (o.shield > .5 ? 5 : 0) + (inBub(o) ? 6 * D.smart : 0) - (o.stun > 0 ? 1.5 : 0) + rnd(0, 2) * (1 - D.smart); if (d < bd) { bd = d; best = o } }
       if (M.ev === 'hortum' && M.hw.k > .6 && !(p.hwT > 0) && Math.hypot(M.hw.x - p.x, M.hw.z - p.z) < bd * .9 + 1 && Math.random() < .25 + D.smart * .7) { a.tx = M.hw.x; a.tz = M.hw.z } else if (best) { const ld = Math.min(.6, bd / 9) * D.smart; a.tx = best.x + best.vx * ld; a.tz = best.z + best.vz * ld; const l = Math.hypot(a.tx, a.tz); if (l > AR - .8) { a.tx *= (AR - .8) / l; a.tz *= (AR - .8) / l }
         const dr = Math.random() < .2 + D.smart * .8 && byDoor(p, best.x, best.z); if (dr) { a.tx = dr.x; a.tz = dr.z; bd = 9 }
         const u = !dr && pk.find(u => Math.hypot(u.x - p.x, u.z - p.z) < 2.6 && u.k !== 'kalkan'); if (u && bd > 3.4 && Math.random() < D.smart) { a.tx = u.x; a.tz = u.z }
+        else if (!gold && bd > 2.6 && Math.random() < .06 + D.smart * .22 && aim(p)) hurl(p, aim(p), rnd(.2, .55 + D.smart * .45));
         else if (bd < 3.2 && p.dcd <= 0 && Math.random() < .3 + D.smart * .5) { p.vx = a.tx - p.x; p.vz = a.tz - p.z; Z.dash(p, 13, 1.4) } } }
     else if (hs.length) { let bs = -1e9, near = 1e9; for (const h of hs) near = Math.min(near, Math.hypot(h.x - p.x, h.z - p.z)); const a0 = rnd(0, .5), calm = near > 5.5;
       for (let k = 0; k < 13; k++) { const an = a0 + k / 12 * Math.PI * 2, st = k === 12 ? 0 : 2.6, x = p.x + Math.cos(an) * st, z = p.z + Math.sin(an) * st, r = Math.hypot(x, z); let s = 0;
@@ -433,6 +435,21 @@ function botThink(p, dt) {
   for (const c of CRB) { if (c.on !== 1 || c.hit.has(p)) continue; const x = p.x - c.x, z = p.z - c.z, f = x * c.dx + z * c.dz, sd = -x * c.dz + z * c.dx; if (f < -.4 || f > 1 + D.smart * 2.2 || Math.abs(sd) > 1.25) continue; const k = (sd < 0 ? -1 : 1) * 1.7 * D.smart; dx -= c.dz * k; dz += c.dx * k; l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l }
   return [dx * D.sp, dz * D.sp] }
 
+/* throwing: with the bomb in hand and a rival in reach ahead, the button throws it to where they will be. A red ring shows the spot: whoever stands there gets the bomb, step out and it bounces back. Closer or out of reach the button still dashes */
+const THT = .62, THR = 1.25;
+function aim(p) { if (!p.bomb || p.bomb.thr || p.thT > 0 || p.stun > 0 || M.state !== 'play' || M.ev === 'altin' || M.fuse < THT) return null; const v = Math.hypot(p.vx, p.vz), fx = v > .5 ? p.vx / v : Math.sin(p.yaw), fz = v > .5 ? p.vz / v : Math.cos(p.yaw); let best = null, bs = 1e9;
+  for (const o of M.ps) { if (o === p || !o.alive || o.bomb || o.air > 0 || o === p.bomb.last && p.bomb.lastT > 0) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1, c = (dx * fx + dz * fz) / d; if (d < 2.3 || d > 7 || c < .45) continue; const q = d * (1.6 - c); if (q < bs) { bs = q; best = o } } return best }
+function hurl(p, o, sp = .8) { const b = p.bomb, g = BS[M.bs.indexOf(b)].g.position; let x = o.x + o.vx * THT * sp, z = o.z + o.vz * THT * sp; const l = Math.hypot(x, z); if (l > AR - .7) { x *= (AR - .7) / l; z *= (AR - .7) / l } b.thr = {t: 0, x0: g.x, y0: g.y, z0: g.z, x, z}; p.thT = 3.6; p.yaw = Math.atan2(x - p.x, z - p.z); p.av.play('push', {speed: 1.2, force: true}); Z.SFX.whoosh(); Z.SFX.jump(); if (!p.bot) Z.buzz(25) }
+function throws(dt) { for (const p of M.ps) if (p.thT > 0) p.thT -= dt; if (M.state !== 'play') return;
+  for (const b of M.bs) { const q = b.thr, h = b.h; if (!q) continue; q.t += dt; if (q.t < THT) continue; b.thr = null; let o = null, bd = THR; for (const p of M.ps) { if (p === h || !p.alive || p.air > 0 || p.bomb) continue; const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < bd) { bd = d; o = p } }
+    Z.FX.burst(W, q.x, .4, q.z, ['#ffd23f', '#ffffff'], 10, 4, {add: true}); BS[M.bs.indexOf(b)].g.position.set(q.x, .7, q.z);
+    if (o && !(o.shield > 0) && !inBub(o)) { give(b, o, h); continue }
+    if (o && o.shield > 0) { o.shield = 0; Z.pop(W, o.x, 2.8, o.z, 'KALKAN!', '#7df0ff'); Z.SFX.crack() } else { Z.SFX.bonk(); if (!h.bot) Z.pop(W, h.x, 2.8, h.z, 'KAÇTI!', '#ff8a5a') } b.fly = {t: 0, x: q.x, y: .7, z: q.z, T: .4} } }
+let THM = null; function drawThrow(t) { if (!THM || THM.W !== W) { const m = [0, 1].map(() => { const q = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: '#ff3a1f', transparent: true, depthWrite: false, fog: false, toneMapped: false})); q.userData.dyn = true; q.visible = false; W.scene.add(q); return q }), a = new THREE.Mesh(new THREE.RingGeometry(.52, .8, 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: '#ffd23f', transparent: true, depthWrite: false, fog: false, toneMapped: false})); a.visible = false; W.scene.add(a); THM = {W, m, a, l: null} }
+  THM.m.forEach((m, i) => { const q = M.bs[i] && M.bs[i].thr; m.visible = !!q; if (q) { const u = q.t / THT; m.position.set(q.x, .07, q.z); m.scale.setScalar(THR * (1.7 - .7 * u)); m.material.opacity = .5 + .5 * u } });
+  const me = M.ps[0], o = me.alive && !me.bot ? aim(me) : null, a = THM.a; a.visible = !!o; if (o) { a.position.set(o.x, .08, o.z); a.rotation.y = t * 3; a.scale.setScalar(1.35 + .12 * Math.sin(t * 9)) }
+  if (THM.l !== !!o) { THM.l = !!o; const B = $('#b_dash'), n = B && [...B.childNodes].find(n => n.nodeType === 3); if (n) n.data = o ? THW[0] : THW[1]; if (B) B.classList.toggle('thr', !!o) } }
+const THW = ['FIRLAT', 'ATILMA'];
 function step(dt) { const n = SKIP.times(); for (let i = 0; i < n && !M.over; i++) sim(dt) }
 function sim(dt) {
   if (M.slow > 0) { M.slow -= dt; dt *= .35 }
@@ -442,10 +459,10 @@ function sim(dt) {
   else if (M.state === 'play') { const prev = M.fuse; M.fuse -= dt; const iv = M.fuse < 3 ? .25 : M.fuse < 6 ? .5 : 1; if (Math.floor(prev / iv) !== Math.floor(M.fuse / iv)) { Z.SFX.tick(M.fuse < 3); if (M.ps[0].bomb && M.fuse < 4 && M.ev !== 'altin') { Z.tone(70, 40, .14, .5, 'sine'); Z.tone(62, 38, .12, .35, 'sine', .12); Z.buzz(15) } } for (const b of M.bs) if (b.h && M.ev !== 'altin') b.h.held += dt; if (M.fuse <= 0) { if (M.ev === 'altin') golden(); else boom() } }
   else if (M.state === 'gap') { M.ct -= dt; if (M.ct <= 0) newFuse() }
   else if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results() }
-  const live = M.state === 'play' || M.state === 'gap', turbo = M.state === 'play' && M.ev === 'hizli' ? 1.28 : 1; if (live) PK.step(dt, M.ps.filter(p => !(p.air > 0))); drops(dt); dropHint(); coco(dt); crabs(dt); wave(dt); storm(dt); bubble(dt); magnet(dt); doors(dt); stacks(dt); padStep(dt, live);
+  const live = M.state === 'play' || M.state === 'gap', turbo = M.state === 'play' && M.ev === 'hizli' ? 1.28 : 1; if (live) PK.step(dt, M.ps.filter(p => !(p.air > 0))); drops(dt); dropHint(); coco(dt); crabs(dt); wave(dt); storm(dt); bubble(dt); magnet(dt); doors(dt); stacks(dt); padStep(dt, live); throws(dt);
   for (const p of M.ps) { if (!p.alive) continue; if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.stun > 0) p.stun -= dt; if (p.fast > 0) p.fast -= dt; if (p.shield > 0) p.shield -= dt;
     if (p.air > 0) { fly(p, dt); if (!p.bot) Z.took('dash'); continue }
-    let ax = 0, az = 0; if (live && p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); [ax, az] = Z.camRel(W, sx, sy); if (Z.took('dash') && Z.dash(p, 14, 1.2)) dashFx(p) } }
+    let ax = 0, az = 0; if (live && p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); [ax, az] = Z.camRel(W, sx, sy); if (Z.took('dash')) { const o = aim(p); if (o) hurl(p, o); else if (Z.dash(p, 14, 1.2)) dashFx(p) } } }
     if (p.bot && p.dt > .27) dashFx(p);
     const top = (p.bomb ? (M.ev === 'altin' ? 6 : 6.9) : 6.3) * turbo * (p.fast > 0 ? 1.35 : 1);
     if (p.dt <= 0 && p.stun <= 0) Z.steer(p, ax, az, dt, top, 12); else { p.vx *= Math.pow(.06, dt); p.vz *= Math.pow(.06, dt) }
@@ -454,7 +471,7 @@ function sim(dt) {
   const hits = Z.collide(M.ps.filter(p => !(p.air > 0)), 1.1, 9);
   for (const [a, b] of hits) { Z.SFX.bonk(); Z.FX.burst(W, (a.x + b.x) / 2, 1.2, (a.z + b.z) / 2, ['#fff', '#ffe08a'], 8, 3, {tex: 'star', s: .22, add: true}); if (!a.bot || !b.bot) W.shake(.3) }
   // pass the bomb on contact; a shield throws the carrier back instead
-  if (M.state === 'play') for (const b of M.bs) { const h = b.h; if (!h || !h.alive || h.air > 0) continue; for (const o of M.ps) { if (o === h || !o.alive || o.air > 0 || o.bomb || (o === b.last && b.lastT > 0)) continue; const dx = h.x - o.x, dz = h.z - o.z, d = Math.hypot(dx, dz) || 1e-3; if (d > 1.25) continue; if (inBub(o)) { if (!(b.sfT > M.t)) { b.sfT = M.t + .9; Z.pop(W, o.x, 2.8, o.z, 'GÜVENDE!', '#9ff0ff'); Z.tone(700, 1100, .1, .1, 'sine') } continue }
+  if (M.state === 'play') for (const b of M.bs) { const h = b.h; if (!h || !h.alive || h.air > 0 || b.thr) continue; for (const o of M.ps) { if (o === h || !o.alive || o.air > 0 || o.bomb || (o === b.last && b.lastT > 0)) continue; const dx = h.x - o.x, dz = h.z - o.z, d = Math.hypot(dx, dz) || 1e-3; if (d > 1.25) continue; if (inBub(o)) { if (!(b.sfT > M.t)) { b.sfT = M.t + .9; Z.pop(W, o.x, 2.8, o.z, 'GÜVENDE!', '#9ff0ff'); Z.tone(700, 1100, .1, .1, 'sine') } continue }
       if (M.ev === 'altin') { if (b.lastT > .5 || o.stun > 0) continue;   // golden bomb: touching the carrier steals it, a shield keeps it once
         if (h.shield > 0) { h.shield = 0; o.stun = .45; o.vx = -dx / d * 11; o.vz = -dz / d * 11; o.av.play('hit', {speed: 1.1, force: true}); Z.SFX.crack(); Z.pop(W, h.x, 2.8, h.z, 'KALKAN!', '#7df0ff') } else give(b, o, h); break }
       if (o.shield > 0) { o.shield = 0; h.stun = .45; h.vx = dx / d * 11; h.vz = dz / d * 11; h.av.play('hit', {speed: 1.1, force: true}); Z.SFX.crack(); Z.FX.burst(W, o.x, 1.2, o.z, ['#7df0ff', '#ffffff'], 20, 5, {add: true}); Z.pop(W, o.x, 2.8, o.z, 'KALKAN!', '#7df0ff'); b.last = o; b.lastT = .7 } else give(b, o, h); break } }
@@ -505,7 +522,8 @@ function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' 
   for (const p of M.ps) halo(p); const gold = M.ev === 'altin'; PK.draw(t); let lx = null;
   BS.forEach((o, i) => { const b = M.bs[i], h = b && b.h, bomb = o.g, dring = o.ring; bomb.visible = dring.visible = !!(h && h.alive); if (!bomb.visible) return;
     const k = 1 - M.fuse / M.fuse0, beat = Math.max(0, Math.sin(t * (6 + k * 26))), pulse = 1 + k * k * .4 + beat * (.08 + k * .22); handPos(h, HV);
-    if (b.fly) { b.fly.t += dt; const u = Math.min(1, b.fly.t / .22), e = u * u * (3 - 2 * u); bomb.position.set(b.fly.x + (HV.x - b.fly.x) * e, b.fly.y + (HV.y - b.fly.y) * e + Math.sin(u * Math.PI) * 1.1, b.fly.z + (HV.z - b.fly.z) * e); bomb.rotation.z = u * 6;
+    if (b.thr) { const q = b.thr, u = Math.min(1, q.t / THT); bomb.position.set(q.x0 + (q.x - q.x0) * u, q.y0 * (1 - u) + .5 * u + Math.sin(u * Math.PI) * 2.6, q.z0 + (q.z - q.z0) * u); bomb.rotation.z = u * 9; Z.FX.add(W, {x: bomb.position.x, y: bomb.position.y + .2, z: bomb.position.z, c: '#ffcf4a', g: 0, s: .4, s1: .05, l: .35, add: true}) }
+    else if (b.fly) { b.fly.t += dt; const u = Math.min(1, b.fly.t / (b.fly.T || .22)), e = u * u * (3 - 2 * u); bomb.position.set(b.fly.x + (HV.x - b.fly.x) * e, b.fly.y + (HV.y - b.fly.y) * e + Math.sin(u * Math.PI) * 1.1, b.fly.z + (HV.z - b.fly.z) * e); bomb.rotation.z = u * 6;
       Z.FX.add(W, {x: bomb.position.x, y: bomb.position.y + .2, z: bomb.position.z, c: '#ffcf4a', g: 0, s: .35, s1: .05, l: .3, add: true}); if (u >= 1) b.fly = null }
     else { bomb.position.copy(HV); bomb.rotation.z = 0 }
     bomb.scale.setScalar(pulse); if (o.spr) { o.spr.material.map = gold ? TTX.altin || TTX.bomba : M.fuse < 3 && Math.sin(t * 22) > 0 && TTX.bombak ? TTX.bombak : TTX.bomba; o.spr.material.rotation = Math.sin(t * 9) * .12 }
@@ -518,7 +536,7 @@ function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' 
     const ar = $('#barr'); let showA = false; if (near) { const [x, y, ok] = W.proj(near.g.position), m = 34, top = 70;
       if (!ok || x < m || x > W.W - m || y < top || y > W.H - m) { const cx = W.W / 2, cy = W.H / 2; let dx = ok ? x - cx : cx - x, dy = ok ? y - cy : cy - y; const sc = Math.min((W.W / 2 - m) / Math.abs(dx || 1e-3), (W.H / 2 - m - 20) / Math.abs(dy || 1e-3)); ar.style.transform = `translate(${cx + dx * sc}px,${cy + dy * sc}px)`; ar.firstChild.style.setProperty('--a', Math.atan2(dy, dx) + 'rad'); showA = true } }
     ar.style.display = showA ? 'block' : 'none' }
-  rivals(me);
+  rivals(me); drawThrow(t);
   Z.hudTime(M.state === 'play' ? String(Math.max(0, Math.ceil(M.fuse))).padStart(2, '0') : M.state === 'count' ? String(clamp(Math.ceil(M.ct), 1, 3)).padStart(2, '0') : '--', M.state === 'play' && M.fuse < 3);
   Z.cooldown('dash', me.dcd / 1.2); W.render(dt) }
 // rivals outside the picture: their face sits on the screen edge and points at them (upright phones show only part of the island)
