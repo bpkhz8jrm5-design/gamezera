@@ -409,7 +409,7 @@ function nudge(s) { const n = M.n, b = M.ps[0].b; for (const [x, y] of [[1, 0], 
 function layout() { const n = M.n, b = M.ps[0].b; b.forEach((v, slot) => { const d = tiles[v]; d.style.left = (slot % n) * 100 / n + '%'; d.style.top = Math.floor(slot / n) * 100 / n + '%'; const q = M.ps[0].r[v] % 4, mir = M.sp === 'mir'; d.style.setProperty('--r', (mir ? 0 : M.ps[0].r[v] * 90) + 'deg'); d.style.setProperty('--f', mir && q ? -1 : 1); d.classList.toggle('mir', !!(mir && q && diff === 'easy')); d.classList.toggle('gry', M.sp === 'gray' && M.state !== 'end' && !okAt(M.ps[0], slot)) }) }
 function swap(p, a, c) { [p.b[a], p.b[c]] = [p.b[c], p.b[a]] }
 // after a move of the player: sparkles and energy for every piece that just became right
-function moved(slots, was) { const p = M.ps[0]; layout(); buzz(10); const now = slots.filter(s => okAt(p, s) && !was.has(s)); for (const s of now) { spark(s); nudge(s); M.lastS = s } if (now.length && window.GZT) GZT.buzz('hit');
+function moved(slots, was) { const p = M.ps[0]; layout(); buzz(10); const now = slots.filter(s => okAt(p, s) && !was.has(s)); for (const s of now) { spark(s); nudge(s); M.lastS = s } if (now.length && window.GZT) GZT.buzz(now.length>1||M.combo>1?'good':'hit');
   if (now.length) { const q = performance.now(); M.combo = q - (M.ct0 || -1e9) < 4000 ? (M.combo || 0) + 1 : 0; M.ct0 = q; SFX.ok(Math.min(6, M.combo)); if (M.combo) combo(p, now[now.length - 1], M.combo + 1) } gain(p); updInfo(); checkWin(p) }
 /* quick right pieces in a row: the count is shown, and every third new one gives energy (or a second in the race) */
 function combo(p, s, n) {
