@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zflair.js"></script><script src="lib/zchars.js"></script>
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zreward.js"></script><script src="lib/zcoach.js" defer></script><script src="lib/zwear.js"></script><script src="lib/zflair.js"></script><script src="lib/zchars.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ZERA! BLAST</title><link rel="stylesheet" href="lib/zcore.css">
 <style>:root{--th:#0d3a31;--th2:#2f9a7a}
@@ -33,7 +33,7 @@ body{background:#06140f}
 /* ZERA! BLAST: the round works of a giant clock tower at dusk. Stone hour posts with brass collars stand over the dial,
    three ring paths joined by spokes, wooden gear boxes on the posts, bombs that burn along the ring and along the spoke. Skulls glow on every stone a
    bomb will reach. Three rounds: last one standing +50, every knock-out +25. The dial and the gear box faces are painted art, the rest is modelled in code. */
-import * as Z from './lib/zcore.js?v=247';
+import * as Z from './lib/zcore.js?v=248';
 import {items} from './lib/zitems.js?v=200';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z);
 const BOMBI = '<svg viewBox="0 0 40 40"><circle cx="17" cy="24" r="13" fill="#1d1a22"/><circle cx="12.5" cy="19" r="3.6" fill="#fff" opacity=".5"/><path d="M24 12l5-5 4 4-5 5z" fill="#3a3440"/><path d="M31 8q3-5 6-3" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="37" cy="5" r="2.8" fill="#fff27a"/></svg>';
@@ -115,7 +115,7 @@ const glow = (c, x, y, z, s, a) => { if (!GLOW || GLOW.m.parent !== W.scene) { c
 const glows = () => { const {m, L} = GLOW; for (let i = 0; i < L.length; i++) { const o = L[i]; D1.position.set(o.x, o.y, o.z); D1.quaternion.copy(W.cam.quaternion); D1.scale.set(o.sx, o.sy, 1); D1.updateMatrix(); m.setMatrixAt(i, D1.matrix); m.setColorAt(i, GC.copy(o.c).multiplyScalar(Math.max(0, o.a))) } m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true };
 
 let W = null, M = null, STONE = null, CRATE = null, SKULL = null, FIRE = null, PL = [], FLASH = [], POOL = [], AIMR = null, BOMBG = null, BOMBM = null, ICEM = null;
-let HAND = null, FARM = null, WALLM = null, MIDL = null, LAMPK = 1;
+let HAND = null, SHAFT = null, FARM = null, WALLM = null, MIDL = null, LAMPK = 1;
 const D1 = new THREE.Object3D(), C1 = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), SPIN = NODE.map(() => 0), CROT = NODE.map(() => 0), PSC = [1, .9, 1, 1.16, 1.02, 1.04], TINT = NODE.map(() => 1), SQ = NODE.map(() => 1);
 
 let ART = {}; async function preload() { [ART.dial, ART.sheet, ART.flag] = await Promise.all([Z.loadTex('a/677487b25416.webp'), Z.loadTex(Z.SHEET), Z.loadTex(Z.FLAGS), IT.load(2), Z.loadTex('a/24d60ca536f0.webp').then(t => { ART.top = t }), Z.loadTex('a/d26e7f7b5fd5.webp', {repeat: 1}).then(t => { ART.wall = t }), Z.loadTex('a/edbc20b927b6.webp').then(t => { ART.prop = t }), Z.loadTex('a/09270b11444d.webp').then(t => { ART.maker = t })]); await Promise.all(Object.entries(PW).map(async ([k, [a]]) => { ICON[k] = a === '*' ? IT.icon(k) : a === 'i' ? 'a/c970799fd088.webp' : await Z.gzaURL(a).catch(() => '');
@@ -144,6 +144,12 @@ function scenery(w) { W = w; seed = 5; const lo = Z.LO(), G = new Geo(), F = new
   const land = new THREE.Mesh(G.geo(), solid); land.castShadow = land.receiveShadow = !lo; W.scene.add(land);
   FARM = new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide}); W.scene.add(new THREE.Mesh(bake(F.geo()), FARM));
   W.scene.add(new THREE.Mesh(LITG.geo(), new THREE.MeshBasicMaterial({vertexColors: true, fog: false})));
+  // evening light falls in through the windows: soft slanted shafts and a bright patch on the oak floor below each one, all in one mesh
+  { const P = [], K = [], I = [], R = 19.3, WC = ['#ffc27a', '#ffb070', '#e6a0d0'].map(col), quad = (q, c, k) => { const b = P.length / 3; q.forEach((v, i) => { P.push(...v); K.push(c.r * k[i], c.g * k[i], c.b * k[i]) }); I.push(b, b + 1, b + 2, b, b + 2, b + 3) };
+    for (let i = 0; i < 26; i++) { if (i % 3 === 0) continue; const a = Math.PI * (.93 + i / 25 * 1.14), cx = Math.cos(a), cz = Math.sin(a), at = (d, w, y) => [cx * d * 1.08 - cz * w, y, cz * d + cx * w], c = WC[i % 3];
+      for (const e of [-1, 1]) { quad([at(R, 0, 4.4), at(R, e * .95, 4.4), at(R - 7.5, e * 1.7, -4.6), at(R - 7.5, 0, -4.6)], c, [.34, 0, 0, 0]); quad([at(R, 0, 4.4), at(R, e * .5, 4.4), at(R - 6, e * .9, -2.8), at(R - 6, 0, -2.8)], c, [.14, 0, 0, 0]) }
+      for (const e of [-1, 1]) quad([at(R - 5.2, 0, -6.5), at(R - 5.2, e * 1.1, -6.5), at(R - 1.8, e * .8, -6.5), at(R - 1.8, 0, -6.5)], c, [.42, 0, 0, .12]) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); SHAFT = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, forceSinglePass: true}); const o = new THREE.Mesh(g, SHAFT); o.renderOrder = 1; W.scene.add(o); W.upd.push((dt, t) => { SHAFT.opacity = .85 + .15 * Math.sin(t * .7) }) }
   // the works: brass cogs that really turn, neighbours the other way round
   { const cg = new Geo(), LT = col('#ffffff').multiplyScalar(1.7), MD = col('#ffffff'), DK = col('#b39a80'), RX = Math.PI / 2; cg.add(Z.cogGeo(14), null, n => Math.abs(n.z) > .9 ? MD : DK);   // a toothed wheel with a raised rim, a hub and rivets
     for (const s of [-1, 1]) { cg.add(new THREE.TorusGeometry(.76, .035, 5, 36), mtx(0, 0, s * .115), LT); cg.add(new THREE.CylinderGeometry(.24, .28, .1, 18), mtx(0, 0, s * .14, s * RX), n => Math.abs(n.z) > .9 ? LT : DK); cg.add(new THREE.CylinderGeometry(.11, .13, .08, 6), mtx(0, 0, s * .22, s * RX), n => Math.abs(n.z) > .9 ? MD : DK); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; cg.add(new THREE.SphereGeometry(.03, 6, 4), mtx(Math.cos(a) * .2, Math.sin(a) * .2, s * .19), DK) } }
@@ -198,7 +204,7 @@ function newMatch(c) { W = c.W; const ps = Z.makePlayers(W, c.GL); M = c.M = {ps
 /* every round has its own light and its own twist: [sky, ground, sky strength, sun, sun strength, lamp, far wall, player lamps, title, text] */
 const MOOD = [['#a9c4dc', '#7a5a48', 1.75, '#ffdcae', 1.5, ['#ffc46a', 44], '#ffffff', .6, 'TUR 1', 'Son ayakta kalan ol!'], ['#6a88d4', '#34406e', 1.05, '#a4bfff', .85, ['#7fa6ff', 26], '#6a7ab8', 1.4, 'GECE TURU!', 'Işık yok, lambana güven!'], ['#e0a08a', '#7a3a2a', 1.5, '#ff9a5a', 1.65, ['#ff6a2a', 56], '#ffa27a', .7, 'BOMBA FIRTINASI!', 'Herkes güçlü başlıyor!']];
 const moodOf = r => MOOD[(r - 1) % 3];
-function mood(r) { const m = moodOf(r), lo = Z.LO(); W.hemi.color.set(m[0]); W.hemi.groundColor.set(m[1]); W.hemi.intensity = m[2] * (lo && r === 2 ? 1.6 : 1); W.sun.color.set(m[3]); W.sun.intensity = m[4]; MIDL.color.set(m[5][0]); MIDL.intensity = m[5][1]; FARM.color.set(m[6]); if (WALLM) WALLM.color.set(m[6]); LAMPK = m[7] }
+function mood(r) { const m = moodOf(r), lo = Z.LO(); W.hemi.color.set(m[0]); W.hemi.groundColor.set(m[1]); W.hemi.intensity = m[2] * (lo && r === 2 ? 1.6 : 1); W.sun.color.set(m[3]); W.sun.intensity = m[4]; MIDL.color.set(m[5][0]); MIDL.intensity = m[5][1]; FARM.color.set(m[6]); SHAFT.color.set(['#ffffff', '#8ea4e0', '#ff7a50'][(r - 1) % 3]); if (WALLM) WALLM.color.set(m[6]); LAMPK = m[7] }
 function newRound() { wipe(); mood(M.round); CR = new Uint8Array(NN); GONE = new Uint8Array(NN); ITEM = new Array(NN).fill(null); FL = new Array(NN).fill(null); SINK = new Float32Array(NN).fill(-1); SOOT = new Float32Array(NN).fill(1); M.left = TIME; M.sh = null; M.hand = null; M.mouse = null; M.moused = 0; M.drops = null; M.hot = 0; M.slow = 0; M.strikes = [40, 28]; M.state = 'count'; danger.t = -1;
   const keep = new Set(); for (const s of SPAWN) { keep.add(s); for (const l of NODE[s].L) keep.add(l.m) } /* four ways to lay out the clock face: scattered, spiral arms, ring roads round a treasure, and a face with stones missing */
   const dens = [1, .8, .9, .62, .66, .55], lay = M.lay = M.round === 1 && Math.random() < .4 ? 0 : [1, 2, 3, 0].filter(l => l !== M.lay)[Math.random() * 3 | 0], tw = Math.random() < .5 ? 1 : -1;
