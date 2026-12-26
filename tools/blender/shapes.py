@@ -105,7 +105,7 @@ def hair():
 def scarf():
     def wave(p):
         a = np.arctan2(p[..., 0], p[..., 2]); return p - np.stack([0 * a, .006 * np.sin(a * 3 + .5) - .012 * np.cos(a), 0 * a], -1)
-    f = join(.008, ring((0, .583, .018), .075, .031, .82, -.05), ring((0, .558, .026), .088, .028, .84, .1)); return lambda p: f(wave(p))
+    f = join(.008, ring((0, .583, .018), .075, .031, .82, -.05), ring((0, .558, .026), .094, .031, .86, .1)); return lambda p: f(wave(p))
 def scarf_tail():
     # two ends that blow behind the back
     n = 7; A = []
