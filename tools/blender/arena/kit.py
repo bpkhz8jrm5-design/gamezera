@@ -229,7 +229,7 @@ def export(objs, path, colors=False):
             if n in o.data.attributes: o.data.attributes.remove(o.data.attributes[n])
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_materials='PLACEHOLDER', export_yup=True, export_apply=True, export_normals=colors or 'n' in path, export_vertex_color='ACTIVE' if colors else 'NONE', export_all_vertex_colors=False, export_animations=False, export_skins=False, export_morph=False)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_materials='PLACEHOLDER', export_yup=True, export_apply=True, export_normals=colors or path.endswith('_n.glb'), export_vertex_color='ACTIVE' if colors else 'NONE', export_all_vertex_colors=False, export_animations=False, export_skins=False, export_morph=False)
     print(path, os.path.getsize(path) >> 10, 'KB', sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons), 'tris')
 
 # ---------------------------------------------------------------- one light for many hours (Party): sun and sky are worked out apart

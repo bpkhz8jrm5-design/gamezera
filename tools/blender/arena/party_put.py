@@ -1,4 +1,4 @@
-"""copies what party.py, party_actors.py and party_hall.py made into a/ and writes the names into party.html.   python party_put.py out_dir"""
+"""copies what party_island.py, party_actors.py and party_hall.py made into a/ and writes the names into party.html.   python party_put.py out_dir"""
 import sys, json, struct, hashlib, pathlib, re
 OUT = pathlib.Path(sys.argv[1]); ROOT = pathlib.Path(__file__).resolve().parents[3]; page = ROOT / 'party.html'
 def put(data, ext='bin'): p = ROOT / f'a/{hashlib.sha1(data).hexdigest()[:12]}.{ext}'; p.write_bytes(data); print(p.name, len(data) >> 10, 'KB'); return f'a/{p.name}'

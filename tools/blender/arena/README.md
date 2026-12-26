@@ -24,8 +24,48 @@ the module for names that no longer exist (`npx eslint` with only the rule `no-u
 
 Party and Snow draw with their own small renderer, so they have their own files:
 
-    python party.py out 1 land; python party.py out 1 props      # the island: two floor pictures, the props' picture and party.bin
+    python party_island.py out 1 land; python party_island.py out 1 props      # the island: two floor pictures, the props' picture and party.bin
     python party_actors.py out; python party_hall.py out 1       # things that move, the throne room of the finale
     python party_put.py out                                      # into a/ and into the ART line of party.html
     python snow.py out 0..4 w|u .9; python snow_sprites.py out2  # the five places (wide, upright), the small characters and the ice drum
     python snow_put.py out out2                                  # into a/ and into snow.html (names, crystals, colour below)
+
+## PAINT, WARS and BRIDGE
+
+These three do not use `lib/zarena.js`; their places are pictures or one small model, so there is nothing to light live.
+All three stand things from `props.py` around (every prop is a function with its foot at y = 0; `fit()` puts it in place).
+
+    python paint.py out 1 0        # one arena (0..5) as a single picture with the slant of the game, plus its water mask
+    python paint.py out 1 sprites  # what stands on the decks, the gull and the buoy
+    python pack.py out paint PART
+    python wars.py out 1.5 kanyon  # one battlefield: the land (f) and the wall behind it (b); layouts come from wars.json
+    python pack.py out wars LAND
+    python bridge.py out 1 3 look  # a quick picture of mood 3; without look: bakes the model and its picture
+    python pack.py out bridge SETS
+
+`wars.json` is a copy of the outlines in `MAPS` of `wars.html`. If a map changes there, change it here too and render that
+map again: the game works out what is solid from its own outlines, the picture is only laid over them.
+
+## Keeping it fast
+
+- `slim.py out_dir game` runs between the bake and `pack.py`: it drops every face no camera of the game can see. Add the game's camera range to `CAM` first.
+- Draw the big baked model with `AR.tiles` instead of `AR.fixed`; parts outside the picture are then skipped.
+- When the camera looks down steeply, set the pictures' `anisotropy` to 1. In BLAST that alone was worth a fifth of the frame.
+- Compare the frame time with the version before the change, one game at a time on an idle machine.
+
+## Games with several places: TICK and DISCO
+
+    python tick.py out kum .3 view      # kum win lav sek ay dip; "floor" or "props" instead of view bakes one half
+    python disco.py out orman .3 view   # sahne (the stage) sehir orman retro uzay deniz kis
+    SI=0.5 SIG=kum,win,lav,sek,ay,dip python pack.py out tick ARENA
+    SI=0.5 SIG=sehir,orman,retro,uzay,deniz,kis python pack.py out disco ARENA
+
+Bake every place into the same `out`, then pack once. `party.py` holds what the places share (palms, pines, snowmen,
+igloos, castles, mushrooms, corals, planets…). In the games only two places are in memory: the one being played and the
+next, which loads quietly a few seconds after the match has started (`fetchPlace` in the html).
+
+PUZZLE is a flat page: `puzzle.py` makes finished photographs (two tables, the frame, the edge of a piece, watch, buttons) and
+the page puts them in place with CSS. `python puzzle.py hq 1 && python pack.py hq puzzle TABLE`; no gltfpack needed.
+
+CLIMB is a 2D canvas: `climb.py` makes the floors (ten styles, three widths, each with a light-only picture that pulses with the beat)
+and the things on them (jelly, belt, spring, chests, coin, hoverboard). `python climb.py hq 1 && python pack.py hq index CLIMB`.

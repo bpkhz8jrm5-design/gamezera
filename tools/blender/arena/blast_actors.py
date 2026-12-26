@@ -36,9 +36,9 @@ class Plain:
     def mesh(s, name):
         me = bpy.data.meshes.new(name); me.from_pydata([TO @ Vector(p) for p in s.v], [], s.f); u = me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', np.array([(a, 1 - b) for a, b in s.u], 'f').ravel()); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
         me.shade_smooth(); me.set_sharp_from_angle(angle=.6); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); return o
-e = .004; g = Plain(); n = 18; c = lambda r, i: (math.sin(i / n * tau) * r, math.cos(i / n * tau) * r); top = lambda r, i: (.25 + c(r, i)[0] * .249, .25 + c(r, i)[1] * .249)
+e = .004; g = Plain(); n = 14; c = lambda r, i: (math.sin(i / n * tau) * r, math.cos(i / n * tau) * r); top = lambda r, i: (.25 + c(r, i)[0] * .249, .25 + c(r, i)[1] * .249)
 g.quad([(c(.93, i)[0], 0, c(.93, i)[1]) for i in range(n)], [top(.93, i) for i in range(n)])
-rows = [(.93, 0, -.0), (.985, -.06, -.06), (.985, -.2, -.2), (.985, -.62, -.6), (.84, -1.7, -1.68), (1.15, -7, -1.68)]
+rows = [(.93, 0, -.0), (.985, -.06, -.06), (.985, -.62, -.6), (.84, -1.7, -1.68), (1.15, -7, -1.68)]
 for i in range(n):
     for (r0, y0, v0), (r1, y1, v1) in zip(rows, rows[1:]): q = i % 2; ua, ub = (.02 + .46 * abs(q - k) for k in (0, 1)); v = lambda t: .505 + min(.485, -t / 1.7 * .485); g.quad([(c(r0, i)[0], y0, c(r0, i)[1]), (c(r0, i + 1)[0], y0, c(r0, i + 1)[1]), (c(r1, i + 1)[0], y1, c(r1, i + 1)[1]), (c(r1, i)[0], y1, c(r1, i)[1])], [(ua, v(v0)), (ub, v(v0)), (ub, v(v1)), (ua, v(v1))])
 k = Plain()
