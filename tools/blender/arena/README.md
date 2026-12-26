@@ -22,3 +22,14 @@ positions of the game (collision, lanes, spawn points) never change: model exact
 
 Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
 the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.
+
+## Games with several places: TICK and DISCO
+
+    python tick.py out kum .3 view      # kum win lav sek ay dip; "floor" or "props" instead of view bakes one half
+    python disco.py out orman .3 view   # sahne (the stage) sehir orman retro uzay deniz kis
+    SI=0.5 SIG=kum,win,lav,sek,ay,dip python pack.py out tick ARENA
+    SI=0.5 SIG=sehir,orman,retro,uzay,deniz,kis python pack.py out disco ARENA
+
+Bake every place into the same `out`, then pack once. `party.py` holds what the places share (palms, pines, snowmen,
+igloos, castles, mushrooms, corals, planets…). In the games only two places are in memory: the one being played and the
+next, which loads quietly a few seconds after the match has started (`fetchPlace` in the html).

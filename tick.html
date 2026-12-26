@@ -37,7 +37,7 @@ import * as Z from './lib/zcore.js?v=250';
 import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=2';
 import {arenas} from './lib/zarena.js?v=1';
 const AR3 = arenas(Z);
-const ARENA = {"kum_f":"a/f26167c394de.webp","kum_p":"a/6f8ba4996542.webp","g_actors":"a/62dddf074f3c.glb","g_kum":"a/fb4709a6337d.glb"};   // generated, see tools/blender/arena
+const ARENA = {"ay_f":"a/9da74e89ecf0.webp","dip_f":"a/0b97d07f84cf.webp","kum_f":"a/f26167c394de.webp","lav_f":"a/03a096accf4b.webp","sek_f":"a/8abb65adcd1c.webp","win_f":"a/f2bb99865cf0.webp","ay_p":"a/4ecf44f8fcbb.webp","dip_p":"a/874f33eb4dc4.webp","kum_p":"a/6f8ba4996542.webp","lav_p":"a/f06644900480.webp","sek_p":"a/8ec5e7cda07c.webp","win_p":"a/4b4e8d6b414e.webp","g_actors":"a/62dddf074f3c.glb","g_ay":"a/860cc8e049ae.glb","g_dip":"a/aea2b944b55b.glb","g_kum":"a/75d34b396f44.glb","g_lav":"a/8511b442d943.glb","g_sek":"a/b110e8be2a48.glb","g_win":"a/6984631f2b34.glb"};   // generated, see tools/blender/arena
 const {THREE, $, rnd, clamp} = Z;
 // painted skies and seas behind the islands
 const SKYP = {'': '418532587767', win: '35ddf3943061', lav: '88cbb9fe49bb', sek: 'af498abdfd3a', ay: '21abb2aedd8d', dip: '09008f55be7a'}, KEY = n => n || 'kum', TTX = {};
@@ -92,7 +92,7 @@ function seaMat() {
 /* ---------- the islands: modelled and lit in Blender (tools/blender/arena/tick.py), one floor picture, one picture and one mesh for everything around it.
    The next match's island is fetched while this one is played; at most two are kept in memory ---------- */
 const PLACE = {}; let ACT = null, ISLE = null, isl = '', winOn = false, lavOn = false, sekOn = false, ayOn = false, dipOn = false;
-function fetchPlace(n) { return PLACE[n] || (PLACE[n] = Promise.all([AR3.bakedTex(ARENA[KEY(n) + '_f']), AR3.bakedTex(ARENA[KEY(n) + '_p']), AR3.shapes(ARENA['g_' + KEY(n)]), Z.loadTex(`a/${SKYP[n]}.webp`)]).then(([f, p, g, bg]) => PLACE[n] = {f, p, g: Object.values(g)[0], bg, ok: 1}).catch(e => { delete PLACE[n]; throw e })) }
+function fetchPlace(n) { if (PLACE[n] && PLACE[n].ok) return Promise.resolve(PLACE[n]); return PLACE[n] || (PLACE[n] = Promise.all([AR3.bakedTex(ARENA[KEY(n) + '_f']), AR3.bakedTex(ARENA[KEY(n) + '_p']), AR3.shapes(ARENA['g_' + KEY(n)]), Z.loadTex(`a/${SKYP[n]}.webp`)]).then(([f, p, g, bg]) => PLACE[n] = {f, p, g: Object.values(g)[0], bg, ok: 1}).catch(e => { delete PLACE[n]; throw e })) }
 const turn = (k = 1) => (S.ls.get('sky', -1) + k + SKIES.length) % SKIES.length;
 async function preload() { [ACT] = await Promise.all([AR3.shapes(ARENA.g_actors), Z.loadTex('a/6ab80d6baa47.webp').then(t => { TTX.patlama = t }), fetchPlace(SKIES[turn()].isl || '')]) }
 /* the disc the players run on and the beach that slopes into the sea; it carries the photograph of the Blender floor */
@@ -203,8 +203,8 @@ const SKIES = [{}, {isl: 'ay', hc: '#cfd2ff', sc: '#fff2dc', hi: 1.05, si: 2.3, 
 let SKY = SKIES[0], noon = null;
 function sky(i) { if (!base) return; { const n = SKIES[i].isl || ''; if (!(PLACE[n] && PLACE[n].ok)) { fetchPlace(n).catch(() => {}); i = SKIES.findIndex(q => (q.isl || '') === isl) } } noon = noon || base; SKY = SKIES[i]; island(SKY.isl || ''); { const n = SKIES[turn()].isl || ''; setTimeout(() => fetchPlace(n).catch(() => {}), 6000) } { const l = LOOK[isl]; base = {exp: 1, hc: new THREE.Color(l[2]), gc: l[3], hi: l[4], sc: new THREE.Color(l[5]), si: l[6]}; W.hemi.groundColor.set(l[3]) }
   if (seaM) { const u = seaM.uniforms; u.cs.value.set(...(SKY.cs || [.25, .9, .82])); u.cm.value.set(...(SKY.cm || [.05, .62, .74])); u.cd.value.set(...(SKY.cd || [.03, .33, .55])); u.bio.value = SKY.bio || 0; u.lv.value = lavOn ? 1 : 0; u.sp.value = ayOn ? 1 : dipOn ? 2 : 0 } }
-const DUSK = new THREE.Color('#5f6fb8'), DAY = new THREE.Color('#ffffff');
-function mood(k) { if (!base) return; night = k; k *= SKY.nk || 1; if (ISLE) for (const m of [ISLE.floor, ISLE.props]) m.material.color.copy(DAY).lerp(DUSK, k * .9); W.r.toneMappingExposure = base.exp * (1 - .3 * k); W.hemi.color.copy(base.hc).lerp(NH, k); W.sun.color.copy(base.sc).lerp(NS, k); W.hemi.intensity = base.hi * (1 - .25 * k); W.sun.intensity = base.si * (1 - .55 * k); W.scene.backgroundIntensity = 1 - .55 * k; if (seaM) seaM.uniforms.nt.value = k }
+const DUSK = new THREE.Color('#5f6fb8'), DAY = new THREE.Color('#ffffff'), TINT = {'': new THREE.Color('#fff0d8'), ay: new THREE.Color('#dcd4f6'), dip: new THREE.Color('#e2eaec')};
+function mood(k) { if (!base) return; night = k; k *= SKY.nk || 1; if (ISLE) for (const m of [ISLE.floor, ISLE.props]) m.material.color.copy(m === ISLE.floor && TINT[isl] || DAY).lerp(DUSK, k * .9); W.r.toneMappingExposure = base.exp * (1 - .3 * k); W.hemi.color.copy(base.hc).lerp(NH, k); W.sun.color.copy(base.sc).lerp(NS, k); W.hemi.intensity = base.hi * (1 - .25 * k); W.sun.intensity = base.si * (1 - .55 * k); W.scene.backgroundIntensity = 1 - .55 * k; if (seaM) seaM.uniforms.nt.value = k }
 let GT = null; function glowTex() { if (GT) return GT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); GT = new THREE.CanvasTexture(c); return GT }
 
 /* ---------- footprints in the sand + scorch marks ---------- */
