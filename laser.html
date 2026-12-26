@@ -32,7 +32,7 @@ body{background:#0b0a14}
    deck. Red beams are low: jump them. Blue ones are a wall: get out of the way. Three lives, last one standing wins.
    Everything in the scene is modelled in code. The beams light the deck and the players inside the materials' own
    shaders, so there are no extra lights to pay for. */
-import * as Z from './lib/zcore.js?v=250';
+import * as Z from './lib/zcore.js?v=252';
 import {items} from './lib/zitems.js?v=200';
 import {arenas} from './lib/zarena.js?v=1';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z), AR = arenas(Z);
@@ -274,7 +274,8 @@ function dodge(p) { if (p.bot || p.ground || p.dg || p.stun > 0) return; for (co
   if (u === 5) { p.shield = Math.max(p.shield || 0, 10); IT.sound('shield'); Z.pop(W, p.x, 3, p.z, PNAME.shield, '#4fe0d0'); Z.FX.burst(W, p.x, 1.2, p.z, ['#4fe0d0', '#fff'], 18, 4, {add: true}) } return } }
 function fallDown(p, dt) { if (p.ground) return; p.vy -= GRAV * (M.lg > 0 ? .42 : 1) * dt; p.y += p.vy * dt; if (p.y <= 0) { p.y = 0; p.vy = 0; p.ground = true } }
 
-function draw(dt) { const d = C.paused ? 0 : dt, t = W.tm; ufoDraw(t); for (const p of M.ps) { if (p.fly) { const r = p.av.root, f = p.fly; r.position.set(p.x, p.y, p.z); r.rotation.set(f.t * 3.2, p.yaw + f.t * 2, 0); p.av.tick(d, t); p.av.ring.visible = p.av.shadow.visible = false; r.visible = f.t < 5 } else { Z.animate(p, d, t); if (p._pz == null) p.av.root.visible = !(p.inv > 0 && Math.sin(t * 32) > .35); if (!p.ground) { p.av.shadow.visible = true; p.av.shadow.position.y = .02 - p.y / SC } else p.av.shadow.position.y = .02 } Z.placeLabel(W, p) }
+const AIRS = ['topla', 'engel'];   // over a beam: knees up, then like a hurdler
+function draw(dt) { const d = C.paused ? 0 : dt, t = W.tm; ufoDraw(t); for (const p of M.ps) { if (p.fly) { const r = p.av.root, f = p.fly; r.position.set(p.x, p.y, p.z); r.rotation.set(f.t * 3.2, p.yaw + f.t * 2, 0); p.av.tick(d, t); p.av.ring.visible = p.av.shadow.visible = false; r.visible = f.t < 5 } else { p.airs = AIRS; Z.animate(p, d, t); if (p._pz == null) p.av.root.visible = !(p.inv > 0 && Math.sin(t * 32) > .35); if (!p.ground) { p.av.shadow.visible = true; p.av.shadow.position.y = .02 - p.y / SC } else p.av.shadow.position.y = .02 } Z.placeLabel(W, p) }
   for (const p of M.ps) { if (!p.alive) continue; if (p.shield > 0 && Math.random() < d * 40) Z.FX.add(W, {x: p.x + Math.cos(t * 5) * .85, y: p.y + 1, z: p.z + Math.sin(t * 5) * .85, g: 0, s: .28, s1: .03, l: .4, c: '#4fe0d0', add: true}); if (p.fast > 0 && Math.random() < d * 26) Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + rnd(.1, .8), z: p.z + rnd(-.2, .2), vx: -p.vx * .2, vz: -p.vz * .2, g: 0, s: .3, s1: .05, l: .4, c: '#ffb45a', add: true}) }
   { const p = M.ps[0], L = []; if (p.alive) { if (p.fast > 0) L.push(['speed', p.fast / 7]); if (p.shield > 0) L.push(['shield', p.shield / 10]) } if (M.off > 0) L.push(['freeze', M.off / 3.2]); IT.bar(L) }
   Z.cooldown('jump', M.ps[0].ground ? 0 : 1); const tm = $('#tm'); if (tm) tm.style.setProperty('--k', clamp(M.left / DUR, 0, 1).toFixed(3)); camera(d); W.render(d) }
