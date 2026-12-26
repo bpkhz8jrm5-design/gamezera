@@ -58,3 +58,6 @@ next, which loads quietly a few seconds after the match has started (`fetchPlace
 
 PUZZLE is a flat page: `puzzle.py` makes finished photographs (two tables, the frame, the edge of a piece, watch, buttons) and
 the page puts them in place with CSS. `python puzzle.py hq 1 && python pack.py hq puzzle TABLE`; no gltfpack needed.
+
+CLIMB is a 2D canvas: `climb.py` makes the floors (ten styles, three widths, each with a light-only picture that pulses with the beat)
+and the things on them (jelly, belt, spring, chests, coin, hoverboard). `python climb.py hq 1 && python pack.py hq index CLIMB`.
