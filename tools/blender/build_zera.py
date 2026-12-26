@@ -31,12 +31,12 @@ def arrays(o):
 
 # ---------------------------------------------------------------- solids
 body = solid('body', S.body(), (-.42, -.02, -.1), (.42, .61, .19), .0055, 3300, 4)
-face_f = S.skull(); skull = solid('skull', face_f, (-.26, .57, -.22), (.26, 1.06, .23), .006, 1000)
+face_f = S.skull(); skull = solid('skull', face_f, (-.26, .57, -.22), (.26, 1.06, .23), .006, 850)
 # the scalp is hidden by the hair: drop it
 hair_f = S.hair()
 import bmesh
 bm = bmesh.new(); bm.from_mesh(skull.data); cap = S.hair_cap(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(cap(G(np.array([v.co]))) [0] < -.012 for v in f.verts)], context='FACES'); bm.to_mesh(skull.data); bm.free()
-hair = solid('hair', hair_f, (-.34, .62, -.34), (.34, 1.2, .26), .0065, 2100, 3)
+hair = solid('hair', hair_f, (-.34, .62, -.34), (.34, 1.2, .26), .0065, 1600, 3)
 
 # ---------------------------------------------------------------- face: thin crisp pieces laid on the skin
 def surf(x, y):
