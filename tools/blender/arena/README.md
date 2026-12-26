@@ -27,3 +27,5 @@ Party and Snow draw with their own small renderer, so they have their own files:
     python party_put.py out                                      # into a/ and into the ART line of party.html
     python snow.py out 0..4 w|u .9; python snow_sprites.py out2  # the five places (wide, upright), the small characters and the ice drum
     python snow_put.py out out2                                  # into a/ and into snow.html (names, crystals, colour below)
+Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
+the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.
