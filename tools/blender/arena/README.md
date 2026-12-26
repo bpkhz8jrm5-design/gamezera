@@ -19,3 +19,11 @@ phone only draws textured meshes without any lamp maths. Only players and moving
 Rules that keep it fast: floor and wall pictures at most 2048 wide, one prop picture, static props under 60k triangles,
 no live shadow from anything static, `AR.catcher` only where the floor needs the players' shadows. The solid shapes and
 positions of the game (collision, lanes, spawn points) never change: model exactly on top of them.
+
+Party and Snow draw with their own small renderer, so they have their own files:
+
+    python party.py out 1 land; python party.py out 1 props      # the island: two floor pictures, the props' picture and party.bin
+    python party_actors.py out; python party_hall.py out 1       # things that move, the throne room of the finale
+    python party_put.py out                                      # into a/ and into the ART line of party.html
+    python snow.py out 0..4 w|u .9; python snow_sprites.py out2  # the five places (wide, upright), the small characters and the ice drum
+    python snow_put.py out out2                                  # into a/ and into snow.html (names, crystals, colour below)

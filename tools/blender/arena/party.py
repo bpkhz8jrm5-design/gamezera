@@ -294,14 +294,14 @@ def under(a, b):
 if ONLY in ('', 'land'):
     J = {}; mt_.hide_render = True
     for o, _ in MODELS.values(): o.hide_render = True
-    for n, x0, x1 in (('landW', -57, 0), ('landE', 0, 57)): a, b = two(lambda: kit.camera(x0, x1, -39, 35, int(2048 * Q * 57 / 74), int(40 * max(Q, .4)), hide, OUT + f'/{n}.exr')); a, b = under(a, b); u = daylight(a, b, EXP, 1.0); z = int(2048 * Q) // 2 * 2; u = np.dstack([np.asarray(Image.fromarray(u[..., i]).resize((z, z), Image.LANCZOS)) for i in range(4)]); J[n] = store2(u, 80)
+    for n, x0, x1 in (('landW', -57, 0), ('landE', 0, 57)): a, b = two(lambda: kit.camera(x0, x1, -39, 35, int(2048 * Q * 57 / 74), int(22 * max(Q, .4)), hide, OUT + f'/{n}.exr')); a, b = under(a, b); u = daylight(a, b, EXP, 1.0); z = int(2048 * Q) // 2 * 2; u = np.dstack([np.asarray(Image.fromarray(u[..., i]).resize((z, z), Image.LANCZOS)) for i in range(4)]); J[n] = store2(u, 80)
     json.dump(J, open(OUT + '/land.json', 'w')); mt_.hide_render = False
     for o, _ in MODELS.values(): o.hide_render = False
 if ONLY in ('', 'props'):
     kit.VIEW[:] = [Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) for a in (-1.25, -.6, 0, .6, 1.25) for e in (.15, .6, 1.1)]; kit.cull(wo, -9); kit.thin(wo, 46000)
     for n, (o, _) in MODELS.items():
         if not n.startswith(('palm', 'tuft', 'tulip', 'daisy', 'lantern')): kit.cull(o, -9)
-    objs = [wo] + [o for o, _ in MODELS.values()]; w = lambda n: 1 if n == W else .55 if n.endswith('_f') else 1.3 if n in SMALL else 1.15; z = int(2048 * Q); s = int(40 * max(Q, .4))
+    objs = [wo] + [o for o, _ in MODELS.values()]; w = lambda n: 1 if n == W else .55 if n.endswith('_f') else 1.3 if n in SMALL else 1.15; z = int(2048 * Q); s = int(22 * max(Q, .4))
     shine(False, True); a = kit.bake(objs, z, s, weight=w); shine(True, False); b = kit.rebake(objs, z, s); shine(True, True); al = a[..., 3:]; A_, B_ = tidy(a), tidy(b); json.dump({'props': store2(daylight(A_, B_, EXP), 84)}, open(OUT + '/props.json', 'w'))
     # the land that the game draws: few triangles where it is flat, cut into squares of the map; its picture is laid on from above
     d = gm.modifiers.new('d', 'DECIMATE'); d.ratio = (13000 if Q > .5 else 13000) / (len(gm.data.polygons) * 2); gm.data.materials.clear(); bpy.context.view_layer.objects.active = gm; bpy.ops.object.modifier_apply(modifier='d'); CELL = 14.25; out = {}
