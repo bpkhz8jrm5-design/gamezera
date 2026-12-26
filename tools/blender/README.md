@@ -11,6 +11,7 @@ python install.py cikti/ ESKI_KIMLIK                       # oyuna koyar (as/<ki
 ```
 
 - `eski.glb`: şu anki `as/<kimlik>.txt` dosyasının base64 çözülmüş hali; iskelet ve ağırlıklar buradan alınır.
+- Göz biçimi `EYES` ortam değişkeniyle seçilir: `duz` (varsayılan), `boncuk` veya `kapak`.
 - `shapes.py`: baş, saç, gövde, atkı, gözlük ve ayakkabının şekilleri.
 - `animate_zera.py` içindeki `CLIPS`: hareketler. Adlar, süreler ve vuruş anları oyun kodunda kullanıldığı için değişmemeli.
 - El kemiklerinin boşta kalanları göz, kaş, ağız, saç ve atkı için kullanılır (`Eyes`, `Happy`, `Mouth`, `HairF`, `Tail1`...).
