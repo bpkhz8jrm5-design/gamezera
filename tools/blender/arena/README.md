@@ -26,6 +26,7 @@ Party and Snow draw with their own small renderer, so they have their own files:
 
     python party_island.py out 1 land; python party_island.py out 1 props      # the island: two floor pictures, the props' picture and party.bin
     python party_actors.py out; python party_hall.py out 1       # things that move, the throne room of the finale
+    python party_slim.py out                                     # drops faces of the island no camera can see
     python party_put.py out                                      # into a/ and into the ART line of party.html
     python snow.py out 0..4 w|u .9; python snow_sprites.py out2  # the five places (wide, upright), the small characters and the ice drum
     python snow_put.py out out2                                  # into a/ and into snow.html (names, crystals, colour below)

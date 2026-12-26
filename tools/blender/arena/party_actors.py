@@ -118,6 +118,9 @@ def packed(objs, path):
         H[o.name] = [len(D), len(V), len(I), [round(float(v), 4) for v in lo], [round(float(v), 4) for v in hi]]; r = np.zeros(len(V), np.dtype([('p', '<u2', 4), ('n', 'i1', 4), ('c', 'u1', 4)])); r['p'][:, :3] = V[:, :3]; r['n'][:, :3] = V[:, 3:6]; r['c'] = V[:, 6:]; D += r.tobytes() + I.astype('<u2').tobytes()
     j = json.dumps(H, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); pathlib.Path(path).write_bytes(struct.pack('<I', len(j)) + j + bytes(D)); print(path, len(D) >> 10, 'KB', {k: h[2] // 3 for k, h in H.items()})
 for o in O: kit.shade(o, 24, .7)
+# simpler twins (_f) of what stands on the board, for a camera that is far away
+for o, k in [(o, {'tile': 84, 'stall': 420, 'chestB': 500, 'cannon': 520, 'wheel': 1500, 'pod0': 150, 'pod1': 150, 'pod2': 150, 'bal0': 560, 'bal1': 560, 'blades': 500, 'sheep': 260, 'duck': 140}.get(o.name)) for o in O[:]]:
+    if k: q = o.copy(); q.data = o.data.copy(); q.name = o.name + '_f'; sc.collection.objects.link(q); kit.thin(q, k); O.append(q)
 packed(O, OUT + '/actors.bin')
 if len(sys.argv) > 2:
     for i, o in enumerate(O): o.location = TO @ Vector(((i % 8) * 4.2 - 15, 0 if i % 8 < 9 else 0, (i // 8) * 6 - 6)); 
