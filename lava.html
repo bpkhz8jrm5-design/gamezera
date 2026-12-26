@@ -25,7 +25,7 @@ body{background:#1c0c08}
 /* ZERA! LAVA: a stone ledge in a brick dungeon, lava behind the players. Spiked rollers come out of the machine on the
    right. Jump the steel ones, stay down under the gold ones. A hit knocks you one step back; behind the last step is
    the lava. The last one on the ledge wins. Everything in the scene is modelled in code. */
-import * as Z from './lib/zcore.js?v=250';
+import * as Z from './lib/zcore.js?v=252';
 import {items} from './lib/zitems.js?v=200';
 import {arenas} from './lib/zarena.js?v=1';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z), AR = arenas(Z);
@@ -37,7 +37,7 @@ Z.initInput([{id: 'jump', keys: ['Space', 'ArrowUp', 'KeyW', 'KeyK', 'KeyJ', 'En
 { const c = $('#c3'), up = () => { Z.IN.held.jump = 0 }; c.addEventListener('pointerdown', () => { Z.ensureAC(); Z.IN.pressed.jump = Z.IN.held.jump = 1 }); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up) }
 
 /* ---------- layout: x right (rollers come from there), z toward the camera ---------- */
-const ARENA = {"props":"a/354d8200a6a2.webp","wall":"a/93433a45eea5.webp","floor":"a/9e532fc5bdcd.webp","g_actors":"a/1133c151039e.glb","g_props":"a/aaa11af5c8b5.glb","g_sheets":"a/2460a3ce5f29.glb"};   // generated, see tools/blender/arena
+const ARENA = {"props":"a/fe9ecaa18f1a.webp","wall":"a/9c362fcb25d9.webp","floor":"a/63129dbca073.webp","g_actors":"a/1133c151039e.glb","g_props":"a/84d83573cd88.glb","g_sheets":"a/2460a3ce5f29.glb"};   // generated, see tools/blender/arena
 const STEPS = 5, GAP = 1.75, X0 = 4.6, sx = s => X0 - s * GAP, EDGE = sx(STEPS - 1) - 1.05, GATE = 14.6, HZ = 3.75, LAVA = -2.5, SC = 1.08;
 const LANE = [2.55, -.85, .85, -2.55], PCOL = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'], NAMES = ['SEN', 'Mor', 'Turkuaz', 'Kırmızı'];
 const LAMPS = [[-1.2, 3.3], [4.4, 3.3], [10, 3.3]], WZ = -4.3;
@@ -187,7 +187,8 @@ function step(dt) { M.t += M.state === 'play' ? dt : 0;
   const left = M.ps.filter(p => p.alive && !lost.includes(p)); if (!left.length && lost.length > 1) { lost.sort((a, b) => a.clean - b.clean); if (lost[lost.length - 1].clean > lost[lost.length - 2].clean) { const p = lost.pop(); left.push(p); p.inv = 1; Z.pop(W, p.x, 2.7, p.z, 'KIL PAYI!', p.col) } }
   for (const p of lost) { for (const q of left) Z.mood(q, Math.random() < .5 ? 'tease' : 'laugh', .4); Z.gone(p); p.alive = false; p.at = M.t; M.dead.unshift(p); p.vy = 5; p.ground = false; p.av.play('fall', {speed: 1.2, force: true}); lives(p); if (p.bot) Z.pop(W, p.x, 2.6, p.z, p.name + ' elendi', p.col); else { Z.banner('LAVA DÜŞTÜN!', left.length > 1 ? left.length + ' kişi kaldı' : '', 1500); Z.SFX.fall(); Z.buzz([60, 40, 120]) } }
   if (left.length > 1) return; M.state = 'end'; M.et = 3.2; M.win = left[0] || null; if (M.win) { const w = M.win; w.state = 'win'; w.y = w.vy = 0; w.ground = true; w.yaw = W.portrait ? -Math.PI / 2 : 0; Z.FX.confetti(W, w.x, 2.6, w.z, 60); Z.banner(w.bot ? w.name + ' kazandı!' : 'KAZANDIN!', 'Sona kalan kazanır', 2600) } else Z.banner('BERABERE', '', 2200) }
-function draw(dt) { const d = C.paused ? 0 : dt; for (const p of M.ps) { const b = BUB[p.i]; b.visible = !!p.bub && p.alive; if (b.visible) { b.position.set(p.x, p.y + .95, p.z + .2); b.scale.setScalar(2.45 + .08 * Math.sin(W.tm * 5 + p.i)); b.material.rotation = W.tm * .4 } if (p.gone) { Z.placeLabel(W, p); continue } p.vx = p.vz = 0; Z.animate(p, d, W.tm); if (!p.alive) { p.av.root.rotation.z = Math.min(1.3, M.t - p.at + .3) } Z.placeLabel(W, p) } { const p = M.ps[0]; IT.bar(p.alive && p.boots > 0 && M.state === 'play' ? [['boots', p.boots / 2]] : []) } camera(d); W.render(d) }
+const AIRS = ['engel', 'topla'];   // over a log: like a hurdler, then knees up
+function draw(dt) { const d = C.paused ? 0 : dt; for (const p of M.ps) { const b = BUB[p.i]; b.visible = !!p.bub && p.alive; if (b.visible) { b.position.set(p.x, p.y + .95, p.z + .2); b.scale.setScalar(2.45 + .08 * Math.sin(W.tm * 5 + p.i)); b.material.rotation = W.tm * .4 } if (p.gone) { Z.placeLabel(W, p); continue } p.vx = p.vz = 0; p.airs = AIRS; Z.animate(p, d, W.tm); if (!p.alive) { p.av.root.rotation.z = Math.min(1.3, M.t - p.at + .3) } Z.placeLabel(W, p) } { const p = M.ps[0]; IT.bar(p.alive && p.boots > 0 && M.state === 'play' ? [['boots', p.boots / 2]] : []) } camera(d); W.render(d) }
 function finish() { M.over = 1; const me = M.ps[0], won = M.win === me, order = [...(M.win ? [M.win] : []), ...M.dead]; if (!M.win && order[0] === me) order.push(...order.splice(0, 1)); const best = Math.max(S.ls.get('best', 0), Math.floor(me.at || M.t)); S.ls.set('best', best); if (won) S.ls.set('wins', S.ls.get('wins', 0) + 1);
   Z.results({order, title: won ? 'KAZANDIN!' : M.win ? M.win.name + ' kazandı!' : 'BERABERE', gold: (won ? 25 : 5 + Math.min(12, me.clean / 3)) * S.D().g, scoreTxt: p => '⏱ ' + Math.floor(p.at || M.t), wins: S.ls.get('wins', 0), game: 'lava'});
   document.querySelectorAll('#pod img').forEach((im, i) => { const p = [order[1], order[0], order[2]][i]; if (p && p.i && window.ZWEAR) im.src = window.ZWEAR.pic(im.src, p.i, u => { im.src = u }).src }) }

@@ -148,7 +148,8 @@ def sky(top, low, power=1):
 # ---------------------------------------------------------------- out of Blender
 def film(a, exposure=1, sat=1.08):
     """linear light -> picture: soft shoulder, slightly richer colours; returns uint8"""
-    a = np.maximum(a[..., :3], 0) * exposure; g = a @ np.array([.2126, .7152, .0722], 'f'); a = np.maximum(g[..., None] + (a - g[..., None]) * sat, 0)
+    a = np.maximum(a[..., :3], 0) * exposure; m = a.max(-1, keepdims=True); k = np.clip((m - 1.1) / 4, 0, 1) * .6; a = a * (1 - k) + m * np.array([1, .92, .72], 'f') * k      # what is far too bright goes warm white, not neon
+    g = a @ np.array([.2126, .7152, .0722], 'f'); a = np.maximum(g[..., None] + (a - g[..., None]) * sat, 0)
     a = np.where(a < .55, a, .55 + .45 * (1 - np.exp(-(np.maximum(a, .55) - .55) / .45))); a = np.where(a <= .0031308, a * 12.92, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - .055); return (np.clip(a, 0, 1) * 255 + .5).astype('u1')
 def _px(img): a = np.empty(img.size[0] * img.size[1] * 4, 'f'); img.pixels.foreach_get(a); return a.reshape(img.size[1], img.size[0], 4)[::-1]
 def camera(x0, x1, z0, z1, w, samples, hide, out, front=None):

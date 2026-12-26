@@ -17,7 +17,7 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=250';
+import * as Z from './lib/zcore.js?v=252';
 import {Pickups, skipper} from './lib/zextra.js?v=2';
 import {arenas} from './lib/zarena.js?v=1';
 const {THREE, $, rnd, clamp} = Z;
@@ -476,7 +476,7 @@ function results() { M.over = 1; const order = M.order.length === 4 ? M.order : 
   [order[1], order[0], order[2]].forEach((p, k) => { const im = document.querySelectorAll('#pod img')[k]; if (p && im && RIDERS[p.i].hue) { const go = () => { try { im.src = recolor(im, RIDERS[p.i].hue).toDataURL() } catch (e) {} }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, {once: true}) } }) }
 
 function draw(dt) { syncTiles(); drawStars(W.tm); drawSpots(W.tm); drawLazer(W.tm); drawSnake(W.tm); drawArm(W.tm, dt); drawBall(W.tm, dt); PK.draw(W.tm); drawGroove(dt); for (const p of M.ps) wingFx(p, W.tm); const t = W.tm; placeCam(dt);
-  for (const p of M.ps) { if (p.alive) { Z.animate(p, dt, t); if (p.gsp > 0) { const u = 1 - p.gsp; p.av.root.rotation.y += 6.283 * u * u * (3 - 2 * u); p.av.root.position.y += Math.sin(u * Math.PI) * .45 } p.av.ring.visible = false; if (!p.ground) { p.av.root.rotation.x = Math.min(1.2, p.tilt * .5); p.av.root.rotation.z = Math.sin(p.tilt * 2) * .3 } else p.av.root.rotation.x = p.av.root.rotation.z = 0 } Z.placeLabel(W, p) }
+  const bt = beatAt() / 4; for (const p of M.ps) { if (p.alive) { const still = p.ground && Math.hypot(p.vx, p.vz) < .5; p.pose = !still || M.state === 'end' || M.state === 'count' ? null : M.frz > 0 ? 'heykel' : 'ritim'; p.poseAt = p.pose === 'ritim' ? bt + (p.i % 2) * .5 : null; Z.animate(p, dt, t); if (p.gsp > 0) { const u = 1 - p.gsp; p.av.root.rotation.y += 6.283 * u * u * (3 - 2 * u); p.av.root.position.y += Math.sin(u * Math.PI) * .45 } p.av.ring.visible = false; if (!p.ground) { p.av.root.rotation.x = Math.min(1.2, p.tilt * .5); p.av.root.rotation.z = Math.sin(p.tilt * 2) * .3 } else p.av.root.rotation.x = p.av.root.rotation.z = 0 } Z.placeLabel(W, p) }
   Z.cooldown('dash', M.ps[0].dcd / 1.2); W.render(dt) }
 let WG = null; function wingFx(p, t) { if (!p.wingM) { if (!p.wing) return; if (!WG) WG = new THREE.TorusGeometry(.62, .06, 8, 32); p.wingM = new THREE.Mesh(WG, new THREE.MeshBasicMaterial({color: '#7df0ff', transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false})); p.wingM.rotation.x = Math.PI / 2; p.av.root.add(p.wingM) } p.wingM.visible = !!(p.wing || p.save); p.wingM.position.y = .55 + Math.sin(t * 4) * .3; p.wingM.scale.setScalar(1 + .08 * Math.sin(t * 9)) }
 // keep the menu-time preview (before the first round) on the same fixed camera

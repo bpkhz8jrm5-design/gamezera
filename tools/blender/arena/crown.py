@@ -194,4 +194,4 @@ if ONLY in ('', 'fans'): json.dump({'fans': store(film(kit.camera(FX - 5, FX + 5
 if ONLY in ('', 'floor'): json.dump({'floor': store(film(kit.camera(*FB, int(2048 * Q), int(72 * Q), [st], OUT + '/floor.exr'), EXP), q=85)}, open(OUT + '/floor.json', 'w')); card3()
 if ONLY in ('', 'props'):
     kit.VIEW[:] = [Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) for a in (-.6, -.3, 0, .3, .6) for e in (.25, .6, .95)]; cull(st, 0)
-    px = bake([st], int(2048 * Q), int(110 * Q)); json.dump({'props': store(film(tidy(px), EXP), q=86)}, open(OUT + '/props.json', 'w')); export([st], OUT + '/props.glb')
+    px = bake([st], int(2048 * Q), int(110 * Q));  np.save(OUT + '/props.npy', px); json.dump({'props': store(film(tidy(px), EXP), q=86)}, open(OUT + '/props.json', 'w')); export([st], OUT + '/props.glb')

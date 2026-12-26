@@ -33,7 +33,7 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=250';
+import * as Z from './lib/zcore.js?v=252';
 import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=2';
 import {arenas} from './lib/zarena.js?v=1';
 const AR3 = arenas(Z);
@@ -229,7 +229,7 @@ function recolor(src, deg) { const w = src.width, h = src.height, c = document.c
 function dressRunner(p, gltf) { p.col = PCOL[p.i];
   const c = new THREE.Color(p.col); p.av.ring.material.color.copy(c); p.av.ring.material.opacity = .55; p.av.ring.scale.setScalar(.85); p.av.halo.visible = false;
   p.av.root.scale.setScalar(SC); p.labH = (p.av.topY + .55) * SC; if (p.lab) p.lab.style.setProperty('--c', p.col);
-  p.hand = p.av.model.getObjectByName('mixamorigRightHand') || null; p.stepD = 0; p.foot = 0 }
+  p.hand = p.av.model.getObjectByName('mixamorigRightHand') || null; p.handL = p.av.model.getObjectByName('mixamorigLeftHand') || null; p.stepD = 0; p.foot = 0 }
 
 const C = Z.runner({world: {bg: '#ffb27a', sky: '#ffe6c8', ground: '#d08a5a', sunC: '#ffd2a0', sunI: 2.9, camOff: [0, 12, 17.5], shadowSize: 15, exposure: 1.08, grad: ['#4a6fe0', '#ffb07a', '#2bb8c8', '#fff1b0']},
   preload, scenery, onStart: newMatch, step, draw});
@@ -455,8 +455,10 @@ function results() { M.over = 1; $('#vig').style.opacity = 0; $('#barr').style.d
   Z.results({order, title: won ? 'SON KALAN SENSİN!' : order[0].name + ' kazandı!', gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => p.alive ? '👑' : '💥', wins, game: 'tick'}); for (const p of order) ZPOD.n(p, 'held', p.held, 1);
   ZPOD.awards(order, () => '', [['pass', '🤾', 'En çok paslayan'], ['steal', '🏅', 'Altın avcısı'], ['held', '💣', 'Bomba taşıyıcısı', ' sn'], ['kapi', '🌀', 'Kapı gezgini'], ['pw', '⚡', 'Güç avcısı']]) }
 
-const HV = new THREE.Vector3();
-function handPos(p, out) { if (p.hand) { p.hand.getWorldPosition(out); const f = .12 * SC; out.x += Math.sin(p.yaw) * f; out.z += Math.cos(p.yaw) * f; out.y += .02 } else out.set(p.x + Math.sin(p.yaw) * .45, 1.15 * SC, p.z + Math.cos(p.yaw) * .45); return out }
+const HV = new THREE.Vector3(), HL = new THREE.Vector3();
+/* the holder carries the bomb in both hands, whoever is close to it runs with their arms up */
+function moves() { const gold = M.ev === 'altin'; for (const p of M.ps) { let d = 9; if (!p.bomb && !gold && M.state === 'play') for (const b of M.bs) if (b && b.h && b.h.alive && !b.thr) d = Math.min(d, Math.hypot(b.h.x - p.x, b.h.z - p.z)); p.pose = p.bomb && !p.bomb.thr ? 'tasi' : d < (p.pose === 'kork' ? 4.6 : 3.6) && Math.hypot(p.vx, p.vz) > 2 ? 'kork' : null } }
+function handPos(p, out) { if (p.hand) { p.hand.getWorldPosition(out); if (p.handL) out.lerp(p.handL.getWorldPosition(HL), .5); const f = .12 * SC; out.x += Math.sin(p.yaw) * f; out.z += Math.cos(p.yaw) * f; out.y += .02 } else out.set(p.x + Math.sin(p.yaw) * .45, 1.15 * SC, p.z + Math.cos(p.yaw) * .45); return out }
 function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' && M.order[0] ? M.order[0] : me.alive ? me : (M.ps.find(p => p.alive) || me);
   // camera: frame the island, drift a little toward the player; tall screens follow closer
   const por = W.portrait, end = M.state === 'end' && M.ct < 2.2, sm = !por && W.H < 520, fk = por ? .55 : sm ? .4 : .22; { const oy = por ? 16 : 12, oz = por ? 11 : 17.5;
@@ -465,7 +467,7 @@ function draw(dt) { const t = W.tm; const me = M.ps[0], foc = M.state === 'end' 
     W.camOff.set(Math.sin(ang) * oz * lift, oy * lift, Math.cos(ang) * oz * lift) }
   W.follow(foc.x * (end ? 1 : fk), foc.z * (end ? 1 : fk) + (por ? .3 : 1.2), dt, end ? 2 : 2.5, end ? .55 : por ? (me.bomb && me.alive ? .92 : .78) : sm ? .84 : 1, 0);
   W.sun.position.set(W.camT.x - 13, 22, W.camT.z + 8); W.sun.target.position.set(W.camT.x, 0, W.camT.z);
-  for (const p of M.ps) { if (p.alive) { Z.animate(p, dt, t); runFx(p, dt) } Z.placeLabel(W, p); if (M.state === 'play' || M.state === 'gap') Z.hudSet(p, p.alive ? (p.life ? '❤️' : '') + Math.floor(p.held) + 's' : '💥', !p.alive) }
+  moves(); for (const p of M.ps) { if (p.alive) { Z.animate(p, dt, t); runFx(p, dt) } Z.placeLabel(W, p); if (M.state === 'play' || M.state === 'gap') Z.hudSet(p, p.alive ? (p.life ? '❤️' : '') + Math.floor(p.held) + 's' : '💥', !p.alive) }
   // blasted players: arc, spin, splash
   for (const f of M.flyers) { if (f.done) continue; f.t += dt; f.vy -= 24 * dt; f.p.x += f.vx * dt; f.p.z += f.vz * dt; f.y += f.vy * dt; const av = f.p.av; av.root.position.set(f.p.x, f.y, f.p.z); av.root.rotation.set(f.t * f.spin * .4, f.p.yaw + f.t * f.spin, 0); av.tick(dt, t); av.ring.visible = av.shadow.visible = false;
     if (Math.random() < dt * 30) Z.FX.add(W, {x: f.p.x, y: f.y + 1, z: f.p.z, c: '#5a4a44', vx: 0, vz: 0, vy: .5, g: 0, s: .3, s1: .9, l: .6, tex: 'puff', a: .6});
