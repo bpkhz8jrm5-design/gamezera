@@ -22,3 +22,6 @@ positions of the game (collision, lanes, spawn points) never change: model exact
 
 Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
 the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.
+
+PUZZLE is a flat page: `puzzle.py` makes finished photographs (two tables, the frame, the edge of a piece, watch, buttons) and
+the page puts them in place with CSS. `python puzzle.py hq 1 && python pack.py hq puzzle TABLE`; no gltfpack needed.
