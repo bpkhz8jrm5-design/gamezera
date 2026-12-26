@@ -55,3 +55,6 @@ the module for names that no longer exist (`npx eslint` with only the rule `no-u
 Bake every place into the same `out`, then pack once. `party.py` holds what the places share (palms, pines, snowmen,
 igloos, castles, mushrooms, corals, planets…). In the games only two places are in memory: the one being played and the
 next, which loads quietly a few seconds after the match has started (`fetchPlace` in the html).
+
+PUZZLE is a flat page: `puzzle.py` makes finished photographs (two tables, the frame, the edge of a piece, watch, buttons) and
+the page puts them in place with CSS. `python puzzle.py hq 1 && python pack.py hq puzzle TABLE`; no gltfpack needed.
