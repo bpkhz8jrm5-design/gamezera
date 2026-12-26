@@ -37,3 +37,24 @@ All three stand things from `props.py` around (every prop is a function with its
 map again: the game works out what is solid from its own outlines, the picture is only laid over them.
 Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
 the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.
+
+## Keeping it fast
+
+- `slim.py out_dir game` runs between the bake and `pack.py`: it drops every face no camera of the game can see. Add the game's camera range to `CAM` first.
+- Draw the big baked model with `AR.tiles` instead of `AR.fixed`; parts outside the picture are then skipped.
+- When the camera looks down steeply, set the pictures' `anisotropy` to 1. In BLAST that alone was worth a fifth of the frame.
+- Compare the frame time with the version before the change, one game at a time on an idle machine.
+
+## Games with several places: TICK and DISCO
+
+    python tick.py out kum .3 view      # kum win lav sek ay dip; "floor" or "props" instead of view bakes one half
+    python disco.py out orman .3 view   # sahne (the stage) sehir orman retro uzay deniz kis
+    SI=0.5 SIG=kum,win,lav,sek,ay,dip python pack.py out tick ARENA
+    SI=0.5 SIG=sehir,orman,retro,uzay,deniz,kis python pack.py out disco ARENA
+
+Bake every place into the same `out`, then pack once. `party.py` holds what the places share (palms, pines, snowmen,
+igloos, castles, mushrooms, corals, planets…). In the games only two places are in memory: the one being played and the
+next, which loads quietly a few seconds after the match has started (`fetchPlace` in the html).
+
+PUZZLE is a flat page: `puzzle.py` makes finished photographs (two tables, the frame, the edge of a piece, watch, buttons) and
+the page puts them in place with CSS. `python puzzle.py hq 1 && python pack.py hq puzzle TABLE`; no gltfpack needed.
