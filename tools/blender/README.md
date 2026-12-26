@@ -17,3 +17,4 @@ python install.py cikti/ ESKI_KIMLIK                       # oyuna koyar (as/<ki
 - El kemiklerinin boşta kalanları göz, kaş, ağız, saç ve atkı için kullanılır (`Eyes`, `Happy`, `Mouth`, `HairF`, `Tail1`...).
 - Sonra `sw.js` içindeki sürüm numarasını artır.
 - Mağaza, profil ve sezon resimleri (`a/*.webp`) yeni modelle `node tools/blender/pictures.js` komutuyla yeniden çekilir (playwright gerekir).
+- ROCK grubunun çalgıları `band.py` ile Blender'da yapılır, hareketli resimleri `band.js` çeker: `python tools/blender/band.py band.glb`, sonra `node tools/blender/band.js band.glb` (Zera'nın modeli değişince yeniden çalıştır).
