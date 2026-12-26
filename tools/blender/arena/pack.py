@@ -3,7 +3,7 @@
 import sys, os, json, subprocess, re, hashlib, pathlib
 out, game, name = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]; root = pathlib.Path(__file__).resolve().parents[3]; A = {}
 for j in sorted(out.glob('*.json')): A.update(json.loads(j.read_text()))
-for g in sorted(x for x in out.glob('*.glb') if '.pk.' not in x.name):
+for g in sorted(x for x in out.glob('*.glb') if '.pk.' not in x.name and not x.stem.endswith('_full')):
     q = str(out / f'{g.stem}.pk.glb')
     subprocess.run([os.environ.get('GLTFPACK', 'gltfpack'), '-i', str(g), '-o', q, '-cc', '-kn', '-vp', '16', '-vt', '15', '-vc', '10', '-vn', '10', '-kv', '-vtf', *(['-si', os.environ['SI']] if g.stem == 'props' and os.environ.get('SI') else [])], check=True, stdout=subprocess.DEVNULL)
     d = pathlib.Path(q).read_bytes(); n = f'a/{hashlib.sha1(d).hexdigest()[:12]}.glb'; (root / n).write_bytes(d); os.remove(q); A['g_' + g.stem] = n; print(n, len(d) >> 10, 'KB', g.stem)
