@@ -56,13 +56,16 @@ def band(pts, w, off, col, bone):
     """a stroke with tapered ends: pts (x, y), w = half width"""
     p = np.array(pts, float); n = len(p); d = np.gradient(p, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; nn = np.stack([-d[:, 1], d[:, 0]], 1); t = np.linspace(0, 1, n); W = w * (np.clip(np.sin(np.pi * t), 0, 1) ** .45 * .88 + .12)[:, None]; A, C = p + nn * W, p - nn * W
     P = np.concatenate([A, C]); P = np.concatenate([P, (surf(P[:, 0], P[:, 1]) + off)[:, None]], 1); D.put(P, [t for i in range(n - 1) for t in ([i, i + n, i + n + 1], [i, i + n + 1, i + 1])], col, bone)
-EX, EY = .079, .772
+LOOK = os.environ.get('EYES', 'duz'); EX, EY = {'duz': .062, 'boncuk': .076, 'kapak': .072}[LOOK], .772
 for s in (1, -1):
-    x = s * EX; disc(x, EY, .0465, .0565, .0022, '#fffdf8', 'Eyes', 24, .003, power=2.25)
-    disc(x - s * .006, EY - .002, .0315, .0435, .0062, '#4a2a16', 'Eyes', 20); disc(x - s * .006, EY + .004, .0285, .0365, .0072, '#15101c', 'Eyes', 18); disc(x - s * .006, EY - .029, .015, .0075, .0082, '#a8602a', 'Eyes', 10)
-    disc(x + .008, EY + .02, .0115, .0135, .0092, '#ffffff', 'Eyes', 12); disc(x - .0135, EY - .014, .0055, .0065, .0092, '#ffffff', 'Eyes', 8)
-    a = np.linspace(.12, .93, 11) * np.pi; L = [(x + s * (np.cos(t) * .049 + (.006 if i == 0 else 0)), EY + np.sin(t) * .0585 + (.004 if i == 0 else 0)) for i, t in enumerate(a)]; band(L if s > 0 else L[::-1], .0062, .0085, '#241521', 'Eyes')
+    x = s * EX
+    if LOOK == 'duz': disc(x, EY - .004, .0195, .046, .004, '#1d1420', 'Eyes', 22, .003, power=3)
+    elif LOOK == 'boncuk': disc(x, EY - .004, .031, .0435, .004, '#1d1420', 'Eyes', 24, .004, power=2.1); disc(x + .0085, EY + .015, .0105, .0125, .0092, '#ffffff', 'Eyes', 14)
+    else:
+        disc(x, EY - .002, .0375, .046, .003, '#fffdf8', 'Eyes', 24, .003, power=2.1); disc(x - s * .004, EY - .005, .0275, .0365, .0068, '#4a2c1c', 'Eyes', 22); disc(x - s * .004, EY - .003, .0225, .031, .0078, '#1a121a', 'Eyes', 20); disc(x + .005, EY + .012, .0085, .0095, .0094, '#ffffff', 'Eyes', 12)
+        a = np.linspace(.1, .9, 11) * np.pi; L = [(x + np.cos(t) * .0385, EY - .002 + np.sin(t) * .048) for t in a]; band(L, .0048, .0088, '#2a1a1e', 'Eyes')
     a = np.linspace(.03, .97, 11) * np.pi; band([(x + np.cos(t) * .046, EY - .022 + np.sin(t) * .04) for t in a], .0085, .004, '#241521', 'Happy')
+    if LOOK == 'duz': continue
     b = [(x + s * u, .858 + v) for u, v in ((-.04, -.008), (-.024, .003), (-.004, .009), (.018, .008), (.04, -.005))]; band(b if s > 0 else b[::-1], .0092, .005, '#b4500f', 'BrowL' if s > 0 else 'BrowR')
 u = np.linspace(-1, 1, 11); band([(-v * .037, .679 + .017 * v * v) for v in u], .0046, .0028, '#5a1f22', 'Smile'); 
 for s in (1, -1): band([(s * .037 - .007, .7), (s * .037, .6975), (s * .037 + .007, .7)], .0035, .003, '#5a1f22', 'Smile')
