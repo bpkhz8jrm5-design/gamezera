@@ -88,7 +88,6 @@ function way(p, tx, tz, ty) { if (Math.abs(ty - p.y) < .3 && clear(p.x, p.z, tx,
   if (DI[s] < 0) return [tx, tz, ty]; let c = NX[s], best = c; for (let k = 0; k < 12 && c !== g; k++) { c = NX[c]; if (Math.abs(N[c].y - p.y) > .1 || !clear(p.x, p.z, N[c].x, N[c].z, p.y)) break; best = c } return [N[best].x, N[best].z, N[best].y] }
 
 /* ---------- small helpers ---------- */
-let seed = 11; const sr = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const col = c => new THREE.Color(c);
 const mtx = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
 
@@ -118,7 +117,7 @@ function fences() { const P = [], U = [], q = (x0, y0, z0, x1, y1, z1) => { cons
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeVertexNormals();
   const t = tex(cv(128, 128, c => { c.strokeStyle = '#b9b2a6'; c.lineWidth = 7; for (let i = -1; i < 4; i++) { const o = i * 64; c.beginPath(); c.moveTo(o, 0); c.lineTo(o + 128, 128); c.moveTo(o + 64, 0); c.lineTo(o - 64, 128); c.stroke() } })); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({map: t, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false})); m.renderOrder = 3; W.scene.add(m) }
-function scenery(w) { W = w; seed = 11; const lo = Z.LO(), S = ART.geo, byId = Object.fromEntries(BL.map(b => [b.id, b])), PAINT = o => new THREE.MeshLambertMaterial({vertexColors: true, ...o});
+function scenery(w) { W = w; const lo = Z.LO(), S = ART.geo, byId = Object.fromEntries(BL.map(b => [b.id, b])), PAINT = o => new THREE.MeshLambertMaterial({vertexColors: true, ...o});
   { const s = W.sun.shadow; Object.assign(s.camera, {left: -17, right: 17, top: 14, bottom: -14, near: 1, far: 60}); s.camera.updateProjectionMatrix(); s.bias = -.0008; s.normalBias = .04 } W.sun.position.set(12, 19, 8); W.sun.target.position.set(0, 0, 0);
   /* the yard: modelled and lit in Blender, see tools/blender/arena/crown.py */
   const TW = [13.9, 6.6, -1.1]; DIM.length = 0; { const f = AR.baked(ART.tex[0], {fog: false, color: '#e6e0e4'}), p = AR.baked(ART.tex[1], {fog: false}); DIM.push([f, f.color.clone()], [p, p.color.clone()]); AR.fixed(W, S.floor, f, -11); AR.fixed(W, S.static, p, -10); flat(new THREE.PlaneGeometry(90, 70), new THREE.MeshBasicMaterial({color: '#17110f'}), 0, 0, -.05, -12) }

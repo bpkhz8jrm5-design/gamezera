@@ -39,7 +39,7 @@ import * as Z from './lib/zcore.js?v=250';
 import {items} from './lib/zitems.js?v=200';
 import {arenas} from './lib/zarena.js?v=1';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z), AR = arenas(Z);
-const ARENA = {"blocks":"a/a5eb589e3bf9.webp","floor":"a/f15b1107bb47.webp","props":"a/eb40b41cb0b7.webp","wall":"a/786677a977ab.webp","g_actors":"a/f31d16a76abc.glb","g_blocks_n":"a/878372c049db.glb","g_props":"a/0a79820396a8.glb","g_sheet":"a/0e095b38abea.glb"};   // generated, see tools/blender/arena
+const ARENA = {"blocks":"a/60adcf4e05b5.webp","floor":"a/f15b1107bb47.webp","props":"a/eb40b41cb0b7.webp","wall":"a/786677a977ab.webp","g_actors":"a/f31d16a76abc.glb","g_blocks_n":"a/3e5655980d02.glb","g_props":"a/3cff06fdddd9.glb","g_sheet":"a/0e095b38abea.glb"};   // generated, see tools/blender/arena
 const BOMBI = '<svg viewBox="0 0 40 40"><circle cx="17" cy="24" r="13" fill="#1d1a22"/><circle cx="12.5" cy="19" r="3.6" fill="#fff" opacity=".5"/><path d="M24 12l5-5 4 4-5 5z" fill="#3a3440"/><path d="M31 8q3-5 6-3" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="37" cy="5" r="2.8" fill="#fff27a"/></svg>';
 const S = Z.shell({key: 'zbl', title: 'ZERA! BLAST', logo: 'a/5bbb15bb841d.webp', menuBg: 'a/79d4415df2d3.webp',
   help: 'Bomba bırak, kasaları kır, güçleri topla! Bombayı bırakınca bir daha bas: üç taş ileri fırlatırsın. Saat çalınca akrebin gösterdiği yere koş, ödül orada. Tek bombayla 3 kasa kırmak ek puan verir. Kurukafa parlayan taşta durma: patlama oraya ulaşır. Rakip elemek +25, son ayakta kalan +50 puan. 3 tur sonunda en çok puanı olan kazanır. Elenirsen kenardan bomba at, birini vurursan geri dönersin! Kurmalı fareyi yakala: +15 puan, bir bomba ve menzil!',
@@ -72,7 +72,7 @@ const CURSES = {slow: 'Kaplumbağa!', fast: 'Turbo!', reverse: 'Ters kontrol!', 
 
 /* ---------- small helpers ---------- */
 let seed = 5; const sr = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const col = c => new THREE.Color(c), vary = (c, k = .1) => c.clone().multiplyScalar(1 + sr(-k, k));
+const col = c => new THREE.Color(c);
 const mtx = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
 
 /* ---------- little drawn textures ---------- */
@@ -115,7 +115,7 @@ function scenery(w) { W = w; seed = 5; const lo = Z.LO();
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); SHAFT = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, forceSinglePass: true}); const o = new THREE.Mesh(g, SHAFT); o.renderOrder = 1; W.scene.add(o); W.upd.push((dt, t) => { SHAFT.opacity = .85 + .15 * Math.sin(t * .7) }) }
   // the works: brass cogs that really turn, neighbours the other way round
   { const br = 0, cu = 1, m = PAINT(); m.emissive.set('#3a1e08'); const P = [[13.6, 1.4, -8.2, 3.1, -.55, .3, br], [15.4, 4.9, -4.2, 2, -.75, -.46, cu], [-13.6, 2, -8, 2.8, .55, -.33, cu], [-15.6, 4.6, -3.6, 2.1, .8, .44, br], [-18.2, -3.6, 5.2, 2.3, .9, -.38, br], [18.3, -3.6, 5, 2.4, -.9, .35, cu], [0, 6.2, -17.2, 3.2, 0, .2, br]];
-    const L = P.map(([x, y, z, s, ry, sp, k]) => { const q = new THREE.Group(), o = new THREE.Mesh(k ? S.cog2 : S.cog, m); q.position.set(x, y, z); q.rotation.set(-.2, ry, 0); q.scale.set(s, s, s * 1.4); q.add(o); o.castShadow = !lo; W.scene.add(q); return [o, sp] }); W.upd.push(dt => { for (const [o, s] of L) o.rotation.z += dt * s }) }
+    const L = P.map(([x, y, z, s, ry, sp, k]) => { const q = new THREE.Group(), o = new THREE.Mesh(k ? S.cog2 : S.cog, m); q.position.set(x, y, z); q.rotation.set(-.2, ry, 0); q.scale.set(s, s, s * 1.4); q.add(o); W.scene.add(q); return [o, sp] }); W.upd.push(dt => { for (const [o, s] of L) o.rotation.z += dt * s }) }
   Z.flags(W, ART.flag, [[-9.3, 7.2, -15.2, 4, .5, 0], [-4.7, 7.6, -17, 4, .25, 1], [4.7, 7.6, -17, 4, -.25, 2], [9.3, 7.2, -15.2, 4, -.5, 3]]);
 
   // the playing stones and the crates on them move, so each is its own instance

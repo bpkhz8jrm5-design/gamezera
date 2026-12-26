@@ -41,7 +41,7 @@ const ARENA = {"props":"a/354d8200a6a2.webp","wall":"a/93433a45eea5.webp","floor
 const STEPS = 5, GAP = 1.75, X0 = 4.6, sx = s => X0 - s * GAP, EDGE = sx(STEPS - 1) - 1.05, GATE = 14.6, HZ = 3.75, LAVA = -2.5, SC = 1.08;
 const LANE = [2.55, -.85, .85, -2.55], PCOL = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'], NAMES = ['SEN', 'Mor', 'Turkuaz', 'Kırmızı'];
 const LAMPS = [[-1.2, 3.3], [4.4, 3.3], [10, 3.3]], WZ = -4.3;
-const G_UP = 26, G_HOLD = 14.5, V_JUMP = 8.4, LOW_Y = .5, HIGH_Y = 2.66;
+const G_UP = 26, G_HOLD = 14.5, V_JUMP = 8.4, LOW_Y = .5, HIGH_Y = 2.66, RL = 3.72;   // RL: half the length of a rolling pin
 
 const col = c => new THREE.Color(c);
 const canvasTex = (s, f) => { const c = document.createElement('canvas'); c.width = c.height = s; f(c.getContext('2d'), s); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t };

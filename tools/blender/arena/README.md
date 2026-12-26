@@ -19,3 +19,6 @@ phone only draws textured meshes without any lamp maths. Only players and moving
 Rules that keep it fast: floor and wall pictures at most 2048 wide, one prop picture, static props under 60k triangles,
 no live shadow from anything static, `AR.catcher` only where the floor needs the players' shadows. The solid shapes and
 positions of the game (collision, lanes, spawn points) never change: model exactly on top of them.
+
+Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
+the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.
