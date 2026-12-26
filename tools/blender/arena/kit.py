@@ -146,9 +146,9 @@ def sky(top, low, power=1):
     bg = k.add('Background', {0: k.mix(k.ramp(z, -.1, .7), lin(low), lin(top)), 1: power}); k.l.new(bg.outputs[0], k.add('OutputWorld').inputs[0])
 
 # ---------------------------------------------------------------- out of Blender
-def film(a, exposure=1, sat=1.08):
+def film(a, exposure=1, sat=1.08, burn=.6):
     """linear light -> picture: soft shoulder, slightly richer colours; returns uint8"""
-    a = np.maximum(a[..., :3], 0) * exposure; m = a.max(-1, keepdims=True); k = np.clip((m - 1.1) / 4, 0, 1) * .6; a = a * (1 - k) + m * np.array([1, .92, .72], 'f') * k      # what is far too bright goes warm white, not neon
+    a = np.maximum(a[..., :3], 0) * exposure; m = a.max(-1, keepdims=True); k = np.clip((m - 1.1) / 4, 0, 1) * burn; a = a * (1 - k) + m * np.array([1, .92, .72], 'f') * k      # what is far too bright goes warm white, not neon
     g = a @ np.array([.2126, .7152, .0722], 'f'); a = np.maximum(g[..., None] + (a - g[..., None]) * sat, 0)
     a = np.where(a < .55, a, .55 + .45 * (1 - np.exp(-(np.maximum(a, .55) - .55) / .45))); a = np.where(a <= .0031308, a * 12.92, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - .055); return (np.clip(a, 0, 1) * 255 + .5).astype('u1')
 def _px(img): a = np.empty(img.size[0] * img.size[1] * 4, 'f'); img.pixels.foreach_get(a); return a.reshape(img.size[1], img.size[0], 4)[::-1]
@@ -251,7 +251,7 @@ def thin(o, tris):
 LUM = np.array([.2126, .7152, .0722], 'f')
 def daylight(sky_, sun_, exp, sat=1.08):
     """picture of both lights together; its fourth channel says how much of it came from the sun, so the game can change the hour"""
-    a, b = sky_[..., :3] @ LUM, sun_[..., :3] @ LUM; s = b / np.maximum(a + b, 1e-5); return np.concatenate([film(sky_[..., :3] + sun_[..., :3], exp, sat), (55 + 200 * np.clip(s, 0, 1) + .5).astype('u1')[..., None]], -1)
+    a, b = sky_[..., :3] @ LUM, sun_[..., :3] @ LUM; s = b / np.maximum(a + b, 1e-5); return np.concatenate([film(sky_[..., :3] + sun_[..., :3], exp, sat, 0), (55 + 200 * np.clip(s, 0, 1) + .5).astype('u1')[..., None]], -1)
 def store2(u8, q=82):
     """like store(), for a picture with a fourth channel: the channel lies under the picture, both get lossy compression"""
     h, w = u8.shape[:2]; s = np.asarray(Image.fromarray(u8[..., 3]).resize((w // 2, h // 2), Image.BOX)); t = np.zeros((h // 2, w), 'u1'); t[:, :w // 2] = s; return store(np.concatenate([u8[..., :3], np.repeat(t[..., None], 3, -1)], 0), q=q)

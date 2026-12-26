@@ -77,4 +77,4 @@ if len(sys.argv) > 3:
 st = join(G); kit.cull(st, -.2) if 0 else None
 bm = bmesh.new(); bm.from_mesh(st.data); eye = [TO @ Vector(v) for v in ((0, 3, 12), (-3, 3, 2), (3, 3, 2), (0, 6, 6), (0, 4, -2), (4, 2, -1), (-4, 5, 0))]; bmesh.ops.delete(bm, geom=[f for f in bm.faces if all((e - f.calc_center_median()).dot(f.normal) < 0 for e in eye)], context='FACES'); bm.to_mesh(st.data); bm.free()
 kit.thin(st, 27000)
-px = bake([st], int(2048 * Q), int(44 * max(Q, .7))); store_ = store(film(tidy(px), 1.0), q=86); kit.binary({'hall': (st, (0, 0, 0))}, OUT + '/hall.bin'); json.dump({'hall': store_}, open(OUT + '/hall.json', 'w'))
+px = bake([st], int(2048 * Q), int(44 * max(Q, .7))); store_ = store(film(tidy(px), 1.0, burn=.15), q=86); kit.binary({'hall': (st, (0, 0, 0))}, OUT + '/hall.bin'); json.dump({'hall': store_}, open(OUT + '/hall.json', 'w'))

@@ -19,8 +19,9 @@ def shot(pos, pitch, fov, samples, exp=1, bloom=.5, thr=1.0, sat=1.1):
     def uv(p): d = Vector(p) - Vector(pos); z = d.dot(f); return round(.5 + d.dot(r) / z / t / (w / h) / 2, 3), round(.5 - d.dot(u) / z / t / 2, 3), round(1 / z / t / 2, 5)
     out = {}
     for tag, p, size, *rest in MARK: a = uv(p); out.setdefault(tag, []).append([a[0], a[1], round(a[2] * size, 3), *rest])
-    json.dump(out, open(name + '.json', 'w')); print(json.dumps(out)); sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03
-    kit.look(pos, at, fov, name, w, h, exp, int(samples * max(Q, .35)), 1.425 if UP else 1); i = bpy.data.images.load(name + '.exr', check_existing=False); a = kit._px(i)[..., :3].copy(); b = np.maximum(a - thr, 0); b = np.minimum(b, 6); g = sum(nd.gaussian_filter(b, (s * h / 1080, s * h / 1080, 0)) * k for s, k in ((5, .5), (18, .45), (60, .5))); a = a + g * bloom; Image.fromarray(film(a, exp, sat)).save(name + '.png')
+    json.dump(out, open(name + '.json', 'w')); print(json.dumps(out)); sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .06; sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2
+    if 'again' not in sys.argv: kit.look(pos, at, fov, name, w, h, exp, int(samples * max(Q, .35)), 1.425 if UP else 1)
+    i = bpy.data.images.load(name + '.exr', check_existing=False); a = kit._px(i)[..., :3].copy(); b = np.maximum(a - thr, 0); b = np.minimum(b, 6); g = sum(nd.gaussian_filter(b, (s * h / 1080, s * h / 1080, 0)) * k for s, k in ((5, .5), (18, .45), (60, .5))); a = a + g * bloom; Image.fromarray(film(a, exp, sat, .12)).save(name + '.png')
 def rnd(a, b): return R.uniform(a, b)
 # ---------------------------------------------------------------- pieces
 def crag(x, z, r, top, m='rock', cap='snow', deep=-30, ice=1, n=11, sn=.55):
@@ -108,7 +109,7 @@ def canyon(xmas):
         floor(-13)
         for i in range(9): x = -60 + i * 15 + rnd(-4, 4); h = rnd(9, 17); lathe(M(x, -8, -88 + rnd(-8, 8)), [(rnd(13, 18), 0), (7, h * .5), (2.4, h * .85), (0, h)], 'hill', 9, G, f=lambda a, v, x=x: 1 + .3 * noise.noise(Vector((math.sin(a) * 2 + x, v * .2, math.cos(a) * 2))), sharp=.5)
         for i in range(70): ball(M(rnd(-75, 75), rnd(10, 34), -100, s=rnd(.08, .24)), 'star', G, 1)
-        sky('#16277c', '#3f6ad6', .85); sun((-9, 13, -3), '#b4ccff', 2.3, .1); sun((4, 9, 14), '#6f8cff', .5, .5); haze('#4f7de0', ('z', -30, -95, .72)); haze('#1b3a9c', ('y', -2.5, -11, .97)); return dict(pos=(0, 10.5, 27), pitch=17, fov=41, samples=64, exp=1.12, bloom=.55)
+        sky('#16277c', '#3f6ad6', .85); sun((-9, 13, -3), '#b4ccff', 2.3, .1); sun((4, 9, 14), '#6f8cff', .5, .5); haze('#4f7de0', ('z', -30, -95, .72)); haze('#1b3a9c', ('y', -2.5, -11, .97)); return dict(pos=(0, 10.5, 27), pitch=17, fov=41, samples=28, exp=1.12, bloom=.55)
     C = []
     for q in (-1, 1):
         for z, x, r, t in ((-15, 7.4, 3.6, 4.6), (-20, 11, 4.5, 8), (-10.5, 9.4, 3.2, 2.6), (-6.5, 7.6, 2.3, .4), (-5, 10.6, 3, 1.8), (-1.6, 8.6, 2.2, -1.2), (2.2, 9.2, 2, -2.8), (-22, 5, 3.4, 9.4), (-26, 10, 5, 13)): C.append((q * (x + rnd(-.3, .3)), z, r, t + rnd(-.25, .25)))
@@ -123,7 +124,7 @@ def canyon(xmas):
     floor(-12)
     a, b = (tp(0)[0] - 1, tp(0)[1] + 4, tp(0)[2] + 1.6), (tp(9)[0] + 1, tp(9)[1] + 4, tp(9)[2] + 1.6); garland(a, b, 1.7, 17, 0 if xmas else 1)
     if xmas: snowman(tp(14)[0] + .6, tp(14)[1], tp(14)[2] + .3, .85, -.4); snowman(tp(2)[0] - .6, tp(2)[1], tp(2)[2] + 1.2, .8, .4); x, y, z = tp(9); gift(x - 1.2, y, z + 2.4, .9, 'red', 'gold', .3); gift(x - 2.2, y, z + 2.2, .7, 'green', 'white', -.3); x, y, z = tp(5); gift(x - .5, y, z + 1, .8, 'blue', 'gold', .2)
-    sky('#16277c', '#3f6ad6', .85); sun((-9, 13, 3), '#b4ccff', 2.3, .1); sun((4, 9, 14), '#6f8cff', .5, .5); haze('#1b3a9c', ('y', -1.5, -10, .97)); return dict(pos=(0, 15.5, 19), pitch=29, fov=50, samples=64, exp=1.12, bloom=.55)
+    sky('#16277c', '#3f6ad6', .85); sun((-9, 13, 3), '#b4ccff', 2.3, .1); sun((4, 9, 14), '#6f8cff', .5, .5); haze('#1b3a9c', ('y', -1.5, -10, .97)); return dict(pos=(0, 15.5, 19), pitch=29, fov=50, samples=28, exp=1.12, bloom=.55)
 def ridge(x, z, r, h, m, seed, y0=-3, n=90, sharp_=1.0):
     """a mountain with sharp ridges running down from its top"""
     bm = bmesh.new(); rows = []; K = 40
@@ -150,7 +151,7 @@ def peaks():
     S = ((-9.5, -9, 6.5, 15), (10.6, -13, 7.4, 16), (-5.2, -40, 9, 16), (8, -46, 10, 17), (-11.5, 5.5, 3.6, 8), (11.8, 4, 3.4, 8.6)) if UP else ((-29, -14, 11, 19), (30, -19, 12, 18), (-13, -52, 11, 15), (11, -60, 11, 14.5), (28, 1, 6.5, 10.5), (-28, 4.5, 5.5, 8.5), (-40, -46, 14, 20), (42, -52, 14, 19))
     for i, (x, z, r, h) in enumerate(S): ridge(x, z, r * 1.5, h * 1.45, 'rock', i * 3.7 + 1.3, -13)
     sky('#ff8a4a', '#ffc27a', 1.0); w = sc.world.node_tree; k = N(sc.world); bg = [n for n in w.nodes if n.type == 'BACKGROUND'][0]; z = [n for n in w.nodes if n.type == 'SEPXYZ'][0].outputs[2]; k.l.new(k.mix(k.ramp(z, .0, .3), lin('#ffc08a'), lin('#e8609a')), bg.inputs[0]); lp = k.add('LightPath').outputs[0]; k.l.new(k.math('ADD', .62, k.math('MULTIPLY', lp, .38)), bg.inputs[1])
-    ball(M(0, 17 if UP else 13.5, -150, s=8.5 if UP else 8), 'sunb', G, 4); sun((-3, 5.5, -9), '#ff9a62', 4.2, .06); sun((6, 9, 9), '#b9a6ff', 1.5, .6); haze('#ffb08a', ('z', -30, -135, .7)); haze('#c79af0', ('y', -8.5, -14, .55)); return dict(pos=(0, 9, 26), pitch=14 if not UP else 21, fov=40 if not UP else 52, samples=48, exp=.9, bloom=.6, thr=1.1)
+    ball(M(0, 17 if UP else 13.5, -150, s=8.5 if UP else 8), 'sunb', G, 4); sun((-3, 5.5, -9), '#ff9a62', 4.2, .06); sun((6, 9, 9), '#b9a6ff', 1.5, .6); haze('#ffb08a', ('z', -30, -135, .7)); haze('#c79af0', ('y', -8.5, -14, .55)); return dict(pos=(0, 9, 26), pitch=14 if not UP else 21, fov=40 if not UP else 52, samples=26, exp=.9, bloom=.6, thr=1.1)
 def arctic():
     from scipy.spatial import Voronoi
     mat('floe', '#ffffff', '#e4f2ff', 'snow', rough=.6, sub=.1); mat('side', '#7fd8f0', '#3fa8dc', 'plain', rough=.3, spec=.6); mat('under', '#7ffff0', '#5fe8e0', 'plain', glow=.35); mat('berg', '#c2e6ff', '#74b2ec', 'stone', snow=.7, scale=.12, rough=.4, spec=.5, snowc='#ffffff'); mat('deep', '#0c6a9c', '#0a4f88')
@@ -177,7 +178,7 @@ def arctic():
         bmesh.ops.convex_hull(bm, input=bm.verts[:]); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
         for v in bm.verts: d = noise.noise(v.co * .45) * .1; v.co += Vector((d, d * .6, d)) * r * .24
         bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > .35], offset=.06, segments=1, affect='EDGES'); put(bm, Matrix(), 'berg', G, sharp=.28); bm = bmesh.new(); bm.faces.new([bm.verts.new((x + math.sin(a) * r * 1.12, -.7, z + math.cos(a) * r * 1.12)) for a in np.arange(20) / 20 * tau]); put(bm, Matrix(), 'under', G)
-    sky('#5fb4f4', '#d8f0ff', .95); sun((-8, 9, -3), '#fff0d8', 3.4, .04); haze('#dff2ff', ('z', -24, -120, .85)); return dict(pos=(0, 13, 24), pitch=26 if not UP else 34, fov=40 if not UP else 52, samples=56, exp=.92, bloom=.2, thr=1.3, sat=1.12)
+    sky('#5fb4f4', '#d8f0ff', .95); sun((-8, 9, -3), '#fff0d8', 3.4, .04); haze('#dff2ff', ('z', -24, -120, .85)); return dict(pos=(0, 13, 24), pitch=26 if not UP else 34, fov=40 if not UP else 52, samples=32, exp=.92, bloom=.2, thr=1.3, sat=1.12)
 def cave():
     mat('rock', '#6a4fd0', '#3a2696', 'stone', scale=.4, rough=.6); mat('ledge', '#b7a4ff', '#8f7ae8', 'snow', scale=.6, rough=.5); mat('wall', '#7a58e8', '#3a24a0', 'stone', scale=.25, rough=.7); mat('icicle', '#a8a4ff', '#6f6af0', rough=.15, spec=.8, glow=.08)
     mat('cy', '#4fe8ff', '#1fb8f0', rough=.1, spec=.9, glow=.34)['lc'] = '#3fdcff'; mat('pk', '#ff6ad4', '#e03cb4', rough=.1, spec=.9, glow=.34)['lc'] = '#ff5ac8'
@@ -196,5 +197,5 @@ def cave():
     for i in range(14): q = R.choice((-1, 1)); z = rnd(-20, 12); crystal(q * (E(z) + 3.6 + rnd(-.6, .6)), -.6 - (z + 20) * .06, z, rnd(.4, .9), R.choice(('pk', 'cy')), None, 5, .8)
     for u, s in ((-.95, 1.5), (-.62, 1.1), (-.18, 1.0), (.14, 1.3), (.66, 1.2), (.97, 1.6)): crystal(u * (X + 1), -3.4, -23.2 - 2 * (1 - u * u), s, 'cy' if s in (1.5, 1.0, 1.2) else 'pk', None, 6, 1)
     if not UP: MARK.append(('crowd', (-E(.6) - .9, -3.3, .6), 2.2)); MARK.append(('crowd', (-E(1.8) + .8, -3.6, 1.8), 1.9)); MARK.append(('yeti', (E(2) + .6, -3.7, 2.4), 5))
-    sky('#5a3cff', '#3a1cc0', .5); sun((2, 12, 5), '#8f7aff', .9, .5); lamp(0, 11, -12, '#b06aff', 1500, 3); sun((0, 9, 12), '#6a8cff', 1.1, .8); lamp(-9, 1, -20, '#38d8ff', 900, 2); lamp(9, 1, -20, '#ff5ac8', 900, 2); lamp(0, 5, -24, '#a08aff', 900, 3); lamp(-9, 8, 4, '#c08aff', 700, 2); lamp(9, 8, 4, '#c08aff', 700, 2); haze('#5a34d8', ('z', -12, -48, .6)); [setattr(o, 'visible_glossy', False) for o in bpy.data.objects if o.type == 'LIGHT']; return dict(pos=(0, 11, 22), pitch=26 if not UP else 34, fov=42 if not UP else 54, samples=64, exp=1.5, bloom=.5, thr=.9)
+    sky('#5a3cff', '#3a1cc0', .5); sun((2, 12, 5), '#8f7aff', .9, .5); lamp(0, 11, -12, '#b06aff', 1500, 3); sun((0, 9, 12), '#6a8cff', 1.1, .8); lamp(-9, 1, -20, '#38d8ff', 900, 2); lamp(9, 1, -20, '#ff5ac8', 900, 2); lamp(0, 5, -24, '#a08aff', 900, 3); lamp(-9, 8, 4, '#c08aff', 700, 2); lamp(9, 8, 4, '#c08aff', 700, 2); haze('#5a34d8', ('z', -12, -48, .6)); [setattr(o, 'visible_glossy', False) for o in bpy.data.objects if o.type == 'LIGHT']; return dict(pos=(0, 11, 22), pitch=26 if not UP else 34, fov=42 if not UP else 54, samples=28, exp=1.5, bloom=.5, thr=.9)
 shot(**{0: lambda: canyon(0), 1: arctic, 2: cave, 3: peaks, 4: lambda: canyon(1)}[WHERE]())
