@@ -115,7 +115,7 @@ wall, floor, st = join('wall'), join('floor'), join('static'); res = {}; EXP = 1
 if ONLY == 'view': kit.look((2.5 - 12.9 * .24, .15 + 12.9 * .62, 12.9 * .78), (2.5, .15, 0), 46, OUT + '/view', exp=EXP); sys.exit()
 FL = (EDGE - .1, XR, -4.1, HZ + .05)
 if ONLY in ('', 'walls'):
-    res['wall'] = store(film(kit.camera(WX[0], WX[1], WY[0], WY[1], int(2048 * Q), int(64 * Q), [st, floor, lv], OUT + '/wall.exr', front=30), EXP), q=84); res['floor'] = store(film(kit.camera(*FL, int(2048 * Q), int(72 * Q), [st, wall], OUT + '/floor.exr'), EXP), q=85)
+    res['wall'] = store(film(kit.camera(WX[0], WX[1], WY[0], WY[1], int(2048 * Q), int(64 * Q), [st, floor, lv], OUT + '/wall.exr', front=30), EXP), q=84); res['floor'] = store(film(kit.camera(*FL, int(2048 * Q), int(72 * Q), [st, wall, lv], OUT + '/floor.exr'), EXP), q=85)
     a = card('wall', [(WX[0], WY[1], WZ + .34), (WX[1], WY[1], WZ + .34), (WX[1], WY[0], WZ + .34), (WX[0], WY[0], WZ + .34)], [(0, 1), (1, 1), (1, 0), (0, 0)]); b = card('floor', [(FL[0], 0, FL[3]), (FL[1], 0, FL[3]), (FL[1], 0, FL[2]), (FL[0], 0, FL[2])], [(0, 1), (1, 1), (1, 0), (0, 0)]); export([a, b], OUT + '/sheets.glb'); json.dump(res, open(OUT + '/walls.json', 'w'))
 if ONLY in ('', 'props'):
     kit.VIEW[:] = [Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) for a in (-1.57, -1, -.5, 0, .5) for e in (.2, .6, 1.1)]; cull(st, LAVA)

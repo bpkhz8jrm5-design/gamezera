@@ -37,7 +37,7 @@ Z.initInput([{id: 'jump', keys: ['Space', 'ArrowUp', 'KeyW', 'KeyK', 'KeyJ', 'En
 { const c = $('#c3'), up = () => { Z.IN.held.jump = 0 }; c.addEventListener('pointerdown', () => { Z.ensureAC(); Z.IN.pressed.jump = Z.IN.held.jump = 1 }); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up) }
 
 /* ---------- layout: x right (rollers come from there), z toward the camera ---------- */
-const ARENA = {"props":"a/354d8200a6a2.webp","wall":"a/93433a45eea5.webp","floor":"a/9e532fc5bdcd.webp","g_actors":"a/1133c151039e.glb","g_props":"a/aaa11af5c8b5.glb","g_sheets":"a/2460a3ce5f29.glb"};   // generated, see tools/blender/arena
+const ARENA = {"props":"a/fe9ecaa18f1a.webp","wall":"a/9c362fcb25d9.webp","floor":"a/63129dbca073.webp","g_actors":"a/1133c151039e.glb","g_props":"a/84d83573cd88.glb","g_sheets":"a/2460a3ce5f29.glb"};   // generated, see tools/blender/arena
 const STEPS = 5, GAP = 1.75, X0 = 4.6, sx = s => X0 - s * GAP, EDGE = sx(STEPS - 1) - 1.05, GATE = 14.6, HZ = 3.75, LAVA = -2.5, SC = 1.08;
 const LANE = [2.55, -.85, .85, -2.55], PCOL = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'], NAMES = ['SEN', 'Mor', 'Turkuaz', 'Kırmızı'];
 const LAMPS = [[-1.2, 3.3], [4.4, 3.3], [10, 3.3]], WZ = -4.3;
