@@ -143,7 +143,7 @@ function art(id, k) { id = 'blaze'; try { if (ZG && ZG.art) { const i = new Imag
 function nm(id, i) { return 'Bot ' + i; try { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot' } catch (e) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] } }
 let DUSK = 0; /* 0 day, 1 sunset, 2 above the clouds, 3 volcano, 4 snowed-in jungle, 5 lantern night */ function sky() { DUSK = (LS.get('dusk', 4) + 1) % 6; LS.set('dusk', DUSK); const c = document.documentElement.classList; c.toggle('dusk', DUSK === 1); c.toggle('gok', DUSK === 2); c.toggle('lava', DUSK === 3); c.toggle('kar', DUSK === 4); c.toggle('fener', DUSK === 5) }
 /* towers and bridges, one model and one lit picture per mood, made in Blender; only the mood that is played is loaded, the next one while the match runs */
-const SETS = {"g0":"a/df0e7287d26a.glb","t0":"a/d202d1de3645.webp","g1":"a/80c38bd83d9a.glb","t1":"a/d2865889b873.webp","g2":"a/a0f1cd0430f7.glb","t2":"a/615d9bee1bcd.webp","g5":"a/d053ececb7be.glb","t5":"a/f9d6d194bc13.webp"};   // generated, see tools/blender/arena
+const SETS = {"g0":"a/df0e7287d26a.glb","t0":"a/d202d1de3645.webp","g1":"a/80c38bd83d9a.glb","t1":"a/d2865889b873.webp","g2":"a/a0f1cd0430f7.glb","t2":"a/615d9bee1bcd.webp","g3":"a/251840b267bd.glb","t3":"a/65d1f929b8d6.webp","g4":"a/82aed8788b81.glb","t4":"a/a797dd93fc02.webp","g5":"a/d053ececb7be.glb","t5":"a/f9d6d194bc13.webp"};   // generated, see tools/blender/arena
 let waiting = false; const nextMood = () => (LS.get('dusk', 4) + 1) % 6;
 async function newMatch() { if (waiting) return; waiting = true; if (G3) await G3.place(nextMood()); waiting = false; sky();
   const {ids, mine} = charInfo(), pool = ['blaze', 'blaze', 'blaze'];
