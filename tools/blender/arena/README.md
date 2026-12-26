@@ -35,3 +35,5 @@ All three stand things from `props.py` around (every prop is a function with its
 
 `wars.json` is a copy of the outlines in `MAPS` of `wars.html`. If a map changes there, change it here too and render that
 map again: the game works out what is solid from its own outlines, the picture is only laid over them.
+Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
+the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.

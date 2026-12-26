@@ -276,7 +276,7 @@ const HAND = 50;
 /* the battlefields. make() gives outlines in base coordinates (x may be mirrored later) */
 const mirror = a => a.map(([x, ...r]) => [WW - x, ...r]);
 /* what the lands look like: two pictures each, the land itself (f) and the wall behind it (b), modelled and lit in Blender from the outlines below */
-const LAND = {"buz_f":"a/a70c34b8dda2.webp","buz_b":"a/871d3765e7e9.webp","kanyon_f":"a/14e4e49f3522.webp","kanyon_b":"a/65ff580d077e.webp","orman_f":"a/8ccbc2ac2a3b.webp","orman_b":"a/e8757050effa.webp","seker_f":"a/10513d80ae52.webp","seker_b":"a/8fab98a63750.webp"};   // generated, see tools/blender/arena
+const LAND = {"buz_f":"a/a70c34b8dda2.webp","buz_b":"a/871d3765e7e9.webp","gece_f":"a/370eb5b7fd8f.webp","gece_b":"a/1b7466607ff4.webp","kanyon_f":"a/14e4e49f3522.webp","kanyon_b":"a/65ff580d077e.webp","orman_f":"a/8ccbc2ac2a3b.webp","orman_b":"a/e8757050effa.webp","seker_f":"a/10513d80ae52.webp","seker_b":"a/8fab98a63750.webp"};   // generated, see tools/blender/arena
 const MAPS = {
   kanyon: {n: '🏜️ Kanyon', bg: 'bg', chip: ['#e8b060', '#c4503c', '#8a2e26'], dust: '#ffe2c0', water: ['40,190,190', '20,140,160', '8,80,110'],
     make(stairs) { const L = [[-40, 1100], [-40, 292], [60, 286], [150, 294], [250, 288], [340, 292], [404, 290]];
