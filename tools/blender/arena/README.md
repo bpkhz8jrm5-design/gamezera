@@ -28,7 +28,7 @@ the module for names that no longer exist (`npx eslint` with only the rule `no-u
     python tick.py out kum .3 view      # kum win lav sek ay dip; "floor" or "props" instead of view bakes one half
     python disco.py out orman .3 view   # sahne (the stage) sehir orman retro uzay deniz kis
     SI=0.5 SIG=kum,win,lav,sek,ay,dip python pack.py out tick ARENA
-    SI=0.5 SIG=sehir,orman,retro,uzay,deniz,kis python pack.py out disco ARENA
+    SI=0.5 SIG=sehir,orman,retro,deniz,kis python pack.py out disco ARENA
 
 Bake every place into the same `out`, then pack once. `party.py` holds what the places share (palms, pines, snowmen,
 igloos, castles, mushrooms, corals, planets…). In the games only two places are in memory: the one being played and the

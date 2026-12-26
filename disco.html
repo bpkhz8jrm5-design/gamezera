@@ -18,11 +18,12 @@
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
 import * as Z from './lib/zcore.js?v=252';
-import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=2';
+import {Pickups, skipper} from './lib/zextra.js?v=2';
+import {arenas} from './lib/zarena.js?v=1';
 const {THREE, $, rnd, clamp} = Z;
-const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp', booth: 'a/50a2ff60c42c.glb', spk2: 'a/a479e0cb269e.glb'}; // booth/spk2: Tripo 3D from the ChatGPT designs
-// ChatGPT "ZERA! DISCO" pack: rooftop city backdrop (with the stage terrace and side lounges), DJ, mirror ball, color badges
-const DART = {"fon": "a/27fe85613c67.webp", "dj": "a/18749a4b8448.webp", "top": "a/c27a11d10622.webp", "r0": "a/8a31d38f2aee.webp", "r1": "a/9dc29c0088da.webp", "r2": "a/0492f7e00ce1.webp", "r3": "a/007c887b63b9.webp", "r4": "a/695902255035.webp", "r5": "a/c08341fcb7b5.webp"};
+const DART = {r0: 'a/8a31d38f2aee.webp', r1: 'a/9dc29c0088da.webp', r2: 'a/0492f7e00ce1.webp', r3: 'a/007c887b63b9.webp', r4: 'a/695902255035.webp', r5: 'a/c08341fcb7b5.webp'};   // colour badges
+const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp'}, AR = arenas(Z);
+const ARENA = {"deniz_f":"a/33917fcaef07.webp","kis_f":"a/adf4eae5388e.webp","orman_f":"a/3a86e4e3065f.webp","sehir_f":"a/7a4aeeb8f325.webp","deniz_p":"a/20c51a851e59.webp","kis_p":"a/f3e2428a00cf.webp","orman_p":"a/35437cd4914b.webp","retro_p":"a/6e4d1e64953b.webp","sahne_p":"a/e4ce84f27af7.webp","sehir_p":"a/35e504ca8a09.webp","uzay_p":"a/cb3f3c1d0547.webp","pad":"a/4e0dfbc4c20f.webp","spots":[[-40,-21,-64,1],[-40,-21,-56,2],[-40,-21,-48,3],[-40,-21,-32,5],[-40,-21,-24,0],[-40,-21,-16,1],[-40,-21,-8,2],[-40,-21,0,3],[-40,-21,16,5],[-32,-21,-64,4],[-32,-21,-56,5],[-32,-21,-48,0],[-32,-21,-40,1],[-32,-21,-24,3],[-32,-21,-16,4],[-32,-21,-8,5],[-32,-21,0,0],[-32,-21,8,1],[-24,-21,-64,1],[-24,-21,-56,2],[-24,-21,-48,3],[-24,-21,-40,4],[-24,-21,-32,5],[-24,-21,-16,1],[-24,-21,-8,2],[-24,-21,0,3],[-24,-21,8,4],[-24,-21,16,5],[-16,-21,-56,5],[-16,-21,-48,0],[-16,-21,-40,1],[-16,-21,-32,2],[-16,-21,-24,3],[-16,-21,-8,5],[-16,-21,0,0],[-16,-21,8,1],[-16,-21,16,2],[-8,-21,-64,1],[-8,-21,-48,3],[-8,-21,-40,4],[-8,-21,-32,5],[-8,-21,-24,0],[-8,-21,-16,1],[-8,-21,0,4],[-8,-21,8,3],[-8,-21,16,5],[0,-21,-64,4],[0,-21,-56,5],[0,-21,-40,1],[0,-21,-32,2],[0,-21,-24,3],[0,-21,-16,4],[0,-21,-8,3],[0,-21,16,2],[8,-21,-64,1],[8,-21,-56,2],[8,-21,-48,3],[8,-21,-32,5],[8,-21,-24,0],[8,-21,-16,1],[8,-21,-8,4],[8,-21,0,3],[8,-21,16,5],[16,-21,-64,4],[16,-21,-56,5],[16,-21,-48,0],[16,-21,-40,1],[16,-21,-24,3],[16,-21,-16,4],[16,-21,-8,5],[16,-21,0,0],[16,-21,8,1],[24,-21,-64,1],[24,-21,-56,2],[24,-21,-48,3],[24,-21,-40,4],[24,-21,-32,5],[24,-21,-16,1],[24,-21,-8,2],[24,-21,0,3],[24,-21,8,4],[24,-21,16,5],[32,-21,-56,5],[32,-21,-48,0],[32,-21,-40,1],[32,-21,-32,2],[32,-21,-24,3],[32,-21,-8,5],[32,-21,0,0],[32,-21,8,1],[32,-21,16,2],[40,-21,-64,1],[40,-21,-48,3],[40,-21,-40,4],[40,-21,-32,5],[40,-21,-24,0],[40,-21,-16,1],[40,-21,0,3],[40,-21,8,4],[40,-21,16,5]],"g_actors":"a/ee6723b59a7e.glb","g_deniz":"a/a220166df295.glb","g_kis":"a/a4f74605f494.glb","g_orman":"a/d4922a30402c.glb","g_retro":"a/21bd17d842a9.glb","g_sahne":"a/8782b4df37f9.glb","g_sehir":"a/2f34278fea19.glb","g_uzay":"a/7bf36d187719.glb"};   // generated, see tools/blender/arena
 const S = Z.shell({key: 'zdc', title: 'ZERA! DISCO', logo: ART.logo, menuBg: 'a/8c78a6f0728e.webp',
   help: 'DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner, bazen üç rengi sırasıyla aklında tutman gerekir. Yıldız Kapmaca turunda her yıldız tek kişiliktir. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.<br> Güvenli karede dururken ritimde dokun: 5 nota bir kurtarma verir!',
   buttons: [{id: 'dash', icon: '💥', label: 'İTTİR', big: 1, keys: ['Space', 'KeyK', 'KeyJ']}]});
@@ -35,7 +36,7 @@ const PAL = [['PEMBE', '#ff4fb8'], ['TURKUAZ', '#1fe0e6'], ['SARI', '#ffe11f'], 
 const NCOL = () => !M || M.calls > 5 ? 6 : 5;
 // riders like the key art: Zera keeps his orange, the bots get purple, turquoise and red hair + suit trim
 const RIDERS = [{col: '#ff8a1f', hue: 0}, {col: '#b05cff', hue: 250}, {col: '#2fe6ff', hue: 157}, {col: '#ff4848', hue: -26}];
-let DTX = {}, PK = null, LASER = [];
+let PK = null, LASER = [];
 const SKIP = skipper(() => M && !M.over && M.state !== 'end' && M.ps[0] && !M.ps[0].alive);
 for (const id of ['tomenu', 'pmenu', 'again', 'prs']) $('#' + id).addEventListener('click', () => { SKIP.reset(); basH.style.display = 'none' });
 /* which pads hold when the beat drops: the called color, either of two colors, or everything except the banned one */
@@ -47,21 +48,14 @@ const tileAt = (x, z) => { const i = Math.floor((x + HALF) / TS), j = Math.floor
 const solid = t => t && (t.st === 0 || (t.st === 1 && t.t < .1) || t.st === 3); // a pad rising back up already carries you
 
 /* ---------- the dance grid ---------- */
-function topTex() { // light grain + soft inner glow, tinted per tile by its instance color
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = '#c4c4c4'; x.fillRect(0, 0, 256, 256);
-  const g = x.createRadialGradient(118, 110, 10, 128, 128, 190); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.55, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  const d = x.getImageData(0, 0, 256, 256), a = d.data; for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - .5) * 26; a[i] += n; a[i + 1] += n; a[i + 2] += n } x.putImageData(d, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const im = new Image(); im.onload = () => { x.drawImage(im, 10, 10, 236, 236); t.needsUpdate = true }; im.src = 'a/900822b0533b.webp';   // mosaic glass pad from the key art
-  return t }
+const topTex = () => { const t = new THREE.Texture(ACT.pad); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t };   // frosted glass over sixteen lamps, photographed in grey in Blender; every pad tints it
 const FLU = {uFl: {value: new THREE.Vector2()}, uFp: {value: [0, 1, 2, 3].map(() => new THREE.Vector4())}, uFc: {value: [0, 1, 2, 3].map(() => new THREE.Color())}};
 function buildBoard() {
   for (const m of [imTop, imBase]) if (m) { W.scene.remove(m); m.geometry.dispose() }
   // glossy bevelled top: a rounded square extruded with a soft bevel, like the key art pads
   const s = TS - .2, r = .16, sh = new THREE.Shape(), h = s / 2 - r;
   sh.moveTo(-h, -s / 2); sh.lineTo(h, -s / 2); sh.quadraticCurveTo(s / 2, -s / 2, s / 2, -h); sh.lineTo(s / 2, h); sh.quadraticCurveTo(s / 2, s / 2, h, s / 2); sh.lineTo(-h, s / 2); sh.quadraticCurveTo(-s / 2, s / 2, -s / 2, h); sh.lineTo(-s / 2, -h); sh.quadraticCurveTo(-s / 2, -s / 2, -h, -s / 2);
-  const geo = new THREE.ExtrudeGeometry(sh, {depth: .12, bevelEnabled: true, bevelThickness: .09, bevelSize: .085, bevelSegments: 3, curveSegments: 4});
+  const geo = new THREE.ExtrudeGeometry(sh, {depth: .12, bevelEnabled: true, bevelThickness: .09, bevelSize: .085, bevelSegments: 2, curveSegments: 3});
   geo.rotateX(-Math.PI / 2); geo.translate(0, -.21, 0);
   { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / TS + .5, p.getZ(i) / TS + .5) }
   aG = new THREE.InstancedBufferAttribute(new Float32Array(N * N).fill(.4), 1); aG.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aG', aG);
@@ -81,8 +75,7 @@ function buildBoard() {
   imTop = new THREE.InstancedMesh(geo, mat, N * N); imTop.receiveShadow = true; imTop.instanceMatrix.setUsage(THREE.DynamicDrawUsage); imTop.frustumCulled = false;
   imTop.setColorAt(0, new THREE.Color()); imTop.instanceColor.setUsage(THREE.DynamicDrawUsage);
   // dark steel cell under every pad: the gaps between pads read as the metal frame, holes show the city below
-  const bg = new THREE.BoxGeometry(TS - .03, .62, TS - .03); bg.translate(0, -.42, 0);
-  imBase = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({color: '#c88a34', roughness: .38, metalness: .55, emissive: '#5a3208', emissiveIntensity: .5}), N * N); imBase.receiveShadow = true; imBase.instanceMatrix.setUsage(THREE.DynamicDrawUsage); imBase.frustumCulled = false;
+  imBase = new THREE.InstancedMesh(ACT.cell.clone(), PAINT({emissive: '#3a1c04'}), N * N); imBase.receiveShadow = true; imBase.instanceMatrix.setUsage(THREE.DynamicDrawUsage); imBase.frustumCulled = false;
   tiles = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) tiles.push({i: tiles.length, gi: i, gj: j, x: -HALF + TS * (i + .5), z: -HALF + TS * (j + .5), c: 0, nc: 0, cd: 0, bump: 0, y: 0, rx: 0, rz: 0, vy: 0, wx: 0, wz: 0, vx: 0, vz: 0, st: 0, t: 0, dl: 0, dead: 0});
   W.scene.add(imBase); W.scene.add(imTop); paint(-1, 0) }
 /* give every tile a new color; the called color is always reachable but never everywhere. The change sweeps from the DJ forward. */
@@ -122,143 +115,85 @@ function dressRider(p, k) { const R = RIDERS[k], av = p.av; p.col = R.col;
   av.root.scale.setScalar(SC); p.labH = 1.75 * SC + .55; if (av.cone) av.cone.scale.setScalar(1 / SC * 1.2); av.halo.visible = false; av.ring.visible = false; av.ring.material.color.set(R.col); if (p.lab) p.lab.style.setProperty('--c', R.col) }
 function hudArt(ps) { for (const p of ps) { if (!p.bot) continue; const im = document.querySelector('#hp' + p.i + ' img'); if (!im) continue; const go = () => { try { im.src = recolor(im, RIDERS[p.i].hue).toDataURL() } catch (e) {} }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, {once: true}) } }
 
-/* ---------- rooftop scenery ---------- */
-let beams = [], spots = [], ball = null, camFit = null;
-const PXS = 12.6 / 710; // backdrop scale: its stage terrace (710 px wide) sits right behind the grid
-/* the city wears another night each match: electric blue, a glowing mushroom forest, a retro neon highway, open space, the bottom of the sea, or a snowy new year's party. far/back: tint of the painted city, hz: the neon haze */
-const NIGHTS = [{far: [1.5, 1.35, 2.1], back: [1.45, 1.35, 1.6], hz: ['#8a2cff', '#008cff', '#ff2fa8', '#12c8c0', '#5a3cff']},
-  {far: [.8, 1.75, 1.75], back: [.95, 1.6, 1.5], hz: ['#1fe08a', '#12c8c0', '#ff4fc0', '#8aff5a', '#8a4cff'], orman: 1},
-  {far: [.8, 1.75, 1.75], back: [.95, 1.6, 1.5], hz: ['#c22cff', '#ff2fa8', '#5a3cff', '#19b8ff', '#ff4fd8'], retro: 1},
-  {far: [1.5, 1.35, 2.1], back: [1.3, 1.2, 1.5], hz: ['#7a2cff', '#1f6cff', '#ff2fa8', '#2a4cff', '#5a3cff'], uzay: 1},
-  {far: [.8, 1.75, 1.75], back: [.7, 1.45, 1.7], hz: ['#00a8ff', '#12c8c0', '#2a6cff', '#00d0a8', '#1f8cff'], deniz: 1},
-  {far: [1.5, 1.35, 2.1], back: [1.3, 1.2, 1.7], hz: ['#6a5cff', '#2a8cff', '#ff4f9a', '#ffb02e', '#4a6cff'], kis: 1, fw: 1}];
-const CITY = {hz: []}; let NT = NIGHTS[0], fwT = 1;
-function cityNight() { const i = (S.ls.get('night', -1) + 1) % NIGHTS.length; S.ls.set('night', i); NT = NIGHTS[i]; if (CITY.far) CITY.far.material.color.setRGB(...NT.far); if (CITY.back) CITY.back.material.color.setRGB(...NT.back); CITY.hz.forEach((m, k) => m.material.color.set(NT.hz[k])); space(!!NT.uzay); sea(!!NT.deniz); snowy(!!NT.kis); retro(!!NT.retro); woods(!!NT.orman) }
-function cityShow() { const hid = (NT.uzay && SPC && SPC.ok) || (NT.deniz && SEA && SEA.ok) || (NT.kis && KIS && KIS.ok) || (NT.retro && RET && RET.ok) || (NT.orman && ORM && ORM.ok); for (const k of ['far', 'back']) if (CITY[k]) CITY[k].visible = !hid }
-/* open space instead of the city: a nebula far below, three planets and shooting stars. Its pictures are fetched when its turn first comes; until then the city stays */
-let SPC = null, spT = 2;
-function space(on) { if (on && !SPC) { SPC = {g: new THREE.Group(), pl: []}; SPC.g.visible = false; W.scene.add(SPC.g); const TL = new THREE.TextureLoader(), F = {uzay: 'e699ec4830a5', halka: '08e9bd252ebd', mavi: '6af0e9848458', ay: 'd039b6cf0744'}, T = {};
-    Promise.all(Object.keys(F).map(k => new Promise((ok, no) => TL.load(`a/${F[k]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; T[k] = t; ok() }, undefined, no)))).then(() => { const o = {depthTest: false, depthWrite: false, fog: false, toneMapped: false};
-      T.uzay.wrapS = T.uzay.wrapT = THREE.MirroredRepeatWrapping; T.uzay.repeat.set(7, 7); const sky = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: T.uzay, ...o})); sky.rotation.x = -Math.PI / 2; sky.position.y = -.77; sky.renderOrder = -12; SPC.g.add(sky); SPC.sky = T.uzay;
-      for (const [k, h, x, z] of [['halka', 6.4, -9.8, 3.2], ['mavi', 3.4, 10, 4.6], ['ay', 2, 8.2, -1.2], ['halka', 3.4, .7, 9.6]]) { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: T[k], transparent: true, ...o})); m.scale.setScalar(h); m.position.set(x, -.7, z); m.renderOrder = -10.5; SPC.g.add(m); SPC.pl.push({m, x, z, ph: x}) }
-      SPC.ok = 1; space(!!NT.uzay) }).catch(() => {}); return }
-  if (!SPC || !SPC.ok) return; SPC.g.visible = on; cityShow() }
-function spaceStep(dt, t) { if (!SPC || !SPC.ok || !SPC.g.visible) return; if (!RM) SPC.sky.offset.set(t * .0016, t * .0009); for (const q of SPC.pl) { q.m.position.x = q.x + Math.sin(t * .12 + q.ph) * .5; q.m.position.z = q.z + Math.cos(t * .1 + q.ph) * .35; q.m.material.rotation = Math.sin(t * .15 + q.ph) * .06 }
-  if (Z.LO() || (spT -= dt) > 0) return; spT = rnd(2, 4.5); const sd = Math.random() < .5 ? -1 : 1, x = sd * rnd(6, 11), z = rnd(-4, 7); for (let k = 0; k < 16; k++) Z.FX.add(W, {x: x - sd * k * .16, y: -.4, z: z - k * .1, c: k < 3 ? '#ffffff' : '#a9d4ff', vx: sd * 9, vz: 5.6, vy: 0, g: 0, s: .34 * (1 - k / 17), s1: .02, l: .75, add: true}) }
-/* the bottom of the sea: light ripples on the ground, corals in the corners, fish crossing, jellyfish bobbing and a turtle with headphones. Fetched like the pictures of open space */
-let SEA = null, bubT = 1;
-function sea(on) { if (on && !SEA) { SEA = {g: new THREE.Group(), it: []}; SEA.g.visible = false; W.scene.add(SEA.g); const TL = new THREE.TextureLoader(), F = {deniz: '828e63f940ef', jel: '3884539d6ea2', fish: '66926849a688', tur: '2c977440e529', cor: 'c4ea304531bf'}, T = {};
-    Promise.all(Object.keys(F).map(k => new Promise((ok, no) => TL.load(`a/${F[k]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; T[k] = t; ok() }, undefined, no)))).then(() => { const o = {depthTest: false, depthWrite: false, fog: false, toneMapped: false};
-      const flip = t => { const c = t.clone(); c.wrapS = THREE.RepeatWrapping; c.repeat.x = -1; c.offset.x = 1; c.needsUpdate = true; return c }; T.fish2 = flip(T.fish); T.cor2 = flip(T.cor);
-      SEA.w = [0, 1].map(k => { const t = k ? T.deniz.clone() : T.deniz; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(k ? 11 : 15, k ? 11 : 15); t.needsUpdate = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: t, color: k ? '#ffffff' : '#b4bcd8', transparent: !!k, opacity: k ? .28 : 1, blending: k ? THREE.AdditiveBlending : THREE.NormalBlending, ...o})); m.rotation.x = -Math.PI / 2; m.position.y = -.77; m.renderOrder = -12 + k * .1; SEA.g.add(m); return t });
-      const put = (k, h, x, z, q) => { const im = T[k].image, m = new THREE.Sprite(new THREE.SpriteMaterial({map: T[k], transparent: true, ...o, depthTest: true})), w = h * im.width / im.height; m.scale.set(w, h, 1); m.position.set(x, -3.4, z); /* deep enough to pass under the dance floor */ m.renderOrder = q.o; SEA.g.add(m); SEA.it.push({m, k, w, h, x, z, ...q}) };
-      put('cor', 4.6, -10.9, 5.2, {o: -10.4}); put('cor2', 5, 11.2, 4.6, {o: -10.4}); put('cor2', 3, -3.6, 9.8, {o: -10.4}); put('cor', 3, 3.9, 10.2, {o: -10.4});
-      put('jel', 3.2, -10.4, -2, {o: -10.6, ph: 0}); put('jel', 2.5, 11, -1, {o: -10.6, ph: 2}); put('jel', 2.3, .2, 9, {o: -10.6, ph: 4});
-      for (let i = 0; i < 9; i++) { const b = i % 2; put(b ? 'fish2' : 'fish', .95 + (i % 3) * .25, 0, [2.2, 7.6, -3, 8.8, 4.6, 6.4, .4, 9.8, -1.4][i], {o: -10.5, v: (b ? -1 : 1) * (.9 + (i * .37) % .8), ph: i * 1.9, at: i * 4.1}) }
-      put('tur', 2.9, 0, 0, {o: -10.45, ph: 0}); SEA.ok = 1; sea(!!NT.deniz) }).catch(() => {}); return }
-  if (!SEA || !SEA.ok) return; SEA.g.visible = on; cityShow() }
-/* new year's party: snow on the ground, lit trees, snowmen that bounce to the beat, presents, snowfall; the fireworks come from NT.fw */
-let KIS = null;
-function snowy(on) { if (on && !KIS) { KIS = {g: new THREE.Group(), it: []}; KIS.g.visible = false; W.scene.add(KIS.g); const TL = new THREE.TextureLoader(), F = {kar: '28387ee57ea5', cam: '7acc22693280', adam: '999a497586da', hediye: 'a1e700aada3a'}, T = {};
-    Promise.all(Object.keys(F).map(k => new Promise((ok, no) => TL.load(`a/${F[k]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; T[k] = t; ok() }, undefined, no)))).then(() => { const o = {depthWrite: false, fog: false, toneMapped: false};
-      T.kar.wrapS = T.kar.wrapT = THREE.RepeatWrapping; T.kar.repeat.set(24, 24); const m = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: T.kar, color: '#8d93cc', depthTest: false, ...o})); m.rotation.x = -Math.PI / 2; m.position.y = -.77; m.renderOrder = -12; KIS.g.add(m);
-      const put = (k, h, x, z) => { const im = T[k].image, m = new THREE.Sprite(new THREE.SpriteMaterial({map: T[k], transparent: true, ...o})), w = h * im.width / im.height; m.scale.set(w, h, 1); m.center.set(.5, .06); m.position.set(x, -3.4, z); /* deep enough to stay behind the dance floor */ m.renderOrder = -10.6 + z * .01; KIS.g.add(m); KIS.it.push({m, k, w, h, ph: x}) };
-      for (const [x, z, h] of [[-11.6, -3.4, 5.4], [11.8, -3, 5.6], [-13.6, .6, 6], [13.8, 1.2, 5.8], [-11.8, 6.2, 5.2], [12, 6.8, 5.4], [-5.2, 13.4, 4.4], [5.4, 13.6, 4.6]]) put('cam', h, x, z);
-      for (const [x, z, h] of [[-9.9, 2.2, 3.1], [10.3, 3.2, 3.2], [0, 13.2, 3]]) put('adam', h, x, z);
-      for (const [x, z, h] of [[-10, 5.2, 1.5], [10.2, 6, 1.5], [-2.8, 13.6, 1.4], [2.9, 13.4, 1.4], [-10.6, -1.4, 1.4], [10.9, -.8, 1.4]]) put('hediye', h, x, z);
-      KIS.ok = 1; snowy(!!NT.kis) }).catch(() => {}); return }
-  if (!KIS || !KIS.ok) return; KIS.g.visible = on; cityShow() }
-/* mushroom forest: giant mushrooms swell and light up on the beat one after another, frogs in headphones hop to it, fireflies drift over the leaves */
-let ORM = null;
-function woods(on) { if (on && !ORM) { ORM = {g: new THREE.Group(), it: []}; ORM.g.visible = false; W.scene.add(ORM.g); const TL = new THREE.TextureLoader(), F = {man: '7ea7b6c23113', mav: '20828c81a865', egr: '2059029e170d', kur: 'df12c1e96dd7', yer: '5d085dacc06a'}, T = {};
-    Promise.all(Object.keys(F).map(k => new Promise((ok, no) => TL.load(`a/${F[k]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; T[k] = t; ok() }, undefined, no)))).then(() => { const o = {depthWrite: false, fog: false, toneMapped: false};
-      T.yer.wrapS = T.yer.wrapT = THREE.RepeatWrapping; T.yer.anisotropy = 4; T.yer.repeat.set(20, 20); const m = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: T.yer, color: '#a4aecb', depthTest: false, ...o})); m.rotation.x = -Math.PI / 2; m.position.y = -3.4; m.renderOrder = -12; ORM.g.add(m); ORM.gm = m;
-      const put = (k, h, x, z) => { const im = T[k].image, m = new THREE.Sprite(new THREE.SpriteMaterial({map: T[k], transparent: true, ...o})), w = h * im.width / im.height; m.scale.set(w, h, 1); m.center.set(.5, .06); m.position.set(x, -3.4, z); m.renderOrder = -10.6 + z * .01; ORM.g.add(m); ORM.it.push({m, k, w, h, ph: x * .7 + z}) };
-      for (const [k, h, x, z] of [['man', 6.4, -13.2, -4.6], ['mav', 5.8, 13.2, -4.8], ['mav', 5.6, -15.6, .4], ['man', 6.6, 15.6, .8], ['man', 4.6, -11.6, 6.6], ['mav', 4.8, 12, 6.8], ['mav', 4, -6, 13.2], ['man', 4.3, 6.2, 13.4]]) put(k, h, x, z);
-      for (const [h, x, z] of [[2.6, -10.8, -2], [2.7, 10.9, -1.6], [2.8, -13, 3.8], [2.8, 13.4, 4.2], [2.4, -2.6, 14], [2.4, 2.7, 14.2], [2.6, -17.5, -3], [2.6, 17.6, -2.6]]) put('egr', h, x, z);
-      for (const [h, x, z] of [[2.7, -10.3, 2.4], [2.7, 10.5, 2.8], [2.6, 0, 13]]) put('kur', h, x, z);
-      ORM.ok = 1; woods(!!NT.orman) }).catch(() => {}); return }
-  if (!ORM || !ORM.ok) return; ORM.g.visible = on; cityShow() }
-function woodsStep(dt, t) { if (!ORM || !ORM.ok || !ORM.g.visible) return; const bt = t * BPM / 60;
-  ORM.it.forEach(({m, k, w, h, ph}, i) => { const u = RM ? 1 : bt - Math.floor(bt), b = (1 - u) ** 2, me = RM ? .4 : Math.floor(bt) % 4 === i % 4 ? 1 : .25; if (k === 'kur') { const j = RM ? 0 : Math.sin(u * 3.1416), l = Math.floor(bt) % 2 ? 1 : -1; m.position.y = -3.4 + j * .8; m.scale.set(w * (1 + .1 * b - .05 * j), h * (1 - .12 * b + .08 * j), 1); m.material.rotation = j * .1 * l } else if (k === 'egr') m.material.rotation = RM ? 0 : Math.sin(t * 1.2 + ph) * .045; else { m.scale.set(w * (1 - .03 * b * me), h * (1 + .07 * b * me), 1); m.material.color.setScalar(.72 + .5 * b * me) } });
-  if (!Z.LO() && Math.random() < dt * 12) { const a = Math.random() < .5 ? -1 : 1, x = a * rnd(9, 16); Z.FX.add(W, {x, y: rnd(-2.6, -.4), z: rnd(-5, 9), c: Math.random() < .6 ? '#e6ff6a' : '#8affd8', vx: rnd(-.5, .5), vz: rnd(-.5, .5), vy: rnd(.05, .5), g: 0, s: .2, s1: .05, l: rnd(1.4, 2.6), add: true}) } }
-/* retro neon: a glowing grid flows towards the camera, two roads run past the dance floor with cars on them, neon palms and pyramids stand beside them; the grid flashes on the beat */
-let RET = null; const RDX = 10.6;
-function retroTex(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t }
-function retro(on) { if (on && !RET) { RET = {g: new THREE.Group(), it: [], cars: []}; RET.g.visible = false; W.scene.add(RET.g); const TL = new THREE.TextureLoader(), F = {palm: '805012acf1f0', arka: 'b49ade18c961', on: 'a0d3173cfde8', pir: '1fdfdd076259'}, T = {};
-    Promise.all(Object.keys(F).map(k => new Promise((ok, no) => TL.load(`a/${F[k]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; T[k] = t; ok() }, undefined, no)))).then(() => { const o = {fog: false, toneMapped: false}, flat = (t, w, x, rep, ro) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 120), new THREE.MeshBasicMaterial({map: t, depthTest: false, depthWrite: false, ...o})); t.repeat.set(rep, 120 / 3); m.rotation.x = -Math.PI / 2; m.position.set(x, -3.4, 0); m.renderOrder = ro; RET.g.add(m); return m };
-      RET.grid = retroTex(256, 256, x => { x.fillStyle = '#170638'; x.fillRect(0, 0, 256, 256); for (const [w, c] of [[26, 'rgba(255,40,190,.10)'], [14, 'rgba(255,60,200,.22)'], [6, '#ff3fc4'], [2, '#ffd0f2']]) { x.fillStyle = c; x.fillRect(128 - w / 2, 0, w, 256); x.fillRect(0, 128 - w / 2, 256, w) } }); RET.gm = flat(RET.grid, 120, 0, 120 / 3, -12);
-      RET.road = retroTex(256, 192, x => { x.fillStyle = '#0c0722'; x.fillRect(0, 0, 256, 192); for (const u of [10, 246]) for (const [w, c] of [[20, 'rgba(25,216,255,.25)'], [9, '#19d8ff'], [3, '#e0fbff']]) { x.fillStyle = c; x.fillRect(u - w / 2, 0, w, 192) } x.fillStyle = '#ffe11f'; x.fillRect(124, 48, 8, 96) }); for (const d of [-1, 1]) flat(RET.road, 4.4, d * RDX, 1, -11.8);
-      const put = (k, h, x, z) => { const im = T[k].image, m = new THREE.Sprite(new THREE.SpriteMaterial({map: T[k], transparent: true, depthWrite: false, ...o})), w = h * im.width / im.height; m.scale.set(w, h, 1); m.center.set(.5, .05); m.position.set(x, -3.4, z); m.renderOrder = -10.6 + z * .01; RET.g.add(m); const q = {m, k, w, h, ph: x + z}; RET.it.push(q); return q };
-      for (const d of [-1, 1]) { for (const [x, z, h] of [[14.4, -7, 5.4], [14.8, -.6, 5.8], [15, 5.6, 6], [7.6, 12.6, 4.4]]) put('palm', h, d * x, z); put('pir', 5, d * 19.5, -3.4); for (let i = 0; i < 2; i++) { const q = put(d < 0 ? 'arka' : 'on', 2.5, d * RDX, 0); q.d = d; q.at = i * 21 + (d > 0 ? 9 : 0); q.v = 7 + i * .001; RET.cars.push(q) } } put('pir', 3.4, 0, 13);
-      RET.ok = 1; retro(!!NT.retro) }).catch(() => {}); return }
-  if (!RET || !RET.ok) return; RET.g.visible = on; cityShow() }
-function retroStep(dt, t) { if (!RET || !RET.ok || !RET.g.visible) return; const bt = t * BPM / 60, b = (1 - (bt - Math.floor(bt))) ** 2; RET.gm.material.color.setScalar(RM ? .8 : .62 + .5 * b); if (!RM) { RET.grid.offset.y = (t * .55) % 1; RET.road.offset.y = (t * .55) % 1; for (const q of RET.it) if (q.k === 'palm') { q.m.material.rotation = Math.sin(t * 1.1 + q.ph) * .03; q.m.scale.y = q.h * (1 + .035 * b) } else if (q.k === 'pir') q.m.material.color.setScalar(.75 + .35 * b) }
-  for (const q of RET.cars) { const u = (q.at + t * q.v) % 42 - 21; q.m.position.set(q.d * RDX + q.d * .9, -3.4 + (RM ? 0 : Math.abs(Math.sin(t * 9 + q.at)) * .05), q.d < 0 ? -u : u); q.m.renderOrder = -10.55 + q.m.position.z * .01; if (!Z.LO() && Math.random() < dt * 16) Z.FX.add(W, {x: q.m.position.x + rnd(-.8, .8), y: -2.9, z: q.m.position.z + (q.d < 0 ? .6 : -.6), c: q.d < 0 ? '#ff2f5a' : '#19d8ff', vx: 0, vz: q.d < 0 ? 3 : -3, vy: 0, g: 0, s: .5, s1: .05, l: .4, add: true}) } }
-function snowyStep(dt, t) { if (!KIS || !KIS.ok || !KIS.g.visible) return; const b = Math.abs(Math.sin(t * Math.PI * BPM / 60));
-  if (!RM) for (const q of KIS.it) if (q.k === 'adam') { q.m.scale.set(q.w * (1.05 - .09 * b), q.h * (.95 + .09 * b), 1); q.m.material.rotation = Math.sin(t * Math.PI * BPM / 120 + q.ph) * .07 } else if (q.k === 'cam') q.m.material.rotation = Math.sin(t * .9 + q.ph) * .012;
-  if (Math.random() < dt * (Z.LO() ? 10 : 30)) Z.FX.add(W, {x: rnd(-13, 13), y: rnd(4, 8), z: rnd(-8, 10), c: '#ffffff', vx: rnd(-.6, .3), vz: rnd(-.2, .4), vy: rnd(-2, -1.2), g: 0, s: rnd(.1, .2), s1: .1, l: rnd(3, 4.5)}) }
-function seaStep(dt, t) { if (!SEA || !SEA.ok || !SEA.g.visible) return; if (!RM) { SEA.w[0].offset.set(t * .010, t * .006); SEA.w[1].offset.set(-t * .008, t * .011) }
-  for (const q of SEA.it) { const p = q.m.position, R = q.m.material;
-    if (q.k === 'jel') { const b = Math.sin(t * 2.4 + q.ph); q.m.scale.set(q.w * (1 + .07 * b), q.h * (1 - .07 * b), 1); p.x = q.x + Math.sin(t * .3 + q.ph) * .6; p.z = q.z - .35 * b }
-    else if (q.v) { const u = ((q.at + t * Math.abs(q.v)) % 34) - 17; p.x = q.v > 0 ? u : -u; p.z = q.z + Math.sin(t * .8 + q.ph) * .35; R.rotation = Math.sin(t * 6 + q.ph) * .07 }
-    else if (q.k === 'tur') { const a = t * .16; p.x = Math.cos(a) * 10; p.z = 1.5 + Math.sin(a) * 7; R.rotation = Math.PI - a + Math.sin(t * 1.6) * .1 }
-    else R.rotation = Math.sin(t * .9 + q.x) * .035 }
-  if (Z.LO() || (bubT -= dt) > 0) return; bubT = rnd(.5, 1.2); const c = SEA.it[Math.random() * 4 | 0]; for (let k = 0; k < 4; k++) Z.FX.add(W, {x: c.x + rnd(-1, 1), y: -.4, z: c.z + rnd(-1, 0), c: '#bff2ff', vx: rnd(-.3, .3), vz: rnd(-1.6, -.9), vy: .5, g: 0, s: rnd(.12, .3), s1: .3, l: rnd(1.4, 2.4), add: true}) }
+/* ---------- the stage and the places under the floor: modelled and lit in Blender (tools/blender/arena/disco.py) ---------- */
+let beams = [], spots = [], ball = null, camFit = null, ACT = null, STAGEM = null;
+const PAINT = (o = {}) => new THREE.MeshLambertMaterial({vertexColors: true, ...o});
+/* another place under the dance floor each match. y: its ground, r: the piece of ground on the photograph (x0, x1, z0, z1), bg: the colour of the night, k: how strongly it glows on the beat */
+const NIGHTS = [{n: 'sehir', hz: '#8a2cff', y: -21, r: [-44, 44, -62, 18], bg: '#1a1450', k: .12},
+  {n: 'orman', hz: '#1fe08a', y: -3.4, r: [-32, 32, -44, 20], bg: '#0a2a3c', k: .2},
+  {n: 'retro', hz: '#c22cff', y: -3.4, bg: '#170638', k: .25},
+  {n: 'uzay', hz: '#7a2cff', uzay: 1, y: -3.4, bg: '#0a0a2a', k: 0},
+  {n: 'deniz', hz: '#00a8ff', deniz: 1, y: -4.6, r: [-32, 32, -44, 20], bg: '#0b3a94', k: .08},
+  {n: 'kis', hz: '#6a5cff', y: -3.4, r: [-32, 32, -44, 20], bg: '#3a3a92', k: .1, fw: 1}];
+const PLACE = {}; let NT = null, fwT = 1, spT = 2, bubT = 1;
+const pic = async (k, rep) => { const t = await Z.loadTex(`a/${k}.webp`); if (rep) { t.wrapS = t.wrapT = rep; t.needsUpdate = true } return t };
+/* the next match's place is fetched while this one is played; at most two are kept in memory */
+function fetchPlace(n) { const A = ARENA; if (PLACE[n] && PLACE[n].ok) return Promise.resolve(PLACE[n]); return PLACE[n] || (PLACE[n] = Promise.all([A[n + '_f'] ? AR.bakedTex(A[n + '_f']) : null, AR.bakedTex(A[n + '_p']), AR.shapes(A['g_' + n]), n === 'uzay' ? pic('e699ec4830a5', THREE.MirroredRepeatWrapping) : n === 'deniz' ? pic('828e63f940ef', THREE.RepeatWrapping) : null]).then(([f, p, g, x]) => PLACE[n] = {f, p, x, g: Object.fromEntries(Object.entries(g).map(([k, v]) => [k.slice(n.length + 1), v])), ok: 1}).catch(e => { delete PLACE[n]; throw e })) }
+const turn = (k = 1) => NIGHTS[(S.ls.get('night', -1) + k + NIGHTS.length) % NIGHTS.length];
+async function preload() { const [a, st, sg, pad] = await Promise.all([AR.shapes(ARENA.g_actors), AR.bakedTex(ARENA.sahne_p), AR.shapes(ARENA.g_sahne), Z.loadImg(ARENA.pad), fetchPlace(turn().n)]); ACT = {...a, ...sg, stage: st, pad} }
+/* builds a place the first time it is shown; everything in it hangs on one group */
+function build(q) { const P = PLACE[q.n], g = P.o = new THREE.Group(), lo = Z.LO(), m = P.m = AR.baked(P.p, {fog: false}), flat = (geo, mt, y, o) => { const f = new THREE.Mesh(geo.rotateX(-Math.PI / 2), mt); Object.assign(mt, {depthTest: false, depthWrite: false}); f.position.y = y; f.renderOrder = o; g.add(f); return f }, live = (geo, x, y, z, s = 1, mt = P.live) => { const o = new THREE.Mesh(geo, mt); o.position.set(x, y, z); o.scale.setScalar(s); g.add(o); return o };
+  P.live = PAINT({fog: false}); P.step = []; W.scene.add(g);
+  if (P.f) { const [x0, x1, z0, z1] = q.r; P.fm = AR.baked(P.f, {fog: false}); P.f.flipY = false; const e = new THREE.PlaneGeometry(x1 - x0, z1 - z0), u = e.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, 1 - u.getY(i)); flat(e, P.fm, q.y, -12).position.set((x0 + x1) / 2, q.y, (z0 + z1) / 2) }
+  if (P.g.s) { const o = new THREE.Mesh(P.g.s, m); o.renderOrder = .5; g.add(o) }   // after the stage and the floor, which hide much of it
+  if (q.n === 'sehir') {  P.p.anisotropy = 2; g.children[0].renderOrder = .6; P.fm.depthTest = true;   // blocks of houses, six kinds; cars are little lights that run along the streets
+    const by = [[], [], [], [], [], []]; for (const [x, y, z, k] of [...ARENA.spots].sort((a, b) => b[2] - a[2])) by[k].push({x, y, z, s: new THREE.Sphere(new THREE.Vector3(x, y + 7, z), 10)});
+    const B = by.map((l, k) => { const o = new THREE.InstancedMesh(P.g['b' + k], m, l.length); o.frustumCulled = false; o.renderOrder = .5; g.add(o); return {o, l, key: ''} }), D = new THREE.Matrix4(), F = new THREE.Frustum();
+    P.step.push(() => { const c = W.cam; c.updateMatrixWorld(); F.setFromProjectionMatrix(D.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse));   // only the houses in sight are drawn
+      for (const b of B) { const v = b.l.filter(h => F.intersectsSphere(h.s)), key = v.map(h => h.x + ',' + h.z).join(); if (key === b.key) continue; b.key = key; v.forEach((h, i) => b.o.setMatrixAt(i, D.makeTranslation(h.x, h.y, h.z))); b.o.count = v.length; b.o.instanceMatrix.needsUpdate = true } });
+    const n = lo ? 40 : 110, o = new THREE.InstancedMesh(new THREE.BoxGeometry(.34, .3, 1), new THREE.MeshBasicMaterial({toneMapped: false, fog: false}), n), L = Array.from({length: n}, (_, i) => ({x: i % 2, l: (Math.random() * (i % 2 ? 9 : 10) | 0) - (i % 2 ? 7 : 5), s: Math.random() < .5 ? 1 : -1, v: rnd(3, 6), a: rnd(0, 80)})), d = new THREE.Object3D(), w = new THREE.Color('#fff0b8'), r = new THREE.Color('#ff3a4a'); o.frustumCulled = false; L.forEach((c, i) => o.setColorAt(i, c.s > 0 ? w : r)); g.add(o);
+    P.step.push((dt, t) => { L.forEach((c, i) => { const u = ((c.a + t * c.v) % 80 - 40) * c.s; if (c.x) { d.position.set(u, q.y + .25, c.l * 8 - 4 + c.s * .8); d.rotation.y = Math.PI / 2 } else { d.position.set(c.l * 8 - 4 - c.s * .8, q.y + .25, u - 20); d.rotation.y = 0 } d.updateMatrix(); o.setMatrixAt(i, d.matrix) }); o.instanceMatrix.needsUpdate = true }) }
+  if (q.n === 'orman') { const F = [[-10.2, 3.0], [10.6, 3.4], [.2, 12.8]].map(([x, z], i) => ({o: live(ACT.frog, x, q.y, z, 1.35), x, i}));
+    P.step.push((dt, t) => { const b = t * BPM / 60, u = b - Math.floor(b), j = RM ? 0 : Math.sin(u * Math.PI), k = (1 - u) ** 2, l = Math.floor(b) % 2 ? 1 : -1; for (const {o, x} of F) { o.position.y = q.y + .15 + j * .8; o.scale.set(1.35 * (1 + .09 * k), 1.35 * (1 - .13 * k + .08 * j), 1.35); o.rotation.set(0, -x * .03, j * .1 * l) }
+      if (!Z.LO() && Math.random() < dt * 12) { const a = Math.random() < .5 ? -1 : 1; Z.FX.add(W, {x: a * rnd(9, 16), y: rnd(-2.6, -.4), z: rnd(-5, 9), c: Math.random() < .6 ? '#e6ff6a' : '#8affd8', vx: rnd(-.5, .5), vz: rnd(-.5, .5), vy: rnd(.05, .5), g: 0, s: .2, s1: .05, l: rnd(1.4, 2.6), add: true}) } }) }
+  if (q.n === 'retro') {   // a glowing grid flows towards the camera, two roads run past the floor with cars on them
+    const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t };
+    const grid = cv(256, 256, x => { x.fillStyle = '#170638'; x.fillRect(0, 0, 256, 256); for (const [w, c] of [[26, 'rgba(255,40,190,.10)'], [14, 'rgba(255,60,200,.22)'], [6, '#ff3fc4'], [2, '#ffd0f2']]) { x.fillStyle = c; x.fillRect(128 - w / 2, 0, w, 256); x.fillRect(0, 128 - w / 2, 256, w) } }), road = cv(256, 192, x => { x.fillStyle = '#0c0722'; x.fillRect(0, 0, 256, 192); for (const u of [10, 246]) for (const [w, c] of [[20, 'rgba(25,216,255,.25)'], [9, '#19d8ff'], [3, '#e0fbff']]) { x.fillStyle = c; x.fillRect(u - w / 2, 0, w, 192) } x.fillStyle = '#ffe11f'; x.fillRect(124, 48, 8, 96) }), RDX = 10.6;
+    grid.repeat.set(40, 40); road.repeat.set(1, 40); P.own = [grid, road]; const gm = flat(new THREE.PlaneGeometry(120, 120), AR.baked(grid, {fog: false}), q.y, -12); for (const d of [-1, 1]) flat(new THREE.PlaneGeometry(4.4, 120), AR.baked(road, {fog: false}), q.y, -11.8).position.x = d * RDX;
+    const C = []; for (const d of [-1, 1]) for (let i = 0; i < 2; i++) { const o = live(ACT.car, d * RDX, q.y, 0, 1.15); o.rotation.y = d < 0 ? Math.PI : 0; C.push({o, d, at: i * 21 + (d > 0 ? 9 : 0)}) }
+    P.step.push((dt, t) => { const b = (1 - (t * BPM / 60) % 1) ** 2; gm.material.color.setScalar(RM ? .8 : .62 + .5 * b); if (!RM) grid.offset.y = road.offset.y = (t * .55) % 1;
+      for (const {o, d, at} of C) { const u = (at + t * 7) % 46 - 25; o.position.set(d * RDX + d * .95, q.y + (RM ? 0 : Math.abs(Math.sin(t * 9 + at)) * .05), d < 0 ? -u - 4 : u); if (!Z.LO() && Math.random() < dt * 16) Z.FX.add(W, {x: o.position.x + rnd(-.8, .8), y: q.y + .5, z: o.position.z - d * 1.9, c: d < 0 ? '#ff2f5a' : '#19d8ff', vx: 0, vz: -d * 3, vy: 0, g: 0, s: .5, s1: .05, l: .4, add: true}) } }) }
+  if (q.n === 'uzay') { P.x.repeat.set(7, 7); flat(new THREE.PlaneGeometry(240, 240), AR.baked(P.x, {fog: false}), q.y, -12); const L = ['pA', 'pB', 'pC', 'pD', 'pE'].map((k, i) => { P.g[k].computeBoundingSphere(); const c = P.g[k].boundingSphere.center.clone(), o = live(P.g[k].translate(-c.x, -c.y, -c.z), c.x, c.y, c.z, 1, m); return {o, c, i} });   // planets drift and roll a little
+    P.step.push((dt, t) => { if (!RM) P.x.offset.set(t * .0016, t * .0009); for (const {o, c, i} of L) { o.position.set(c.x + Math.sin(t * .12 + i) * .5, c.y + Math.sin(t * .2 + i * 2) * .3, c.z + Math.cos(t * .1 + i) * .35); o.rotation.set(Math.sin(t * .13 + i) * .08, Math.sin(t * .11 + i * 3) * .22, Math.sin(t * .15 + i) * .06) }
+      if (Z.LO() || (spT -= dt) > 0) return; spT = rnd(2, 4.5); const sd = Math.random() < .5 ? -1 : 1, x = sd * rnd(6, 11), z = rnd(-4, 7); for (let k = 0; k < 16; k++) Z.FX.add(W, {x: x - sd * k * .16, y: -.4, z: z - k * .1, c: k < 3 ? '#ffffff' : '#a9d4ff', vx: sd * 9, vz: 5.6, vy: 0, g: 0, s: .34 * (1 - k / 17), s1: .02, l: .75, add: true}) }) }
+  if (q.n === 'deniz') { P.x.repeat.set(11, 11); const ca = flat(new THREE.PlaneGeometry(240, 240), AR.baked(P.x, {fog: false, transparent: true, opacity: .22, blending: THREE.AdditiveBlending}), q.y, -11), fishy = ['#ffb347', '#5fe0ff', '#ff86c0'], F = [], J = [];   // a net of light on the sand, fish, jellyfish and a turtle
+    for (let i = 0; i < 12; i++) { const b = i % 2; F.push({o: live(ACT.fish, 0, 0, 0, .8 + (i % 3) * .22), v: (b ? -1 : 1) * (.9 + (i * .37) % .8), z: [2.2, 7.6, -3, 8.8, 4.6, 6.4, .4, 9.8, -1.4, -9, 11.4, -13][i], ph: i * 1.9, at: i * 4.1}) }
+    [[-10.4, -2, 1.7], [11, -1, 1.4], [.2, 9.4, 1.2], [-13, 9, 1.5], [14, -9, 1.6]].forEach(([x, z, s], i) => J.push({o: live(ACT.jelly, x, -2, z, s), x, z, s, ph: i * 2})); const tu = live(ACT.turtle, 0, -2.4, 0, 1.7);
+    P.step.push((dt, t) => { if (!RM) P.x.offset.set(-t * .008, t * .011);
+      for (const {o, v, z, ph, at} of F) { const u = ((at + t * Math.abs(v)) % 40) - 20; o.position.set(v > 0 ? u : -u, -2.6 + Math.sin(ph) * .7, z + Math.sin(t * .8 + ph) * .35); o.rotation.set(-.55, (v > 0 ? 0 : Math.PI) + Math.sin(t * 7 + ph) * .18, 0, 'XYZ') }
+      for (const {o, x, z, s, ph} of J) { const b = Math.sin(t * 2.4 + ph); o.scale.set(s * (1 + .08 * b), s * (1 - .1 * b), s * (1 + .08 * b)); o.position.set(x + Math.sin(t * .3 + ph) * .6, -2.1 - .35 * b, z) }
+      { const a = t * .16; tu.position.set(Math.cos(a) * 11, -2.4 + Math.sin(t * .7) * .2, 1.5 + Math.sin(a) * 8.6); tu.rotation.set(Math.sin(t * 1.6) * .12, -a - Math.PI / 2, 0) }
+      if (Z.LO() || (bubT -= dt) > 0) return; bubT = rnd(.5, 1.2); const a = Math.random() < .5 ? -1 : 1, x = a * rnd(9, 13), z = rnd(-3, 9); for (let k = 0; k < 4; k++) Z.FX.add(W, {x: x + rnd(-1, 1), y: -2.4, z: z + rnd(-1, 0), c: '#bff2ff', vx: rnd(-.3, .3), vz: rnd(-1, -.4), vy: 1.2, g: 0, s: rnd(.12, .3), s1: .3, l: rnd(1.4, 2.4), add: true}) }) }
+  if (q.n === 'kis') { const a = live(P.g.adam, 0, q.y, 0, 1, m); a.geometry.translate(0, -q.y, 0);   // the snowmen bounce to the beat
+    P.step.push((dt, t) => { if (!RM) a.scale.y = .95 + .09 * Math.abs(Math.sin(t * Math.PI * BPM / 60)); if (Math.random() < dt * (Z.LO() ? 10 : 30)) Z.FX.add(W, {x: rnd(-13, 13), y: rnd(4, 8), z: rnd(-8, 10), c: '#ffffff', vx: rnd(-.6, .3), vz: rnd(-.2, .4), vy: rnd(-2, -1.2), g: 0, s: rnd(.1, .2), s1: .1, l: rnd(3, 4.5)}) }) }
+  return g }
+function showNight(q) { const P = PLACE[q.n]; if (!P || !P.ok) return; NT = q; if (!P.o) build(q); for (const k in PLACE) if (PLACE[k].o) PLACE[k].o.visible = k === q.n; W.scene.background.set(q.bg);
+  const nx = turn().n; for (const k in PLACE) if (k !== q.n && k !== nx && PLACE[k].ok) { const o = PLACE[k]; for (const t of [o.f, o.p, o.x, ...(o.own || [])]) if (t) t.dispose(); for (const n in o.g) o.g[n].dispose(); if (o.o) { o.o.traverse(m => { if (m.isInstancedMesh) m.dispose(); if (m.material) m.material.dispose() }); W.scene.remove(o.o) } delete PLACE[k] } }
+function cityNight() { const i = (S.ls.get('night', -1) + 1) % NIGHTS.length; S.ls.set('night', i); const q = NIGHTS[i]; if (PLACE[q.n] && PLACE[q.n].ok) showNight(q); else fetchPlace(q.n).catch(() => {}); setTimeout(() => fetchPlace(turn().n).catch(() => {}), 6000) }
+function placeStep(dt, t) { const P = NT && PLACE[NT.n]; if (!P || !P.o) return; for (const f of P.step) f(dt, t); const b = RM ? .4 : Math.pow(Math.max(0, Math.cos(t * Math.PI * BPM / 60)), 4), k = 1 - NT.k * .5 + NT.k * b; P.m.color.setScalar(k); if (P.fm) P.fm.color.setScalar(k); if (STAGEM) STAGEM.color.setScalar(.95 + .22 * b) }
 function firework() { const sd = Math.random() < .5 ? -1 : 1, x = sd * rnd(5.8, 8.5), z = rnd(-6, 2), y = rnd(.5, 2.5), c = PAL[Math.random() * PAL.length | 0][1];
   for (let k = 0; k < 34; k++) { const a = k / 34 * 6.283, v = k % 2 ? 4.6 : 2.8; Z.FX.add(W, {x, y, z, c: k % 3 ? c : '#ffffff', vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rnd(1, 2.4), g: 2.4, s: .38, s1: .06, l: rnd(.8, 1.3), add: true}) } }
-async function scenery(w) { W = w;
-  const TL = new THREE.TextureLoader(), ld = u => new Promise(r => TL.load(u, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; r(t) }, undefined, () => r(null)));
-  const ks = Object.keys(DART), [boothG, spk2G, ...tx] = await Promise.all([Z.loadGLB(ART.booth).catch(() => null), Z.loadGLB(ART.spk2).catch(() => null), ...ks.map(k => ld(DART[k]))]); ks.forEach((k, i) => DTX[k] = tx[i]);
-  buildBoard();
+async function scenery(w) { W = w; const lo = Z.LO(), FY = -.75, SZ = -HALF - 1.9, beat = t => t * Math.PI * 2 * BPM / 60;   // stage level and centre
+  buildBoard(); if (W.dome) W.dome.visible = false; W.scene.background = new THREE.Color('#0b1a3c'); W.scene.fog = null;
   PK = new Pickups(W, {kinds: ['hiz', 'kalkan', 'sok'], free: (x, z) => { const t = tileAt(x, z); return !!t && !t.dead && !t.crack && t.st === 0 && Math.abs(x - t.x) < .7 && Math.abs(z - t.z) < .7 }, got: take, every: [4, 7], max: 1, r: HALF - .5, FX: Z.FX});
-  if (W.dome) W.dome.visible = false; W.scene.background = new THREE.Color('#0b1a3c'); W.scene.fog = null;
-  const FY = -.75; // the painted rooftop level
-  if (DTX.fon) { const img = DTX.fon.image, iw = img.width, ih = img.height, s = PXS * 1600 / iw;
-    // far city: the backdrop's street area, mirrored out to the horizon so tall screens never see an edge
-    const cc = document.createElement('canvas'); cc.width = 760; cc.height = 420; cc.getContext('2d').drawImage(img, 420 * iw / 1600, 470 * ih / 900, 760 * iw / 1600, 420 * ih / 900, 0, 0, 760, 420);
-    const ft = new THREE.CanvasTexture(cc); ft.colorSpace = THREE.SRGBColorSpace; ft.wrapS = ft.wrapT = THREE.MirroredRepeatWrapping; const fw = 760 * PXS * 1.15, fh = 420 * PXS * 1.15; ft.repeat.set(240 / fw, 240 / fh);
-    const far = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({map: ft, color: new THREE.Color(1.5, 1.35, 2.1), depthTest: false, depthWrite: false, fog: false, toneMapped: false})); far.rotation.x = -Math.PI / 2; far.position.set(0, FY - .02, 0); far.renderOrder = -12; W.scene.add(far); CITY.far = far;
-    // the painted backdrop itself with feathered edges, so it melts into the far city
-    const c = document.createElement('canvas'); c.width = iw; c.height = ih; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'destination-out';
-    const fe = (x0, y0, x1, y1, rx, ry, rw, rh) => { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(rx, ry, rw, rh) };
-    const fx = iw * .09, fy = ih * .14; fe(0, 0, fx, 0, 0, 0, fx, ih); fe(iw, 0, iw - fx, 0, iw - fx, 0, fx, ih); fe(0, ih, 0, ih - fy, 0, ih - fy, iw, fy); fe(0, 0, 0, ih * .02, 0, 0, iw, ih * .02);
-    const bt = new THREE.CanvasTexture(c); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 4;
-    const bw = iw * s, bh = ih * s, back = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({map: bt, color: new THREE.Color(1.45, 1.35, 1.6), blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, fog: false, toneMapped: false}));
-    back.rotation.x = -Math.PI / 2; back.position.set(0, FY, -HALF - .1 - 205 * PXS + bh / 2); back.renderOrder = -11; W.scene.add(back); CITY.back = back }
-  W.upd.push(spaceStep, seaStep, snowyStep, retroStep, woodsStep);
+  showNight(turn()); W.upd.push(placeStep);
   { BRG.length = 0; const g = new THREE.RingGeometry(.82, 1, 40).rotateX(-Math.PI / 2); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: '#ffd23f', transparent: true, depthWrite: false, toneMapped: false})); m.visible = false; m.renderOrder = 3; W.scene.add(m); BRG.push({m, on: 0}) } }
   W.upd.push(dt => { if (NT.fw && !Z.LO() && (fwT -= dt) < 0) { fwT = rnd(.7, 1.9); firework() } });
-  const SZ = -HALF - 1.9; // stage terrace center
-  // neon haze over the city and a glowing frame around the floor, both breathing with the beat
-  { const gt = (r0, sq) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); if (sq) { x.shadowColor = '#fff'; for (const [b, w] of [[34, 5], [14, 5], [0, 4]]) { x.shadowBlur = b; x.lineWidth = w; x.strokeStyle = '#fff'; x.strokeRect(40, 40, 176, 176) } } else { const g = x.createRadialGradient(128, 128, r0, 128, 128, 127); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.5, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256) } return new THREE.CanvasTexture(c) };
-    const gm = (map, col, o) => new THREE.MeshBasicMaterial({map, color: col, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false}), ht = gt(4), hz = [];
-    for (const [x, z, s, col] of [[-11, -3, 17, '#8a2cff'], [11, -3, 17, '#008cff'], [-10, 8, 15, '#ff2fa8'], [10, 8, 15, '#12c8c0'], [0, 12, 18, '#5a3cff']]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), gm(ht, col, .4)); m.rotation.x = -Math.PI / 2; m.position.set(x, FY - .01, z); m.renderOrder = -10; W.scene.add(m); hz.push(m) } CITY.hz = hz;
-    const fs = (HALF + .28) * 2 * 256 / 176, fr = new THREE.Mesh(new THREE.PlaneGeometry(fs, fs), gm(gt(0, 1), '#ff5fd0', 1)); fr.rotation.x = -Math.PI / 2; fr.position.set(0, -.12, 0); fr.renderOrder = -9; W.scene.add(fr);
-    W.upd.push((dt, t) => { const b = Math.pow(Math.max(0, Math.cos(t * Math.PI * BPM / 60)), 4); fr.material.color.setHSL((t * .06) % 1, 1, .46); fr.material.opacity = .65 + .35 * b; hz.forEach((m, i) => m.material.opacity = .3 + .12 * Math.sin(t * .8 + i * 1.7) + .1 * b) }) }
-  const spr = (k, h, x, y, z, cy = 0) => { const t = DTX[k]; if (!t) return null; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, alphaTest: .05, fog: false, toneMapped: false})); m.scale.set(h * t.image.width / t.image.height, h, 1); m.center.set(.5, cy); m.position.set(x, y, z); W.scene.add(m); return m };
-  // the painted neon stage stands behind the DJ, leaning back to face the camera
-  const sg = await ld('a/26a81bceb183.webp'); if (sg) { const m = new THREE.Mesh(new THREE.PlaneGeometry(11.7, 8), new THREE.MeshBasicMaterial({map: sg, transparent: true, depthWrite: false, fog: false, toneMapped: false})); m.position.set(0, FY + 3.1, SZ - 2.4); m.rotation.x = -.5; m.renderOrder = -8; W.scene.add(m);
-    W.upd.push((dt, t) => { const b = Math.pow(Math.max(0, Math.cos(t * Math.PI * BPM / 60)), 4); m.material.color.setScalar(.95 + .4 * b) }) }
-  // DJ behind the booth, speakers at both sides, mirror ball overhead
-  const dj = spr('dj', 2.5, 0, FY + .1, SZ - .7);
-  if (boothG) { const b = Z.propFrom(boothG, 1.25); b.position.set(0, FY, SZ + .35); b.rotation.y = -Math.PI / 2; W.scene.add(b) }
-  if (spk2G) for (const x of [-3.1, 3.1]) { const g = Z.propFrom(spk2G, 2.3); g.position.set(x, FY, SZ - .2); g.rotation.y = -Math.PI / 2 - x * .06; W.scene.add(g); W.upd.push((dt, t) => { const k = 1 + Math.pow(Math.max(0, Math.cos(t * Math.PI * 2 * BPM / 60)), 8) * .06; g.scale.set(k, k, k) }) }
-  if (dj) W.upd.push((dt, t) => { const b = t * Math.PI * 2 * BPM / 60; dj.position.y = FY + .1 + Math.abs(Math.sin(b / 2)) * .1; dj.material.rotation = Math.sin(b / 2) * .04 });
-  ball = spr('top', 1.5, 0, 5, SZ - 1.4, .5); if (ball && sg) ball.visible = false; // the stage art brings its own mirror ball, this one only places the sparks
-  // party guests around the stage: a cactus that dances, a jukebox, smoke machines, and golden records on the side lounges
-  { const D = {kaktus: '0675c8055514', juke: '0d7d15a4d2a9', duman: '188e9b8b6076', isik: '9ba20d9213d3', plak: 'cacd33690d1a'}, k = Object.keys(D), tx = await Promise.all(k.map(n => ld(`a/${D[n]}.webp`))); k.forEach((n, i) => DTX[n] = tx[i]);
-    const beat = t => t * Math.PI * 2 * BPM / 60, put = (n, h, x, z, f) => { const m = spr(n, h, x, FY, z); if (m && f) { const w = m.scale.x; W.upd.push((dt, t) => f(m, t, w, h)) } return m };
-    put('kaktus', 1.75, -4.75, SZ + .5, (m, t, w, h) => { const b = beat(t), q = Math.abs(Math.sin(b / 2)); m.scale.set(w * (1.06 - .1 * q), h * (.94 + .12 * q), 1); m.material.rotation = Math.sin(b / 2) * .13; m.position.y = FY + q * .12 });
-    put('juke', 1.9, 4.75, SZ + .5, (m, t) => m.material.color.setScalar(.92 + .3 * Math.pow(Math.max(0, Math.cos(beat(t))), 4)));
-    put('isik', 1.6, -8.6, -HALF + .6); put('plak', 1.6, 8.6, -HALF + .6, (m, t) => { m.material.rotation = Math.sin(beat(t) / 4) * .05 });
-    put('duman', 1, -7.1, -HALF - .2); let sm = 0; if (!Z.LO()) W.upd.push(dt => { if ((sm -= dt) < 0) { sm = .16; Z.FX.add(W, {x: -6.6, y: FY + .6, z: -HALF - .2, c: '#e2b4ff', vx: rnd(.5, 1.1), vz: rnd(-.2, .3), vy: rnd(.2, .6), g: -.2, s: .3, s1: 1, l: rnd(.8, 1.3)}) } }) }
-  // stage glow strip under the booth
+  // the stage with booth, arch, jukebox, side islands and the golden rail around the floor: one mesh. The speakers thump on their own
+  STAGEM = AR.baked(ACT.stage, {fog: false}); AR.fixed(W, ACT.sahne_s, STAGEM); for (const x of [-3.1, 3.1]) { const g = new THREE.Mesh(ACT[x < 0 ? 'sahne_spkL' : 'sahne_spkR'].translate(-x, -FY, -SZ + .2), STAGEM); g.position.set(x, FY, SZ - .2); W.scene.add(g); W.upd.push((dt, t) => { const k = 1 + Math.pow(Math.max(0, Math.cos(beat(t))), 8) * .06; g.scale.set(k, k, k) }) }
+  { const L = [], n = 15, e = HALF + .24; for (let i = 0; i < n; i++) { const u = -e + 2 * e * (i + .5) / n; L.push([u, -.17, -e, i % 6], [u, -.17, e, (i + 3) % 6], [-e, -.17, u, (i + 1) % 6], [e, -.17, u, (i + 4) % 6]) } AR.bulbs(W, L, PAL.map(p => p[1]), .09) }
+  // the DJ: nods, bobs and scratches; the cactus dances; the mirror ball turns
+  { const m = PAINT({emissive: '#2a1440'}), g = new THREE.Group(), b = new THREE.Mesh(ACT.dj, m), h = new THREE.Mesh(ACT.djhead, m), A = [-1, 1].map(q => { const a = new THREE.Mesh(ACT.djarm, m); a.position.set(q * .4, 1.18, 0); g.add(a); return a }); h.position.y = 1.32; g.add(b, h); g.position.set(0, FY, SZ - .62); g.scale.setScalar(1.12); W.scene.add(g); if (!A[0].geometry.userData.mir) { const l = ACT.djarm.clone().scale(-1, 1, 1), x = l.index.array; for (let i = 0; i < x.length; i += 3) { const v = x[i]; x[i] = x[i + 1]; x[i + 1] = v } l.computeVertexNormals(); A[0].geometry = l }
+    const c = new THREE.Mesh(ACT.cactus, m); c.position.set(-4.95, FY, SZ + .5); W.scene.add(c);
+    W.upd.push((dt, t) => { const u = beat(t), q = Math.abs(Math.sin(u / 2)); g.position.y = FY + .1 + q * .1; g.rotation.z = Math.sin(u / 2) * .05; h.rotation.set(.12 + q * .16, Math.sin(u / 8) * .35, Math.sin(u / 2) * .1); A[0].rotation.set(Math.sin(u) * .14, Math.sin(u * 2) * .16, 0); A[1].rotation.set(Math.floor(t * BPM / 60 / 8) % 2 ? -1.25 - q * .35 : Math.sin(u + 1) * .14, Math.sin(u * 2 + 2) * .16, 0);
+      c.scale.set(1.12 * (1.06 - .1 * q), 1.12 * (.94 + .12 * q), 1.12); c.rotation.z = Math.sin(u / 2) * .13; c.position.y = FY + q * .12 }) }
+  ball = new THREE.Mesh(ACT.ball, new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: false})); ball.scale.setScalar(.72); ball.position.set(0, FY + 3.75, SZ - 2.5); W.scene.add(ball);
+  if (!lo) { let sm = 0; W.upd.push(dt => { if ((sm -= dt) < 0) { sm = .16; Z.FX.add(W, {x: -8.7, y: FY + .5, z: -6.2, c: '#e2b4ff', vx: rnd(.5, 1.1), vz: rnd(.1, .5), vy: rnd(.2, .6), g: -.2, s: .3, s1: 1, l: rnd(.8, 1.3)}) } }) }
   // moving spotlights on the side lounges (purple left, cyan right like the key art) + two more from the stage
   const bm = new THREE.MeshBasicMaterial({color: '#fff', transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false});
-  const fix = [[-10.2, -HALF - 1.4, '#b04dff', -1], [10.2, -HALF - 1.4, '#22e0ff', 1]]; if (!Z.LO()) fix.push([-4.6, SZ - 1.2, '#ff4fb8', -1], [4.6, SZ - 1.2, '#ffe11f', 1]);
-  for (const [x, z, col, sd] of fix) { const g = new THREE.ConeGeometry(1.6, 14, 24, 1, true); g.translate(0, 7, 0); const m = new THREE.Mesh(g, bm.clone()); m.material.color.set(col); m.position.set(x, FY + .5, z); m.renderOrder = 3; W.scene.add(m);
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 8), new THREE.MeshBasicMaterial({color: col, toneMapped: false})); lamp.position.copy(m.position); W.scene.add(lamp); beams.push({m, sd, ph: rnd(0, 6)}) }
+  const fix = [[-10.05, -8.35, '#b04dff', -1], [10.05, -8.35, '#22e0ff', 1]]; if (!Z.LO()) fix.push([-4.6, SZ - 1.2, '#ff4fb8', -1], [4.6, SZ - 1.2, '#ffe11f', 1]);
+  for (const [x, z, col, sd] of fix) { const g = new THREE.ConeGeometry(1.6, 14, 24, 1, true); g.translate(0, 7, 0); const m = new THREE.Mesh(g, bm.clone()); m.material.color.set(col); m.position.set(x, FY + (Math.abs(x) > 9 ? 1.4 : .5), z); m.renderOrder = 3; W.scene.add(m);
+    beams.push({m, sd, ph: rnd(0, 6)}) }
   // colored light spots sweeping over the floor
   const spm = new THREE.MeshBasicMaterial({map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 63); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) })(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .35, toneMapped: false});
   for (let k = 0; k < (Z.LO() ? 2 : 4); k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), spm.clone()); m.material.color.set(['#ffffff', '#b04dff', '#22e0ff', '#ff4fb8'][k]); m.rotation.x = -Math.PI / 2; m.position.y = .03; m.renderOrder = 2; W.scene.add(m); spots.push({m, a: rnd(.3, .6), b: rnd(.25, .5), ph: rnd(0, 6)}) }
@@ -268,8 +203,8 @@ async function scenery(w) { W = w;
     for (const {m, sd, k} of LASER) { const a = n => Math.sin(n * 2.1 + k * .9 + sd) * .5 + (k - 1.5) * .24; m.rotation.z = a(i0) + (a(i0 + 1) - a(i0)) * e; m.rotation.x = -.35; m.material.color.lerp(lc, .2); m.material.opacity = (.22 + .5 * Math.pow(1 - f, 2)) * on } });
   W.upd.push((dt, t) => { for (const b of beams) { b.m.rotation.z = -b.sd * (.55 + Math.sin(t * .8 + b.ph) * .35); b.m.rotation.x = -.25 + Math.cos(t * .6 + b.ph) * .3 }
     for (const s of spots) { s.m.position.x = Math.sin(t * s.a + s.ph) * HALF * .75; s.m.position.z = Math.cos(t * s.b + s.ph * 1.7) * HALF * .75 }
-    if (ball) ball.material.rotation = t * .6;
-    if (ball && Math.random() < dt * (Z.LO() ? 4 : 12)) { const a = rnd(0, 6.28), r = rnd(.3, .75); Z.FX.add(W, {x: ball.position.x + Math.cos(a) * r, y: ball.position.y + Math.sin(a) * r, z: ball.position.z + .5, c: '#fff', g: 0, s: .05, s1: .32, l: .35, tex: 'star', add: true}) } });
+    ball.rotation.y = t * .6;
+    if (Math.random() < dt * (Z.LO() ? 4 : 12)) { const a = rnd(0, 6.28), r = rnd(.3, .75); Z.FX.add(W, {x: ball.position.x + Math.cos(a) * r, y: ball.position.y + Math.sin(a) * r, z: ball.position.z + .7, c: '#fff', g: 0, s: .05, s1: .32, l: .35, tex: 'star', add: true}) } });
 }
 
 /* ---------- camera: fixed, the whole grid and the DJ stage in frame like the key art ---------- */
@@ -290,7 +225,7 @@ function placeCam(dt) { if (!camFit || camFit.k !== W.W + 'x' + W.H) fitCam(); c
 
 /* ---------- match ---------- */
 const C = Z.runner({world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
-  scenery, onStart: newMatch, step, draw});
+  preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
   ps.forEach((p, k) => { dressRider(p, k) });
@@ -534,7 +469,7 @@ function plunge(p) { const n = Z.LO() ? 8 : 22, y = -2.3, {x, z} = p;
     for (let k = 0; k < n; k++) { const a = k / n * 6.283; Z.FX.add(W, {x: x + Math.cos(a) * .5, y, z: z + Math.sin(a) * .5, c: k % 3 ? '#e2fbff' : '#5ad8ff', vx: Math.cos(a) * rnd(1, 3.2), vz: Math.sin(a) * rnd(1, 3.2), vy: rnd(6, 11), g: 17, s: rnd(.3, .55), s1: .1, l: rnd(.9, 1.3)}) }
     Z.FX.puff(W, x, y, z, 9, '#dff6ff'); for (let k = 0; k < n / 3; k++) Z.FX.add(W, {x: x + rnd(-.7, .7), y, z: z + rnd(-.7, .7), c: '#bff2ff', vz: rnd(-1.2, -.5), vy: rnd(.8, 1.8), g: 0, s: .14, s1: .34, l: rnd(1.1, 1.9), add: true}) }
   else if (NT.uzay) { for (let k = 0; k < 5; k++) Z.tone(1760 - k * 220, 1500 - k * 220, .16, .05, 'sine', k * .06); for (let k = 0; k < n; k++) { const a = k / n * 6.283, v = k % 2 ? 5 : 2.8; Z.FX.add(W, {x, y, z, c: k % 3 ? '#ffe9a0' : p.col, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rnd(.5, 3), g: 0, s: .5, s1: .06, l: rnd(.7, 1.2), tex: 'star', vr: rnd(-6, 6), add: true}) } }
-  else { Z.noise(.22, 5200, 1800, .12, 'highpass'); Z.FX.burst(W, x, y, z, [p.col, '#ffffff', NT.hz[0]], n, 4.4, {s: .3, add: true, up: 1.2}) } }
+  else { Z.noise(.22, 5200, 1800, .12, 'highpass'); Z.FX.burst(W, x, y, z, [p.col, '#ffffff', NT.hz], n, 4.4, {s: .3, add: true, up: 1.2}) } }
 function out(p) { Z.gone(p, null, 1.2, -1.2); p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
   if (!p.bot) { Z.buzz([60, 40, 60]); Z.banner('DÜŞTÜN!', left + ' kişi kaldı', 1400) } }
 function results() { M.over = 1; const order = M.order.length === 4 ? M.order : [...M.order, ...M.ps.filter(p => !M.order.includes(p))]; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
