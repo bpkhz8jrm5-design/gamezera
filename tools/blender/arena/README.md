@@ -61,3 +61,5 @@ the page puts them in place with CSS. `python puzzle.py hq 1 && python pack.py h
 
 CLIMB is a 2D canvas: `climb.py` makes the floors (ten styles, three widths, each with a light-only picture that pulses with the beat)
 and the things on them (jelly, belt, spring, chests, coin, hoverboard). `python climb.py hq 1 && python pack.py hq index CLIMB`.
+`climb_things.py` makes everything that stands, rolls or flies there (one strip of poses each) and `climb_places.py` the ten scenes behind.
+Both take the same `out quality [name]`; put all their `*.json` into one folder with those of `climb.py`, then pack once.
