@@ -81,7 +81,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a2e;font-family:sy
 /* after the first seconds everybody knows who is who: rings and hair show the colour, only the arrow over you stays */
 .quiet .pl{font-size:0}
 #lbl{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-.pl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:800 11px GZT,system-ui;color:var(--c);opacity:.85;text-shadow:0 0 2px #000,0 1px 2px #000;white-space:nowrap;text-align:center;will-change:transform}
+.pl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:800 12px GZT,system-ui;color:var(--c);color:color-mix(in srgb,var(--c) 55%,#fff);text-shadow:0 0 2px #000,0 0 3px #000,0 1px 3px #000;white-space:nowrap;text-align:center;will-change:transform}
 .pl.me::after{content:'';display:block;margin:2px auto 0;width:0;height:0;border:8px solid transparent;border-top:10px solid #ffd23f;border-bottom:0;animation:zbo .6s ease-in-out infinite alternate}
 @keyframes zbo{to{transform:translateY(5px)}}
 .pop{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:800 15px GZT,system-ui;color:var(--c,#ffd23f);text-shadow:0 0 2px #000,0 1px 3px #000;white-space:nowrap;animation:zpop .72s ease-out forwards}
