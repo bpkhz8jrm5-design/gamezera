@@ -42,7 +42,7 @@ class N:
     def ramp(s, f, a, b): return s.add('MapRange', {0: f, 1: a, 2: b}, clamp=True, interpolation_type='SMOOTHSTEP').outputs[0]
     def math(s, op, a, b=0): return s.add('Math', {0: a, 1: b}, operation=op).outputs[0]
 
-def mat(name, color, color2=None, kind='plain', snow=0, rough=.75, glow=0, spec=.25, sub=0, scale=1, snowc='#f4f7ff'):
+def mat(name, color, color2=None, kind='plain', snow=0, rough=.75, glow=0, spec=.25, sub=0, scale=1, snowc='#f4f7ff', flakes=2.6):
     """kind: plain, wood (grain along the part), stone, cloth, snow, ice. snow = how much lies on everything that faces up (0..1)"""
     m = bpy.data.materials.new(name); m.use_nodes = True; k = N(m); k.n.clear(); c = lin(color); c2 = lin(color2) if color2 else [v * .55 for v in c]
     loc = k.add('Attribute', attribute_name='loc').outputs['Vector']; rnd = k.add('Attribute', attribute_name='rnd').outputs['Fac']; geo = k.add('NewGeometry'); pos = geo.outputs['Position']; up = k.add('SeparateXYZ', {0: geo.outputs['Normal']}).outputs[2]; bump = None; bs, bd = .5, .05
@@ -67,7 +67,7 @@ def mat(name, color, color2=None, kind='plain', snow=0, rough=.75, glow=0, spec=
     col = k.mix(1, col, k.add('CombineColor', {i: k.add('MapRange', {0: rnd, 1: 0, 2: 1, 3: .82, 4: 1.14}).outputs[0] for i in range(3)}).outputs[0], 'MULTIPLY')
     nrm = k.add('Bump', {'Height': bump, 'Strength': bs, 'Distance': bd}).outputs[0] if bump else None
     if snow:
-        sn = k.add('TexNoise', {'Vector': pos, 'Scale': 2.6, 'Detail': 5}).outputs[0]; w = k.math('ADD', up, k.math('MULTIPLY', k.math('SUBTRACT', sn, .5), 1.1)); f = k.ramp(w, 1.12 - snow * .75, 1.24 - snow * .75); col = k.mix(f, col, lin(snowc))
+        sn = k.add('TexNoise', {'Vector': pos, 'Scale': flakes, 'Detail': 5}).outputs[0]; w = k.math('ADD', up, k.math('MULTIPLY', k.math('SUBTRACT', sn, .5), 1.1)); f = k.ramp(w, 1.12 - snow * .75, 1.24 - snow * .75); col = k.mix(f, col, lin(snowc))
     b = k.add('BsdfPrincipled', {'Base Color': col, 'Roughness': rough, 'Specular IOR Level': spec})
     if sub: b.inputs['Subsurface Weight'].default_value = sub; b.inputs['Subsurface Radius'].default_value = (.5, .7, 1); b.inputs['Subsurface Scale'].default_value = .12
     if nrm: k.l.new(nrm, b.inputs['Normal'])
@@ -171,9 +171,9 @@ def card(name, pts, uv):
     me = bpy.data.meshes.new(name); me.from_pydata([TO @ Vector(p) for p in pts], [], [tuple(range(len(pts)))]); u = me.uv_layers.new(name='UVMap')
     for i, (a, b) in enumerate(uv): u.data[i].uv = (a, 1 - b)
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); return o
-def look(pos, at, fov, out, w=1280, h=720, exp=1, samples=40):
-    """a quick picture from the game's camera"""
-    c = bpy.data.cameras.new('v'); o = bpy.data.objects.new('v', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'; c.angle = math.radians(fov); p, a = TO @ Vector(pos), TO @ Vector(at); o.location = p; o.rotation_euler = (a - p).to_track_quat('-Z', 'Y').to_euler()
+def look(pos, at, fov, out, w=1280, h=720, exp=1, samples=40, tall=1):
+    """a quick picture from the game's camera. tall: the same view goes on below, so many times as high"""
+    c = bpy.data.cameras.new('v'); o = bpy.data.objects.new('v', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'; c.angle = 2 * math.atan(math.tan(math.radians(fov / 2)) * tall); c.shift_y = (1 - tall) / 2 / tall; h = int(h * tall); p, a = TO @ Vector(pos), TO @ Vector(at); o.location = p; o.rotation_euler = (a - p).to_track_quat('-Z', 'Y').to_euler()
     sc.render.resolution_x, sc.render.resolution_y = w, h; sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.filepath = out + '.exr'; bpy.ops.render.render(write_still=True); i = bpy.data.images.load(out + '.exr'); Image.fromarray(film(_px(i), exp)).save(out + '.png')
 def cull(o, floor=.0):
     """the camera always looks from the front and from above: faces it can never see are dropped"""
@@ -230,3 +230,39 @@ def export(objs, path, colors=False):
     for o in objs: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_materials='PLACEHOLDER', export_yup=True, export_apply=True, export_normals=colors or 'n' in path, export_vertex_color='ACTIVE' if colors else 'NONE', export_all_vertex_colors=False, export_animations=False, export_skins=False, export_morph=False)
     print(path, os.path.getsize(path) >> 10, 'KB', sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons), 'tris')
+
+# ---------------------------------------------------------------- one light for many hours (Party): sun and sky are worked out apart
+def rebake(objs, size, samples):
+    """bakes objs once more into the same places as the last bake()"""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]; img = bpy.data.images.new('bake', size, size, float_buffer=True, alpha=True); img.generated_color = (0, 0, 0, 0)
+    for m in {m for o in objs for m in o.data.materials}: m.node_tree.nodes.active.image = img
+    sc.cycles.samples = samples; bpy.ops.object.bake(type='COMBINED', pass_filter={'EMIT', 'DIRECT', 'INDIRECT', 'COLOR', 'DIFFUSE'}); a = _px(img).copy(); bpy.data.images.remove(img); return a
+def shine(sun_on, sky_on):
+    for o in sc.objects:
+        if o.type == 'LIGHT' and o.data.type == 'SUN': o.hide_render = not sun_on
+    for n in sc.world.node_tree.nodes:
+        if n.type == 'BACKGROUND': n['full'] = n.get('full', n.inputs[1].default_value); n.inputs[1].default_value = n['full'] if sky_on else 0
+def thin(o, tris):
+    """fewer triangles for a mesh whose light is baked: small bevels go first"""
+    n = sum(len(p.vertices) - 2 for p in o.data.polygons); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, tris / n); d.use_collapse_triangulate = True; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='d'); print(o.name, n, '->', len(o.data.polygons), 'tris')
+LUM = np.array([.2126, .7152, .0722], 'f')
+def daylight(sky_, sun_, exp, sat=1.08):
+    """picture of both lights together; its fourth channel says how much of it came from the sun, so the game can change the hour"""
+    a, b = sky_[..., :3] @ LUM, sun_[..., :3] @ LUM; s = b / np.maximum(a + b, 1e-5); return np.concatenate([film(sky_[..., :3] + sun_[..., :3], exp, sat), (55 + 200 * np.clip(s, 0, 1) + .5).astype('u1')[..., None]], -1)
+def store2(u8, q=82):
+    """like store(), for a picture with a fourth channel: the channel lies under the picture, both get lossy compression"""
+    h, w = u8.shape[:2]; s = np.asarray(Image.fromarray(u8[..., 3]).resize((w // 2, h // 2), Image.BOX)); t = np.zeros((h // 2, w), 'u1'); t[:, :w // 2] = s; return store(np.concatenate([u8[..., :3], np.repeat(t[..., None], 3, -1)], 0), q=q)
+def binary(models, path):
+    """models = {name: (object, origin)} as one small file: positions 16 bit in their own box, places in the picture 16 bit, glow and paint 8 bit"""
+    import struct; H = {}; D = bytearray(); GL = lambda m: (m.get('glow', 0), m.get('paint', 0))
+    for name, (o, at) in models.items():
+        me = o.data; me.calc_loop_triangles(); n = len(me.loops); u = np.empty(n * 2, 'f'); me.uv_layers[0].data.foreach_get('uv', u); u = u.reshape(-1, 2); vi = np.empty(n, 'i'); me.loops.foreach_get('vertex_index', vi); co = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); p = np.stack([co[:, 0], co[:, 2], -co[:, 1]], 1)[vi] - np.array(at, 'f')
+        fm = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('material_index', fm); lt = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('loop_total', lt); g = np.array([GL(m) for m in me.materials] or [(0, 0)])[np.repeat(fm, lt)]
+        lo, hi = p.min(0), p.max(0); q = np.concatenate([np.round((p - lo) / np.maximum(hi - lo, 1e-6) * 65535), np.round(np.clip(np.stack([u[:, 0], 1 - u[:, 1]], 1), 0, 1) * 65535), np.round(g * 255)], 1).astype('i'); V, inv = np.unique(q, axis=0, return_inverse=True); inv = inv.ravel(); tl = np.empty(len(me.loop_triangles) * 3, 'i'); me.loop_triangles.foreach_get('loops', tl); I = inv[tl]
+        # vertices in the order in which the triangles use them
+        _, f = np.unique(I, return_index=True); order = I[np.sort(f)]; back = np.empty(len(V), 'i'); back[order] = np.arange(len(order)); V = V[order]; I = back[I]; assert len(V) < 65536, name
+        while len(D) % 4: D.append(0)
+        H[name] = [len(D), len(V), len(I), [round(float(v), 4) for v in lo], [round(float(v), 4) for v in hi]]; D += V[:, :5].astype('<u2').tobytes() + V[:, 5:].astype('u1').tobytes() + I.astype('<u2').tobytes()
+    j = json.dumps(H, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); pathlib.Path(path).write_bytes(struct.pack('<I', len(j)) + j + bytes(D)); print(path, len(D) >> 10, 'KB', sum(h[2] for h in H.values()) // 3, 'tris')
