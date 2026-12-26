@@ -302,7 +302,7 @@ if ONLY in ('', 'props'):
     for n, (o, _) in MODELS.items():
         if not n.startswith(('palm', 'tuft', 'tulip', 'daisy', 'lantern')): kit.cull(o, -9)
     objs = [wo] + [o for o, _ in MODELS.values()]; w = lambda n: 1 if n == W else .55 if n.endswith('_f') else 1.3 if n in SMALL else 1.15; z = int(2048 * Q); s = int(22 * max(Q, .4))
-    shine(False, True); a = kit.bake(objs, z, s, weight=w); shine(True, False); b = kit.rebake(objs, z, s); shine(True, True); al = a[..., 3:]; A_, B_ = tidy(a), tidy(b); json.dump({'props': store2(daylight(A_, B_, EXP), 84)}, open(OUT + '/props.json', 'w'))
+    shine(False, True); a = kit.bake(objs, z, s, weight=w); shine(True, False); b = kit.rebake(objs, z, s); shine(True, True); al = a[..., 3:]; A_, B_ = tidy(a), tidy(b); json.dump({'props': store2(daylight(A_, B_, EXP), 66)}, open(OUT + '/props.json', 'w'))
     # the land that the game draws: few triangles where it is flat, cut into squares of the map; its picture is laid on from above
     d = gm.modifiers.new('d', 'DECIMATE'); d.ratio = (13000 if Q > .5 else 13000) / (len(gm.data.polygons) * 2); gm.data.materials.clear(); bpy.context.view_layer.objects.active = gm; bpy.ops.object.modifier_apply(modifier='d'); CELL = 14.25; out = {}
     def cells(o, tag, uv=None):
