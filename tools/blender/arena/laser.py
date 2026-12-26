@@ -73,4 +73,4 @@ if ONLY in ('', 'deck'):
     export([card('deck', [(FB[0], 0, FB[3]), (FB[1], 0, FB[3]), (FB[1], 0, FB[2]), (FB[0], 0, FB[2])], [(0, 1), (1, 1), (1, 0), (0, 0)])], OUT + '/sheet.glb')
 if ONLY in ('', 'props'):
     kit.VIEW[:] = [Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) for a in (-.6, -.3, 0, .3, .6) for e in (.3, .8, 1.2)]; cull(st, -11)
-    px = bake([st], int(2048 * Q), int(110 * Q)); json.dump({'props': store(film(tidy(px), EXP), q=86)}, open(OUT + '/props.json', 'w')); export([st], OUT + '/props.glb')
+    px = bake([st], int(2048 * Q), int(110 * Q));  np.save(OUT + '/props.npy', px); json.dump({'props': store(film(tidy(px), EXP), q=86)}, open(OUT + '/props.json', 'w')); export([st], OUT + '/props.glb')

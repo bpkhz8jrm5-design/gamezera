@@ -147,4 +147,4 @@ if ONLY in ('', 'floor'):
 if ONLY in ('', 'props'):
     # the drum joins the baked things, its ring stands a little proud of the photograph
     kit.VIEW[:] = [Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) for a in (-.6, -.3, 0, .3, .6) for e in (.75, .95, 1.15)]; bpy.ops.object.select_all(action='DESELECT'); st.select_set(True); dr.select_set(True); bpy.context.view_layer.objects.active = st; bpy.ops.object.join(); cull(st, FL)
-    px = bake([st], int(2048 * Q), int(110 * Q)); JS = {'props': store(film(tidy(px), EXP), q=86)}; export([st], OUT + '/props.glb'); json.dump(JS, open(OUT + '/props.json', 'w'))
+    px = bake([st], int(2048 * Q), int(110 * Q));  np.save(OUT + '/props.npy', px); JS = {'props': store(film(tidy(px), EXP), q=86)}; export([st], OUT + '/props.glb'); json.dump(JS, open(OUT + '/props.json', 'w'))
