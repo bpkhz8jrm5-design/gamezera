@@ -19,6 +19,16 @@ phone only draws textured meshes without any lamp maths. Only players and moving
 Rules that keep it fast: floor and wall pictures at most 2048 wide, one prop picture, static props under 60k triangles,
 no live shadow from anything static, `AR.catcher` only where the floor needs the players' shadows. The solid shapes and
 positions of the game (collision, lanes, spawn points) never change: model exactly on top of them.
+Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
+the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.
+
+Party and Snow draw with their own small renderer, so they have their own files:
+
+    python party_island.py out 1 land; python party_island.py out 1 props      # the island: two floor pictures, the props' picture and party.bin
+    python party_actors.py out; python party_hall.py out 1       # things that move, the throne room of the finale
+    python party_put.py out                                      # into a/ and into the ART line of party.html
+    python snow.py out 0..4 w|u .9; python snow_sprites.py out2  # the five places (wide, upright), the small characters and the ice drum
+    python snow_put.py out out2                                  # into a/ and into snow.html (names, crystals, colour below)
 
 ## PAINT, WARS and BRIDGE
 
@@ -35,8 +45,6 @@ All three stand things from `props.py` around (every prop is a function with its
 
 `wars.json` is a copy of the outlines in `MAPS` of `wars.html`. If a map changes there, change it here too and render that
 map again: the game works out what is solid from its own outlines, the picture is only laid over them.
-Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
-the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.
 
 ## Keeping it fast
 
@@ -58,3 +66,6 @@ next, which loads quietly a few seconds after the match has started (`fetchPlace
 
 PUZZLE is a flat page: `puzzle.py` makes finished photographs (two tables, the frame, the edge of a piece, watch, buttons) and
 the page puts them in place with CSS. `python puzzle.py hq 1 && python pack.py hq puzzle TABLE`; no gltfpack needed.
+
+CLIMB is a 2D canvas: `climb.py` makes the floors (ten styles, three widths, each with a light-only picture that pulses with the beat)
+and the things on them (jelly, belt, spring, chests, coin, hoverboard). `python climb.py hq 1 && python pack.py hq index CLIMB`.
