@@ -88,7 +88,7 @@ for q in (-1, 1):
     bm = bmesh.new(); r = [[bm.verts.new(v) for v in (((.13 - k * .02), y, q * z), (-.14 + k * .01, y, q * z))] for k, (y, z) in enumerate(((.03, .08), (.2, .34), (.26, .62), (.18, .92)))]; tip = bm.verts.new((-.08, .08, q * 1.18)); [bm.faces.new((a[0], a[1], b[1], b[0])) for a, b in zip(r, r[1:])]; bm.faces.new((r[-1][0], r[-1][1], tip)); put(bm, Matrix(), 'white', g, sharp=2); S(g, -.06, .12, q * 1.06, .08, .02, .14, 'dark', sub=1)
 plate(M(-.3, 0, 0, tau / 4), [(.06, -.05), (-.14, -.1), (-.14, .1), (.06, .05)], .02, 'white', g, 0)
 g = 'sheep'; P_('face2', '#5a4a62', '#463a50'); ball(M(0, .55, 0, s=(.38, .34, .46)), 'fur', g, 2)
-for i in range(26): v = 1 - 2 * (i + .5) / 26; h = math.sqrt(1 - v * v); a = i * 2.4; S(g, math.cos(a) * h * .34, .56 + v * .3, math.sin(a) * h * .42, .15, .14, .15, 'fur', sub=1)
+for i in range(15): v = 1 - 2 * (i + .5) / 15; h = math.sqrt(1 - v * v); a = i * 2.4; S(g, math.cos(a) * h * .3, .56 + v * .26, math.sin(a) * h * .38, .21, .19, .21, 'fur')
 S(g, 0, .68, .48, .17, .2, .2, 'face2'); [S(g, x, .88, .4, .12, .1, .12, 'fur', sub=1) for x in (-.1, 0, .1)]
 for q in (-1, 1): S(g, q * .09, .73, .645, .05, .06, .03, '#ffffff', sub=1); S(g, q * .088, .73, .67, .025, .035, .02, 'dark', sub=1); S(g, q * .23, .72, .42, .11, .05, .06, 'face2', rz=-q * .4, sub=1); [lathe(M(q * .19, 0, z), [(.065, 0), (.06, .1), (.055, .32)], 'face2', 7, g) for z in (-.22, .22)]
 g = 'duck'; S(g, 0, .13, -.02, .24, .19, .33, '#ffe066'); S(g, 0, .44, .2, .18, .18, .18, '#ffe466'); lathe(M(0, .4, .34, tau / 4), [(.09, 0), (.07, .08), (.09, .14), (0, .17)], '#ff8f2a', 8, g); lathe(M(0, .22, -.28, -.9), [(.1, 0), (0, .2)], '#ffd84a', 7, g)
@@ -106,6 +106,35 @@ tube([C(4, i) for i in range(n + 1)], .09, 'fur', g, 7); [tube([C(k, e) for k in
 for i in range(16): a = i / 16 * tau; S(g, math.cos(a) * .36, .02 - math.sin(a) * .05, math.sin(a) * .3, .13, .12, .13, 'fur'); i % 2 and S(g, math.cos(a) * .44, .07, math.sin(a) * .38, .035, .045, .035, 'dark', sub=1)
 S(g, 0, -.06, .4, .1, .1, .05, 'gold'); S(g, 0, -.06, .44, .05, .05, .03, 'ruby', sub=1)
 g = 'cloud'; P_('cl', '#98a2cc', '#8088b4', e=.1); [S(g, x, y, z, r, r * .82, r, 'cl') for x, y, z, r in ((0, 0, 0, .55), (-.55, -.08, 0, .4), (.55, -.06, .05, .42), (.22, .22, -.05, .4), (-.25, .18, .05, .38), (-.85, -.14, 0, .22), (.88, -.12, 0, .24), (0, -.05, .3, .36))]
+# simpler twins (_f) for a camera that is far away: built by hand, because a simplifier turns wool into spikes, bands into rags and thin bars into slivers
+bead = lambda g, x, y, z, r, c, h=1: lathe(M(x, y, z), [(0, -r * h), (r, 0), (0, r * h)], c, 4, g, sharp=3)
+rod = lambda g, a, b, r, c: tube([a, b], r, c, g, 3)
+g = 'cannon_f'; lathe(ax, [(0, -.12), (.3, -.08), (.42, .1), (.43, .5), (.36, 1.7), (.48, 1.8), (.48, 1.98), (.33, 2.03)], 'red', 12, g, cap=False); lathe(ax, [(.34, 2.0), (0, 1.9)], 'dark', 12, g); box(M(-.2, .42, 0), (1.25, .26, .66), 'wood', 0, g); S(g, -.83, .42, 0, .14, .14, .14, 'gold', sub=1); plate(ax @ M(0, 1.12, .41), [(a * .19, b * .19) for a, b in star()], .05, 'gold', g, 0)
+for h, r in ((.42, .44), (.92, .415), (1.36, .39), (1.89, .48)): lathe(ax, [(r - .03, h - .08), (r + .035, h), (r - .03, h + .08)], 'gold', 12, g, cap=False, sharp=3)
+for q in (-1, 1): w = M(-.1, .45, q * .5, q * tau / 4); lathe(w, [(.34, .07), (.34, -.07), (.47, -.07), (.47, .07), (.34, .07)], 'pur', 12, g, cap=False); lathe(w, [(.44, .07), (.49, 0), (.44, -.07)], 'gold', 12, g, cap=False, sharp=3); lathe(w, [(.13, -.08), (.13, .12), (0, .16)], 'gold', 8, g); [box(w @ M(ry=i / 6 * tau), (.08, .08, .72), 'wood3', 0, g) for i in range(3)]
+g = 'wheel_f'; W3 = lambda i, n, r, z: (math.cos(i / n * tau) * r, math.sin(i / n * tau) * r, z)
+for z in (-.35, .35): w = M(0, 0, z, tau / 4); ring(w, 3, .095, 'lilac', g, 24, 3); ring(w, 1.6, .055, 'steel', g, 16, 3); [rod(g, W3(i, 12, -3, z), W3(i, 12, 3, z), .05, 'steel') for i in range(6)]; [bead(g, *W3(i, 24, 3.1, z * 1.1), .13, f'b{i % 5}') for i in range(24)]; [bead(g, *W3(i + .5, 12, 1.6, z * 1.15), .1, f'b{i % 5}') for i in range(12)]
+[rod(g, W3(i, 12, 3, -.35), W3(i, 12, 3, .35), .06, 'gold') for i in range(12)]; lathe(M(0, 0, 0, tau / 4), [(.32, -.55), (.34, .5), (.22, .56), (0, .56)], 'gold', 10, g); plate(M(0, 0, .6), [(a * .3, b * .3) for a, b in star()], .06, 'red', g, 0)
+for i, c in enumerate(('#ff64be', '#4fd6ff', '#ffc845')): g = f'pod{i}_f'; rod(g, (0, .02, 0), (0, -.32, 0), .045, 'steel'); lathe(M(0, -1.08, 0), [(.2, 0), (.38, .08), (.44, .2), (.44, .4), (.36, .4), (0, .14)], c, 10, g); lathe(M(0, -.68, 0), [(.43, -.04), (.475, 0), (.42, .035)], 'gold', 10, g, cap=False, sharp=3); [rod(g, (math.sin(a) * .4, -.7, math.cos(a) * .4), (math.sin(a) * .4, -.38, math.cos(a) * .4), .035, 'white') for a in (.8, 2.4, 3.9, 5.5)]; lathe(M(0, -.42, 0), [(.54, 0), (.5, .08), (.3, .19), (0, .26)], c, 10, g)
+for i, (c, d) in enumerate((('#ff6072', '#ffd45a'), ('#8a68ff', '#6fdcff'))):
+    g = f'bal{i}_f'; n = 20; P_('bc', c, c, e=.3); P_('bd', d, d, e=.3); K = [L[k] for k in (0, 2, 3, 4, 5, 6, 7)]
+    for j in range(0, n, 2):
+        bm = bmesh.new(); v = [[bm.verts.new((math.sin((j + e) / n * tau) * r, 1.3 + y, math.cos((j + e) / n * tau) * r)) for r, y in K] for e in (0, 1, 2)]; [bm.faces.new((v[e][k], v[e + 1][k], v[e + 1][k + 1], v[e][k + 1])) for e in (0, 1) for k in range(6)]; bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4); put(bm, Matrix(), ('bc', 'bw')[j // 2 % 2], g, sharp=2)
+    ring(M(0, 3.28, 0), 1.63, .06, 'bd', g, 20, 3); ring(M(0, 1.32, 0), .36, .06, 'gold', g, 10, 3); [bead(g, math.sin(a) * 1.64, 3.1, math.cos(a) * 1.64, .15, 'bd', 1.3) for a in np.arange(8) / 8 * tau]; lathe(M(), [(.36, 0), (.45, .1), (.47, .52), (.38, .52), (0, .28)], 'wood3', 10, g); lathe(M(0, .54, 0), [(.45, -.05), (.51, 0), (.42, .05)], 'wood', 10, g, cap=False, sharp=3); [rod(g, (math.sin(a) * .42, .52, math.cos(a) * .42), (math.sin(a) * .35, 1.34, math.cos(a) * .35), .028, 'wood2') for a in (.8, 2.35, 3.9, 5.5)]; bead(g, 0, 1.0, 0, .12, 'glow', 1.4)
+g = 'blades_f'; lathe(M(0, 0, -.1, tau / 4), [(.26, 0), (.28, .1), (.2, .26), (0, .34)], 'gold', 8, g)
+for i in range(4): m = M(rz=i * tau / 4); tube([m @ Vector((0, 0, 0)), m @ Vector((3.05, 0, 0))], .075, 'wood', g, 4); [box(m @ M(.68 + j * .54, .4, .02), (.05, .8, .05), 'wood3', 0, g) for j in range(5)]; [box(m @ M(1.76, y, .02), (2.25, .05, .05), 'wood3', 0, g) for y in (.8, .42)]; [plate(m @ M(.95 + j * .54, .42, -.02 + .03 * (j % 2)), [(-.27, -.34), (.27, -.34), (.27, .36), (-.27, .36)], .03, ('white', '#ffd2b0')[j % 2], g, 0) for j in range(4)]
+g = 'stall_f'; box(M(0, .42, 0), (2.1, .84, .9), 'wood', 0, g); [box(M(-.84 + i * .42, .42, .46), (.38, .74, .05), ('wood3', 'wood')[i % 2], 0, g) for i in range(5)]; box(M(0, .88, .04), (2.3, .1, 1.06), 'wood3', 0, g); [box(M(q * .98, 1.17, z), (.11, 2.34, .11), 'wood2', 0, g) for q in (-1, 1) for z in (-.46, .46)]
+for i in range(8):
+    x = -1.26 + i * .36; c = 'white' if i % 2 else 'aqua'; pr = [(.92, 2.02), (.9, 2.14), (.45, 2.42), (-.1, 2.62), (-.72, 2.16)]; bm = bmesh.new(); a = [[bm.verts.new((x + e * .36, y, z)) for z, y in pr] for e in (0, 1)]; [bm.faces.new((a[0][k], a[1][k], a[1][k + 1], a[0][k + 1])) for k in range(4)]; bm.faces.new([bm.verts.new((x + .18 + math.cos(t) * .18, 2.05 + math.sin(t) * .17, .93)) for t in np.linspace(math.pi, tau, 6)]); put(bm, Matrix(), c, g, sharp=1)
+for i, c in enumerate(('red', '#7be35a', 'gold', '#4dc8ff', '#ff8ad0')):
+    x = -.84 + i * .42
+    if i % 2: lathe(M(x, .93, .12), [(.06, 0), (.16, .12), (.06, .32), (.07, .44)], c, 6, g)
+    else: box(M(x, 1.0, .12), (.36, .14, .5), 'wood2', 0, g); [S(g, x + a, 1.1, .12 + d, .11, .1, .11, c, sub=1) for a, d in ((-.08, .11), (.08, .1), (0, -.09))]
+lathe(M(0, 2.7, .1, tau / 4), [(.3, -.05), (.3, .05), (0, .05)], 'gold', 12, g); plate(M(0, 2.7, .17), [(a * .17, b * .17) for a, b in star()], .05, 'red', g, 0)
+g = 'sheep_f'; lathe(M(0, .57, 0, s=(.47, .43, .57)), [(0, -.98), (.5, -.86), (.88, -.5), (1.0, 0), (.88, .5), (.5, .86), (0, .98)], 'fur', 16, g, f=lambda a, y: 1 + .05 * math.cos(a * 8 + (y > .2) * math.pi + (y < -.2) * math.pi), sharp=3)
+S(g, 0, .68, .5, .17, .2, .19, 'face2'); S(g, 0, .88, .42, .2, .11, .14, 'fur', sub=1)
+for q in (-1, 1): S(g, q * .23, .72, .45, .12, .055, .07, 'face2', rz=-q * .4, sub=1); [lathe(M(q * .2, 0, z), [(.075, 0), (.075, .3)], 'face2', 6, g) for z in (-.24, .24)]
+g = 'duck_f'; S(g, 0, .14, -.02, .25, .19, .34, '#ffe066'); S(g, 0, .44, .2, .18, .18, .18, '#ffe466'); lathe(M(0, .4, .34, tau / 4), [(.1, 0), (.08, .1), (0, .17)], '#ff8f2a', 6, g); lathe(M(0, .22, -.28, -.9), [(.1, 0), (0, .2)], '#ffd84a', 5, g)
 O = [join(k) for k in list(PARTS)]
 def packed(objs, path):
     """place 16 bit, normal and paint 8 bit; the fourth paint value says how much a point shines by itself"""
@@ -118,9 +147,8 @@ def packed(objs, path):
         H[o.name] = [len(D), len(V), len(I), [round(float(v), 4) for v in lo], [round(float(v), 4) for v in hi]]; r = np.zeros(len(V), np.dtype([('p', '<u2', 4), ('n', 'i1', 4), ('c', 'u1', 4)])); r['p'][:, :3] = V[:, :3]; r['n'][:, :3] = V[:, 3:6]; r['c'] = V[:, 6:]; D += r.tobytes() + I.astype('<u2').tobytes()
     j = json.dumps(H, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); pathlib.Path(path).write_bytes(struct.pack('<I', len(j)) + j + bytes(D)); print(path, len(D) >> 10, 'KB', {k: h[2] // 3 for k, h in H.items()})
 for o in O: kit.shade(o, 24, .7)
-# simpler twins (_f) of what stands on the board, for a camera that is far away
-for o, k in [(o, {'tile': 84, 'stall': 420, 'chestB': 500, 'cannon': 520, 'wheel': 1500, 'pod0': 150, 'pod1': 150, 'pod2': 150, 'bal0': 560, 'bal1': 560, 'blades': 500, 'sheep': 260, 'duck': 140}.get(o.name)) for o in O[:]]:
-    if k: q = o.copy(); q.data = o.data.copy(); q.name = o.name + '_f'; sc.collection.objects.link(q); kit.thin(q, k); O.append(q)
+for o in O[:]:      # flat shapes simplify well by themselves
+    if k := {'tile': 84, 'chestB': 500}.get(o.name): q = o.copy(); q.data = o.data.copy(); q.name = o.name + '_f'; sc.collection.objects.link(q); kit.thin(q, k); O.append(q)
 packed(O, OUT + '/actors.bin')
 if len(sys.argv) > 2:
     for i, o in enumerate(O): o.location = TO @ Vector(((i % 8) * 4.2 - 15, 0 if i % 8 < 9 else 0, (i // 8) * 6 - 6)); 
