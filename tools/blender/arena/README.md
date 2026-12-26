@@ -20,8 +20,30 @@ Rules that keep it fast: floor and wall pictures at most 2048 wide, one prop pic
 no live shadow from anything static, `AR.catcher` only where the floor needs the players' shadows. The solid shapes and
 positions of the game (collision, lanes, spawn points) never change: model exactly on top of them.
 
+## PAINT, WARS and BRIDGE
+
+These three do not use `lib/zarena.js`; their places are pictures or one small model, so there is nothing to light live.
+All three stand things from `props.py` around (every prop is a function with its foot at y = 0; `fit()` puts it in place).
+
+    python paint.py out 1 0        # one arena (0..5) as a single picture with the slant of the game, plus its water mask
+    python paint.py out 1 sprites  # what stands on the decks, the gull and the buoy
+    python pack.py out paint PART
+    python wars.py out 1.5 kanyon  # one battlefield: the land (f) and the wall behind it (b); layouts come from wars.json
+    python pack.py out wars LAND
+    python bridge.py out 1 3 look  # a quick picture of mood 3; without look: bakes the model and its picture
+    python pack.py out bridge SETS
+
+`wars.json` is a copy of the outlines in `MAPS` of `wars.html`. If a map changes there, change it here too and render that
+map again: the game works out what is solid from its own outlines, the picture is only laid over them.
 Old drawing code that is still called somewhere fails only when that moment of the match comes. After removing it, check
 the module for names that no longer exist (`npx eslint` with only the rule `no-undef`) and play a match to the end.
+
+## Keeping it fast
+
+- `slim.py out_dir game` runs between the bake and `pack.py`: it drops every face no camera of the game can see. Add the game's camera range to `CAM` first.
+- Draw the big baked model with `AR.tiles` instead of `AR.fixed`; parts outside the picture are then skipped.
+- When the camera looks down steeply, set the pictures' `anisotropy` to 1. In BLAST that alone was worth a fifth of the frame.
+- Compare the frame time with the version before the change, one game at a time on an idle machine.
 
 ## Games with several places: TICK and DISCO
 
@@ -33,3 +55,6 @@ the module for names that no longer exist (`npx eslint` with only the rule `no-u
 Bake every place into the same `out`, then pack once. `party.py` holds what the places share (palms, pines, snowmen,
 igloos, castles, mushrooms, corals, planets…). In the games only two places are in memory: the one being played and the
 next, which loads quietly a few seconds after the match has started (`fetchPlace` in the html).
+
+PUZZLE is a flat page: `puzzle.py` makes finished photographs (two tables, the frame, the edge of a piece, watch, buttons) and
+the page puts them in place with CSS. `python puzzle.py hq 1 && python pack.py hq puzzle TABLE`; no gltfpack needed.
