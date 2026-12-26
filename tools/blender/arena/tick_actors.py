@@ -27,6 +27,8 @@ T(I, [(-.1, .27, .37), (0, .23, .385), (.1, .27, .37)], .02, 'black', 5)
 G[0] = 'penguin'; party.penguin(I, .75)
 G[0] = 'turtle'; B(I, 0, .22, 0, .46, .3, .55, 'shellt', sub=3, flat=-.35); ring(M(0, .14, 0, 0, 0, 0, (1, 1, 1.2)), .46, .06, 'skin', 22, 6); [B(I, x, .22 + .29 * math.sqrt(max(0, 1 - (x / .46) ** 2 - (z / .55) ** 2)), z, .12, .035, .13, 'leaf2', rx=z * 1.1, rz=-x * 1.3) for x, z in ((0, 0), (0, .3), (0, -.3), (.24, .14), (-.24, .14), (.24, -.16), (-.24, -.16))]
 B(I, 0, .25, .72, .17, .16, .19, 'skin'); [B(I, q * .1, .31, .82, .04, .05, .03, 'black', sub=1) for q in (-1, 1)]; [B(I, q * .5, .1, z, .3, .05, .14, 'skin', ry=q * z * 1.2, rz=-q * .15) for q in (-1, 1) for z in (.38, -.34)]
-O = [join(k) for k in ('bomb', 'bombg', 'coco', 'logs', 'lrope', 'foot', 'top', 'crab', 'penguin', 'turtle')]
+G[0] = 'fish'   # near white, tinted by the school; # swims toward +x
+B(I, 0, 0, 0, .62, .42, .2, 'white', sub=3); [ring(M(x, 0, 0, 0, 0, tau / 4, (r, 1, r * .5)), 1, .05, 'white', 16, 5) for x, r in ((.24, .39), (-.18, .41))]; P(M(-.72, 0, 0), [(.22, 0), (-.25, .36), (-.12, 0), (-.25, -.36)], .08, 'white', .02); P(M(0, .42, 0), [(-.35, -.08), (.3, -.08), (-.1, .24), (-.4, .2)], .06, 'white', .02); [(B(I, .4, .08, q * .15, .1, .11, .05, 'white'), B(I, .43, .08, q * .19, .05, .06, .03, 'black', sub=1), P(M(.05, -.1, q * .2, q * .5, 0, -.4), [(0, -.08), (.0, .08), (-.32, .14), (-.32, -.14)], .04, 'yellow', .01)) for q in (-1, 1)]
+O = [join(k) for k in ('fish', 'bomb', 'bombg', 'coco', 'logs', 'lrope', 'foot', 'top', 'crab', 'penguin', 'turtle')]
 for o in O: kit.shade(o, 32, .75); print(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons))
 export(O, OUT + '/actors.glb', colors=True)

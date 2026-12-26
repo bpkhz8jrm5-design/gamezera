@@ -4,7 +4,7 @@ import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(_
 import kit; from kit import *; import party; from party import *
 OUT, I = sys.argv[1], sys.argv[2]; Q = float(sys.argv[3]) if len(sys.argv) > 3 else 1; ONLY = sys.argv[4] if len(sys.argv) > 4 else ''; os.makedirs(OUT, exist_ok=True); sc = start(); sc.cycles.diffuse_bounces = 2; paints(); R.seed(5)
 mat('deck', '#5a2fa8', '#3c1f7c', 'stone', scale=.4, rough=.4, spec=.5); mat('deck2', '#3a2470', '#261650', rough=.4, spec=.5); mat('curtain', '#8d2fc8', '#5a1a94', 'cloth'); mat('cab', '#3a3048', '#241c30', 'wood'); mat('cone', '#4b4660', '#2c2838', rough=.4); mat('pinkg', '#ff3fa8', glow=1.5); mat('cyang', '#22d8f0', glow=1.4); mat('goldg', '#ffb52a', '#ff9a1a', glow=1.3); mat('violg', '#8a3cff', glow=1.3); mat('greeng', '#4ae05a', glow=1.2); mat('curtain2', '#c23fd0', '#8a2aa8', 'cloth')
-HALF, SZ, FY = 6.9, -8.8, -.75; GY = {'sehir': -15, 'orman': -3.4, 'retro': -3.4, 'uzay': -3.4, 'deniz': -4.6, 'kis': -3.4}.get(I, -3.4)
+HALF, SZ, FY = 6.9, -8.8, -.75; GY = {'sehir': -21, 'orman': -3.4, 'retro': -3.4, 'uzay': -3.4, 'deniz': -4.6, 'kis': -3.4}.get(I, -3.4)
 def stage():
     # deck with neon lips and three steps down to the dance floor
     X(M(), 0, FY - .3, -10.1, 13, .6, 5.6, 'deck', .12); X(M(), 0, FY - .85, -10.1, 12.4, .6, 5.2, 'deck2', .1); X(M(), 0, FY - .12, -7.28, 12.9, .1, .1, 'pinkg', .04); X(M(), 0, FY - .5, -7.27, 12.9, .09, .1, 'cyang', .04)
@@ -57,6 +57,12 @@ def ground(h, mt, x0=-32, x1=32, z0=-44, z1=20, n=170):
     for j in range(n):
         for i in range(n): a = j * (n + 1) + i; F.append((a, a + 1, a + n + 2, a + n + 1))
     sheet(Matrix(), V, F, mt, 'floor')
+def flat(h, *holes, low=-.12):   # the ground lies low where a pond will be
+    def f(x, z):
+        v = h(x, z)
+        for px, pz, a, b in holes: k = min(1, max(0, (math.hypot((x - px) / a, (z - pz) / b) - 1.05) / .25)); v = low + (v - low) * k * k * (3 - 2 * k)
+        return v
+    return f
 nz = lambda x, z, s, k=0: noise.noise(Vector((x * s, z * s, k)))
 MARK = (-32, 32, -44, 20)
 def city():
@@ -80,7 +86,7 @@ def city():
         for j in range(-8, 3):
             x, z = i * p, j * p; park = (i * 7 + j * 5) % 6 == 0 or (i, j) in ((0, 0), (0, 1)); slab(x, z, 6.3, 6.3, 'walk', 0, .16)
             if park: slab(x, z, 5.4, 5.4, 'lawn', .1, .12); [B(M(x + R.uniform(-2.2, 2.2), GY + .5, z + R.uniform(-2.2, 2.2)), 0, 0, 0, .6, .6, .6, 'bush', g='floor', sub=2, wob=.25) for _ in range(6)]; L(M(x, GY + .2, z), [(1.1, 0), (1.1, .2), (.9, .2), (.9, .1), (0, .1)], 'walk', 24, 'floor'); L(M(x, GY + .3, z), [(.88, 0), (0, .02)], 'cyang', 20, 'floor')
-            else: SPOTS.append([x, GY, z, (i * 3 + j * 7) % 6])
+            else: SPOTS.append([x, GY, z, (1, 3, 4)[(i + j * 2) % 3] if abs(x) < 12 and -14 < z < 12 else (i * 3 + j * 7) % 6])   # nothing tall right under the dance floor
             for a, b in ((-1, -1), (1, 1)): B(M(x + a * 3.05, GY + .5, z + b * 3.05), 0, 0, 0, .13, .13, .13, 'street', g='floor', sub=1); lamp(x + a * 3.4, GY + 1.6, z + b * 3.4, '#ffa04a', 26, .4)
     for i in range(-6, 7):
         for j in range(-32, 9): slab(i * p - 4, j * 2, .12, .9, 'lane', .02, .04)
@@ -88,14 +94,14 @@ def city():
         for i in range(-22, 23): slab(i * 2, j * p - 4, .9, .12, 'lane', .02, .04)
 def wood():
     mat('soil', '#1f6b5c', '#123f46', 'cloth', scale=.5); mat('mossy', '#35a06a', '#1c6a54', 'cloth', scale=.5); mat('pond', '#2ab8d8', '#1470b0', glow=.35)
-    ground(lambda x, z: nz(x, z, .16) * .9 + nz(x, z, .6, 3) * .22 - .1, 'soil')
+    PONDS = ((-11.5, 2.6, 2.6, 1.7), (12, 3.2, 2.7, 1.8), (1, 12.4, 3.2, 1.6), (0, 0, 3, 2)); ground(flat(lambda x, z: nz(x, z, .16) * .9 + nz(x, z, .6, 3) * .22 - .1, *PONDS), 'soil')
     for k in range(420): x, z = R.uniform(-30, 30), R.uniform(-40, 18); s = R.uniform(.35, 1.1); B(M(x, GY - .05, z), 0, 0, 0, s, s * .35, s, 'mossy', g='floor', sub=2, wob=.3)
     G[0] = 'floor'
     for k in range(150):
         x, z = R.uniform(-26, 26), R.uniform(-34, 17); h = R.uniform(.3, .75); T(M(x, GY, z), [(0, 0, 0), (0, h, 0)], .07, 'stalk', 5); L(M(x, GY + h, z, 0, 0, 0, h), [(.55, -.05), (.4, .25), (0, .4)], ('capA', 'capB', 'capC')[k % 3], 10); 
         if k % 4 == 0: lamp(x, GY + 1.0, z, ('#ff70c8', '#50d8ff', '#a878ff')[k % 3], 14, .3)
     for k in range(260): B(M(R.uniform(-28, 28), GY + .35, R.uniform(-36, 17)), 0, 0, 0, .06, .06, .06, ('lime', 'cyan', 'sun_')[k % 3], sub=1)
-    for x, z, a, b in ((-11.5, 2.6, 2.6, 1.7), (12, 3.2, 2.7, 1.8), (1, 12.4, 3.2, 1.6), (0, 0, 3, 2)): L(M(x, GY + .1, z, 0, 0, 0, (a, 1, b)), [(1, 0), (.95, .12), (0, .12)], 'pond', 40, f=lambda q, h: 1 + .06 * math.sin(q * 3)); [L(M(x + math.cos(q) * a * .6, GY + .24, z + math.sin(q) * b * .6), [(.42, 0), (.42, .05), (0, .06)], 'leaf', 14) for q in (.5, 2.4, 4)]; [B(M(x + math.cos(q) * a * 1.03, GY + .1, z + math.sin(q) * b * 1.03), 0, 0, 0, .28, .22, .26, 'moon2', sub=2, wob=.2) for q in np.arange(0, 6.2, .42)]
+    for x, z, a, b in PONDS: L(M(x, GY + .1, z, 0, 0, 0, (a, 1, b)), [(1, 0), (.95, .12), (0, .12)], 'pond', 40, f=lambda q, h: 1 + .06 * math.sin(q * 3)); [L(M(x + math.cos(q) * a * .6, GY + .24, z + math.sin(q) * b * .6), [(.42, 0), (.42, .05), (0, .06)], 'leaf', 14) for q in (.5, 2.4, 4)]; [B(M(x + math.cos(q) * a * 1.03, GY + .1, z + math.sin(q) * b * 1.03), 0, 0, 0, .28, .22, .26, 'moon2', sub=2, wob=.2) for q in np.arange(0, 6.2, .42)]
     G[0] = 'static'
     for c, h, x, z in (('capA', 4.4, -13.2, -4.6), ('capB', 4.1, 13.4, -4.8), ('capC', 4.6, -16.6, .6), ('capA', 4.8, 16.6, 1.0), ('capB', 3.4, -12.4, 7.4), ('capC', 3.5, 12.8, 7.6), ('capC', 2.7, -6.2, 13.2), ('capA', 2.8, 6.4, 13.4), ('capB', 5.2, -21, -8), ('capC', 5.2, 21, -8.5), ('capA', 4, -11, -16), ('capB', 4.2, 11, -17), ('capC', 3.6, 0, -21)):
         m = M(x, GY, z); mushroom(m, h, c); mushroom(M(x + 1.7, GY, z + 1.0), h * .42, ('capB', 'capC', 'capA')[R.randrange(3)]); mushroom(M(x - 1.5, GY, z + .9), h * .3, ('capB', 'capC', 'capA')[R.randrange(3)])
@@ -122,8 +128,7 @@ def space():
             L(m, [(1.35, .0), (1.36, .02), (1.95, .02), (1.96, 0)], 'gold', 64, cap=False); L(m, [(1.52, .028), (1.62, .028)], 'violg', 64, cap=False)
         elif kind == 'mavi':
             B(m, 0, 0, 0, 1, 1, 1, 'sea_', sub=5); s0 = R.uniform(0, 9)
-            for k in range(16): d = Vector((R.uniform(-1, 1), R.uniform(-.8, 1), R.uniform(-1, 1))).normalized(); B(m @ Matrix.Translation(d * .8), 0, 0, 0, R.uniform(.25, .42), R.uniform(.25, .42), R.uniform(.25, .42), 'land', sub=3, wob=.35)
-            for k in range(9): d = Vector((R.uniform(-1, 1), R.uniform(-.4, 1), R.uniform(-1, 1))).normalized(); B(m @ Matrix.Translation(d * 1.0), 0, 0, 0, .3, .07, .14, 'white', ry=k, sub=2, wob=.2)
+            for k in range(16): d = Vector((R.uniform(-1, 1), R.uniform(-.8, 1), R.uniform(-1, 1))).normalized(); B(m @ Matrix.Translation(d * .74), 0, 0, 0, R.uniform(.3, .42), R.uniform(.3, .42), R.uniform(.3, .42), 'land', sub=3, wob=.12)
         else:
             B(m, 0, 0, 0, 1, 1, 1, 'moon2', sub=4, wob=.03)
             for k in range(16): d = Vector((R.uniform(-1, 1), R.uniform(-.5, 1), R.uniform(-.6, 1))).normalized(); q = m @ Matrix.Translation(d * .985) @ d.to_track_quat('Y', 'X').to_matrix().to_4x4(); s = R.uniform(.09, .24); L(q, [(s * 1.15, -.02), (s, .045), (s * .8, -.0), (0, -.01)], 'crat', 16, cap=False)
@@ -140,7 +145,7 @@ def sea():
     for x, z, h, c in ((-13, 6, 3.6, 'coral'), (13.6, 5.4, 3.8, 'coral2'), (-15.5, -2, 4, 'coral3'), (15.8, -3, 4, 'coral'), (-5.4, 13, 2.6, 'coral2'), (5.4, 13.4, 2.7, 'coral3'), (-10.5, 10.4, 2.4, 'coral3'), (10.8, 10.6, 2.5, 'coral'), (-13, -14, 4, 'coral2'), (13, -15, 4, 'coral3'), (-21, 3, 4, 'coral2'), (21, 2, 4, 'coral2')): coral(M(x, GY, z), h, c); kelp(M(x + 1.5, GY, z + .5), h, 5); coral(M(x - 1.5, GY, z + .9), h * .45, ('coral3', 'coral', 'coral2')[R.randrange(3)])
     wreck(M(-17.5, GY + .3, -8, 0, .5), 2.2); column(M(11.8, GY, -.2), 3.6, 1, 1.2); column(M(17, GY, -7.5, 0, .4), 4, 0, 1.4); column(M(-11.6, GY, 1.2), 3, 1, 1.1); clam(M(-9.6, GY, 7.6, 0, .4), 1.3); chest(M(10.4, GY, 7.4, 0, -.4), 1.2); helmet(M(.4, GY, 13.2), 1.2); anchor(M(18.5, GY, 6), 1.6)
 def winter():
-    ground(lambda x, z: nz(x, z, .12) * 1.5 + nz(x, z, .5, 4) * .18 - .1, 'snow'); G[0] = 'floor'
+    ground(flat(lambda x, z: nz(x, z, .12) * 1.5 + nz(x, z, .5, 4) * .18 - .1, (0, 2, 9, 10.35)), 'snow'); G[0] = 'floor'
     L(M(0, GY + .3, 2, 0, 0, 0, (1, 1, 1.15)), [(9, -.4), (8.8, .1), (8.4, .12), (8.3, .02), (0, .02)], 'ice', 80, f=lambda a, h: 1 + .05 * math.sin(a * 5) + .03 * math.sin(a * 11))
     G[0] = 'static'
     for x, z, h in ((-12.4, -3.4, 5.2), (12.6, -3, 5.4), (-15.2, 1.4, 5.8), (15.4, 1.8, 5.6), (-13.0, 7.4, 4.8), (13.2, 7.8, 5), (-6, 13.6, 3.8), (6.2, 13.8, 4), (-20, -5, 6), (20, -5.5, 6), (-11, -15, 5), (11, -16, 5.2), (-17, -14, 6), (17.4, -13, 6), (-20.5, 7, 5.6), (20.8, 7, 5.6)): pine(M(x, GY - .1, z, 0, x), h)
@@ -151,7 +156,7 @@ def winter():
     for x, z in ((-10, .2), (10.4, .8), (-8.8, 11), (8.8, 11.6)): iceshards(M(x, GY, z), 1.0)
 {'sahne': stage, 'sehir': city, 'orman': wood, 'retro': retro, 'uzay': space, 'deniz': sea, 'kis': winter}[I]()
 # ---------------------------------------------------------------- light
-top, low, pw, sc_, sp, EXP, BG = {'sahne': ('#9a86ff', '#d060ff', .75, '#ffe6f4', 1.5, 1.15, '#000000'), 'sehir': ('#6a78ff', '#a050e0', .75, '#b8b0ff', 1.1, 1.3, '#1a1450'), 'orman': ('#58c8d8', '#5a60d0', .6, '#a8e8ff', .9, 1.3, '#0a2a3c'), 'retro': ('#8a50ff', '#ff50c8', .6, '#ffb0f0', .8, 1.1, '#170638'), 'uzay': ('#7080ff', '#a050ff', .4, '#fff0e0', 3.4, 1.05, '#0a0a2a'), 'deniz': ('#48b0ff', '#2a68d8', .85, '#b8ecff', 1.9, 1.05, '#0c4aa0'), 'kis': ('#8090ff', '#a088ff', .8, '#ffe0c8', 1.1, 1.05, '#3a3a92')}[I]
+top, low, pw, sc_, sp, EXP, BG = {'sahne': ('#9a86ff', '#d060ff', .75, '#ffe6f4', 1.5, 1.15, '#000000'), 'sehir': ('#6a78ff', '#a050e0', .75, '#b8b0ff', 1.1, 1.3, '#1a1450'), 'orman': ('#58c8d8', '#5a60d0', .6, '#a8e8ff', .9, 1.3, '#0a2a3c'), 'retro': ('#8a50ff', '#ff50c8', .6, '#ffb0f0', .8, 1.1, '#170638'), 'uzay': ('#7080ff', '#a050ff', .4, '#fff0e0', 3.4, 1.05, '#0a0a2a'), 'deniz': ('#4aa0ff', '#2a50d0', .6, '#8fd0ff', 1.5, 1.0, '#0b3a94'), 'kis': ('#8090ff', '#a088ff', .8, '#ffe0c8', 1.1, 1.05, '#3a3a92')}[I]
 sky(top, low, pw); sun((-8, 14, 9), sc_, sp, .1)
 if I == 'sahne':
     for x, y, z, c, p_ in ((-4, 3.5, -7, '#ff60c0', 260), (4, 3.5, -7, '#50d8ff', 260), (0, 5, -6, '#fff0d8', 260), (0, 1.5, -10.6, '#ff70d0', 70), (-9.3, 1.5, -5.6, '#c070ff', 60), (9.3, 1.5, -5.6, '#50e0ff', 60)): lamp(x, y, z, c, p_, .5)
@@ -165,9 +170,12 @@ if ONLY in ('', 'floor') and fl:
     # the rim melts into the colour of the night
     yy, xx = np.mgrid[0:h, 0:w]; X_ = x0 + (xx + .5) / w * (x1 - x0); Z_ = z0 + (yy + .5) / h * (z1 - z0); s = (x1 - x0) / 64; r = np.hypot(X_ / s, (Z_ + 3 * s) / (1.12 * s) * np.where(Z_ > -3 * s, 1.0, .82)); k = np.clip((r - 15) / 13, 0, 1); k = (k * k * (3 - 2 * k))[..., None]; bg = np.array([int(BG[i:i + 2], 16) for i in (1, 3, 5)], 'f'); u8 = u8 * (1 - k) + bg * k
     json.dump({I + '_f': store((u8 + .5).astype('u1'), q=85)}, open(OUT + f'/f-{I}.json', 'w'))
-if I == 'sehir': [bpy.data.objects.remove(c) for c in COP]; json.dump(SPOTS, open(OUT + '/spots.txt', 'w'))
+if I == 'sehir': [bpy.data.objects.remove(c) for c in COP]; json.dump({'spots': SPOTS}, open(OUT + '/spots.json', 'w'))
 if ONLY in ('', 'props'):
     if fl and I == 'sehir': bpy.data.objects.remove(fl)
+    elif fl:   # in the game the ground is a flat photo: hills must not shade the feet of things
+        up = fl.matrix_world.inverted()
+        for v in fl.data.vertices: q = fl.matrix_world @ v.co; q.z = min(q.z, GY + .02); v.co = up @ q
     kit.VIEW[:] = [Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) for a in (-.85, -.4, 0, .4, .85) for e in (.5, .8, 1.15)]; L_ = list(O.values())
     for o in L_: cull(o, -99)
     print('culled', sum(len(p.vertices) - 2 for o in L_ for p in o.data.polygons)); px = bake(L_, int(2048 * Q), int(26 * max(Q, .6)), weight=(lambda n: 1.7 if n[:3] == 'spk' else 1) if I == 'sahne' else None); json.dump({I + '_p': store(film(tidy(px, .1), EXP), q=85)}, open(OUT + f'/p-{I}.json', 'w'))
