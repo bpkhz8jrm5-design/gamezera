@@ -851,10 +851,13 @@ function drawTail(){const L=p.tail||(p.tail=[]),hi=!p.ground&&!p.dead&&Math.floo
 const PSH=(()=>{const c=document.createElement('canvas');c.width=128;c.height=32;const x=c.getContext('2d');x.scale(1,.25);const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'rgba(8,2,24,.75)');g.addColorStop(.6,'rgba(8,2,24,.4)');g.addColorStop(1,'rgba(8,2,24,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c})();
 const dip=q=>{const u=tm-(q.lt==null?-9:q.lt);return u<.5&&u>=0?Math.sin(Math.min(1,u/.13)*Math.PI/2)*Math.exp(-u*7)*(5+5*(q.lp||0)):0};
 function floorLight(q,sy,w){const c=glow(ACC[phIdx(q.n)]),u=tm-(q.lt==null?-9:q.lt),on=p.ground&&p.pl===q,k=(u<.6&&u>=0?(1-u/.6)*.8:0)+(on?.28:0);if(k<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,k);const g=q.w*(.62+(u<.6?u*.5:0));ctx.drawImage(c,q.x+q.w/2-g,sy-20,g*2,46);ctx.restore()}
-/* the sides of a wide screen take the colours of the floor's own place: its picture, tiny and stretched */
+/* the sides of a wide screen show the floor's own place, soft and dark like out of focus, so the tower stays in front */
 let sideC=null,sidePh=-1;
-function sides(ph){if(innerWidth/innerHeight<=1.12||sidePh===ph)return;const im=A.PH[ph].bg.im;if(!im.complete||!im.naturalWidth)return;sidePh=ph;if(!sideC){sideC=document.createElement('canvas');sideC.width=64;sideC.height=36;sideC.id='sidec';document.getElementById('app').prepend(sideC)}
- const x=sideC.getContext('2d'),h=im.naturalWidth*9/16;x.imageSmoothingQuality='high';const t=document.createElement('canvas');t.width=128;t.height=72;const y=t.getContext('2d');y.drawImage(im,0,(im.naturalHeight-h)/2,im.naturalWidth,h,0,0,128,72);y.drawImage(t,0,0,128,72,0,0,10,6);x.globalAlpha=1;for(let i=0;i<16;i++){const a=i*2.4,g=Math.sqrt(i)*1.7;x.globalAlpha=1/(i+1);x.drawImage(t,.5,.5,9,5,Math.cos(a)*g-8,Math.sin(a)*g-6,80,48)}x.globalAlpha=1;x.fillStyle='rgba(12,4,34,.34)';x.fillRect(0,0,64,36)}
+function sides(ph){if(innerWidth/innerHeight<=1.12||sidePh===ph)return;const im=A.PH[ph].bg.im;if(!im.complete||!im.naturalWidth)return;sidePh=ph;const SW=320,SH=180;if(!sideC){sideC=document.createElement('canvas');sideC.width=SW;sideC.height=SH;sideC.id='sidec';document.getElementById('app').prepend(sideC)}
+ const x=sideC.getContext('2d'),t=document.createElement('canvas'),y=t.getContext('2d'),iw=im.naturalWidth,ih=im.naturalHeight,h=Math.min(ih,iw*1.02);x.imageSmoothingQuality='high';t.width=80;t.height=90;y.imageSmoothingQuality='high';y.drawImage(im,0,(ih-h)*.62,iw,h,0,0,80,90);
+ // the picture stands once on each side, the right one mirrored; a few shifted copies make it soft
+ for(const m of [0,1]){x.save();x.beginPath();x.rect(m*SW/2,0,SW/2,SH);x.clip();if(m){x.translate(SW,0);x.scale(-1,1)}for(let i=0;i<9;i++){const a=i*2.4,g=Math.sqrt(i)*1.1;x.globalAlpha=1/(i+1);x.drawImage(t,Math.cos(a)*g-5,Math.sin(a)*g-5,SW/2+10,SH+10)}x.restore()}
+ const g=x.createLinearGradient(0,0,0,SH);g.addColorStop(0,'rgba(12,4,34,.62)');g.addColorStop(.4,'rgba(12,4,34,.36)');g.addColorStop(1,'rgba(12,4,34,.66)');x.fillStyle=g;x.fillRect(0,0,SW,SH)}
 /* one of those pictures: y is where the feet stand; a wide floor gets longer, not much thicker; k squeezes it onto its lower edge */
 function clI(n,x,y,w,k=1,tall=138){const o=CLIMB[n];if(!o||!okI(o))return false;const h=(tall?(w+tall)/2:w)*o.r;ctx.drawImage(o.im,x,y+h*(1-o.sf)-h*k,w,h*k);return true}
 let clLo=false,clN=0;
@@ -870,7 +873,7 @@ function drawWorld(){if(clN++%90===0)clLo=ls.get('zc:gfx')==='lo';sides(phIdx(be
   if(q.cr){const f=q.brk!==undefined?2:q.ct>0?1:0,wob=q.ct>0?Math.sin(tm*70)*1.5:0;ctx.save();if(q.brk!==undefined){ctx.globalAlpha=Math.max(0,q.brk/.4);ctx.translate(0,(.4-q.brk)*60)}clI('cr'+f,q.x-4+wob,sy,w);ctx.restore()}else if(q.mv)clI('cloud',q.x-7,sy+Math.sin(tm*2+q.n)*.8,q.w+14);else if(q.jl)drawJelly(q,sy);else if(q.cv)drawBelt(q,sy);else if(q.ice)clI('ice',q.x-4,sy,w);else floorPic(q,sy,w);
   floorLight(q,sy,w);
   if(q.sp){const u=tm-(q.spT||-9),k=u<.5?1+Math.sin(u*26)*.4*(1-u*2):1,o=CLIMB.spring,h=27*(o?o.r:1)*k;if(o&&okI(o))ctx.drawImage(o.im,q.x+q.w/2-13.5,sy+3-h,27,h)}
-  if(q.n%10===0&&q.n>0){ctx.textAlign='center';otxt(t('floor').toUpperCase()+' '+q.n,W/2,sy-24,17,'#fff6a8','#ff9d00')}}}
+  if(q.n%10===0&&q.n>0){ctx.textAlign='center';otxt(t('floor').toUpperCase()+' '+q.n,W/2,sy+34,16,'#fff6a8','#ff9d00')}}}
 // wide screens: a window onto the tower that follows the player, so the tower and the player are drawn larger; closeH is the window's height in canvas units (640 = everything)
 let closeH=640,closeY=0;
 function closeUp(){const w=innerWidth,h=innerHeight,on=w/h>1.4&&panel.classList.contains('hide')&&!isPt(),v=on?Math.round(Math.min(640,Math.max(460,h/w*1000))):640;
