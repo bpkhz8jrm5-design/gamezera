@@ -17,7 +17,7 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=255';
+import * as Z from './lib/zcore.js?v=256';
 import {Pickups, skipper} from './lib/zextra.js?v=2';
 import {arenas} from './lib/zarena.js?v=3';
 const {THREE, $, rnd, clamp} = Z;
@@ -27,7 +27,7 @@ const ARENA = {"deniz_f":"a/33917fcaef07.webp","kis_f":"a/adf4eae5388e.webp","or
 const S = Z.shell({key: 'zdc', title: 'ZERA! DISCO', logo: ART.logo, menuBg: 'a/8c78a6f0728e.webp',
   help: 'DJ bir renk söyler. Süre bitmeden o renkteki karoya koş, diğer karolar düşer! Bazen bir renk yasak olur, bazen ışıklar söner, bazen üç rengi sırasıyla aklında tutman gerekir. Yıldız Kapmaca turunda her yıldız tek kişiliktir. İTTİR ile rakiplerini boşluğa it. Son dans eden kazanır.<br> Güvenli karede dururken ritimde dokun: 5 nota bir kurtarma verir!',
   buttons: [{id: 'dash', icon: '💥', label: 'İTTİR', big: 1, keys: ['Space', 'KeyK', 'KeyJ']}]});
-Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
+Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}], () => !!meOut());
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SC = 1.45; // riders a bit bigger than the shared default so they read like the key art

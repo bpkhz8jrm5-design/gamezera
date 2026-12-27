@@ -33,7 +33,7 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=255';
+import * as Z from './lib/zcore.js?v=256';
 import {mergeStatic, Pickups, skipper} from './lib/zextra.js?v=2';
 import {arenas} from './lib/zarena.js?v=3';
 const AR3 = arenas(Z);
@@ -47,7 +47,7 @@ const CHEV = '<svg viewBox="0 0 34 20"><path fill="#fff" d="M2 2h7l8 8-8 8H2l8-8
 const S = Z.shell({key: 'ztk', title: 'ZERA! TICK', logo: ART.logo, menuBg: 'a/5bf8e902fb68.webp',
   help: 'Bomba kimdeyse ona dokunan bombayı alır. Bomba sendeyse birine çarp ve kurtul! Süre bitince bombayı tutan elenir. ATILMA ile hızlan. Son kalan kazanır.<br> Bomba sendeyken önünde rakip varsa FIRLAT! Kırmızı halkadan çıkan kurtulur.',
   buttons: [{id: 'dash', icon: CHEV, label: 'ATILMA', big: 1, keys: ['Space', 'KeyK', 'KeyJ']}]});
-Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}]);
+Z.initInput([{id: 'dash', keys: ['Space', 'KeyK', 'KeyJ']}], () => !!canDrop());
 document.body.insertAdjacentHTML('beforeend', '<div id="vig"></div><div id="barr"><i></i><img alt="" src="a/2c27a223ba25.webp"></div>');
 for (const id of ['tomenu', 'pmenu', 'again', 'prs']) $('#' + id).addEventListener('click', () => { $('#vig').style.opacity = 0; $('#barr').style.display = 'none'; SKIP.reset(); dropH.style.display = 'none' });
 
