@@ -144,7 +144,7 @@ function scenery(w) { W = w; seed = 5; const lo = Z.LO();
   const fl = CAND.map(([x, y, z]) => [glow('#ffd98a', x, y + .62, z, .42, 1), glow('#ff9a2f', x, y + .6, z, 2.6, .5)]); W.upd.push((dt, t) => fl.forEach(([a, b], i) => { const k = .85 + .1 * Math.sin(t * 11 + i * 2) + .07 * Math.sin(t * 23 + i); a.sx = .3 * k; a.sy = .55 * k; b.sx = b.sy = 2.6 * k }));
   mid.intensity = lo ? 78 : 60; MIDL = mid; W.upd.push((dt, t) => { for (const f of FLASH) f.intensity = Math.max(0, f.intensity - dt * 150) });
   // the ice bomb's skin, on a hidden bomb so that it is ready before the first one is laid
-  ICEM = BOMBM.clone(); ICEM.vertexColors = false; ICEM.color.set('#7fd4ff'); ICEM.emissive.set('#1f7fc0'); { const h = new THREE.Mesh(BOMBG, ICEM); h.visible = false; W.scene.add(h) }
+  ICEM = BOMBM.clone(); ICEM.vertexColors = false; ICEM.color.set('#7fd4ff'); ICEM.emissive.set('#1f7fc0'); for (const m of [BOMBM, ICEM]) { const h = new THREE.Mesh(BOMBG, m); h.visible = false; W.scene.add(h) }
   AIMR = flat(new THREE.RingGeometry(.5, .66, 28), addMat('#ffd23f', .9, null), 0, 0, .09, 5); AIMR.visible = false;
   // the hand of the great clock: it swings round on the hour and leaves power-ups along the hour it points at
   { const g = new THREE.Group(), pm = PAINT(), m = new THREE.Mesh(S.hand, pm), l = new THREE.Mesh(new THREE.PlaneGeometry(13, 4.4).rotateX(-Math.PI / 2).translate(4, -.9, 0), addMat('#ffc24a', .8)); pm.emissive.set('#5a2e06'); l.renderOrder = 3; m.castShadow = !lo; g.add(m, l); g.visible = false; W.scene.add(g); HAND = {g, l} }
