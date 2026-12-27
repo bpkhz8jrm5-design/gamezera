@@ -414,7 +414,7 @@ let last = performance.now();
 function frame(ts) {
   requestAnimationFrame(frame); ZQ.tick(ts - last, resize); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
   if (ZPOD.run(M && M.over, ctx, G3.gc, t, dt, W, H, DPR, l => G3.stage(l, t, W, H, DPR))) return;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); G3.gc.style.display = M ? 'block' : 'none'; if (LNC && !(M && (DUSK === 5 || DUSK === 2 || DUSK === 3))) LNC.canvas.style.display = 'none'; if (!M) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); G3.gc.style.display = M ? 'block' : 'none'; if (LNC && !(M && (DUSK === 5 || DUSK === 2 || DUSK === 3))) LNC.canvas.style.display = 'none'; if (!M) return ZPOD.warm(G3.gc, W, H, l => G3.stage(l, t, W, H, DPR));
   if (!paused && !M.over) step(dt);
   if (M.shake > 0) M.shake = Math.max(0, M.shake - dt * 2);
   ZPOD.faces(M, G3.gc, W, H, DPR, l => G3.stage(l, t, W, H, DPR), [0, .78, .5]); G3.render(t, W, H, DPR); if (M.state === 'choose' && M._arr !== setCam_k()) { M._arr = setCam_k(); updPick() } const cw = M.cr && M.cr.j < 0; if (cw) drawCroc(t); drawRewards(t); drawMonkey(t); if (!cw) drawCroc(t); /* waiting it stays behind the prize labels, lunging in front */ for (const p of M.ps) drawLabel(p, t); drawFX(t); drawHam(); drawWg(t); drawQTE(t); drawDuel(t); drawRain(t); if (DUSK === 2) drawAloft(t); else if (DUSK === 3) { drawLake(t); drawEmbers(t) } else if (DUSK === 4) drawFlakes(t); else if (DUSK === 5) drawLanterns(t); else LV.forEach(f => f(ctx, W, H, t));
