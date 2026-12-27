@@ -18,7 +18,7 @@
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
 import * as Z from './lib/zcore.js?v=259';
-import {Pickups, skipper} from './lib/zextra.js?v=2';
+import {Pickups, skipper} from './lib/zextra.js?v=3';
 import {arenas} from './lib/zarena.js?v=4';
 const {THREE, $, rnd, clamp} = Z;
 const DART = {r0: 'a/8a31d38f2aee.webp', r1: 'a/9dc29c0088da.webp', r2: 'a/0492f7e00ce1.webp', r3: 'a/007c887b63b9.webp', r4: 'a/695902255035.webp', r5: 'a/c08341fcb7b5.webp'};   // colour badges
@@ -37,7 +37,9 @@ const NCOL = () => !M || M.calls > 5 ? 6 : 5;
 // riders like the key art: Zera keeps his orange, the bots get purple, turquoise and red hair + suit trim
 const RIDERS = [{col: '#ff8a1f', hue: 0}, {col: '#b05cff', hue: 250}, {col: '#2fe6ff', hue: 157}, {col: '#ff4848', hue: -26}];
 let PK = null, LASER = [];
-const SKIP = skipper(() => M && !M.over && M.state !== 'end' && M.ps[0] && !M.ps[0].alive);
+/* online, on every device but the host's: the calls, the floor and who drops out come from the host */
+const F = () => Z.NET.on && !Z.NET.host;
+const SKIP = skipper(() => !Z.NET.on && M && !M.over && M.state !== 'end' && M.ps[0] && !M.ps[0].alive);
 for (const id of ['tomenu', 'pmenu', 'again', 'prs']) $('#' + id).addEventListener('click', () => { SKIP.reset(); basH.style.display = 'none' });
 /* which pads hold when the beat drops: the called color, either of two colors, or everything except the banned one */
 /* spotlight round: only the pads inside a light survive */
@@ -232,7 +234,27 @@ function placeCam(dt) { if (!camFit || camFit.k !== W.W + 'x' + W.H) fitCam(); c
   cam.lookAt(_ct) }
 
 /* ---------- match ---------- */
-const C = Z.runner({world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
+const TK = ['c', 'nc', 'cd', 'crack', 'dead', 'star', 'hot', 'fu', 'rb'], PILLS = {don: ['DANS ET!', '#ff4fb8'], spot: ['IŞIKTA KAL!', '#ffe46b'], lazer: ['LAZERDEN KAÇ!', '#ff2f4a'], yilan: ['YILANDAN KAÇ!', '#5dff6a'], adim: ['DURMA, KOŞ!', '#ffb02e'], plak: ['KOLDAN KAÇ!', '#ffd23f'], dtop: ['TOPTAN KAÇ!', '#7fd4ff'], yildiz: ['YILDIZI KAP!', '#ffd23f']};
+function netOut() { return {t: tiles.map(t => [...TK.map(k => t[k] || 0), t.st, t.st === 1 || t.st === 3 ? t.t : 0, t.zap || 0, t.zh || 0]), s: SPT.map(o => o.on ? {on: 1, x: o.x, z: o.z, tx: o.tx, tz: o.tz} : 0), g: BRG.map(g => g.on ? {on: 1, t: g.t, x: g.x, z: g.z, by: g.by} : 0), u: PK.out()} }
+function netIn(x, lay, val) { let boom = 0; tiles.forEach((t, i) => { const d = x.t[i], c = t.c, n = TK.length, st = d[n]; TK.forEach((k, j) => { t[k] = d[j] }); if (t.c !== c) t.bump = 1;
+    if (st === 1 && t.st !== 1 && t.st !== 2) { fall(t, d[4]); if (!Z.LO()) Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#5a5866', PAL[t.c][1]], 4, 2.5, {tex: 'rect', s: .14, s1: .1, l: .8, g: 16, up: .6}) } else if (st === 2 && t.st !== 2 && t.st !== 1) t.st = 2;
+    else if ((st === 3 || st === 0) && t.st !== st && !(st === 3 && t.st === 0 && d[n + 1] > .4)) { t.st = st; t.x = -HALF + TS * (t.gi + .5); t.z = -HALF + TS * (t.gj + .5); t.rx = t.rz = 0; t.y = st ? -5 : 0; t.t = d[n + 1] }
+    if (d[n + 2] > (t.zap || 0) + .3) { t.zap = d[n + 2]; t.zh = d[n + 3]; boom = 1 } });
+  if (boom) { Z.tone(1500, 140, .28, .15, 'sawtooth'); Z.SFX.boom(); W.shake(.2) }
+  SPT.forEach((o, i) => { const d = x.s[i]; if (d) Object.assign(o, d); else o.on = false }); PK.put(x.u);
+  BRG.forEach((g, i) => { const d = x.g[i]; if (!d) return; if (!g.on) { Object.assign(g, d, {by: val(d.by)}); g.m.material.color.set(Z.human(g.by) ? '#ffd23f' : '#ff4fb8'); g.m.position.set(g.x, .14, g.z); Z.tone(70, 190, BBT, .1, 'sawtooth') } }) }
+let seen = {};
+function netAfter(m) { const o = seen, call = m.state === 'call'; seen = {calls: m.calls, state: m.state, mode: m.mode, col: m.col, sq: m.sq, frz: m.frz, n: m.db && m.db.n, k: m.sn && m.sn.k};
+  if (call && (o.calls !== m.calls || o.state !== 'call')) { const q = PILLS[m.mode]; if (q) { pill(q[0], q[1]); zevent(m.mode) } else if (m.mode === 'sira') chips(); else showCall(); Z.SFX.whoosh(); if (m.mode) Z.SFX.beep(1); Z.flash(.22); $('#flash').style.background = PAL[m.col][1] }
+  else if (call && m.mode === 'sira' && o.sq !== m.sq) { chips(); Z.SFX.beep(m.sq) } else if (call && !PILLS[m.mode] && m.mode !== 'sira' && o.col !== m.col) { showCall(); Z.SFX.whoosh(); Z.SFX.beep(1); W.shake(.25) }
+  if (m.frz && !o.frz) { pill('KIPIRDAMA!', '#7fe6ff'); Z.stopMusic(); Z.SFX.crack(); Z.flash(.4); $('#flash').style.background = '#9fefff'; Z.buzz(40) } if (!m.frz && o.frz) tune();
+  if (m.state === 'drop' && o.state === 'call') { Z.SFX.crack(); Z.SFX.boom(); W.shake(.45); Z.buzz(40) } if (!call) $('#call').classList.remove('on');
+  if (call && m.mode === 'dtop' && o.mode === 'dtop' && m.db.n > o.n) { Z.SFX.boom(); if (!RM) W.shake(.35); ringFx(m.db.x, m.db.z) }
+  if (m.state === 'end' && o.state && o.state !== 'end' && m.order[0]) Z.FX.confetti(W, m.order[0].x, 2, m.order[0].z, 80) }
+/* between two states from the host the moving things of a call go on */
+function follow(dt) { const m = M.mode; if (m === 'plak' && M.ar && !(M.ar.w > 0)) M.ar.a += M.ar.d * M.ar.v * dt; if (m === 'yilan' && M.sn && M.sn.nx && !(M.sn.w > 0)) M.sn.u = Math.min(1, M.sn.u + dt / M.sn.T);
+  if (m === 'dtop' && M.db && M.db.to) { const b = M.db; b.u = Math.min(1, b.u + dt / b.T); b.x = b.fx + (b.to.x - b.fx) * b.u; b.z = b.fz + (b.to.z - b.fz) * b.u; b.y = b.n ? DBR + DBP * 4 * b.u * (1 - b.u) : DBR + 15 * (1 - b.u * b.u); b.r += dt * 5 } }
+const C = Z.runner({net: {play: ['call', 'drop', 'wait'], own: ['dt', 'tilt', 'plg'], get ref() { return tiles }, out: netOut, in: netIn, after: netAfter, pre: (m, s, ps) => { for (const p of m.ps) if (p.alive && ps[p.i] && ps[p.i].alive === false) out(p) }, hud: m => { for (const p of m.ps) if (p.alive) Z.hudSet(p, String(p.score)) }}, world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
   preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
@@ -258,7 +280,7 @@ let GRM = null; function drawGroove(dt) { if (!GRM || GRM.W !== W) { const add =
   const me = M.ps[0], on = !me.bot && grOn(me), b = beatAt(), f = b - Math.floor(b), {r, n, o, c} = GRM; r.visible = on; if (on) { r.position.set(me.x, .1 + (tileAt(me.x, me.z)?.bump || 0) * .14, me.z); r.scale.setScalar(.72 + 1.5 * (1 - f)); r.material.opacity = .25 + .75 * f * f }
   const B = $('#b_dash'); if (B) { const g = on && (f < .2 || f > .8); if (B._g !== g) { B._g = g; B.style.filter = g ? 'brightness(1.45) drop-shadow(0 0 12px #ffe46b)' : '' } }
   let k = 0; for (const p of M.ps) { if (p.gsp > 0) p.gsp = Math.max(0, p.gsp - dt * 2.6); if (!p.alive || !p.gr) continue; for (let i = 0; i < p.gr && k < 16; i++) { const a = W.tm * 2.4 + i * 6.283 / p.gr; o.position.set(p.x + Math.cos(a) * .95, p.y + 1.25 + Math.sin(W.tm * 5 + i) * .1, p.z + Math.sin(a) * .95); o.rotation.y = a * 2; o.scale.setScalar(1 + .35 * Math.pow(1 - f, 3)); o.updateMatrix(); n.setMatrixAt(k, o.matrix); n.setColorAt(k++, c.set(p.col).lerp(_w, .5)) } } n.count = k; n.visible = k > 0; if (k) { n.instanceMatrix.needsUpdate = true; n.instanceColor.needsUpdate = true } }
-function grooveStep(dt) { for (const p of M.ps) { if (p.grT > 0) p.grT -= dt; if (!p.bot || !(p.alive)) continue; p.grB = (p.grB ?? rnd(.3, 1)) - dt; if (p.grB <= 0) { p.grB = 60 / BPM * (1 + (Math.random() * 3 | 0)); if (grOn(p) && Math.random() < .7) groove(p, Math.random() < .35 + S.D().smart * .4) } } }
+function grooveStep(dt) { if (F()) { for (const p of M.ps) if (p.grT > 0) p.grT -= dt; return } for (const p of M.ps) { if (p.grT > 0) p.grT -= dt; if (Z.human(p) || !(p.alive)) continue; p.grB = (p.grB ?? rnd(.3, 1)) - dt; if (p.grB <= 0) { p.grB = 60 / BPM * (1 + (Math.random() * 3 | 0)); if (grOn(p) && Math.random() < .7) groove(p, Math.random() < .35 + S.D().smart * .4) } } }
 const callTime = () => Math.max(1.4, 4.2 * Math.pow(.9, M.calls));
 function newCall() { M.calls++; M.col = Math.floor(Math.random() * NCOL()); M.mode = '';
   if (!M.starred && M.calls > 3 && M.ps.filter(p => p.alive).length > 2 && Math.random() < .5) return chairs();
@@ -430,9 +452,9 @@ function rescue(p) { let b = null, bd = 1e9; for (const t of tiles) { if (t.st !
 const BBT = .65, BBR = 2.5, BRG = [];
 const canBass = () => M && !M.over && (M.state === 'wait' || M.state === 'call') && M.mode !== 'don' && !(M.frz > 0);
 function bass(p, x, z) { if (p.alive || p.bsT > 0 || !canBass()) return; const al = M.ps.filter(q => q.alive && q.ground && !q.save), g = BRG.find(g => !g.on); if (!al.length || !g) return;
-  if (x == null) { const q = al[Math.random() * al.length | 0], e = p.bot ? 1.6 : .9; x = q.x + q.vx * .3 + rnd(-e, e); z = q.z + q.vz * .3 + rnd(-e, e) }
-  const l = HALF - .1, t = tileAt(clamp(x, -l, l), clamp(z, -l, l)); if (!t) return; p.bsT = p.bot ? rnd(5, 8) : 2.4; Object.assign(g, {on: 1, t: 0, x: t.x, z: t.z, by: p}); g.m.material.color.set(p.bot ? '#ff4fb8' : '#ffd23f'); g.m.position.set(t.x, .14, t.z); Z.tone(70, 190, BBT, p.bot ? .1 : .2, 'sawtooth'); if (!p.bot) { S.ls.set('bas', S.ls.get('bas', 0) + 1); Z.buzz(15) } }
-function basses(dt) { for (const p of M.ps) if (!p.alive) { p.bsT = p.bsT == null ? (p.bot ? rnd(2, 5) : .4) : p.bsT - dt; if (p.bot) { if (p.bsT <= 0) bass(p) } else if (Z.took('dash')) bass(p) }
+  if (x == null) { const q = al[Math.random() * al.length | 0], e = Z.human(p) ? .9 : 1.6; x = q.x + q.vx * .3 + rnd(-e, e); z = q.z + q.vz * .3 + rnd(-e, e) }
+  const l = HALF - .1, t = tileAt(clamp(x, -l, l), clamp(z, -l, l)); if (!t) return; p.bsT = Z.human(p) ? 2.4 : rnd(5, 8); Object.assign(g, {on: 1, t: 0, x: t.x, z: t.z, by: p}); g.m.material.color.set(p.bot ? '#ff4fb8' : '#ffd23f'); g.m.position.set(t.x, .14, t.z); Z.tone(70, 190, BBT, p.bot ? .1 : .2, 'sawtooth'); if (!p.bot) { S.ls.set('bas', S.ls.get('bas', 0) + 1); Z.buzz(15) } }
+function basses(dt) { for (const p of M.ps) if (!p.alive) { const who = Z.ctl(p); p.bsT = p.bsT == null ? (who ? .4 : rnd(2, 5)) : p.bsT - dt; if (F()) { if (who === 1) Z.took('dash') } else if (!who) { if (p.bsT <= 0) bass(p) } else if (Z.took('dash')) bass(p) }
   for (const g of BRG) { g.m.visible = !!g.on; if (!g.on) continue; g.t += dt; const k = g.t / BBT; g.m.scale.setScalar(BBR * (1.05 - .7 * k)); g.m.material.opacity = .45 + .5 * Math.abs(Math.sin(k * k * 14)); if (k < 1) continue; g.on = 0; g.m.visible = false; if (!canBass()) continue;
     Z.tone(120, 38, .4, .34, 'sine'); Z.noise(.18, 900, 120, .18); for (const t of tiles) if (Math.hypot(t.x - g.x, t.z - g.z) < BBR) t.bump = 1; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; Z.FX.add(W, {x: g.x + Math.cos(a) * .5, y: .4, z: g.z + Math.sin(a) * .5, c: i % 2 ? '#ffd23f' : '#ff4fb8', vx: Math.cos(a) * 8, vz: Math.sin(a) * 8, vy: 1.2, g: 3, s: .42, s1: .08, l: .45, add: true}) }
     for (const p of M.ps) { if (!p.alive || !p.ground || p.save) continue; let x = p.x - g.x, z = p.z - g.z; const d = Math.hypot(x, z) || .01; if (d > BBR) continue; if (d < .05) { x = rnd(-1, 1); z = rnd(-1, 1) } const l = Math.hypot(x, z) || 1, v = 12 - 2.4 * d; p.vx = x / l * v; p.vz = z / l * v; p.stun = Math.max(p.stun, .32); p.av.play('hit', {speed: 1.2, force: true}); if (!p.bot) { W.shake(.45); Z.buzz(50) } else if (!g.by.bot) Z.pop(W, p.x, 2.8, p.z, 'İSABET!', '#7dff5a') } } }
@@ -440,7 +462,7 @@ const basH = document.createElement('div'); basH.textContent = 'Kareye dokun, ba
 const meOut = () => M && !M.over && M.state !== 'end' && !M.ps[0].alive && !M.ps[0].bot;
 let basW = 0;   // waits until the big "you fell" banner has gone
 function basHint(dt) { basW = meOut() ? basW + dt : 0; const d = basW > 1.7 && S.ls.get('bas', 0) < 3 ? '' : 'none'; if (basH.style.display !== d) { basH.style.display = d; basH.style.bottom = innerHeight > innerWidth ? 'calc(60vw + 4px)' : '66px' } }
-addEventListener('pointerdown', e => { if (!W || !meOut() || (e.target.closest && e.target.closest('button,a,input,#joy,#btns,.scr,#pause'))) return; const o = W.cam.position, v = new THREE.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(W.cam).sub(o); if (v.y > -1e-4) return; const k = -o.y / v.y, x = o.x + v.x * k, z = o.z + v.z * k; if (Math.abs(x) < HALF + 1 && Math.abs(z) < HALF + 1) bass(M.ps[0], x, z) });
+addEventListener('pointerdown', e => { if (!W || !meOut() || (e.target.closest && e.target.closest('button,a,input,#joy,#btns,.scr,#pause'))) return; const o = W.cam.position, v = new THREE.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(W.cam).sub(o); if (v.y > -1e-4) return; const k = -o.y / v.y, x = o.x + v.x * k, z = o.z + v.z * k; if (Math.abs(x) < HALF + 1 && Math.abs(z) < HALF + 1) { if (F()) { if (!(M.ps[0].bsT > 0)) { S.ls.set('bas', S.ls.get('bas', 0) + 1); Z.NET.count('dash') } } else bass(M.ps[0], x, z) } });
 function step(dt) { const n = SKIP.times(); for (let i = 0; i < n && !M.over; i++) sim(dt) }
 function sim(dt) {
   if (M.slow > 0) { M.slow -= dt; dt *= .35 }
@@ -452,24 +474,24 @@ function sim(dt) {
     if (t.lit > 0) t.lit = Math.max(0, t.lit - dt * 2.5);
     if (t.st === 1) { t.t += dt; if (t.t < 0) continue; t.vy -= 30 * dt; t.y += t.vy * dt; t.x += t.vx * dt; t.z += t.vz * dt; t.rx += t.wx * dt; t.rz += t.wz * dt; if (t.y < -16) { t.st = 2; t.x = -HALF + TS * (t.gi + .5); t.z = -HALF + TS * (t.gj + .5); t.rx = t.rz = 0 } }
     else if (t.st === 3) { t.t += dt; const k = clamp(t.t / .5, 0, 1), c1 = 1.9, e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); t.y = t.t < 0 ? -5 : -5 * (1 - e); if (k >= 1) { t.st = 0; t.y = 0 } } }
-  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { Z.SFX.beep(1); newCall() } }
-  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (M.twist && M.ct < M.ct0 * .5) twist(); if (M.mode === 'don') statueStep(dt); if (M.mode === 'spot') spotStep(dt); if (M.mode === 'lazer') lazerStep(); if (M.mode === 'sira') siraStep(); if (M.mode === 'yilan') snakeStep(dt); if (M.mode === 'adim') stepsStep(dt); if (M.mode === 'plak') armStep(dt); if (M.mode === 'dtop') ballStep(dt); if (M.mode === 'kay') { M.sh -= dt; if (M.sh <= 0 && M.ct > 1.15) { M.sh = .72; slide() } } if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0 && M.state === 'call') drop() }
-  else if (M.state === 'drop') { M.ct -= dt; if (M.ct <= 0) restore() }
-  else if (M.state === 'wait') { M.ct -= dt; if (M.ct <= 0) newCall() }
+  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { if (F()) M.ct = 0; else { Z.SFX.beep(1); newCall() } } }
+  else if (M.state === 'call') { const c = Math.ceil(M.ct); M.ct -= dt; if (F()) follow(dt); else { if (M.twist && M.ct < M.ct0 * .5) twist(); if (M.mode === 'don') statueStep(dt); if (M.mode === 'spot') spotStep(dt); if (M.mode === 'lazer') lazerStep(); if (M.mode === 'sira') siraStep(); if (M.mode === 'yilan') snakeStep(dt); if (M.mode === 'adim') stepsStep(dt); if (M.mode === 'plak') armStep(dt); if (M.mode === 'dtop') ballStep(dt); if (M.mode === 'kay') { M.sh -= dt; if (M.sh <= 0 && M.ct > 1.15) { M.sh = .72; slide() } } } if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct < 3) Z.SFX.tick(M.ct < 1); $('#ct').textContent = Math.max(0, M.ct).toFixed(1); $('#call').style.setProperty('--k', clamp(M.ct / M.ct0, 0, 1).toFixed(3)); $('#call').classList.toggle('hot', M.ct < 1.05); if (M.ct <= 0 && M.state === 'call' && !F()) drop() }
+  else if (M.state === 'drop') { M.ct -= dt; if (M.ct <= 0 && !F()) restore() }
+  else if (M.state === 'wait') { M.ct -= dt; if (M.ct <= 0 && !F()) newCall() }
   else if (M.state === 'end') { M.ct -= dt; if (M.ct <= 0 && !M.over) results() }
   for (const p of M.ps) { if (!p.alive) continue; if (p.fast > 0) { p.fast -= dt; if (Math.random() < dt * 30) Z.FX.add(W, {x: p.x + rnd(-.3, .3), y: p.y + rnd(.2, 1.8), z: p.z + rnd(-.3, .3), c: '#ffd23f', g: 0, s: .3, s1: .04, l: .35, add: true}) }
     if (p.save) { const q = p.save, k = Math.min(1, (q.t += dt) / .85), e = k * k * (3 - 2 * k); p.x = q.x + (q.tx - q.x) * e; p.z = q.z + (q.tz - q.z) * e; p.y = q.y * (1 - k) + Math.sin(k * Math.PI) * 3.4; Z.FX.add(W, {x: p.x, y: p.y + .6, z: p.z, c: '#7df0ff', g: 0, s: .5, s1: .05, l: .5, add: true}); if (k >= 1) { p.save = null; p.ground = true; p.vy = 0; p.y = 0; Z.SFX.land() } continue }
     if (p.dcd > 0) p.dcd -= dt; if (p.dt > 0) p.dt -= dt; if (p.stun > 0) p.stun -= dt; if (p.cheerT > 0 && (p.cheerT -= dt) <= 0 && p.state === 'cheer') p.state = null;
-    let ax = 0, az = 0; if (M.state !== 'count' && M.state !== 'end' && p.stun <= 0) { if (p.bot) [ax, az] = botThink(p, dt); else { const [sx, sy] = Z.stick(); [ax, az] = Z.camRel(W, sx, sy); if (Z.took('dash')) { if (!sx && !sy && grOn(p)) { const f = beatAt() - .06; groove(p, Math.abs(f - Math.round(f)) < .22) } else Z.dash(p, 14, 1.2) } } }
+    let ax = 0, az = 0; const who = Z.ctl(p); if (M.state !== 'count' && M.state !== 'end' && p.stun <= 0) { if (!who) [ax, az] = botThink(p, dt); else if (who > 1) [ax, az] = p.nk || [0, 0]; else { const [sx, sy] = Z.stick(); [ax, az] = Z.camRel(W, sx, sy); if (Z.took('dash')) { if (!sx && !sy && grOn(p)) { const f = beatAt() - .06, ok = Z.NET.cur ? Z.took('beat') : Math.abs(f - Math.round(f)) < .22; if (F() && ok) Z.NET.count('beat'); groove(p, ok) } else Z.dash(p, 14, 1.2) } } } p.nk = [ax, az];   // a friend hears the beat on their own device, so that device says if the tap was on it
     if ((ax || az) && p.state === 'cheer') p.state = null;
     if (p.dt <= 0 && p.stun <= 0) Z.steer(p, ax, az, dt, 6.4 * (p.fast > 0 ? 1.35 : 1), 12); else { p.vx *= Math.pow(.05, dt); p.vz *= Math.pow(.05, dt) }
     p.x += p.vx * dt; p.z += p.vz * dt; if (p.ground) ZPOD.n(p, 'run', Math.hypot(p.vx, p.vz) * dt);
     const t = tileAt(p.x, p.z); if (p.ground) p.plg = 0; if (p.ground && !solid(t)) { p.ground = false; p.vy = t && t.st === 1 ? Math.min(0, t.vy) : 1.5; p.state = null; if (!p.bot) Z.buzz(50) }
-    if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; p.av.root.visible = !NT.deniz || p.y > -3; if (p.y < -2.4 && !p.plg) { p.plg = 1; plunge(p) } if (p.y < -3.2 && (p.wing || M.state === 'end')) { if (!rescue(p)) { p.wing = 0; if (M.state === 'end') { p.y = -3.2; p.vy = 0 } } }   // who has already won is lifted back and never counts as out
-      else if (p.y < -10) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; if (M.state === 'call') { if (!safe(t)) p.arr = 0; else if (!p.arr) p.arr = M.ct / M.ct0 } // the pad under a dancer lights up
+    if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; p.av.root.visible = !NT.deniz || p.y > -3; if (p.y < -2.4 && !p.plg) { p.plg = 1; plunge(p) } if (p.y < -3.2 && (p.wing || M.state === 'end') && !F()) { if (!rescue(p)) { p.wing = 0; if (M.state === 'end') { p.y = -3.2; p.vy = 0 } } }   // who has already won is lifted back and never counts as out
+      else if (p.y < -10 && !F()) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; if (M.state === 'call') { if (!safe(t)) p.arr = 0; else if (!p.arr) p.arr = M.ct / M.ct0 } // the pad under a dancer lights up
       const sp = Math.hypot(p.vx, p.vz); if (sp > 4 && !Z.LO() && (p.stepT = (p.stepT || 0) - dt * sp) <= 0) { p.stepT = 2.2; Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + .08, z: p.z + rnd(-.2, .2), c: PAL[t.c][1], vy: .6, g: 0, s: .25, s1: .7, l: .45, tex: 'puff', a: .55, add: true}) } } }
   for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { b.shv = a; b.shT = M.t; ZPOD.n(a, 'hit'); Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.1}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
-  if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 3.8; M.mode = ''; if (M.frz) { M.frz = 0; tune() } if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].yaw = Math.atan2(-al[0].x, camFit ? camFit.tz + 20 - al[0].z : 20); /* face the camera */ al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
+  if (M.state !== 'end' && M.state !== 'count' && !F()) { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 3.8; M.mode = ''; if (M.frz) { M.frz = 0; tune() } if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].yaw = Math.atan2(-al[0].x, camFit ? camFit.tz + 20 - al[0].z : 20); /* face the camera */ al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
 }
 /* falling through the floor looks and sounds like the place below: a splash in the sea, a shower of stars in space, neon sparks over the city */
 function plunge(p) { const n = Z.LO() ? 8 : 22, y = -2.3, {x, z} = p;
@@ -480,7 +502,7 @@ function plunge(p) { const n = Z.LO() ? 8 : 22, y = -2.3, {x, z} = p;
   else { Z.noise(.22, 5200, 1800, .12, 'highpass'); Z.FX.burst(W, x, y, z, [p.col, '#ffffff', NT.hz], n, 4.4, {s: .3, add: true, up: 1.2}) } }
 /* shoving a rival off the floor pays: the rescue ring, or speed when you already have it */
 function shoved(p) { const a = p.shv; p.shv = null; if (!a || a === p || !a.alive || M.t - p.shT > 2.6 || M.state === 'end') return; if (!a.bot) Z.pop(W, a.x, 3.3, a.z, 'DÜŞÜRDÜN!', '#7dff5a'); if (a.wing) take(a, 'hiz'); else take(a, 'kalkan') }
-function out(p) { shoved(p); Z.gone(p, null, 1.2, -1.2); p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
+function out(p) { if (!F()) shoved(p); Z.gone(p, null, 1.2, -1.2); p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
   if (!p.bot) { Z.buzz([60, 40, 60]); Z.banner('DÜŞTÜN!', left + ' kişi kaldı', 1400) } }
 function results() { M.over = 1; const order = M.order.length === 4 ? M.order : [...M.order, ...M.ps.filter(p => !M.order.includes(p))]; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
   const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins); const best = Math.max(ls.get('best', 0), M.calls); ls.set('best', best); SKIP.reset(); basH.style.display = grH.style.display = 'none'; { const B = $('#b_dash'); if (B) { B.style.filter = ''; B._g = false } } if (GRM) GRM.r.visible = GRM.n.visible = false;
