@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zlive.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zlive.js"></script><script src="lib/znrace.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -41,6 +41,11 @@ html,body{margin:0;height:100%;background:#0b0618;overflow:hidden;font-family:"B
 .help{font-size:12px;opacity:.75;text-align:center;max-width:340px;margin-top:8px;line-height:1.4}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3;display:none}
 #hud.on{display:block}
+#rv{position:absolute;right:10px;top:calc(5.5vh + 146px);display:none;flex-direction:column;gap:4px;font:800 13px system-ui;text-shadow:0 1px 2px #000}
+@media(orientation:portrait){#rv{top:44.5vh}#rv div{width:112px!important;font-size:12px;padding:3px 6px!important}}
+.net #rv{display:flex}#rv div{display:flex;align-items:center;gap:6px;width:138px;padding:3px 8px;border-radius:10px;background:rgba(24,6,48,.74);border-left:4px solid var(--c)}#rv .me{background:rgba(120,40,190,.85)}#rv .off{opacity:.45}#rv span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.net #pre,.net.guest #diffs,.net.guest #list,.net.guest #again,.net #menu .help{display:none!important}.net #res .stars,.net #res .rec{display:none!important}
+#rstat .rk{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:4px 0;border-radius:12px;background:rgba(60,20,100,.8);border-left:5px solid var(--c)}#rstat .rk.me{background:rgba(130,45,205,.9)}#rstat .rk span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rstat .rk small{opacity:.8}
 #q{pointer-events:auto;position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));background:rgba(40,10,70,.7);border:2px solid rgba(255,255,255,.2);border-radius:12px;color:#fff;font:800 16px system-ui;padding:3px 10px}
 #sc{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));text-align:right;font:900 26px system-ui;text-shadow:0 2px 0 #2a0a3a,0 0 12px #ff3fd0}
 #sc small{display:block;font-size:12px;opacity:.8;font-weight:800}
@@ -79,7 +84,7 @@ html,body{margin:0;height:100%;background:#0b0618;overflow:hidden;font-family:"B
   <div id="list"></div>
   <div class="help">⭐ Yıldızlı notaların hepsini vurursan ZERA POWER dolar. Doluyken düğmeye bas, puanların 2 katına çıksın!<br>Çok kaçırırsan kalabalık göstergesi düşer ve şarkı biter.</div>
 </div>
-<div id="hud"><button id="q">✕</button><div id="sc">0<small>COMBO 0</small></div><img id="pw" alt="ZERA POWER"></div>
+<div id="hud"><button id="q">✕</button><div id="sc">0<small>COMBO 0</small></div><div id="rv" data-noi18n></div><img id="pw" alt="ZERA POWER"></div>
 <div id="res" class="scr">
   <img class="ti" id="rti" alt="">
   <img class="stars" id="rst" alt="">
@@ -111,8 +116,8 @@ function menu() {
 }
 function show(id) { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#hud').classList.toggle('on', id === 'game') }
 $('#diffs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; diff = b.dataset.d; LS.set('diff', diff); menu() });
-$('#list').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; ensureAC(); b.classList.add('gzpress'); try { navigator.vibrate && navigator.vibrate(15) } catch (e) {} start(b.dataset.s) });
-$('#back').addEventListener('click', () => { stopAudio(); if (ZG && ZG.close) ZG.close(); else history.back() });
+$('#list').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; ensureAC(); if (NR && !NR.host) return; b.classList.add('gzpress'); try { navigator.vibrate && navigator.vibrate(15) } catch (e) {} choose(b.dataset.s) });
+$('#back').addEventListener('click', () => { if (NR) return lobby(); stopAudio(); if (ZG && ZG.close) ZG.close(); else history.back() });
 
 /* ---------- audio ---------- */
 let AC = null, BUF = {}, srcs = [], leadG = null, T0 = 0, playing = false;
@@ -141,17 +146,20 @@ async function start(id) {
   const S = SONGS.find(s => s.id === id); $('#ld').classList.add('on'); const bar = $('#ldbar'); let p = 0; const iv = setInterval(() => { p += (90 - p) * .12; bar.style.width = p + '%' }, 80);
   try { ensureAC(); await loadSong(id) } catch (e) { clearInterval(iv); $('#ld').querySelector('b').textContent = 'Şarkı yüklenemedi: ' + (e && e.message || e) + ' — dokun'; $('#ld').onclick = () => { $('#ld').classList.remove('on'); $('#ld').onclick = null; $('#ld').querySelector('b').textContent = 'YÜKLENİYOR...' }; return }
   clearInterval(iv); bar.style.width = '100%';
+  if (NR) { NEXT = S; $('#ld b').textContent = LT('Arkadaşların bekleniyor…', 'Waiting for your friends…', 'Aguardando seus amigos…'); NR.ready(); return }
   setTimeout(() => { $('#ld').classList.remove('on'); begin(S) }, 250);
 }
-function begin(S) {
+function begin(S, late = 0) {
   const notes = S.charts[diff].map(([t, l, d, st]) => ({t, l, d, st, hit: 0, miss: 0, hold: 0, done: 0}));
   // star phrases: consecutive star notes grouped
   let ph = -1, prev = false; for (const n of notes) { if (n.st && !prev) ph++; n.ph = n.st ? ph : -1; prev = !!n.st }
   G = {S, notes, score: 0, combo: 0, maxc: 0, meter: 60, power: 0, pOn: 0, hits: 0, perf: 0, missN: 0, phBad: {}, phLeft: {}, pops: [], fx: [], lanes: [0, 0, 0, 0], L: LOOK[diff], over: 0, end: 0, lastBeat: -1, shake: 0};
   for (const n of notes) if (n.ph >= 0) G.phLeft[n.ph] = (G.phLeft[n.ph] || 0) + 1;
-  ensureAC(); const when = AC.currentTime + 3.5; G.pt = null; G.band = ['m_davul', 'm_bas', 'zera', 'm_tus'].map(k => ({k})); ZPORTAL.open([G.band[2], G.band[0], G.band[1], G.band[3]], {ac: AC, vol: (ZG && ZG.settings && ZG.settings().sfx === false) ? 0 : 1}); playFrom(S.id, 0, when); T0 = when; state = 'game'; show('game'); hudUpd();
+  ensureAC(); const when = AC.currentTime + 3.5; G.P0 = performance.now() + 3500 - late * 1000; G.pt = null; G.band = ['m_davul', 'm_bas', 'zera', 'm_tus'].map(k => ({k})); ZPORTAL.open([G.band[2], G.band[0], G.band[1], G.band[3]], {ac: AC, vol: (ZG && ZG.settings && ZG.settings().sfx === false) ? 0 : 1}); if (NR) { stopAudio(); align(1) } else { playFrom(S.id, 0, when); T0 = when } state = 'game'; show('game'); hudUpd();
 }
-const now = () => AC.currentTime - lat() - T0;
+/* online the clock is the device's own, not the sound's: a phone that has not allowed sound yet, or was put away for a moment, stays in the same song as the others and the music catches up with it */
+const now = () => NR ? (performance.now() - G.P0) / 1000 - lat() : AC.currentTime - lat() - T0;
+let alT = 0; function align(dt) { alT -= dt; if (alT > 0 || !AC || AC.state !== 'running') return; const e = (performance.now() - G.P0) / 1000, c = AC.currentTime; if (e > G.S.len || playing && Math.abs(c - T0 - e) < .07) return; alT = 1; T0 = c - e; if (e < 0) playFrom(G.S.id, 0, T0); else playFrom(G.S.id, e + .06, c + .06) }
 const mult = () => (G.combo >= 30 ? 4 : G.combo >= 20 ? 3 : G.combo >= 10 ? 2 : 1) * (G.pOn > 0 ? 2 : 1);
 function hudUpd() { $('#sc').innerHTML = `${G.score.toLocaleString('tr-TR')}<small>COMBO ${G.combo}</small>`; $('#pw').classList.toggle('on', G.power >= 50 && G.pOn <= 0) }
 function judge(n, dt) {
@@ -164,10 +172,10 @@ function judge(n, dt) {
   if (G.combo === 10 || G.combo === 20 || G.combo === 30) pop('x' + (G.combo / 10 + 1), 1.1);
   hudUpd();
 }
-function miss(n) {
+function miss(n, quiet) {
   n.miss = 1; n.done = 1; if (n.ph >= 0) G.phBad[n.ph] = 1;
-  G.combo = 0; G.missN++; G.meter -= {easy: 5, normal: 7, hard: 8.5}[diff]; leadOn(false); sfxMiss(); pop('miss'); G.shake = .18; hudUpd();
-  if (G.meter <= 0) fail();
+  G.combo = 0; G.missN++; G.meter -= {easy: 5, normal: 7, hard: 8.5}[diff]; if (NR) G.meter = Math.max(0, G.meter); if (quiet) return hudUpd(); leadOn(false); sfxMiss(); pop('miss'); G.shake = .18; hudUpd();
+  if (G.meter <= 0 && !NR) fail();
 }
 function pop(k, s) { G.pops = G.pops.filter(p => !['perfect', 'great', 'good', 'miss'].includes(p.k) || !['perfect', 'great', 'good', 'miss'].includes(k)); G.pops.push({k, t: 0, s: s || 1}) }
 function tap(l) {
@@ -192,16 +200,16 @@ function results() {
   $('#rst').style.cssText = st ? `clip-path:inset(0 ${st === 3 ? 0 : st === 2 ? 30 : 64}% 0 0);filter:none` : 'filter:grayscale(1) brightness(.5)';
   $('#rrec').style.display = rec ? 'block' : 'none'; $('#rrec').src = A.record.src;
   $('#rstat').innerHTML = `<div><span>${META[G.S.id].n} · ${DN[diff]}</span></div><div><span>Puan</span><b>${G.score.toLocaleString('tr-TR')}</b></div><div><span>İsabet</span><b>${Math.round(acc * 100)}% (${G.hits}/${tot})</b></div><div><span>Mükemmel</span><b>${G.perf}</b></div><div><span>En uzun combo</span><b>${G.maxc}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`;
-  show('res');
+  show('res'); if (NR) { G.fin = performance.now(); G.gold = gold; NR.say(G.score, G.maxc, rate(), 1); table() }
 }
-$('#again').addEventListener('click', e => press(e.target, () => start(G.S.id)));
-$('#tolist').addEventListener('click', e => press(e.target, menu));
+$('#again').addEventListener('click', e => press(e.target, () => choose(G.S.id)));
+$('#tolist').addEventListener('click', e => press(e.target, () => NR && !NR.host ? lobby() : menu()));
 $('#q').addEventListener('click', () => { if (state !== 'game') return; pauseG() });
-function pauseG() { state = 'pause'; AC.suspend(); $('#pause').classList.add('on') }
-$('#pgo').addEventListener('click', () => { $('#pause').classList.remove('on'); AC.resume(); state = 'game' });
+function pauseG() { if (!NR) { state = 'pause'; AC.suspend() } $('#pause').classList.add('on') }
+$('#pgo').addEventListener('click', () => { $('#pause').classList.remove('on'); if (NR) return; AC.resume(); state = 'game' });
 $('#pre').addEventListener('click', () => { $('#pause').classList.remove('on'); AC.resume(); stopAudio(); begin(G.S) });
-$('#pli').addEventListener('click', () => { $('#pause').classList.remove('on'); AC.resume(); stopAudio(); state = 'menu'; menu() });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'game') pauseG() });
+$('#pli').addEventListener('click', () => { $('#pause').classList.remove('on'); if (NR) return lobby(); AC.resume(); stopAudio(); state = 'menu'; menu() });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'game' && !NR) pauseG() });
 $('#pw').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && G.power >= 50 && G.pOn <= 0) { G.pOn = G.power / 100 * 14; G.power = 0; pop('power', 1.3); try { navigator.vibrate && navigator.vibrate([30, 40, 60]) } catch (e) {} hudUpd() } });
 
 /* ---------- rendering ---------- */
@@ -319,10 +327,11 @@ function frame(ts) {
   if (state === 'pause') return;
   const t = now(); ZPORTAL.step(G.pt == null ? 0 : Math.max(0, Math.min(.1, t - G.pt))); G.pt = t; if (G.shake > 0) G.shake -= dt; const sx = G.shake > 0 ? (Math.random() - .5) * 8 * G.shake / .18 : 0;
   ctx.setTransform(DPR, 0, 0, DPR, DPR * sx, 0);
+  if (NR && state === 'game') { align(dt); NR.say(G.score, G.combo, rate()); board(dt) }
   drawBG(t); const LB = window.ZLIVE && t * G.S.bpm / 60; if (LB != null) { const f = bgFit(); ZLIVE.crowd(ctx, IM.bg, f.ox, f.oy, f.s, LB + 64, Math.min(1, G.combo / 30 + (G.pOn > 0 ? .5 : 0)), LY.cx, [450, 580, 900]); ZLIVE.beams(ctx, W, H, LB + 64, G.pOn) } drawChar(t); drawHighway(t);
   if (state === 'game') {
     for (const n of G.notes) {
-      if (!n.hit && !n.miss && t - n.t > .15) miss(n);
+      if (!n.hit && !n.miss && t - n.t > .15) miss(n, t - n.t > 1);
       if (n.hold && !n.done) { if (t >= n.t + n.d) { n.done = 1; n.hold = 0 } else { G.score += Math.round(60 * dt * mult()); if (Math.random() < .3) G.fx.push({l: n.l, t: .16, k: 'good'}) } }
     }
     if (G.pOn > 0) { G.pOn -= dt; if (G.pOn <= 0) hudUpd() }
@@ -333,6 +342,23 @@ function frame(ts) {
   drawMeter(); drawPops(dt);
   if (t < 0 && t > -1.6) { const c = Math.ceil(-t); ctx.save(); ctx.font = `900 ${Math.min(120, W * .3)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff3fd0'; ctx.shadowBlur = 30; ctx.globalAlpha = (-t) % 1; ctx.fillText(c > 1 ? 'HAZIR' : 'ÇAL!', W / 2, H * .45); ctx.restore() }
 }
+/* ---------- online: everybody plays the same song at the same time and sees the others' points (lib/znrace.js) ---------- */
+const LT = (tr, en, pt) => { const l = window.GZI18N && GZI18N.lang; return l === 'en' ? en : l === 'pt' ? pt : tr }, rate = () => { const n = G.hits + G.missN; return n ? Math.round(G.hits / n * 100) : 0 };
+let NEXT = null; const NR = window.ZRACE ? ZRACE({
+  pick(d) { const S = SONGS.find(s => s.id === d.s); if (!S || !DN[d.d]) return; stopAudio(); state = 'menu'; NEXT = null; $('#pause').classList.remove('on'); diff = d.d; start(S.id) },
+  go(late) { if (!NEXT) return; const S = NEXT; NEXT = null; $('#ld').classList.remove('on'); begin(S, late) },
+  news() { if (NEXT) $('#ld b').textContent = LT('Bekleniyor: ', 'Waiting for: ', 'Aguardando: ') + NR.waiting(); if (state === 'res') table() }}) : null;
+function choose(id) { if (NR) NR.pick({s: id, d: diff}); else start(id) }
+function lobby() { stopAudio(); state = 'menu'; NR.leave(); if (ZG && ZG.close) ZG.close() }
+const ranks = () => NR.rows().sort((a, b) => b.s - a.s || a.i - b.i), RC = ['#ff8a1f', '#b05cff', '#2fe6ff', '#ff4848'], pts = n => Math.round(n).toLocaleString('tr-TR');
+let bdT = 0; function board(dt) { bdT -= dt; if (bdT > 0) return; bdT = .25; $('#rv').innerHTML = ranks().map((p, k) => `<div class="${p.me ? 'me' : ''} ${p.here ? '' : 'off'}" style="--c:${RC[p.i]}">${k || !p.s ? k + 1 : '👑'}<span>${p.me ? LT('SEN', 'YOU', 'VOCÊ') : p.name}</span>${pts(p.s)}</div>`).join('') }
+/* the table is live until the last player is done; the winner then gets a little extra */
+let tbT = 0; function table() { clearTimeout(tbT); if (state !== 'res') return; const late = performance.now() - G.fin > 9000, end = NR.over() || late, L = ranks(), k = L.findIndex(p => p.me);
+  if (end && !G.paid) { G.paid = 1; if (!k && L.length > 1) try { ZG.addGold(10); } catch (e) {} }
+  $('#rstat').innerHTML = `<div><span>${META[G.S.id].n} · ${DN[diff]}</span></div>` + L.map((p, i) => `<div class="rk ${p.me ? 'me' : ''}" style="--c:${RC[p.i]}">${end || p.f ? ['🥇', '🥈', '🥉', '4'][i] : '🎵'}<span data-noi18n>${p.me ? LT('SEN', 'YOU', 'VOCÊ') : p.name}</span><small>%${p.h}</small><b>${pts(p.s)}</b></div>`).join('') + `<div><span>${end ? (k ? LT(k + 1 + '. oldun', 'You came ' + (k + 1) + (k === 1 ? 'nd' : k === 2 ? 'rd' : 'th'), 'Você ficou em ' + (k + 1) + 'º') : LT('Kazandın!', 'You won!', 'Você venceu!')) : LT('Diğerleri bitiriyor…', 'The others are finishing…', 'Os outros estão terminando…')}</span><b>+${G.gold + (end && !k && L.length > 1 ? 10 : 0)} 🪙</b></div>`;
+  if (!end) tbT = setTimeout(table, 1000) }
+if (NR) { document.body.classList.add('net'); document.body.classList.toggle('guest', !NR.host); const back = LT('ODAYA DÖN', 'BACK TO THE ROOM', 'VOLTAR À SALA'); $('#back').textContent = '‹ ' + back; $('#pli').textContent = back; $('#pause h3').textContent = LT('Şarkı sürüyor', 'The song goes on', 'A música continua');
+  if (NR.host) $('#menu .sub').textContent = LT('Şarkıyı sen seçiyorsun, hepiniz aynı anda çalacaksınız.', 'You pick the song, everybody plays it together.', 'Você escolhe a música, todos tocam juntos.'); else { $('#tolist').textContent = back; $('#menu .sub').textContent = LT('Kurucu şarkıyı seçiyor, birazdan başlıyor…', 'The host is picking the song, it starts soon…', 'O anfitrião está escolhendo a música…') } }
 requestAnimationFrame(frame);
 menu();
 </script></body></html>
