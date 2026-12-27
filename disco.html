@@ -17,9 +17,9 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=256';
+import * as Z from './lib/zcore.js?v=258';
 import {Pickups, skipper} from './lib/zextra.js?v=2';
-import {arenas} from './lib/zarena.js?v=3';
+import {arenas} from './lib/zarena.js?v=4';
 const {THREE, $, rnd, clamp} = Z;
 const DART = {r0: 'a/8a31d38f2aee.webp', r1: 'a/9dc29c0088da.webp', r2: 'a/0492f7e00ce1.webp', r3: 'a/007c887b63b9.webp', r4: 'a/695902255035.webp', r5: 'a/c08341fcb7b5.webp'};   // colour badges
 const ART = {logo: 'a/0bcb89291282.webp', card: 'a/1b17884e90b2.webp'}, AR = arenas(Z);
@@ -240,7 +240,7 @@ function newMatch(c) {
   M = c.M = {ps, over: 0, calls: 0, order: [], state: 'count', ct: 3.2, t: 0, mode: '', slow: 0, frz: 0, ice: 0, starred: 0}; PK.clear(); SKIP.reset(); for (const g of BRG) { g.on = 0; g.m.visible = false }
   for (const t of tiles) Object.assign(t, {star: 0, hot: 0, zap: 0, lit: 0, crack: 0, st: 0, y: 0, t: 0, dead: 0, rx: 0, rz: 0, bump: 0, cd: 0}); paint(-1, 0);
   const sp = [[1, 4], [4, 1], [1, 1], [4, 4]];
-  ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, n: {}, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, fast: 0, wing: 0, save: null, combo: 0, arr: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
+  ps.forEach((p, k) => Object.assign(p, {x: -HALF + TS * (sp[k][0] + .5), z: -HALF + TS * (sp[k][1] + .5), y: 0, yaw: k < 2 ? Math.PI * .75 : -Math.PI * .25, n: {}, shv: null, shT: 0, dcd: 0, dt: 0, stun: 0, still: 0, tilt: 0, fast: 0, wing: 0, save: null, combo: 0, arr: 0, state: null, ground: true, ai: {t: 0, tx: 0, tz: 0}}));
   for (const p of ps) { p.ai.tx = p.x; p.ai.tz = p.z }
   Z.hud(ps); hudArt(ps); for (const p of ps) { p.score = 0; Z.hudSet(p, '0'); const h = document.getElementById('hp' + p.i); if (h) h.style.setProperty('--c', p.col) } Z.show('game'); $('#call').classList.remove('on');
   tune(); cityNight();
@@ -468,7 +468,7 @@ function sim(dt) {
     if (!p.ground) { p.vy -= 26 * dt; p.y += p.vy * dt; p.tilt += dt * 3; p.av.root.visible = !NT.deniz || p.y > -3; if (p.y < -2.4 && !p.plg) { p.plg = 1; plunge(p) } if (p.y < -3.2 && (p.wing || M.state === 'end')) { if (!rescue(p)) { p.wing = 0; if (M.state === 'end') { p.y = -3.2; p.vy = 0 } } }   // who has already won is lifted back and never counts as out
       else if (p.y < -10) out(p) } else { p.y = t.st === 3 ? Math.max(0, t.y) : Math.min(.2, t.y + t.bump * .14); t.lit = 1; if (M.state === 'call') { if (!safe(t)) p.arr = 0; else if (!p.arr) p.arr = M.ct / M.ct0 } // the pad under a dancer lights up
       const sp = Math.hypot(p.vx, p.vz); if (sp > 4 && !Z.LO() && (p.stepT = (p.stepT || 0) - dt * sp) <= 0) { p.stepT = 2.2; Z.FX.add(W, {x: p.x + rnd(-.2, .2), y: p.y + .08, z: p.z + rnd(-.2, .2), c: PAL[t.c][1], vy: .6, g: 0, s: .25, s1: .7, l: .45, tex: 'puff', a: .55, add: true}) } } }
-  for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { ZPOD.n(a, 'hit'); Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.1}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
+  for (const [a, b] of Z.collide(M.ps, 1.15, 12)) { b.shv = a; b.shT = M.t; ZPOD.n(a, 'hit'); Z.SFX.bonk(); b.av.play('hit', {force: true, speed: 1.1}); Z.FX.burst(W, b.x, b.y + 1, b.z, ['#fff', a.col], 10, 4, {add: true}); if (!a.bot || !b.bot) { W.shake(.4); Z.buzz(30) } }
   if (M.state !== 'end' && M.state !== 'count') { const al = M.ps.filter(p => p.alive); if (al.length <= 1) { M.state = 'end'; M.ct = 3.8; M.mode = ''; if (M.frz) { M.frz = 0; tune() } if (al[0]) { M.order.unshift(al[0]); al[0].state = 'win'; al[0].yaw = Math.atan2(-al[0].x, camFit ? camFit.tz + 20 - al[0].z : 20); /* face the camera */ al[0].vx = al[0].vz = 0; Z.FX.confetti(W, al[0].x, 2, al[0].z, 80) } $('#call').classList.remove('on') } }
 }
 /* falling through the floor looks and sounds like the place below: a splash in the sea, a shower of stars in space, neon sparks over the city */
@@ -478,7 +478,9 @@ function plunge(p) { const n = Z.LO() ? 8 : 22, y = -2.3, {x, z} = p;
     Z.FX.puff(W, x, y, z, 9, '#dff6ff'); for (let k = 0; k < n / 3; k++) Z.FX.add(W, {x: x + rnd(-.7, .7), y, z: z + rnd(-.7, .7), c: '#bff2ff', vz: rnd(-1.2, -.5), vy: rnd(.8, 1.8), g: 0, s: .14, s1: .34, l: rnd(1.1, 1.9), add: true}) }
   else if (NT.uzay) { for (let k = 0; k < 5; k++) Z.tone(1760 - k * 220, 1500 - k * 220, .16, .05, 'sine', k * .06); for (let k = 0; k < n; k++) { const a = k / n * 6.283, v = k % 2 ? 5 : 2.8; Z.FX.add(W, {x, y, z, c: k % 3 ? '#ffe9a0' : p.col, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rnd(.5, 3), g: 0, s: .5, s1: .06, l: rnd(.7, 1.2), tex: 'star', vr: rnd(-6, 6), add: true}) } }
   else { Z.noise(.22, 5200, 1800, .12, 'highpass'); Z.FX.burst(W, x, y, z, [p.col, '#ffffff', NT.hz], n, 4.4, {s: .3, add: true, up: 1.2}) } }
-function out(p) { Z.gone(p, null, 1.2, -1.2); p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
+/* shoving a rival off the floor pays: the rescue ring, or speed when you already have it */
+function shoved(p) { const a = p.shv; p.shv = null; if (!a || a === p || !a.alive || M.t - p.shT > 2.6 || M.state === 'end') return; if (!a.bot) Z.pop(W, a.x, 3.3, a.z, 'DÜŞÜRDÜN!', '#7dff5a'); if (a.wing) take(a, 'hiz'); else take(a, 'kalkan') }
+function out(p) { shoved(p); Z.gone(p, null, 1.2, -1.2); p.alive = false; p.av.root.visible = false; p.hideLab = true; M.order.unshift(p); Z.SFX.fall(); Z.hudSet(p, '💀', true); const left = M.ps.filter(q => q.alive).length;
   if (!p.bot) { Z.buzz([60, 40, 60]); Z.banner('DÜŞTÜN!', left + ' kişi kaldı', 1400) } }
 function results() { M.over = 1; const order = M.order.length === 4 ? M.order : [...M.order, ...M.ps.filter(p => !M.order.includes(p))]; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
   const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins); const best = Math.max(ls.get('best', 0), M.calls); ls.set('best', best); SKIP.reset(); basH.style.display = grH.style.display = 'none'; { const B = $('#b_dash'); if (B) { B.style.filter = ''; B._g = false } } if (GRM) GRM.r.visible = GRM.n.visible = false;

@@ -640,14 +640,14 @@ BOYA BOMBASI!	PAINT BOMB!	BOMBA DE TINTA!
 DEV RULO!	GIANT ROLLER!	ROLO GIGANTE!
 ŞOK DALGASI!	SHOCK WAVE!	ONDA DE CHOQUE!
 SÜPER TURBO!	SUPER TURBO!	SUPER TURBO!
-Sirk deposunda taç kavgası! Taç sendeyken her saniye 1 puan. Taçlıya YUMRUK at, tacı kafasından düşür ve ilk sen kap! ZIPLA ile kasalara, tahtalardan vagonların üstüne çık. Projektörün ışığında taç 2 kat puan verir! Sirk topu güç fırlatır, kap! Aslan kükreyince gelen halkanın üstünden zıpla, yoksa tacı düşürürsün! Havadayken YUMRUK bas, yere çakıl ve çevrendekileri savur!	Crown brawl in the circus store yard! Every second you wear the crown is 1 point. PUNCH the king, knock the crown off and be the first to grab it! JUMP onto crates and run up the planks to the wagon roofs. In the floodlight the crown scores double! The circus cannon fires power-ups, grab them! When the lion roars, jump over the ring or you drop the crown! Press PUNCH in the air to slam down and send everyone around you flying!	Briga pela coroa no depósito do circo! Cada segundo com a coroa vale 1 ponto. Dê um SOCO no rei, derrube a coroa e pegue primeiro! PULE nas caixas e suba pelas tábuas até o topo dos vagões. Na luz do holofote a coroa vale o dobro! O canhão do circo atira poderes, pegue! Quando o leão rugir, pule o anel ou você perde a coroa! Aperte SOCO no ar para cair com tudo e jogar longe quem estiver perto!
+Sirk deposunda taç kavgası! Taç sendeyken her saniye 1 puan. Taçlıya YUMRUK at, taç anında senin olsun! Tacını çalanı 5 saniyede yakala, +3 puan al! ZIPLA ile kasalara, tahtalardan vagonların üstüne çık. Projektörün ışığında taç 2 kat puan verir! Sirk topu güç fırlatır, kap! Aslan kükreyince gelen halkanın üstünden zıpla, yoksa tacı düşürürsün! Havadayken YUMRUK bas, yere çakıl ve çevrendekileri savur!	Crown brawl in the circus store yard! Every second you wear the crown is 1 point. PUNCH the king and the crown is yours at once! Catch your robber within 5 seconds for +3 points! JUMP onto crates and run up the planks to the wagon roofs. In the floodlight the crown scores double! The circus cannon fires power-ups, grab them! When the lion roars, jump over the ring or you drop the crown! Press PUNCH in the air to slam down and send everyone around you flying!	Briga pela coroa no depósito do circo! Cada segundo com a coroa vale 1 ponto. Dê um SOCO no rei e a coroa é sua na hora! Pegue quem roubou em 5 segundos e ganhe +3 pontos! PULE nas caixas e suba pelas tábuas até o topo dos vagões. Na luz do holofote a coroa vale o dobro! O canhão do circo atira poderes, pegue! Quando o leão rugir, pule o anel ou você perde a coroa! Aperte SOCO no ar para cair com tudo e jogar longe quem estiver perto!
 YUMRUK	PUNCH	SOCO
 Yumrukla, tacı kap!	Punch and grab the crown!	Dê socos e pegue a coroa!
 TAÇ GİTTİ!	YOU LOST THE CROWN!	VOCÊ PERDEU A COROA!
 TAÇ DÜŞTÜ!	CROWN DROPPED!	A COROA CAIU!
 GÜÜÜM!	KAPOW!	CABUM!
 2x PUAN	2x POINTS	2x PONTOS
-Yumrukla tacı düşür, kap ve en uzun sen tut!	Punch the crown loose, grab it and hold it the longest!	Derrube a coroa no soco, pegue e segure por mais tempo!
+Taçlıya yumruk at, tacını al ve en uzun sen tut!	Punch the king, take the crown and hold it the longest!	Dê um soco no rei, tome a coroa e segure por mais tempo!
 // ---------- wars canyon ----------
 Kanyonda merdivenlerden, madenlerden ve ip köprüden geç. Kancayla sallan, jetpack ile uç, sandıkları topla, TNT fıçılarını patlat. Suya düşen elenir, rüzgâra dikkat!	Cross the canyon by stairs, mines and the rope bridge. Swing on the hook, fly with the jetpack, grab chests, blow up TNT barrels. Fall in the water and you're out, watch the wind!	Atravesse o cânion por escadas, minas e a ponte de corda. Balance no gancho, voe de jetpack, pegue baús, exploda barris de TNT. Quem cai na água está fora, cuidado com o vento!
 Nişan için ekrana dokun · hedefe basılı tut	Tap the screen to aim · hold the target button	Toque na tela para mirar · segure o botão de mira
@@ -1258,7 +1258,6 @@ FIRÇA PATLADI!	BRUSH BURST!	O PINCEL EXPLODIU!
 FIRÇA!	BRUSH!	PINCEL!
 AY YERÇEKİMİ!	MOON GRAVITY!	GRAVIDADE LUNAR!
 ÇİFTE HASAR!	DOUBLE DAMAGE!	DANO DOBRADO!
-AYNA!	MIRROR!	ESPELHO!
 Dokun: aynala · Sürükle: yer değiştir	Tap: flip · Drag: swap	Toque: espelhar · Arraste: trocar
 AKINTI!	CURRENT!	CORRENTEZA!
 Akıntı herkesi sürükler	The current sweeps everyone away	A correnteza arrasta todo mundo
@@ -1431,3 +1430,6 @@ Seçtiğin rakip 2 kare geri	The rival you pick goes back 2 squares	O rival esco
 🛡️ Kalkan buzu durdurdu!	🛡️ The shield stopped the ice!	🛡️ O escudo parou o gelo!
 🛡️ Kalkan yer değiştirmeyi durdurdu!	🛡️ The shield stopped the swap!	🛡️ O escudo impediu a troca!
 🛡️ Kalkan hırsızı durdurdu!	🛡️ The shield stopped the thief!	🛡️ O escudo parou o ladrão!
+DÜŞÜRDÜN!	KNOCKED OFF!	DERRUBOU!
+İNTİKAM! +#	REVENGE! +#	VINGANÇA! +#
+Hızlı dokunan kazanır, 2 elmas da kapar!	Fastest tapper wins and grabs 2 gems!	Quem tocar mais rápido vence e pega 2 gemas!
