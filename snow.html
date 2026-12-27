@@ -181,13 +181,9 @@ function onIsland(x, y) { if (ZSNOW.inside(RIM, x, y) < 0) return false; const q
 function safeAt(x, y) { if (ZSNOW.inside(RIM, x, y) < 1) return false; const q = pieceAt(x, y); return !!q && q.st === 0 }
 
 /* ---------- input ---------- */
-const J = {x: 0, y: 0, id: null};
+const J = {x: 0, y: 0};
 const joy = $('#joy'), knob = $('#knob');
-joy.addEventListener('pointerdown', e => { e.preventDefault(); ensureAC(); J.id = e.pointerId; joy.setPointerCapture(e.pointerId); jmove(e) });
-joy.addEventListener('pointermove', e => { if (e.pointerId === J.id) jmove(e) });
-const jend = e => { if (e.pointerId !== J.id) return; J.id = null; J.x = J.y = 0; knob.style.transform = '' };
-joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
-function jmove(e) { const b = joy.getBoundingClientRect(), r = b.width / 2; let dx = (e.clientX - b.left - r) / r, dy = (e.clientY - b.top - r) / r; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l } J.x = dx; J.y = dy; knob.style.transform = `translate(${dx * r * .55}px,${dy * r * .55}px)` }
+GZT.stick({joy, knob, start: ensureAC, busy: () => !!(M && !M.ps[0].alive), move: (x, y) => { J.x = x; J.y = y }, end: () => { J.x = J.y = 0 }});
 $('#dash').addEventListener('pointerdown', e => { e.preventDefault(); ensureAC(); if (M && M.state === 'play') dash(M.ps[0], J.x || M.ps[0].vx, J.y || M.ps[0].vy) });
 const K = {}; addEventListener('keydown', e => { K[e.code] = 1; if (e.code === 'Space' && M && M.state === 'play') dash(M.ps[0], J.x || M.ps[0].vx, J.y || M.ps[0].vy) }); addEventListener('keyup', e => K[e.code] = 0);
 /* last chance: whoever has just slipped off can kick once per round and fly back onto the nearest whole piece of ice */
