@@ -243,6 +243,7 @@ function newMatch(c) {
 function noteTop() { const r = ($('#tm') || document.body).getBoundingClientRect(); if (window.gzNote) gzNote.top = innerHeight > innerWidth ? 134 : r.height && r.bottom < innerHeight * .4 ? r.bottom + 6 : 66 }
 addEventListener('resize', () => setTimeout(noteTop, 60));
 function give(b, p, from) { const gold = M.ev === 'altin'; if (from) ZPOD.n(gold ? p : from, gold ? 'steal' : 'pass'); const prev = b.h, i = M.bs.indexOf(b), g = BS[i].g; if (prev) prev.bomb = null; b.thr = null; b.h = p; p.bomb = b; b.last = from; b.lastT = gold ? 1.1 : .7;
+  if (from && !gold) from.fast = Math.max(from.fast || 0, 1.1);   // whoever gets rid of it gets a head start
   if (from) { Z.SFX.pick(); Z.SFX.whoosh(); b.fly = {t: 0, x: g.position.x, y: g.position.y, z: g.position.z}; p.av.play('hit', {speed: 1.2, force: true}); if (from.av) from.av.play('push', {speed: 1.1, force: true});
     Z.FX.burst(W, p.x, 1.5, p.z, ['#ffd23f', '#ff5a1f'], 12, 4, {add: true}); if (gold) { if (!p.bot) { Z.banner('ALTIN BOMBA SENDE!', 'Kaç, kaptırma!', 900); Z.SFX.coin(); Z.buzz([20, 20, 40]) } else if (!from.bot) { Z.pop(W, from.x, 2.8, from.z, 'Kaptırdın!', '#ff8a5a'); Z.buzz(40) } } else if (!p.bot) { Z.banner('BOMBA SENDE!', 'Birine çarp!', 900); Z.buzz([40, 30, 40]) } else if (!from.bot) { Z.pop(W, p.x, 2.8, p.z, M.fuse < 2.5 ? 'Son anda!' : 'Kurtuldun!', '#7dff5a'); if (M.fuse < 2.5) M.slow = .35 } }
   else b.fly = null }
