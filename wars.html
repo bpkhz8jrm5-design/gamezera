@@ -54,6 +54,8 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 #wbar{position:absolute;bottom:var(--sb);left:calc(var(--sl) + var(--s)*2.2 + 26px);right:calc(var(--sr) + var(--s)*2.34 + 30px);display:flex;justify-content:center;pointer-events:none}
 #wbar .bar{pointer-events:auto;display:flex;gap:5px;padding:5px;border-radius:18px;background:linear-gradient(#1f3a63,#0e1d38);border:3px solid #f0ae2e;box-shadow:0 0 0 2px #7a4a0c,0 6px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.12)}
 #wbar.dim .bar{filter:saturate(.6) brightness(.75)}
+/* what cannot be used now goes out of the way: the bar while running for cover, the buttons too while the rival plays */
+#wbar,#bl,#br,#bj,#bf,#bw{transition:translate .32s cubic-bezier(.3,1.2,.5,1),opacity .25s}#ui.tuck #wbar,#ui.wait #bl,#ui.wait #br,#ui.wait #bj,#ui.wait #bf,#ui.wait #bw{translate:0 190%;opacity:0!important;pointer-events:none}#ui.wait #hint{bottom:calc(var(--sb) + 8px)!important}
 #wbar .sl{position:relative;border-radius:12px;background:radial-gradient(circle at 50% 35%,#2b4f82,#14284a 75%);border:2px solid rgba(120,170,255,.28);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s}
 #wbar .sl img{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 #wbar .sl.on{border-color:#ffd23f;background:radial-gradient(circle at 50% 35%,#5a6fa8,#22305c 75%);box-shadow:0 0 12px #ffb02e,inset 0 0 10px rgba(255,210,63,.45);transform:translateY(-3px)}
@@ -822,6 +824,7 @@ function frameExtras(dt) {
   for (const g of G.gains) g.t += dt; G.gains = G.gains.filter(g => g.t < 1.8);
   for (const v of G.units) if (v.thr > 0) v.thr -= dt;
   const tv = Math.ceil(Math.max(0, G.timer)), tm = $('#tmv'); if (tm.textContent !== String(tv)) tm.textContent = tv; $('#tm').classList.toggle('low', G.state === 'aim' && G.timer < 6);
+  { const wait = !human(G.turnTeam) && !G.over, k = wait ? 3 : G.state === 'retreat' || G.state === 'settle' ? 2 : 0; if (k !== frameExtras.k) { frameExtras.k = k; const c = $('#ui').classList; c.toggle('wait', k === 3); c.toggle('tuck', k > 1) } }
   $('#bfr').style.setProperty('--p', G.charging && G.turnTeam === 0 ? G.power.toFixed(3) : 0);
 }
 function update(dt) {
@@ -868,8 +871,10 @@ function update(dt) {
   if (G.kill && (G.kill.t += dt) > 1.1) G.kill = null;
   let fx = u ? u.x : WW / 2, fy = u ? u.y - 60 + H * .1 / S : 500; if (u && human(G.turnTeam) && G.state === 'aim' && WEAP[G.weapon].type === 'proj') fx += Math.cos(G.aim * Math.PI / 180) * W * .22 / S; if (G.proj.length) { const p = G.proj[G.proj.length - 1]; fx = p.x; fy = p.y } else if (G.kill) { fx = G.kill.u.x; fy = G.kill.u.y - 40 } else if (G.target) { fx = (fx + G.target.x) / 2 }
   if (G.camHold > 0 && !G.proj.length) G.camHold -= dt; else { G.camHold = 0; G.cam.x += (fx - G.cam.x) * Math.min(1, dt * 3); G.cam.y += (fy - G.cam.y) * Math.min(1, dt * 3) }
-  const hw = W / 2 / S, hh = H / 2 / S; G.cam.x = Math.max(hw, Math.min(WW - hw, G.cam.x)); G.cam.y = hh * 2 > WH ? WH - hh : Math.max(hh - 260, Math.min(WH - hh, G.cam.y));
+  const hw = W / 2 / S, hh = H / 2 / S; G.cam.x = Math.max(hw, Math.min(WW - hw, G.cam.x)); // the buttons cover the lower edge: on the player's turn the picture may rise by their height, so nobody stands behind them
+  G.low = (G.low || 0) + ((human(G.turnTeam) && !window.DBG_AUTO ? UIH() / S : 0) - (G.low || 0)) * Math.min(1, dt * 3); const lo = WH + G.low; G.cam.y = hh * 2 > lo ? lo - hh : Math.max(hh - 260, Math.min(lo - hh, G.cam.y));
 }
+const UIH = () => { const n = performance.now(); if (n - (UIH.t || -1e9) > 1000) { UIH.t = n; UIH.v = Math.min(H * .3, innerHeight - $('#br').offsetTop + 6) } return UIH.v };
 /* the match is over: the camera goes to the winner who stands best (somebody of the winning team beside them if possible) */
 function heroShot() { if (!G.over || RNG || G.won < 0 || G.proj.length) return null; if (!G.hero || !G.hero.alive) { const L = alive(G.won); G.hero = L.sort((a, b) => (b.dealt || 0) - (a.dealt || 0) || b.hp - a.hp)[0] || null; G.kill = null } return G.hero }
 function endCheck(force) {
