@@ -1936,7 +1936,7 @@ B.community=function(){const c=cm();if(c.nw){delete c.nw;cmSave(c)}
 <div class="cmbtns"><button class="btn pri" data-a="cminv">📨 ${ct('cm_invite')}</button><button class="btn" data-a="cmchal">⚔️ ${ct('cm_code')}</button></div>
 <div class="sec"><b>🏆 ${ct('cm_board')}</b><small data-a="rank">${ct('cm_rank')} ›</small></div><div class="cmlb">${board(c)}</div>
 <div class="sec"><b>🤝 ${ct('cm_friends')} (${c.fr.length})</b></div><div class="cmfl">${fr}</div>
-<div class="cmroom"><div class="cmrt"><b>🌐 ${ct('cm_rooms')}</b><span class="cmsoon">${ct('cm_soon')}</span></div><div class="hint">${ct('cm_rooms_d')}</div><div class="cmbtns"><button class="btn sm3" data-a="cmroom">➕ ${ct('cm_create')}</button><button class="btn sm3" data-a="cmroom">🔑 ${ct('cm_join')}</button></div></div>`};
+<div class="cmroom"><div class="cmrt"><b>🌐 ${ct('cm_rooms')}</b></div><div class="hint">${ct('cm_rooms_d')}</div><div class="cmbtns"><button class="btn sm3" data-a="cmroom" data-v="new">➕ ${ct('cm_create')}</button><button class="btn sm3" data-a="cmroom">🔑 ${ct('cm_join')}</button></div></div>`};
 Object.assign(act,{
  cminv(){share()},
  cmfull(){const b=document.getElementById('gzfs');if(b&&b.onclick)b.onclick({stopPropagation(){}})},
@@ -1944,7 +1944,7 @@ Object.assign(act,{
  cmcopyid(){copyTxt(cm().id);popup('✅',ct('cm_copied'),cm().id,okb())},
  cmrm(a){const c=cm();c.fr=c.fr.filter(f=>f.i!==a.dataset.v);cmSave(c);hub()},
  cmchal(){act.rvin()},
- cmroom(){popup('🌐',ct('cm_soon_t'),ct('cm_soon_d'),`<button class="btn pri" data-a="cminv">📨 ${ct('cm_invite')}</button>`+okb())}
+ cmroom(a){window.gzRoom(a&&a.dataset.v)}
 });
 // put the community card on the home tab, right after quick play
 // fullscreen button: on the home tab it sits under the settings gear; on other hub screens it is hidden
@@ -2035,7 +2035,7 @@ img.emj.gzi{height:1.3em!important;width:1.3em!important;vertical-align:-.3em}
 </script>
 <script src="lib/zflair.js"></script>
 <script src="lib/zshop.js"></script>
-<script src="lib/zhub.js"></script>
+<script src="lib/zhub.js"></script><script src="lib/znet.js"></script><script src="lib/zroom.js"></script>
 <script src="lib/zseason.js"></script>
 <script src="lib/zjuice.js"></script>
 </body></html>
