@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zpause.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zreward.js"></script><script src="lib/zlive.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zpause.js"></script><script src="lib/znrace.js"></script><script src="lib/zportal.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zreward.js"></script><script src="lib/zlive.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -168,10 +168,13 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 #q,#dq{background:radial-gradient(circle at 38% 28%,#7bd06a,#2f7d33 60%,#1c5524);border-color:#ffd27a;box-shadow:inset 0 -3px 3px rgba(0,0,0,.35),0 4px 7px rgba(20,6,0,.6)}#me,#left .lbl,#en,.dh b{box-shadow:inset 0 1px 0 rgba(255,214,160,.35),0 3px 6px rgba(20,6,0,.5)}
 @media (orientation:landscape) and (max-height:460px){#board{margin:20px 0 22px}#pw button,#game #pw button{width:58px;height:56px}#pw button i,#game #pw button i{width:31px;height:31px;margin-top:-10px}#mid{column-gap:34px!important}#timer{width:48px;height:48px}}
 @media (orientation:portrait) and (max-height:700px),(orientation:portrait) and (max-width:350px){#board{margin:18px 0 18px}#pw button{width:54px;height:52px}#pw button i{width:29px;height:29px}#timer{width:44px;height:44px;font-size:17px}}
+/* with friends: no menu, the room picks the game */
+.net #diffs,.net #mfoot,.net #mrow,.net.guest #again{display:none!important}#nw{display:none;font:800 17px/1.4 system-ui;text-align:center;text-shadow:0 2px 4px #0008}.net #nw{display:block}
 </style></head><body>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>
   <img id="mlogo" alt="ZERA! PUZZLE" style="width:min(60vw,320px,44vh);filter:drop-shadow(0 6px 18px rgba(0,0,0,.4));animation:lg 2s ease-in-out infinite alternate">
+  <div id="nw"></div>
   <div class="row" id="diffs"></div>
   <div id="mfoot"><button class="go" id="start">▶ OYNA</button><button class="alb" id="alb"></button></div>
   <div class="row" id="mrow"><button class="chip" id="dayb"></button><button class="chip" id="rcb">⏱️ Zaman Yarışı</button><button class="chip" id="hwb">❓ Nasıl oynanır?</button></div>
@@ -201,6 +204,10 @@ const $ = s => document.querySelector(s);
 { const R = document.documentElement.style; for (const k in TABLE) if (typeof TABLE[k] === 'string') R.setProperty('--tb-' + k, `url(${TABLE[k]})`); const T = matchMedia('(orientation:portrait)'), put = () => { [['.lm', 'lamp'], ['.cg', 'cog1'], ['.cg.b', 'cog2'], ['.st', 'mug']].forEach(([q, k]) => { const e = document.querySelector('#tbl ' + q), a = TABLE[(T.matches ? 'tall_' : 'wide_') + k]; if (a) e.style.cssText = `left:${a[0]}%;top:${a[1]}%` }) }; put(); T.addEventListener ? T.addEventListener('change', put) : T.addListener(put) }
 const LS = {get(k, d) { try { const v = localStorage.getItem('zpz:' + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem('zpz:' + k, JSON.stringify(v)) } catch (e) {} }};
 const ZG = (() => { try { return window.parent !== window && window.parent.ZG || null } catch (e) { return null } })();
+/* online (lib/znrace.js keeps the devices together): everybody works on their own board and sends it after every move; the host mixes the boards, plays the computer players, keeps the time and says who took the round */
+const PN = window.ZRACE ? ZRACE({pick(d) { ensureAC(); diff = DIFF[d.d] ? d.d : 'normal'; $('#nw').textContent = LT('Arkadaşların bekleniyor…', 'Waiting for your friends…', 'Aguardando seus amigos…'); PN.ready() }, go(late) { newMatch(); if (late && !PN.host) PN.send({k: 'zq', g: PN.g}) }, news() { if (!M) $('#nw').textContent = LT('Bekleniyor: ', 'Waiting for: ', 'Aguardando: ') + PN.waiting(); else swapOut() }}) : null;
+const LT = (tr, en, pt) => { const l = window.GZI18N && GZI18N.lang; return l === 'en' ? en : l === 'pt' ? pt : tr };
+if (PN && window.ZWEAR && ZWEAR.seats) ZWEAR.seats(PN.seat, PN.looks);
 const SET = () => { try { return (ZG && ZG.settings && ZG.settings()) || {} } catch (e) { return {} } };
 const buzz = p => { try { if (SET().vib !== false) navigator.vibrate && navigator.vibrate(p) } catch (e) {} };
 // bots: seconds per move, chance a move is a correct placement
@@ -213,15 +220,16 @@ $('#mlogo').src = A.logo.src; document.body.style.background = '#5a2c14';
 function menu() { $('#diffs').innerHTML = Object.keys(DIFF).map(k => `<button class="chip ${k === diff && !DUO ? 'on' : ''}" data-d="${k}">${DIFF[k].n}</button>`).join('') + `<button class="chip ${DUO ? 'on' : ''}" data-d="duo">👥 2 Kişi</button>`; $('#alb').textContent = `🖼️ Albüm ${album().length}/${PZI.length}`; $('#alb').classList.toggle('gift', aready()); dayMenu(); show('menu') }
 function show(id) { { const c = $('#cmb'); if (c) c.remove() } if (id !== 'game') document.body.classList.remove('calm', 'slide'); for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#game').classList.toggle('on', id === 'game'); $('#duel').classList.toggle('on', id === 'duel') }
 $('#diffs').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { DUO = b.dataset.d === 'duo'; if (!DUO) { diff = b.dataset.d; LS.set('diff', diff) } menu() } };
-$('#back').onclick = () => { stopMusic(); if (ZG && ZG.close) ZG.close(); else history.back() };
-$('#start').onclick = $('#again').onclick = () => { ensureAC(); DUO ? duelMatch() : newMatch() };
-$('#tomenu').onclick = () => { M = null; stopMusic(); menu() };
-$('#q').onclick = () => { if (M) { paused = true; $('#pause').classList.add('on') } };
+function lobby() { M = null; stopMusic(); PN.leave(); if (ZG && ZG.close) ZG.close() }
+$('#back').onclick = () => { if (PN) return lobby(); stopMusic(); if (ZG && ZG.close) ZG.close(); else history.back() };
+$('#start').onclick = $('#again').onclick = () => { ensureAC(); if (PN) return PN.pick({d: diff}); DUO ? duelMatch() : newMatch() };
+$('#tomenu').onclick = () => { if (PN) return lobby(); M = null; stopMusic(); menu() };
+$('#q').onclick = () => { if (M) { paused = !PN; $('#pause').classList.add('on') } };
 $('#hwb').onclick = () => { try { $('#hwp').innerHTML = (window.parent !== window && window.parent.gzHowRow && window.parent.gzHowRow()) || '' } catch (e) {} $('#hwo').classList.add('on') }; $('#hwx').onclick = () => $('#hwo').classList.remove('on');
 $('#pgo').onclick = () => { paused = false; $('#pause').classList.remove('on') };
-$('#pmenu').onclick = () => { paused = false; $('#pause').classList.remove('on'); M = null; stopMusic(); $('#ban').classList.remove('on'); menu() };
-ZPAUSE(() => { const m = M; paused = false; $('#pause').classList.remove('on'); $('#ban').classList.remove('on'); stopMusic(); if (!m) return; m.race ? raceMatch() : m.solo ? soloMatch(m.pid, m.n, m.day, m.slide) : DUO ? duelMatch() : newMatch() }, '#hwo .help');
-document.addEventListener('visibilitychange', () => { if (document.hidden && M && !M.over) { paused = true; $('#pause').classList.add('on') } });
+$('#pmenu').onclick = () => { paused = false; $('#pause').classList.remove('on'); if (PN) return lobby(); M = null; stopMusic(); $('#ban').classList.remove('on'); menu() };
+if (!PN) ZPAUSE(() => { const m = M; paused = false; $('#pause').classList.remove('on'); $('#ban').classList.remove('on'); stopMusic(); if (!m) return; m.race ? raceMatch() : m.solo ? soloMatch(m.pid, m.n, m.day, m.slide) : DUO ? duelMatch() : newMatch() }, '#hwo .help');
+document.addEventListener('visibilitychange', () => { if (document.hidden && M && !M.over && !PN) { paused = true; $('#pause').classList.add('on') } });
 
 /* ---------- audio ---------- */
 let AC = null, MUS = null;
@@ -238,7 +246,7 @@ function stopMusic() { if (MUS) { clearInterval(MUS.iv); try { MUS.g.disconnect(
 
 /* ---------- pictures ---------- */
 function charInfo() { return {ids: ['blaze'], mine: 'blaze'} }
-const FACES = [0, 1, 2, 3].map(k => { try { return ZG && ZG.art ? ZHUE.pic(ZG.art('blaze'), k, u => { const e = $('#mn' + k); if (e) { const i = e.parentNode.querySelector('.inf img'); if (i) i.src = u } }) : null } catch (e) { return null } });
+const FACES = [0, 1, 2, 3].map(k => { try { if (PN) { const i = new Image(); if (k === PN.seat) { i.src = ZG.art('blaze'); return i } return ZHUE.pic(ZG.artBot(), k, u => { i.src = u; const e = $('#mn' + k), f = e && e.parentNode.querySelector('.inf img'); if (f) f.src = u }) } return ZG && ZG.art ? ZHUE.pic(ZG.art('blaze'), k, u => { const e = $('#mn' + k); if (e) { const i = e.parentNode.querySelector('.inf img'); if (i) i.src = u } }) : null } catch (e) { return null } });
 function nm(id, i) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot'; try { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] || 'Bot' } catch (e) { return ['Sen', 'Bot 1', 'Bot 2', 'Bot 3'][i] } }
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src });
 // each picture is fetched only when a round needs it; the album uses one small sheet (6 columns, same order)
@@ -338,10 +346,10 @@ function shuffled(n) { const N = n * n; let a; do { a = [...Array(N).keys()]; fo
 const okAt = (p, i) => p.b[i] === i && p.r[i] % 4 === 0, correct = p => p.b.reduce((k, v, i) => k + okAt(p, i), 0);
 async function newMatch() { document.body.classList.remove('calm', 'slide');
   const {mine} = charInfo();
-  const ps = []; for (let i = 0; i < 4; i++) { const id = mine; ps.push({i, id, bot: i > 0, col: COLS[i], name: i === 0 ? 'SEN' : nm(id, i), get art() { return FACES[i] ? FACES[i].src : null }, wins: 0}) }
-  M = {ps, round: 0, over: 0, got: [], log: []}; nextPic(); show('game');
+  const ps = [], me = PN ? PN.seat : 0; for (const i of [me, ...[0, 1, 2, 3].filter(i => i !== me)]) { const id = mine; ps.push({i, id, bot: i !== me, ai: PN ? !PN.here(i) : i > 0, col: COLS[i], name: i === me ? 'SEN' : PN && PN.names[i] || nm(id, i), get art() { return FACES[i] ? FACES[i].src : null }, wins: 0}) }
+  M = {ps, round: 0, over: 0, got: [], log: []}; $('#pause').classList.remove('on'); if (!PN || PN.host) nextPic(); show('game');
   $('#right').innerHTML = ps.slice(1).map(p => `<div class="op" id="op${p.i}" style="--c:${p.col}"><div class="mini" id="mn${p.i}"></div><div class="inf">${p.art ? `<img alt="" src="${p.art}">` : ''}<span style="color:${p.col}">${p.name}</span><div class="bar"><i id="br${p.i}"></i></div><div class="stars" id="st${p.i}"></div></div></div>`).join('');
-  startMusic(); ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0}); arrival(); newRound();
+  startMusic(); ZPORTAL.open(ps, {ac: AC, vol: sfxOn() ? 1 : 0}); arrival(); if (!PN || PN.host) newRound(); else { M.state = 'load'; if (PN.early && PN.early.g === PN.g) newRound(PN.early) }
 }
 /* the four players come out of their portals in front of the boards, then the first round starts */
 let AR = null;
@@ -349,36 +357,60 @@ function arrival() { if (AR) AR.remove(); AR = document.createElement('canvas');
 function drawArrival(on) { if (!AR) return; if (!on) { const a = AR; AR = null; a.style.opacity = 0; a.style.pointerEvents = 'none'; setTimeout(() => a.remove(), 380); return }
   const W = innerWidth, H = innerHeight, D = Math.min(2, devicePixelRatio || 1), c = AR.getContext('2d'); if (AR.width !== Math.round(W * D) || AR.height !== Math.round(H * D)) { AR.width = Math.round(W * D); AR.height = Math.round(H * D) } c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
   const two = H > W, cw = two ? W / 2 : Math.min(W / 4, 260), h = Math.min(cw * 1.05, H * (two ? .26 : .5)), R = h * .42;
-  M.ps.forEach((p, i) => { const x = two ? W * (i % 2 ? .75 : .25) : W / 2 + (i - 1.5) * cw, y = two ? H * (i < 2 ? .44 : .8) : H * .72, im = FACES[i]; ZPORTAL.ground(c, p, x, y, R, .4); if (ZPORTAL.enter2d(c, p, x, y, h * .4, true)) { if (im && im.naturalWidth) { const w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - h, w, h) } c.restore() } ZPORTAL.air(c, p, x, y, R, .4); if (ZPORTAL.pose(p).pop > .5) { c.font = '900 16px system-ui'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#06203f'; c.strokeText(p.name, x, y + 26); c.fillStyle = p.col; c.fillText(p.name, x, y + 26) } }) }
+  M.ps.forEach((p, i) => { const x = two ? W * (i % 2 ? .75 : .25) : W / 2 + (i - 1.5) * cw, y = two ? H * (i < 2 ? .44 : .8) : H * .72, im = FACES[p.i]; ZPORTAL.ground(c, p, x, y, R, .4); if (ZPORTAL.enter2d(c, p, x, y, h * .4, true)) { if (im && im.naturalWidth) { const w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - h, w, h) } c.restore() } ZPORTAL.air(c, p, x, y, R, .4); if (ZPORTAL.pose(p).pop > .5) { c.font = '900 16px system-ui'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#06203f'; c.strokeText(p.name, x, y + 26); c.fillStyle = p.col; c.fillText(p.name, x, y + 26) } }) }
 // queue: pictures missing from the album first; the next one loads while the current round is played
 function nextPic() { if (!M.pq || !M.pq.length) { const own = album(); M.pq = PZI.map((_, i) => i).sort((a, b) => own.includes(b) - own.includes(a) || Math.random() - .5) } const id = M.pq.pop(); M.nx = {id, im: loadImg(PZI[id][0])} }
 const SPR = {mem: ['EZBERLE!', 'Resme iyi bak, birazdan kaybolacak'], dark: ['KARANLIK!', 'Parmağının olduğu yer aydınlanır'], mir: ['AYNA!', 'Dokun: aynala · Sürükle: yer değiştir'], gray: ['RENKLENDİR!', 'Doğru yere koyduğun parça renklenir'], quake: ['DEPREM!', 'Yanlış yerdeki parçalar yer değiştirir'], bub: ['KÖPÜK!', 'Köpükleri patlat, altındaki parçayı bul']}, cue = R => R.rot ? 'Dokun: döndür · Sürükle: yer değiştir' : M.sp ? SPR[M.sp][1] : PZI[M.pid][1];
-async function newRound() {
-  const m = M, R = {...ROUNDS[M.round]};
-  { const K = Object.keys(SPR).filter(k => k !== M.lsp), q = Math.random(); M.sp = ''; if (M.round === 1 && q < .85) { R.rot = 0; M.sp = K[Math.random() * K.length | 0] } else if (M.round === 2 && diff === 'hard') { R.n = 5; R.t = 160; if (q < .3) M.sp = 'gray' } else if (M.round === 2 && q < .45) M.sp = K[Math.random() * K.length | 0]; M.lsp = M.sp; M.ev = M.sp === 'quake' ? 6 : 8 }   // round 2 is turned or a special one; the last one sometimes
+async function newRound(D) {   // D: the round as the host mixed it
+  const m = M, R = D ? D.R : {...ROUNDS[M.round]};
+  if (D) { M.sp = D.sp; M.ev = D.ev; M.round = D.n - 1; M.nx = {id: D.pid, im: loadImg(PZI[D.pid][0])}; for (const p of M.ps) { p.b = D.b[p.i]; p.r = D.r[p.i] } } else { const K = Object.keys(SPR).filter(k => k !== M.lsp), q = Math.random(); M.sp = ''; if (M.round === 1 && q < .85) { R.rot = 0; M.sp = K[Math.random() * K.length | 0] } else if (M.round === 2 && diff === 'hard') { R.n = 5; R.t = 160; if (q < .3) M.sp = 'gray' } else if (M.round === 2 && q < .45) M.sp = K[Math.random() * K.length | 0]; M.lsp = M.sp; M.ev = M.sp === 'quake' ? 6 : 8 }   // round 2 is turned or a special one; the last one sometimes
   M.round++; M.n = R.n; M.rot = R.rot || M.sp === 'mir'; M.left = R.t; M.dur = R.t; M.state = 'load'; M.sel = null; $('#ban').classList.remove('on');
-  let nx = M.nx; for (let k = 0; k < 3 && !await nx.im; k++) { nextPic(); nx = M.nx } if (M !== m) return; M.pid = nx.id; M.pic = PZI[nx.id][0]; if (M.round < 3) nextPic();
+  let nx = M.nx; for (let k = 0; k < 3 && !await nx.im; k++) { if (D) M.nx = {id: D.pid, im: loadImg(PZI[D.pid][0])}; else nextPic(); nx = M.nx } if (M !== m || D && M.round !== D.n) return; M.pid = nx.id; M.pic = PZI[nx.id][0]; if (M.round < 3) { if (D) loadImg(PZI[D.nx][0]); else nextPic() }
   scene(M.pic); $('#rnd').textContent = 'TUR ' + M.round + '/3';
-  for (const p of M.ps) { p.b = shuffled(M.n); p.r = p.b.map(() => M.sp === 'mir' ? Math.random() < .6 ? 2 : 0 : R.rot && Math.random() < .75 ? 1 + (Math.random() * 3 | 0) : 0); p.next = .8 + Math.random() * DIFF[diff].iv; p.best = correct(p); p.en = p === M.ps[0] ? 1 : 0; p.ice = p.ink = p.safe = 0 }
-  { const far = M.ps[0].b.map((v, i) => i).filter(v => !M.ps.some(p => okAt(p, v))); M.gp = far.length ? far[Math.random() * far.length | 0] : null; for (const p of M.ps) p.gg = 0 }
+  for (const p of M.ps) { if (!D) p.b = shuffled(M.n), p.r = p.b.map(() => M.sp === 'mir' ? Math.random() < .6 ? 2 : 0 : R.rot && Math.random() < .75 ? 1 + (Math.random() * 3 | 0) : 0); p.next = .8 + Math.random() * DIFF[diff].iv; p.best = correct(p); p.en = p === M.ps[0] ? 1 : 0; p.ice = p.ink = p.safe = 0 }
+  if (D) { M.gp = D.gp; for (const p of M.ps) p.gg = 0 } else { const far = M.ps[0].b.map((v, i) => i).filter(v => !M.ps.some(p => okAt(p, v))); M.gp = far.length ? far[Math.random() * far.length | 0] : null; for (const p of M.ps) p.gg = 0 }
+  if (PN && PN.host) PN.send(M.sent = {k: 'zr', g: PN.g, n: M.round, R, sp: M.sp, ev: M.ev, pid: M.pid, nx: M.nx.id, gp: M.gp, ...boards()});
   $('#target').classList.remove('hid'); $('#target').classList.toggle('gray', M.sp === 'gray'); buildBoard(); if (M.gp != null) tiles[M.gp].classList.add('gold'); if (M.sp === 'dark') { const d = document.createElement('div'); d.id = 'dark'; board.appendChild(d) } if (M.sp === 'bub') { tiles.forEach((d, i) => bubble(d, i)); for (const p of M.ps) p.next += 1.6 } for (const p of M.ps.slice(1)) drawMini(p); updInfo();
-  M.state = 'count'; M.ct = M.sp || M.rot || M.n > 4 ? 4.6 : 3.2 /* time to read what is special about the round */; $('#timer span').textContent = R.t; $('#timer').style.setProperty('--p', '100%'); $('#timer').classList.remove('hot'); if (!ZPORTAL.busy()) banner(R.rot ? 'DÖNDÜR!' : M.n > 4 ? 'BÜYÜK FİNAL!' : M.sp ? SPR[M.sp][0] : 'TUR ' + M.round, M.n > 4 ? '25 parçalık dev resim' : cue(R));
+  M.state = 'count'; M.ct = M.sp || M.rot || M.n > 4 ? 4.6 : 3.2 /* time to read what is special about the round */; $('#timer span').textContent = R.t; $('#timer').style.setProperty('--p', '100%'); $('#timer').classList.remove('hot'); if (!ZPORTAL.busy()) banner(R.rot ? 'DÖNDÜR!' : M.n > 4 ? 'BÜYÜK FİNAL!' : M.sp ? SPR[M.sp][0] : 'TUR ' + M.round, M.n > 4 ? '25 parçalık dev resim' : cue(R)); if (M.pend) { const e = M.pend; M.pend = null; ended(e) }
 }
+/* ---------- the wire ---------- */
+const boards = () => { const b = [], r = []; for (const p of M.ps) { b[p.i] = p.b; r[p.i] = p.r.map(v => v % 4) } return {b, r} };
+/* a board changed on this device: tell the others (guests tell the host, the host tells everybody) */
+function cast(p) { if (PN && M && M.state !== 'load') PN.send({k: 'zb', g: PN.g, n: M.round, i: p.i, b: p.b, r: p.r.map(v => v % 4), l: M.left}) }
+const goodBoard = (b, r) => Array.isArray(b) && Array.isArray(r) && b.length === M.n * M.n && r.length === b.length && new Set(b).size === b.length && b.every(v => Number.isInteger(v) && v >= 0 && v < b.length) && r.every(v => v >= 0 && v < 4);
+/* a friend left: the computer finishes their board */
+function swapOut() { if (!M || M.over) return; for (const p of M.ps) if (p.bot && !p.ai && !PN.here(p.i)) { p.ai = true; p.next = 1.5; banner(p.name, LT('ayrıldı, yerine bilgisayar oynuyor', 'left, the computer plays on', 'saiu, o computador continua')) } }
+const seatP = i => M && M.ps.find(p => p.i === i), fresh = m => PN && M && !M.over && m.g === PN.g && m.n === M.round;
+function ended(m) { if (!fresh(m)) return; if (M.state === 'load') { M.pend = m; return } if (M.state === 'end') return; M.left = m.l; for (const p of M.ps) if (p.bot && goodBoard(m.b[p.i], m.r[p.i])) { p.b = m.b[p.i]; p.r = m.r[p.i]; drawMini(p) } endRound(seatP(m.w) || null) }
+if (PN) {
+  PN.on('zr', m => { if (PN.host || m.g !== PN.g) return; if (M && !M.over && m.n > M.round) { $('#ban').classList.remove('on'); newRound(m) } else PN.early = m });
+  PN.on('zg', m => { if (!PN.host && fresh(m)) M.went = m.n });
+  PN.on('zb', (m, i) => { if (PN.host) m.i = i; if (!fresh(m) || m.i === PN.seat || M.state === 'end') return; const p = seatP(m.i); if (!p || PN.host && p.ai || !goodBoard(m.b, m.r)) return; const was = M.state === 'load' ? 0 : correct(p); p.b = m.b; p.r = m.r; if (PN.host) cast(p); else if (Math.abs(m.l - M.left) > .6 && M.state === 'play') M.left = m.l; if (M.state === 'load') return;
+    const c = correct(p), n = M.n * M.n; if (c > was && c < n && c >= n - 2) react(p, '🔥'); else if (c > was + 1) react(p, '😎'); drawMini(p); updInfo(); checkWin(p) });
+  PN.on('zp', (m, i) => { const p = PN.host && fresh(m) && seatP(i); if (p && !p.ai && M.state === 'play' && !strike(p, m.w)) PN.send({k: 'zx', g: PN.g, n: M.round, w: '', i}) });
+  PN.on('zx', m => { if (PN.host || !fresh(m) || M.state !== 'play') return; const p = seatP(m.i); if (!p) return; if (!m.w) { if (!p.bot) p.en = Math.min(EMAX, p.en + 3), updInfo(); return } strike(p, m.w, seatP(m.t)); if (p.ai) react(p, '😈') });
+  PN.on('ze', m => { if (!PN.host) ended(m) });
+  PN.on('zq', (m, i) => { if (PN.host && M && M.sent) { PN.send({...M.sent, ...boards()}, false, PN.id(i)); if (M.state === 'play') PN.send({k: 'zg', g: PN.g, n: M.round}, false, PN.id(i)) } }) }
 function banner(t, s, ms) { const n = /^\d$|^BAŞLA!$/.test(t); const g = $('#target').getBoundingClientRect(); gzNote.top = innerHeight > innerWidth && g.height ? g.bottom + 8 : 8; gzNote(t, s && !n && M && M.state === 'end' ? '!' + s : s, n ? 800 : 1700, n ? 'count' : 'note') }   // one thin line, see lib/ztext.js
 function updInfo() { const me = M.ps[0], N = M.n * M.n; { const a = $('#amb'); if (a) a.style.opacity = .12 + .78 * (correct(me) / N) ** 1.4 } $('#me').innerHTML = `<span style="color:${me.col}">SEN</span> · ${correct(me)}/${N} doğru${me.wins ? ` · <span style="color:#ffd23f">${'★'.repeat(me.wins)}</span>` : ''}`; for (const p of M.ps.slice(1)) { const e = $('#br' + p.i); if (e) e.style.width = (correct(p) / N * 100) + '%'; $('#st' + p.i).textContent = '★'.repeat(p.wins) } lead(); drawPw() }
 /* energy and powers */
 const PW = [{k: 'mag', n: 'MIKNATIS', c: 3}, {k: 'ice', n: 'DONDUR', c: 4}, {k: 'ink', n: 'BOYA', c: 3}], EMAX = 6;
 $('#pw').innerHTML = `<div id="en"><span class="ic"></span>${'<u></u>'.repeat(EMAX)}</div>` + PW.map((w, i) => `<button data-p="${w.k}"><i style="background-position:${i * 20}% 0"></i><s>${w.n}</s></button>`).join('');
 function drawPw() { const e = M.ps[0].en; document.querySelectorAll('#en u').forEach((u, i) => u.classList.toggle('f', i < e)); PW.forEach((w, i) => $('#pw').children[i + 1].classList.toggle('no', e < w.c || M.state !== 'play')) }
-function lead() { const c = M.ps.map(correct), m = Math.max(...c); for (const p of M.ps.slice(1)) $('#op' + p.i).classList.toggle('lead', M.state === 'play' && c[p.i] === m && c.filter(v => v === m).length === 1) }
+function lead() { const c = M.ps.map(correct), m = Math.max(...c); for (const p of M.ps.slice(1)) $('#op' + p.i).classList.toggle('lead', M.state === 'play' && c[M.ps.indexOf(p)] === m && c.filter(v => v === m).length === 1) }
 // energy only for a new best, so taking a right piece out and putting it back earns nothing
 function gain(p) { const c = correct(p), d = c - p.best; if (d <= 0) return 0; p.best = c; p.en = Math.min(EMAX, p.en + d); return d }
 function usePower(p, k) { const w = PW.find(w => w.k === k); if (!M || M.state !== 'play' || paused || M.slide || p.en < w.c) return false;
-  const riv = M.ps.filter(q => q !== p), me = p === M.ps[0];
+  const me = p === M.ps[0];
   if (k === 'mag') { const bad = p.b.map((v, i) => i).filter(i => !okAt(p, i)); if (!bad.length) return false; p.en -= w.c; const s = bad[Math.random() * bad.length | 0]; if (me) dropDrag(); swap(p, s, p.b.indexOf(s)); p.r[s] += (4 - p.r[s] % 4) % 4; p.best = Math.max(p.best, correct(p)); if (me) { const d = tiles[s]; d.classList.add('mag'); setTimeout(() => d.classList.remove('mag'), 460); layout(); SFX.mag(); buzz(25); setTimeout(() => M && spark(s), 380) } else drawMini(p) }
-  else if (k === 'ice') { p.en -= w.c; for (const q of riv) freeze(q, me ? 5 : 2.5); SFX.ice(); if (me) buzz(25) }
-  else { const t = riv.filter(q => !(q.safe > 0)).sort((a, b) => correct(b) - correct(a))[0]; if (!t) return false; p.en -= w.c; t.safe = 9; throwInk(p, t); if (me) buzz(25) }
-  updInfo(); checkWin(p); return true }
+  else if (PN && !PN.host) { p.en -= w.c; PN.send({k: 'zp', g: PN.g, n: M.round, w: k}); buzz(25); updInfo(); return true }   // the host says whom it hits
+  else { if (!strike(p, k)) return false; p.en -= w.c; if (me) buzz(25) }
+  updInfo(); if (k === 'mag') cast(p); checkWin(p); return true }
+/* freeze everybody else, or throw paint at the best of them */
+function strike(p, k, t) { const riv = M.ps.filter(q => q !== p), me = p === M.ps[0];
+  if (k === 'ice') { for (const q of riv) freeze(q, !PN ? me ? 5 : 2.5 : p.ai ? 2.5 : q.ai ? 5 : 3.5); SFX.ice() }
+  else { t = t || riv.filter(q => !(q.safe > 0)).sort((a, b) => correct(b) - correct(a))[0]; if (!t) return false; t.safe = 9; throwInk(p, t) }
+  if (PN && PN.host) PN.send({k: 'zx', g: PN.g, n: M.round, w: k, i: p.i, t: t ? t.i : -1}); return true }
 function freeze(q, t) { q.ice = t; if (q.bot) $('#op' + q.i).classList.add('ice'), react(q, '🥶'); else { dropDrag(); board.classList.add('ice') } }
 const at = p => { const r = (p.bot ? $('#mn' + p.i) : board).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width] };
 /* a glossy paint splat: a lumpy blob with arms, drips and loose drops. Four shapes for each colour are kept, the browser holds on to every new picture */
@@ -411,8 +443,8 @@ function hintStep(p, dt) { if (M.solo || !HINT[diff]) return; const c = correct(
   if (p.b[s] !== s) { const d = document.createElement('div'); d.id = 'hint'; d.style.cssText = `width:${100 / n}%;height:${100 / n}%;left:${(s % n) * 100 / n}%;top:${Math.floor(s / n) * 100 / n}%`; board.appendChild(d) } setTimeout(unhint, 4200) }
 /* earthquake: every few seconds two pairs of loose pieces change places on every board; right ones stay, and nobody is given a right one */
 function quake() {
-  for (const p of M.ps) { const L = p.b.map((v, i) => i).filter(i => p.b[i] !== i && !(p === M.ps[0] && (i === M.sel || drag && i === drag.s))); if (L.length < 4) continue;
-    for (let k = 0, t = 0; k < (M.n > 3 ? 2 : 1) && t < 12; t++) { const a = L[Math.random() * L.length | 0], c = L[Math.random() * L.length | 0]; if (a === c || p.b[a] === c || p.b[c] === a) continue; swap(p, a, c); k++ } if (p.bot) drawMini(p) }
+  for (const p of M.ps) { if (PN && p.bot && !(PN.host && p.ai)) continue; const L = p.b.map((v, i) => i).filter(i => p.b[i] !== i && !(p === M.ps[0] && (i === M.sel || drag && i === drag.s))); if (L.length < 4) continue;
+    for (let k = 0, t = 0; k < (M.n > 3 ? 2 : 1) && t < 12; t++) { const a = L[Math.random() * L.length | 0], c = L[Math.random() * L.length | 0]; if (a === c || p.b[a] === c || p.b[c] === a) continue; swap(p, a, c); k++ } if (p.bot) drawMini(p); cast(p) }
   if (!drag) layout(); else { const d = drag.d, l = d.style.left, t = d.style.top; layout(); d.style.left = l; d.style.top = t }
   for (const e of [board, ...document.querySelectorAll('.mini')]) { e.classList.remove('qk'); void e.offsetWidth; e.classList.add('qk') } SFX.quake(); buzz([60, 30, 90]) }
 /* foam: a bubble hides every piece; a tap or a stroke pops them, and a few grow back on loose pieces */
@@ -438,7 +470,7 @@ function layout() { const n = M.n, b = M.ps[0].b; b.forEach((v, slot) => { const
 function swap(p, a, c) { [p.b[a], p.b[c]] = [p.b[c], p.b[a]] }
 // after a move of the player: sparkles and energy for every piece that just became right
 function moved(slots, was) { const p = M.ps[0]; layout(); buzz(10); const now = slots.filter(s => okAt(p, s) && !was.has(s)); for (const s of now) { spark(s); nudge(s); M.lastS = s } if (now.length && window.GZT) GZT.buzz(now.length>1||M.combo>1?'good':'hit');
-  if (now.length) { const q = performance.now(); M.combo = q - (M.ct0 || -1e9) < 4000 ? (M.combo || 0) + 1 : 0; M.ct0 = q; SFX.ok(Math.min(6, M.combo)); if (M.combo) combo(p, now[now.length - 1], M.combo + 1) } gain(p); updInfo(); checkWin(p) }
+  if (now.length) { const q = performance.now(); M.combo = q - (M.ct0 || -1e9) < 4000 ? (M.combo || 0) + 1 : 0; M.ct0 = q; SFX.ok(Math.min(6, M.combo)); if (M.combo) combo(p, now[now.length - 1], M.combo + 1) } gain(p); updInfo(); cast(p); checkWin(p) }
 /* quick right pieces in a row: the count is shown, and every third new one gives energy (or a second in the race) */
 function combo(p, s, n) {
   M.cbn = correct(p) > p.best ? (M.combo > 1 ? M.cbn || 0 : 1) + 1 : M.cbn || 0; const gift = M.cbn >= 3 && !(M.solo && !M.race) && correct(p) > p.best; if (gift) { M.cbn = 0; if (M.race) M.left += 1, raceClock(); else p.en = Math.min(EMAX, p.en + 1), drawPw(); SFX.mag() }
@@ -470,16 +502,16 @@ const HABIT = [null, {iv: .9, ok: -.1, pw: .3}, {iv: 1.12, ok: .14, pw: .3}, {iv
 function react(p, e) { const o = p.bot && $('#op' + p.i); if (!o || performance.now() < (p.rx || 0)) return; p.rx = performance.now() + 1500; const d = document.createElement('div'); d.className = 'rx'; d.textContent = e; o.appendChild(d); setTimeout(() => d.remove(), 1750) }
 function botMove(p) { const b = p.b, wrong = []; b.forEach((v, i) => { if (!okAt(p, i)) wrong.push(i) }); if (!wrong.length) return;
   // powers: the leader pulls a piece in, the others go for the leader
-  if (p.en >= 3 && Math.random() < HABIT[p.i].pw) { const c = M.ps.map(correct), ahead = c[p.i] === Math.max(...c), k = ahead || Math.random() < .4 ? 'mag' : p.en >= 4 && Math.random() < .3 ? 'ice' : 'ink'; if (usePower(p, k)) return react(p, '😈') }
+  if (p.en >= 3 && Math.random() < HABIT[p.i].pw) { const c = M.ps.map(correct), ahead = c[M.ps.indexOf(p)] === Math.max(...c), k = ahead || Math.random() < .4 ? 'mag' : p.en >= 4 && Math.random() < .3 ? 'ice' : 'ink'; if (usePower(p, k)) return react(p, '😈') }
   if (Math.random() < DIFF[diff].ok + HABIT[p.i].ok) { const here = wrong.filter(i => b[i] === i), s = here.length && Math.random() < .6 ? here[0] : wrong[Math.random() * wrong.length | 0]; if (b[s] === s) p.r[s] = 0; else swap(p, s, b.indexOf(s)) } else { const loose = wrong.filter(i => b[i] !== i); if (loose.length > 1) swap(p, loose[Math.random() * loose.length | 0], loose[Math.random() * loose.length | 0]) }
-  { const g = gain(p), c = correct(p), n = M.n * M.n; if (g && c < n && c >= n - 2) react(p, '🔥'); else if (g > 1) react(p, '😎') } drawMini(p); updInfo(); checkWin(p) }
+  { const g = gain(p), c = correct(p), n = M.n * M.n; if (g && c < n && c >= n - 2) react(p, '🔥'); else if (g > 1) react(p, '😎') } drawMini(p); updInfo(); cast(p); checkWin(p) }
 /* one golden piece in every match round: whoever puts it in its place gets extra energy, you also get gold */
 const GPG = 5;
 function goldPiece(p) { const v = M.gp; if (v == null || p.gg || M.state !== 'play' || !okAt(p, v)) return; p.gg = 1; p.en = Math.min(EMAX, p.en + 3);
   if (p.bot) return react(p, '🤩'); const d = tiles[v]; d.classList.remove('gold'); const r = d.getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height / 2, ['#ffd23f', '#fff6a8', '#ffb01f'], 34, r.width * 2.4); SFX.mag(); buzz([20, 30, 20]); try { ZG && ZG.addGold && ZG.addGold(GPG) } catch (e) {} M.gg = (M.gg || 0) + GPG;
   const t = document.createElement('div'); t.className = 'gpt'; t.textContent = `+${GPG} 🪙 +3 ⚡`; t.style.cssText = `left:${Math.max(90, Math.min(innerWidth - 90, r.left + r.width / 2))}px;top:${r.top + ($('#cmb') ? r.height * .55 : r.height * .2)}px`; document.body.appendChild(t); setTimeout(() => t.remove(), 1500); drawPw() }
-function checkWin(p) { goldPiece(p); if (M.state !== 'play' || correct(p) !== M.n * M.n) return; if (M.race) return endRacePic(); if (M.solo) return endSolo(); endRound(p) }
-function endRound(w) { M.state = 'end'; M.popping = null; board.querySelectorAll('.bub').forEach(e => e.remove()); if (M.sp === 'gray') { $('#target').classList.remove('gray'); layout() } M.combo = M.ct0 = 0; unhint(); $('#target').classList.remove('hid'); { const d = $('#dark'); if (d) d.classList.add('gone') } dropDrag(); clearInk(); board.classList.remove('ice'); document.querySelectorAll('.op').forEach(e => e.classList.remove('ice', 'ink'));
+function checkWin(p) { goldPiece(p); if (M.state !== 'play' || correct(p) !== M.n * M.n) return; if (M.race) return endRacePic(); if (M.solo) return endSolo(); if (PN && !PN.host) { if (!p.bot) { dropDrag(); M.state = 'wait' } return } endRound(p) }   // a guest waits for the host's word
+function endRound(w) { if (PN && PN.host) PN.send({k: 'ze', g: PN.g, n: M.round, w: w ? w.i : -1, l: M.left, ...boards()}); M.state = 'end'; M.popping = null; board.querySelectorAll('.bub').forEach(e => e.remove()); if (M.sp === 'gray') { $('#target').classList.remove('gray'); layout() } M.combo = M.ct0 = 0; unhint(); $('#target').classList.remove('hid'); { const d = $('#dark'); if (d) d.classList.add('gone') } dropDrag(); clearInk(); board.classList.remove('ice'); document.querySelectorAll('.op').forEach(e => e.classList.remove('ice', 'ink'));
   const me = M.ps[0], full = correct(me) === M.n * M.n; if (full) { aliveFx(); board.classList.add('done'); const d = document.createElement('div'); d.className = 'shine'; board.appendChild(d); FX.rain(); const own = album(); if (!own.includes(M.pid)) { LS.set('album', [...own, M.pid]); M.got.push(M.pid) } }
   for (const p of M.ps) { p.rx = 0; react(p, p === w ? '🥳' : '😭') }
   if (w) { w.wins++; if (!w.bot) { SFX.win(); buzz([30, 40, 30]); banner(full ? 'TAMAMLADIN!' : 'TUR SENİN!', full && M.got.includes(M.pid) ? 'Yeni resim albümünde!' : '⭐ Tur senin!') } else { SFX.lose(); banner(w.name, correct(w) === M.n * M.n ? 'resmi önce bitirdi!' : 'en çok parçayı buldu!') } } else banner('SÜRE BİTTİ', 'Kimse bitiremedi');
@@ -494,15 +526,16 @@ function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts 
   if (M.duel) { duelStep(dt); return }
   if (M.race) { raceStep(dt); return }
   if (M.solo) { if (M.state === 'play') { M.el += dt; $('#timer span').textContent = mmss(M.el) } else if (M.state === 'end' && (M.et -= dt) <= 0) { $('#ban').classList.remove('on'); stopMusic(); M.over = 1; if (M.day) { menu(); openDay(M.dayR) } else openAlbum() } return }
-  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct <= 3) { SFX.beep(0); banner(String(Math.ceil(M.ct)), M.sp ? SPR[M.sp][1] : 'Parçaları değiştir, resmi tamamla!') } if (M.ct <= 0) { M.state = 'play'; SFX.beep(1); buzz(40); banner('BAŞLA!', '', 700); updInfo(); if (M.sp === 'mem') $('#target').classList.add('hid') } return }
+  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (PN && !PN.host) { if (M.went === M.round) M.ct = Math.min(M.ct, 0); else if (M.ct <= 0) { M.ct = .001; return } } if (Math.ceil(M.ct) !== c && M.ct > 0 && M.ct <= 3) { SFX.beep(0); banner(String(Math.ceil(M.ct)), M.sp ? SPR[M.sp][1] : 'Parçaları değiştir, resmi tamamla!') } if (M.ct <= 0) { M.state = 'play'; if (PN && PN.host) PN.send({k: 'zg', g: PN.g, n: M.round}); SFX.beep(1); buzz(40); banner('BAŞLA!', '', 700); updInfo(); if (M.sp === 'mem') $('#target').classList.add('hid') } return }
   if (M.state === 'play' && M.sp) roundEvent(dt);
-  if (M.state === 'end') { M.et -= dt; if (M.et <= 0) { $('#ban').classList.remove('on'); if (M.ps.some(p => p.wins >= 2) || M.round >= 3) results(); else newRound() } return }
+  if (M.state === 'end') { M.et -= dt; if (M.et <= 0) { $('#ban').classList.remove('on'); if (M.ps.some(p => p.wins >= 2) || M.round >= 3) results(); else if (!PN || PN.host) newRound() } return }
   if (M.state !== 'play') return;
   const pl = Math.ceil(M.left); M.left -= dt; const tl = Math.max(0, Math.ceil(M.left)); $('#timer span').textContent = tl; $('#timer').style.setProperty('--p', (M.left / M.dur * 100) + '%'); $('#timer').classList.toggle('hot', M.left <= 10); if (M.left <= 10 && Math.ceil(M.left) !== pl && M.left > 0) SFX.beep(M.left < 4);
+  if (M.left <= 0 && PN && !PN.host) { M.left = 0; return }
   if (M.left <= 0) { // most correct pieces wins, tie = nobody
     const best = Math.max(...M.ps.map(p => correct(p))), top = M.ps.filter(p => correct(p) === best); endRound(top.length === 1 ? top[0] : null); return }
   { const p = M.ps[0]; hintStep(p, dt); p.safe -= dt; if (p.ice > 0 && (p.ice -= dt) <= 0) board.classList.remove('ice'); if (p.ink > 0 && (p.ink -= dt) <= 0) clearInk() }
-  for (const p of M.ps.slice(1)) { p.safe -= dt; if (p.ice > 0 || p.ink > 0) { if (p.ice > 0 && (p.ice -= dt) <= 0) $('#op' + p.i).classList.remove('ice'); if (p.ink > 0 && (p.ink -= dt) <= 0) $('#op' + p.i).classList.remove('ink'); continue }
+  for (const p of M.ps.slice(1)) { p.safe -= dt; if (p.ice > 0 || p.ink > 0) { if (p.ice > 0 && (p.ice -= dt) <= 0) $('#op' + p.i).classList.remove('ice'); if (p.ink > 0 && (p.ink -= dt) <= 0) $('#op' + p.i).classList.remove('ink'); continue } if (PN && !(PN.host && p.ai)) continue;
     p.next -= dt; if (p.next <= 0) { p.next = DIFF[diff].iv * HABIT[p.i].iv * (M.n > 4 ? 1.55 : M.rot || M.n > 3 ? 1.3 : 1) * (M.sp && M.sp !== 'mir' && M.sp !== 'gray' ? M.n > 3 ? 1.25 : 1.8 : 1) * (.6 + Math.random() * .8); botMove(p); if (M.state !== 'play') return } }
 }
 // one card per round: its picture, who won it and how long it took
@@ -512,7 +545,7 @@ function roundCards() {
   e.className = rec ? 'rec' : ''; e.textContent = rec ? `⚡ Yeni hız rekoru: ${rec.t.toFixed(1)} sn` : mine ? `⚡ En hızlı resmin: ${mine.t.toFixed(1)} sn · Rekor: ${LS.get('fast' + mine.n, mine.t).toFixed(1)} sn` : '';
 }
 function results() {
-  stopMusic(); M.over = 1; const order = [...M.ps].sort((a, b) => b.wins - a.wins), me = M.ps[0], won = order[0] === me && me.wins > (order[1] || {wins: -1}).wins;
+  stopMusic(); M.over = 1; const order = [...M.ps].sort((a, b) => b.wins - a.wins || (PN ? a.i - b.i : 0)), me = M.ps[0], won = order[0] === me && me.wins > (order[1] || {wins: -1}).wins;
   const run = won ? LS.get('run', 0) + 1 : 0, plus = Math.min(30, Math.max(0, run - 1) * 6); LS.set('run', run);   // matches won in a row
   const gold = Math.round((won ? 25 : 5 + me.wins * 6) * DIFF[diff].g) + plus; try { ZG && ZG.addGold && ZG.addGold(gold); if (won && ZG.mission) ZG.mission('pwin', 1) } catch (e) {}
   if (won) LS.set('wins', LS.get('wins', 0) + 1);
@@ -521,4 +554,5 @@ function results() {
   $('#rg').textContent = `+${gold} 🪙  ·  Toplam şampiyonluk: ${LS.get('wins', 0)}`; $('#rs').textContent = run > 1 ? `🔥 Üst üste ${run} şampiyonluk: +${plus} 🪙` : ''; roundCards(); $('#res').classList.toggle('won', won); $('#res').classList.toggle('got', M.got.length > 0); show('res'); if (won) FX.rain();
 }
 requestAnimationFrame(frame); menu();
+if (PN) { document.body.classList.add('net'); document.body.classList.toggle('guest', !PN.host); DUO = false; const back = LT('ODAYA DÖN', 'BACK TO THE ROOM', 'VOLTAR À SALA'); $('#back').textContent = '‹ ' + back; $('#tomenu').textContent = back; $('#pmenu').textContent = back; $('#pause b').textContent = LT('Maç sürüyor', 'The match goes on', 'A partida continua'); $('#nw').textContent = LT('Arkadaşların bekleniyor…', 'Waiting for your friends…', 'Aguardando seus amigos…'); if (PN.host) PN.pick({d: PN.diff}) }
 </script></body></html>
