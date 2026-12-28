@@ -773,7 +773,7 @@ c=mix(c,uFog,clamp((dc-70.0)/260.0,0.0,0.8));gl_FragColor=vec4(c,max(smoothstep(
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (PG.final && PG.final.on) hallAir(t, dt); else air(t, dt);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true)
   }
-  return {render, proj, gc, pieces, addModel, WP, VIEW, salute, SPOT, SIDE, land, ready, hallGet, info: () => [WLD.ms, WLD.load, Math.round(TRI)], cheap() { HI = false }};
+  return {render, proj, gc, pieces, addModel, WP, VIEW, salute, SPOT, SIDE, land, ready, hallGet, info: () => [WLD.ms, WLD.load, Math.round(TRI)], cheap(v) { HI = !v && !LITE }};
 })();
 if (G3) for (const k in GFM) { try { G3.addModel(k, GLBM.fromB64(GFM[k])) } catch (e) { console.warn('model', k, e) } }
 // the board's props are fetched when somebody is about to need them
@@ -1369,10 +1369,15 @@ newBoard(); overview();
 if (PN && PN.host) PN.pick({q: SPD.quick, r: Math.random() * 4294967296 | 0});
 
 // ---------- frame loop ----------
-let last = 0, SHARP = 1, slowT = 0, slowN = 0, slowP = 0, slowStop = 0;
+let last = 0, SHARP = 1, slowT = 0, slowN = 0, slowP = 0, slowStop = 0, slowB = 0, slowT3 = 0, slowC = 0, slowD = 0;
 try { SHARP = Math.min(1, Math.max(.55, (+localStorage.getItem('zpt:sharp') || 1) + .15)) } catch (e) {}
-/* every 45 frames: too slow means less points; when less points did not help (a phone that saves power shows 30 pictures anyway), take the step back and stop */
-function pace(ms) { if (slowStop) return; if (slowP && ms > slowP * .93) { SHARP = Math.min(1, SHARP + .15); slowStop = 1 } else if (ms > 22) { if (SHARP > .56) { SHARP = Math.max(.55, SHARP - .15); slowP = ms } else { G3.cheap(); slowStop = 1 } } else slowP = 0; try { localStorage.setItem('zpt:sharp', SHARP.toFixed(2)) } catch (e) {} }
+/* every 45 frames: too slow means less points, and simpler light when that was not enough. Each step has three looks to show that it helps, because a busy moment can hide it;
+   a step that brought nothing is taken back (a phone that saves power shows 30 pictures anyway) */
+function pace(ms) {
+  if (slowStop) return;
+  if (slowP) { slowB = Math.min(slowB, ms); if (slowB < slowP * .93) slowP = 0; else if (++slowT3 > 2) { slowP = 0; if (slowC) { G3.cheap(false); slowStop = 1 } else { SHARP = Math.min(1, SHARP + .15); slowD = 1 } } }
+  else if (ms > 22) { slowP = slowB = ms; slowT3 = 0; if (SHARP > .56 && !slowD) SHARP = Math.max(.55, SHARP - .15); else if (!slowC) { G3.cheap(true); slowC = 1 } else { slowP = 0; slowStop = 1 } }
+  try { localStorage.setItem('zpt:sharp', SHARP.toFixed(2)) } catch (e) {} }
 function frame(ts) { requestAnimationFrame(frame);
   // a slow phone draws the island a little less sharp instead of stuttering
   if (last && !PG.paused && !document.hidden) { const ms = ts - last * 1000; if (ms < 400) { slowT += ms; if (++slowN === 45) { pace(slowT / 45); slowT = slowN = 0 } } }
