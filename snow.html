@@ -400,7 +400,7 @@ function results() {
   if (won) LS.set('wins', LS.get('wins', 0) + 1);
   $('#rti').src = A.t_champ.src; $('#rti').style.display = won ? 'block' : 'none'; $('#rt').style.display = won ? 'none' : 'block'; $('#rt').textContent = won ? 'ŞAMPİYON!' : order[0].bot ? order[0].name + ' kazandı!' : 'BERABERE';
   $('#pod').innerHTML = [order[1], order[0], order[2]].filter(Boolean).map((p, k) => `<div style="--c:${p.col}"><b style="font-size:${k === 1 ? 30 : 20}px">${k === 1 ? '🥇' : k === 0 ? '🥈' : '🥉'}</b>${p.art ? `<img alt="" src="${p.art.src}" style="${k === 1 ? 'width:80px;height:80px' : ''}">` : ''}<span>${p.name} · ${p.pts}</span></div>`).join('');
-  if (G3 && G3.stage) ZPOD.open(order, p => `${p.pts}`, [['star', '⭐', 'Yıldız avcısı'], ['ko', '👊', 'En çok düşüren'], ['hit', '💥', 'En çok çarpan'], ['pw', '⚡', 'Güç avcısı'], ['drop', '💦', 'En çok düşen']]);
+  if (G3 && G3.stage) ZPOD.open(order, p => `${p.pts}`, [['star', '⭐', 'Yıldız avcısı'], ['ko', '🥊', 'En çok düşüren'], ['hit', '💥', 'En çok çarpan'], ['pw', '⚡', 'Güç avcısı'], ['drop', '💦', 'En çok düşen']]);
   $('#rg').textContent = `+${gold} 🪙  ·  Toplam şampiyonluk: ${LS.get('wins', 0)}`; show('res');
 }
 
