@@ -529,6 +529,7 @@ c=mix(c,uFog,clamp((dc-70.0)/260.0,0.0,0.8));gl_FragColor=vec4(c,max(smoothstep(
     await breath(); { const n = LITE ? 70 : 190, a = []; for (let i = 0; i < n * 3; i++) a.push(Math.random()); FLK = {p: vbo(a), n} }
     W.ms = Math.round(performance.now() - T1); W.load = Math.round(T1 - T0); lmSig = ''; WLD = W }
   const ready = Promise.race([buildWorld().catch(e => console.warn('party world', e)), new Promise(r => setTimeout(r, 20000))]);
+  window.__warm = ready;   // the home screen's loading picture stays until the island stands, or its menu would stutter
   // light map: a warm patch by lamps and tents, and the colour of every tile on the ground
   const TCOL = {c: [1, .74, .2], r: [1, .2, .26], q: [1, .55, .12], shop: [.3, 1, .35], chest: [1, .76, .2], ava: [.62, .36, .2], tele: [.78, .35, 1], stop: [1, .48, .14], bridge: [.3, .9, 1], gun: [1, .26, .3], start: [1, .92, .7], end: [1, .8, .25]}, COIN = [.18, .52, 1];
   const tcol = ty => ty === 'c' ? COIN : TCOL[ty] || COIN;
