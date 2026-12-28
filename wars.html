@@ -115,6 +115,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 .pick:not(.on) i.gun{background:radial-gradient(circle at 50% 30%,#8a5bd6,#2f1656)}.pick .gun::after{content:'';position:absolute;left:24%;right:24%;bottom:5%;height:14%;border-radius:50%;background:#0005}.pick .gun img{position:relative;z-index:1;filter:none;height:52px}
 .pick.on .gun img{animation:gnb 1.5s ease-in-out infinite}@keyframes gnb{0%,100%{transform:translateY(1px) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg) scale(1.06)}}
 .pick[data-m=rnd] i{text-shadow:0 1px 0 #ffd9b0,0 2px 0 #e8a060,0 3px 0 #b86a30,0 4px 0 #8a4418,0 7px 6px #0008}
+@media (orientation:portrait){#look .card{padding:12px 10px;width:min(94vw,420px);box-sizing:border-box}#maps .pick{width:calc(25% - 7px);font-size:11px}#skins .pick{font-size:11.5px}#look .row{gap:8px 6px}}
 #camp .card{animation:cin .34s cubic-bezier(.3,1.5,.5,1)}@keyframes cin{from{transform:scale(.86) translateY(24px);opacity:0}}
 #camp #cgrid .lv{border:0;background:none;box-shadow:none;border-radius:0;padding:0;color:#fff;text-shadow:0 2px 0 #7a2e08,0 0 4px #7a2e08;transition:transform .12s}
 #camp #cgrid .lv::before{content:'';position:absolute;inset:-22%;z-index:0;background:url(a/1b66d478c8e3.webp) 100% 50%/600% 300%;filter:drop-shadow(0 4px 3px #0008)}
