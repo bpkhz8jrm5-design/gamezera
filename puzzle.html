@@ -698,7 +698,7 @@ function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts 
 function roundCards() {
   $('#newp').innerHTML = M.log.map((l, i) => `<div class="rcd${l.me ? ' me' : ''}" style="--c:${l.col};animation-delay:${.25 + i * .22}s"><em style="background-image:url(${l.pic})"></em>${l.isNew ? '<i>YENİ</i>' : ''}<u>${l.me ? I3(1) : l.done ? I3(17) : '⌛'}</u><b>${Math.max(1, Math.round(l.t))} sn</b></div>`).join('');
   const mine = M.log.filter(l => l.me && l.done).sort((a, b) => a.t - b.t)[0], rec = M.log.filter(l => l.rec).pop(), e = $('#rfs');
-  e.className = rec ? 'rec' : ''; e.textContent = rec ? `⚡ Yeni hız rekoru: ${rec.t.toFixed(1)} sn` : mine ? `⚡ En hızlı resmin: ${mine.t.toFixed(1)} sn · Rekor: ${LS.get('fast' + mine.n, mine.t).toFixed(1)} sn` : '';
+  e.className = rec ? 'rec' : ''; e.innerHTML = rec ? `${I3(15)} <span>Yeni hız rekoru: ${rec.t.toFixed(1)} sn</span>` : mine ? `${I3(15)} <span>En hızlı resmin: ${mine.t.toFixed(1)} sn · Rekor: ${LS.get('fast' + mine.n, mine.t).toFixed(1)} sn</span>` : '';
 }
 function results() {
   stopMusic(); M.over = 1; const order = [...M.ps].sort((a, b) => b.wins - a.wins || (PN ? a.i - b.i : 0)), me = M.ps[0], won = order[0] === me && me.wins > (order[1] || {wins: -1}).wins;
