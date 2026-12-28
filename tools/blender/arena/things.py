@@ -62,6 +62,12 @@ def ball_snow(): ball(Matrix(), 'snow', g, 4, .085); [S(math.cos(i * 2.4) * math
 
 def bubble(): S(0, 0, 0, 1, 1, 1, 'tint', sub=4); made(g, 900)      # turns around its middle
 
+def balloon_():
+    global g
+    g = 'ballo'
+    for j in range(12):
+        bm = bmesh.new(); A = np.linspace(j / 12 * tau, (j + 1) / 12 * tau, 4); P = [(.2, .7), (.46, 1.0), (.84, 1.5), (.95, 1.95), (.84, 2.36), (.55, 2.66), (.02, 2.8)]; v = [[bm.verts.new((math.sin(a) * r * (1 + .05 * math.sin(k / 3 * math.pi)), y, math.cos(a) * r * (1 + .05 * math.sin(k / 3 * math.pi)))) for r, y in P] for k, a in enumerate(A)]; [bm.faces.new((p[i], q[i], q[i + 1], p[i + 1])) for p, q in zip(v, v[1:]) for i in range(len(P) - 1)]; put(bm, Matrix(), 'white' if j % 2 else 'tint', g, sharp=2)
+    ring(M(0, 1.72, 0), .95, .07, 'gold', 24, 6); L([(.22, .62), (.24, .74)], 'gold', 14); X(0, .2, 0, .42, .36, .42, 'wood', .06); ring(M(0, .38, 0, 0, tau / 8, 0), .27, .05, 'gold', 4, 6); [T([(x * .19, .38, z * .19), (x * .17, .68, z * .17)], .015, 'dark', 4) for x in (-1, 1) for z in (-1, 1)]; made(g, 1500)
 # ------------------------------------------------------------ the three games
 def snow():
     global g
@@ -85,6 +91,7 @@ def snow():
     for q in (-1, 1): T([(q * .2 + math.cos(a) * .1, 1.53 + math.sin(a) * .1, .6 + .02 * math.sin(a)) for a in np.linspace(.15, math.pi - .15, 7)], .034, 'black', 6); S(q * .31, .07, .5, .24, .1, .34, 'orange', ry=q * .35, sub=2); S(q * .38, 1.38, .49, .08, .055, .03, 'blush', ry=q * .5, sub=1)
     L([(.15, 0), (.13, .08), (.06, .2), (0, .25)], 'orange', 12, M(0, 1.42, .54, tau / 4 + .08)); ring(M(0, 1.17, .02, s=(1.1, 1, 1)), .58, .115, 'cloth', 24, 8); X(.34, .86, .68, .28, .6, .09, 'cloth', .04, -.22, .35, .12); made(g, 1800)
     g = 'pengW'; S(0, -.38, 0, .13, .46, .27, 'dark'); made(g, 160)          # hangs from the shoulder
+    balloon_()
     g = 'puck'; L([(1.0, .06), (1.06, .14), (1.06, .42), (1.0, .52)], 'dark', 40, cap=False); ring(M(0, .52, 0), .94, .075, 'tint', 40, 7); L([(.9, .5), (.86, .55), (0, .55)], 'blue', 40, cap=False); ring(M(0, .56, 0), .66, .03, 'gold2', 36, 5); [ring(M(0, .28, 0), 1.06, .05, 'tint', 40, 6)]
     for i in range(6): q = M(0, .57, 0, tau / 4) @ M(rz=i / 6 * tau); T([(0, 0, 0), (0, .52, 0)], .05, 'white', 6, q); [T([(0, .3, 0), (e * .16, .44, 0)], .042, 'white', 5, q) for e in (-1, 1)]
     made(g, 1500)
@@ -121,10 +128,7 @@ def bridge():
     q = M(0, .52, 0, -tau / 4); T([(-.17, .15, .5), (-.12, .27, .51), (.02, .32, .51), (.16, .24, .51), (.15, .1, .51), (.02, .0, .51), (.0, -.12, .51)], .055, 'gold2', 7, q); S(0, -.27, .5, .065, .065, .05, 'gold2', sub=1, at=q)
     made(g, 1500)
     g = 'magn'; A = np.linspace(0, math.pi, 11); T([(-.42, .1, 0), (-.42, .4, 0)] + [(-math.cos(a) * .42, .5 + math.sin(a) * .42, 0) for a in A] + [(.42, .4, 0), (.42, .1, 0)], .17, 'red', 12); [L([(.175, 0), (.18, .02), (.18, .26), (.17, .28)], 'white', 14, M(x, -.12, 0)) for x in (-.42, .42)]; gem_star(M(0, .92, .17), .16, .07, 'gold2'); [Pl(M(x, -.36, 0), [(.02, .16), (-.1, -.02), (0, -.02), (-.04, -.2), (.1, .02), (0, .02)], .05, 'hot2', .008) for x in (-.42, .42)]; made(g, 800)
-    g = 'ballo'
-    for j in range(12):
-        bm = bmesh.new(); A = np.linspace(j / 12 * tau, (j + 1) / 12 * tau, 4); P = [(.2, .7), (.46, 1.0), (.84, 1.5), (.95, 1.95), (.84, 2.36), (.55, 2.66), (.02, 2.8)]; v = [[bm.verts.new((math.sin(a) * r * (1 + .05 * math.sin(k / 3 * math.pi)), y, math.cos(a) * r * (1 + .05 * math.sin(k / 3 * math.pi)))) for r, y in P] for k, a in enumerate(A)]; [bm.faces.new((p[i], q[i], q[i + 1], p[i + 1])) for p, q in zip(v, v[1:]) for i in range(len(P) - 1)]; put(bm, Matrix(), 'white' if j % 2 else 'tint', g, sharp=2)
-    ring(M(0, 1.72, 0), .95, .07, 'gold', 24, 6); L([(.22, .62), (.24, .74)], 'gold', 14); X(0, .2, 0, .42, .36, .42, 'wood', .06); ring(M(0, .38, 0, 0, tau / 8, 0), .27, .05, 'gold', 4, 6); [T([(x * .19, .38, z * .19), (x * .17, .68, z * .17)], .015, 'dark', 4) for x in (-1, 1) for z in (-1, 1)]; made(g, 1500)
+    balloon_()
     g = 'isle'; L([(0, -1.35), (.16, -1.1), (.5, -.62), (.95, -.2), (1.25, -.02), (1.28, .05)], 'stone', 16, f=lambda a, h: 1 + .1 * math.sin(a * 5 + h * 4), cap=False, sharp=.3); L([(1.3, .0), (1.34, .08), (1.18, .17), (0, .24)], 'green', 24, f=lambda a, h: 1 + .06 * math.sin(a * 5), cap=False); [S(math.sin(a) * 1.28, .0, math.cos(a) * 1.28, .12, .2, .1, 'green2', sub=1) for a in np.arange(16) / 16 * tau]
     L([(.27, .2), (.25, 1.0)], 'cream', 16, M(-.35, 0, 0)); L([(.4, .96), (.36, 1.02), (0, 1.55)], 'red', 16, M(-.35, 0, 0)); X(-.35, .4, .26, .17, .3, .05, 'purple', .03); S(-.35, .78, .25, .07, .07, .04, 'gold2', sub=1); T([(-.35, 1.5, 0), (-.35, 1.8, 0)], .02, 'dark', 5); Pl(M(-.22, 1.72, 0), [(-.12, .08), (.14, 0), (-.12, -.08)], .03, 'gold', .005)
     T([(.55, .2, -.1), (.55, .62, -.1)], .06, 'wood', 7); [S(.55 + x, .85 + y, -.1 + z, r, r, r, 'pink', sub=2) for x, y, z, r in ((0, .1, 0, .3), (-.22, -.06, .05, .2), (.22, -.04, .05, .21))]; T([(.35, .23, .6), (.42, .2, 1.15), (.43, -.1, 1.33), (.43, -.95, 1.36)], .13, 'ice2', 7, taper=lambda u: 1 + .3 * u); [S(x, .26, z, .1, .1, .1, c, sub=1) for x, z, c in ((-.8, .5, 'pink'), (-.05, .7, 'gold2'), (.9, .45, 'pink'))]; made(g, 2200)
