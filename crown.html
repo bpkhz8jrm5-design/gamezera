@@ -273,7 +273,7 @@ function botThink(p, dt) { const D = S.D(), a = p.ai, h = M.holder; a.t -= dt; i
 /* ---------- simulation ---------- */
 function step(dt) { if (M.hs > 0) { M.hs -= dt; return }
   M.amb -= dt; if (M.amb <= 0) { M.amb = rnd(9, 15); if (Math.random() < .5) { Z.tone(98, 92, 1.8, .05, 'sawtooth'); Z.tone(147, 139, 1.8, .03, 'sawtooth') } else Z.noise(2.4, 300, 600, .04, 'bandpass') }
-  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) Z.SFX.beep(0); if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.banner('BAŞLA!', '', 700) } return }
+  if (M.state === 'count') { const c = Math.ceil(M.ct); M.ct -= dt; if (Math.ceil(M.ct) !== c && M.ct > 0) { Z.SFX.beep(0); Z.banner(String(Math.ceil(M.ct)), '', 800) } if (M.ct <= 0) { M.state = 'play'; Z.SFX.beep(1); Z.banner('BAŞLA!', '', 700) } return }
   if (M.state === 'end') { M.ct -= dt; for (const p of M.ps) { p.vx *= .85; p.vz *= .85; p.pu = null; const s = support(p.x, p.z, p.y); p.y = Math.max(s, p.y - 9 * dt); p.ground = true } if (M.ct <= 0 && !M.over) finish(); return }
   show(dt);
   const pl = Math.ceil(M.t); M.t -= dt; const nl = Math.max(0, Math.ceil(M.t)); if (nl !== pl) { Z.hudTime('⏱ ' + nl, nl <= 10); if (nl === 10) Z.banner('SON 10 SANİYE!', 'Taç çift puan veriyor!', 1300); if (nl <= 10 && nl > 0) Z.SFX.beep(nl < 4) }
