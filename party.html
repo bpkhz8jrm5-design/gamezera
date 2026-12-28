@@ -5,7 +5,7 @@
 @media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}@media (max-width:359px) and (orientation:portrait){.pl{gap:2px!important;padding:3px 2px!important}#hud .pl .av{width:17px!important;height:17px!important}.pl .v{font-size:9.5px!important;gap:2px!important;letter-spacing:-.4px}}
 #gzfx{display:none}.hd,#cards .hd{display:inline-block;width:clamp(74px,25vw,106px);aspect-ratio:46/52;background:url(a/baafa8a75b93.webp) calc(var(--h)*50%) 0/300% 100% no-repeat;vertical-align:middle}
 .sgn{display:inline-block;width:1.5em;height:1.5em;background:url(a/97aee32a3c9c.webp) calc(var(--i)*20%) calc(var(--j)*100%)/600% 200% no-repeat;vertical-align:middle}
-.ic3{display:inline-block;width:1.4em;height:1.4em;background:url(a/8628857f0844.webp) calc(var(--i)*33.3334%) calc(var(--j)*100%)/400% 200% no-repeat;vertical-align:-.36em}.em{font-size:1.35em;vertical-align:-.2em}img.em{width:1.1em;height:1.1em}.rk div b .ic3{width:1.7em;height:1.7em;margin:-.3em 0}#enda b .ic3,#enda b .em{font-size:1.15em}</style>
+#gzn b i{font-style:normal}#gzn b span:empty{display:inline-block}#gzn b img{width:1.35em;height:1.35em;margin:0 0 0 3px;vertical-align:-.3em}.ic3{display:inline-block;width:1.4em;height:1.4em;background:url(a/8628857f0844.webp) calc(var(--i)*33.3334%) calc(var(--j)*100%)/400% 200% no-repeat;vertical-align:-.36em}.em{font-size:1.35em;vertical-align:-.2em}img.em{width:1.1em;height:1.1em}.rk div b .ic3{width:1.7em;height:1.7em;margin:-.3em 0}#enda b .ic3,#enda b .em{font-size:1.15em}</style>
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
@@ -840,7 +840,7 @@ const DIEF = new Image(); DIEF.src = 'a/015e52d011bb.webp';
 const PIC = 'dice2 shield trap bar swap freeze rope lucky thief wind box coins duel gifts back ava tele chest bolt wave magnet star crown _ wheel potion key comet dragon trapd rainbow snowb ticket mdice rocket'.split(' ');
 const pic = k => { const i = PIC.indexOf(k); return `<span class="pi" style="background-position:${i % 6 * 20}% ${(i / 6 | 0) / 5 * 100}%"></span>` };
 // emoji in our own texts -> small 3D pictures (html)
-const IC3 = {'🎮': 0, '🎒': 1, '🔒': 2, '⏩': 3, '🏆': 4, '🥇': 5, '🥈': 6, '🥉': 7}, EMP = {'🎲': 'dice2', '🔮': 'mdice', '🍀': 'lucky', '🚀': 'rocket', '👑': 'crown', '🙈': 'back', '🆘': 'gifts', '🪓': 'rope'}, EMS = {'🎯': 'gun', '❓': 'q', '🚩': 'flag'};
+const IC3 = {'🎮': 0, '🎒': 1, '🔒': 2, '⏩': 3, '🏆': 4, '🥇': 5, '🥈': 6, '🥉': 7}, EMP = {'🎲': 'dice2', '🔮': 'mdice', '🍀': 'lucky', '🚀': 'rocket', '👑': 'crown', '🙈': 'back', '🆘': 'gifts', '🪓': 'rope', '🛡️': 'shield', '⚔️': 'duel', '🎁': 'gifts', '💣': 'trap', '💥': 'bolt', '🧱': 'bar', '🔄': 'swap', '🧊': 'freeze', '🧲': 'magnet'}, EMS = {'🎯': 'gun', '❓': 'q', '🚩': 'flag', '🛒': 'shop', '🌉': 'bridge'};
 const EMR = new RegExp(['💰', '🪙', ...Object.keys(IC3), ...Object.keys(EMP), ...Object.keys(EMS)].join('|'), 'gu');
 const rich = t => String(t).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[c]).replace(EMR, e => e in IC3 ? `<span class="ic3" style="--i:${IC3[e] % 4};--j:${IC3[e] >> 2}"></span>` : EMP[e] ? pic(EMP[e]).replace('"pi"', '"pi em"') : EMS[e] ? sign(EMS[e]) : `<img class="em" alt="" src="${IMG.coin.src}">`);
 // the same for the short texts drawn over the heroes: [sheet, columns, column, row]
@@ -1161,7 +1161,8 @@ function bump(p) { const e = $('#pl' + p.i); if (e) { e.classList.remove('bump')
 /* words during play: one thin line under the scores, for about a second (lib/ztext.js) */
 const PICS = new Image(), PICU = {}; PICS.src = 'a/752d468b2c95.webp';
 const picURL = k => { if (PICU[k]) return PICU[k]; const i = PIC.indexOf(k), w = PICS.naturalWidth / 6; if (i < 0 || !w) return ''; try { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(PICS, i % 6 * w, (i / 6 | 0) * w, w, w, 0, 0, 64, 64); return PICU[k] = c.toDataURL() } catch (e) { return '' } };
-function msg(t) { gzNote('', '!' + t) }
+// the note in the reader's language, its emoji as small 3D pictures
+function msg(t) { gzNote('', '!' + t); const b = document.querySelector('#gzn b'); if (!b || b.textContent !== t) return; const I = window.GZI18N, h = rich(I ? I.t(t) : t); if (h.includes('<')) b.innerHTML = `<i data-noi18n>${h}</i>` }
 function banner(t, sub = '', k) { const u = k && picURL(k); if (u) gzNote.pic(u); gzNote(t, sub, 1100, 'note') }
 function pop(p, txt, col, big) { txt = String(txt); const k = txt.split(' ')[0], im = EMQ[k]; PG.pops.push({x: p.x, y: p.y + 2.2, z: p.z, txt: im ? txt.slice(k.length + 1) : txt, im, col, t: 0, big}) }
 /* a round face bubble over a player for a moment; a new one replaces the old */
