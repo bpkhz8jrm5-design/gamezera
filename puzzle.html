@@ -211,6 +211,10 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 .op .inf span{color:#fff!important;text-shadow:0 1px 0 #2b1108,0 2px 2px #000a}
 .op img{box-shadow:0 0 0 2px #fff8,0 3px 0 #2b1108,inset 0 -5px 6px #0004}
 .op .bar{height:9px;border-radius:5px;background:#1d0b05;box-shadow:inset 0 2px 2px #000a,0 1px 0 rgba(255,220,170,.4)}.op .bar i{border-radius:5px;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.08) 45%,rgba(0,0,0,.28)),var(--c);transition:width .35s cubic-bezier(.3,1.5,.5,1)}
+/* solid little pictures in the buttons, and chips one can press down */
+.j3{display:inline-block!important;position:static!important;width:1.6em!important;height:1.6em!important;margin:-.45em .12em -.4em -.2em!important;vertical-align:middle;background:url(a/ac5204ead11f.webp) calc(var(--k)*100%/6) 0/700% 100% no-repeat;filter:drop-shadow(0 2px 1px #0006)}
+.j3[style="--k:0"]{filter:brightness(.7) saturate(1.2) drop-shadow(0 1.5px 0 #fff6)}
+#menu .chip{box-shadow:inset 0 1.5px 0 #fff5,inset 0 -3px 3px #0004,0 3px 0 #0007,0 6px 8px #0005;transition:transform .08s,box-shadow .08s}#menu .chip:active{transform:translateY(3px);box-shadow:inset 0 1.5px 0 #fff3,inset 0 -1px 2px #0004,0 0 0 #0007}
 </style>
 </head><body>
 <div id="menu" class="scr on">
@@ -218,8 +222,8 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
   <img id="mlogo" alt="ZERA! PUZZLE" style="width:min(60vw,320px,44vh);filter:drop-shadow(0 6px 18px rgba(0,0,0,.4));animation:lg 2s ease-in-out infinite alternate">
   <div id="nw"></div>
   <div class="row" id="diffs"></div>
-  <div id="mfoot"><button class="go" id="start">▶ OYNA</button><button class="alb" id="alb"></button></div>
-  <div class="row" id="mrow"><button class="chip" id="dayb"></button><button class="chip" id="rcb">⏱️ Zaman Yarışı</button><button class="chip" id="hwb">❓ Nasıl oynanır?</button></div>
+  <div id="mfoot"><button class="go" id="start"><i class="j3" style="--k:0"></i>OYNA</button><button class="alb" id="alb"></button></div>
+  <div class="row" id="mrow"><button class="chip" id="dayb"></button><button class="chip" id="rcb">⏱️ Zaman Yarışı</button><button class="chip" id="hwb"><i class="j3" style="--k:4"></i>Nasıl oynanır?</button></div>
 </div>
 <div id="game">
   <div id="left"><button id="q">✕</button><div class="lbl">HEDEF</div><div id="target"></div><div id="timer"><span>60</span></div><div class="lbl" id="rnd">TUR 1</div></div>
@@ -228,15 +232,15 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 </div>
 <div id="duel"></div>
 <div id="tbl"><i class="lm"></i><div class="cg"><i></i></div><div class="cg b"><i></i></div><div class="st"><i></i><i></i><i></i></div></div>
-<div id="dres" class="ov"><div class="card"><b id="drt"></b><div class="help" id="drs"></div><button class="btn2" id="dra">TEKRAR</button><button class="btn2" id="drm">⌂ Menü</button></div></div>
+<div id="dres" class="ov"><div class="card"><b id="drt"></b><div class="help" id="drs"></div><button class="btn2" id="dra">TEKRAR</button><button class="btn2" id="drm"><i class="j3" style="--k:5"></i>Menü</button></div></div>
 <div id="ban"><b id="bt"></b><small id="bs"></small></div>
 <div id="album" class="scr"><div class="top"><button class="alb" id="aback">‹ Menü</button><h2 id="ah"></h2><small style="opacity:.85;font:700 13px system-ui">Resme dokun, sakince yap</small></div><div id="agf"></div><div id="ag"></div></div>
 <canvas id="fx"></canvas>
 <div id="solo" class="ov"><div class="card"><div id="sop"></div><b id="son" style="font-size:19px"></b><div class="help">Rakip yok, süre yok. Kaç parça olsun?</div><div id="sos"></div><button class="btn2" id="sox" style="max-width:180px">‹ Geri</button></div></div>
-<div id="day" class="ov"><div class="card"><div id="dyp"></div><b id="dyt"></b><div class="help" id="dyi"></div><div id="dym"></div><div id="dyw"></div><button class="btn2 dgo" id="dyg"></button><button class="btn2" id="dyx">⌂ Menü</button></div></div>
-<div id="race" class="ov"><div class="card"><b id="rct" style="font-size:22px"></b><div id="rcn"></div><div class="help" id="rci"></div><button class="btn2 dgo" id="rcg"></button><button class="btn2" id="rcx">⌂ Menü</button></div></div>
+<div id="day" class="ov"><div class="card"><div id="dyp"></div><b id="dyt"></b><div class="help" id="dyi"></div><div id="dym"></div><div id="dyw"></div><button class="btn2 dgo" id="dyg"></button><button class="btn2" id="dyx"><i class="j3" style="--k:5"></i>Menü</button></div></div>
+<div id="race" class="ov"><div class="card"><b id="rct" style="font-size:22px"></b><div id="rcn"></div><div class="help" id="rci"></div><button class="btn2 dgo" id="rcg"></button><button class="btn2" id="rcx"><i class="j3" style="--k:5"></i>Menü</button></div></div>
 <div id="hwo" class="ov"><div class="card" style="max-width:min(92vw,560px);max-height:92vh;overflow:auto"><b style="font-size:20px">Nasıl oynanır?</b><div id="hwp"></div><div class="help">Parçaları sürükleyip yer değiştir, resmi herkesten önce tamamla! DÖNDÜR turunda parçaya dokununca döner, EZBERLE turunda resim kaybolur, KARANLIK turunda yalnız parmağının yanı görünür, RENKLENDİR turunda doğru parça renklenir, DEPREM turunda yanlış parçalar karışır, KÖPÜK turunda parçalar köpüğün altındadır. Altın parçayı yerine koyan ekstra enerji ve altın alır. Doğru parçalar enerji verir: enerjiyle Mıknatıs, Dondur ve Boya kullan. 2 tur alan şampiyon!</div><div class="help">Kolay ve Normal'de takılırsan bir parça ve yeri parlar. Günün Resmi her gün değişir: 7 günü tamamla, ödülü al! Zaman Yarışı'nda her resim süre kazandırır.</div><div class="help">AYNA turunda ters parçaya dokununca düzelir. Doğru parçaları art arda hızlı yerleştir: kombo enerji kazandırır!</div><button class="btn2" id="hwx" style="max-width:200px">Tamam</button></div></div>
-<div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo">▶ Devam et</button><button class="btn2" id="pmenu">⌂ Menü</button></div></div>
+<div id="pause" class="ov"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="btn2" id="pgo"><i class="j3" style="--k:0"></i>Devam et</button><button class="btn2" id="pmenu"><i class="j3" style="--k:5"></i>Menü</button></div></div>
 <div id="res" class="scr"><img id="rwp" alt="" src="a/962ea01301db.webp"><img id="rwc" alt="" src="a/cc20a057714c.webp"><h2 id="rt">ŞAMPİYON!</h2><div class="pod" id="pod"></div><div class="gold" id="rg"></div><div id="rs" style="font:900 15px system-ui;color:#ffd23f"></div><div id="newp"></div><div id="rfs"></div><div class="row"><button class="go" id="again">TEKRAR</button><button class="go" id="tomenu" style="background:linear-gradient(#9fe08f,#3a9a4a);color:#fff;box-shadow:0 5px 0 #1a5a2a">MENÜ</button></div></div>
 <script>
 const A = {"logo": {"src": "data:image/webp;base64,@@GZA:15fb1f6d88c4@@", "w": 520, "h": 347}};
@@ -261,7 +265,7 @@ const ROUNDS = [{n: 3, t: 60}, {n: 3, t: 75, rot: 1}, {n: 4, t: 95}];
 $('#mlogo').src = A.logo.src; document.body.style.background = '#5a2c14';
 /* solid little pictures from one sheet: 3 gift, 4 calendar, 8-10 medals, 14 jigsaw piece, 15 stopwatch, 16 picture, 17 done */
 function I3(k) { return `<i class="i3" style="background-position:${k % 6 * 20}% ${(k / 6 | 0) * 50}%"></i>` }
-function menu() { $('#diffs').innerHTML = Object.keys(DIFF).map(k => `<button class="chip ${k === diff && !DUO ? 'on' : ''}" data-d="${k}">${DIFF[k].n}</button>`).join('') + `<button class="chip ${DUO ? 'on' : ''}" data-d="duo">👥 2 Kişi</button>`; $('#alb').innerHTML = `${I3(16)}<span>Albüm ${album().length}/${PZI.length}</span>`; $('#rcb').innerHTML = I3(15) + '<span>Zaman Yarışı</span>'; $('#alb').classList.toggle('gift', aready()); dayMenu(); show('menu') }
+function menu() { $('#diffs').innerHTML = Object.keys(DIFF).map(k => `<button class="chip ${k === diff && !DUO ? 'on' : ''}" data-d="${k}">${DIFF[k].n}</button>`).join('') + `<button class="chip ${DUO ? 'on' : ''}" data-d="duo"><i class="j3" style="--k:1"></i>2 Kişi</button>`; $('#alb').innerHTML = `${I3(16)}<span>Albüm ${album().length}/${PZI.length}</span>`; $('#rcb').innerHTML = I3(15) + '<span>Zaman Yarışı</span>'; $('#alb').classList.toggle('gift', aready()); dayMenu(); show('menu') }
 function show(id) { { const c = $('#cmb'); if (c) c.remove() } if (id !== 'game') document.body.classList.remove('calm', 'slide'); for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#game').classList.toggle('on', id === 'game'); $('#duel').classList.toggle('on', id === 'duel') }
 $('#diffs').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { DUO = b.dataset.d === 'duo'; if (!DUO) { diff = b.dataset.d; LS.set('diff', diff) } menu() } };
 function lobby() { M = null; stopMusic(); PN.leave(); if (ZG && ZG.close) ZG.close() }
@@ -318,7 +322,7 @@ function logDay(el) { const w = weekOf(), log = LS.get('dlog', {}), old = log[w.
 function dayMenu() { const b = $('#dayb'), done = dayRec().best; b.innerHTML = I3(4) + '<span>Günün Resmi</span>' + (done ? I3(17) : ''); b.classList.toggle('new', !done) }
 async function openDay(t) { const D = dayInfo(), R = dayRec(); $('#dyt').innerHTML = t ? `${I3(15)}<span>${mmss(t.el)}</span>` + (t.rec ? ' · <span>YENİ REKOR!</span>' : '') : PZI[D.id][1];
   $('#dyi').innerHTML = (t ? (t.gold ? `<div>+${t.gold} 🪙</div>` : '') + '<div>Yarın yeni bir resim var</div>' : `<div>${D.n}×${D.n}${D.rot ? ' · parçalar dönük' : ''}</div><div>Bugün herkes aynı resmi yapıyor</div>`) + (R.best && !t ? `<div>Bugünkü süren: ${mmss(R.best)}</div>` : '') + (R.s ? `<div>🔥 Seri: ${R.s} gün</div>` : '') + `<div style="font-size:.88em;opacity:.95">${trio()}</div>`;
-  $('#dym').innerHTML = D.tm.map((x, i) => `<span class="${R.best && R.best <= x ? 'ok' : ''}">${I3(8 + i)}<span>${mmss(x)}</span></span>`).join(''); drawWeek(); $('#dyg').textContent = R.best ? 'TEKRAR' : '▶ OYNA'; $('#day').classList.add('on'); if (await loadImg(PZI[D.id][0])) $('#dyp').style.backgroundImage = `url(${PZI[D.id][0]})` }
+  $('#dym').innerHTML = D.tm.map((x, i) => `<span class="${R.best && R.best <= x ? 'ok' : ''}">${I3(8 + i)}<span>${mmss(x)}</span></span>`).join(''); drawWeek(); $('#dyg').innerHTML = R.best ? 'TEKRAR' : '<i class="j3" style="--k:0"></i>OYNA'; $('#day').classList.add('on'); if (await loadImg(PZI[D.id][0])) $('#dyp').style.backgroundImage = `url(${PZI[D.id][0]})` }
 $('#dayb').onclick = () => { ensureAC(); openDay() }; $('#dyx').onclick = () => { $('#day').classList.remove('on'); menu() }; $('#dyg').onclick = () => { ensureAC(); $('#day').classList.remove('on'); const D = dayInfo(); soloMatch(D.id, D.n, D) };
 const trio = () => { try { return window.parent !== window && window.parent.gzTrio ? window.parent.gzTrio() : '' } catch (e) { return '' } };
 function endDay() { const L = LS.get('day', {}), first = L.d !== M.day.no, el = Math.round(M.el * 10) / 10, rec = !first && el < L.t, s = first ? (L.d === M.day.no - 1 ? L.s : 0) + 1 : L.s, gold = (first ? 15 + 5 * Math.min(7, s) : 0) + logDay(el);
