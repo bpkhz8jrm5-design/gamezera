@@ -33,7 +33,7 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=265';
+import * as Z from './lib/zcore.js?v=266';
 import {mergeStatic, Pickups, skipper, thing, things, Blast} from './lib/zextra.js?v=4';
 import {arenas} from './lib/zarena.js?v=4';
 const AR3 = arenas(Z);
@@ -291,7 +291,7 @@ function padStep(dt, live) { COILS.instanceMatrix.needsUpdate = true; for (const
     if (!live || o.cd > 0) continue; for (const p of M.ps) if (p.alive && !(p.air > 0) && p.stun <= 0 && Math.hypot(p.x - o.x, p.z - o.z) < .95) { spring(o, p); break } } }
 /* jump the way you run; a jump that would end past the fence goes to the middle instead */
 function spring(o, p) { const T = .95, sp = 8.4; o.cd = 5; o.v = 9; let l = Math.hypot(p.vx, p.vz), dx = p.vx / (l || 1), dz = p.vz / (l || 1); if (l < 1.5 || Math.hypot(o.x + dx * sp * T, o.z + dz * sp * T) > AR - 1) { l = Math.hypot(o.x, o.z); dx = -o.x / l; dz = -o.z / l }
-  p.x = o.x; p.z = o.z; p.air = T; p.jx = dx * sp; p.jz = dz * sp; p.dt = 0; p.ground = false; Z.SFX.whoosh(); Z.tone(180, 720, .22, .2, 'triangle'); Z.FX.puff(W, o.x, .4, o.z, 8, '#ffe9b0'); p.av.play('jump', {speed: 1, force: true}); if (!p.bot) { Z.buzz(30); Z.pop(W, p.x, 2.8, p.z, 'HOP!', '#ffd23f') } }
+  p.air = T; p.jx = dx * sp + (o.x - p.x) / T; p.jz = dz * sp + (o.z - p.z) / T; p.dt = 0; p.ground = false; Z.SFX.whoosh(); Z.tone(180, 720, .22, .2, 'triangle'); Z.FX.puff(W, o.x, .4, o.z, 8, '#ffe9b0'); p.av.play('jump', {speed: 1, force: true}); if (!p.bot) { Z.buzz(30); Z.pop(W, p.x, 2.8, p.z, 'HOP!', '#ffd23f') } }
 /* in the air the path is fixed; landing on a barrel stack smashes it */
 function fly(p, dt) { p.air -= dt; if (p.spun > 0) { p.spun -= dt; p.yaw += dt * 16 } const u = 1 - Math.max(0, p.air) / .95; p.vx = p.jx; p.vz = p.jz; p.x += p.vx * dt; p.z += p.vz * dt; p.y = 12 * u * (1 - u); if (p.air > 0) return; p.y = 0; p.air = 0; p.ground = true; Z.SFX.bonk(); Z.FX.puff(W, p.x, .1, p.z, 8, '#efcf9a'); for (const o of OBS) if (Math.hypot(p.x - o[0], p.z - o[1]) < o[2] + .5) smash(o, p); if (!p.bot) { W.shake(.25); Z.buzz(20) } }
 /* a whirlwind of sand, fire or snow wanders over the island: it pulls you in, throws you across the arena, and shakes the bomb out of your hands onto somebody else */
