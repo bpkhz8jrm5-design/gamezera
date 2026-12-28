@@ -501,7 +501,8 @@ function drawFX(t) {
   for (const f of M.fx) { const k = f.t / f.l;
     if (f.k === 'poof') continue; /* drawn in 3D */
     if (f.k === 'spray') { const [x, y, kp] = P(f.x, f.y, Math.max(0, f.z)), r = f.s * kp * S * (.7 + k * .9), a = (1 - k) * (k < .1 ? k * 10 : 1); if (r < .5) continue; ctx.globalAlpha = a; ctx.drawImage(PUFF, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; continue }
-    if (f.k === 'ring') { ell(f.x, f.y, .08, 1 + k * 4.6, '#ffe2a8', (1 - k) * .9, 7 * (1 - k) + 1); continue }
+    if (f.k === 'ring') { if (!KIT_()) ell(f.x, f.y, .08, 1 + k * 4.6, '#ffe2a8', (1 - k) * .9, 7 * (1 - k) + 1); continue }
+    if ((f.k === 'spark' || f.k === 'snow') && KIT_()) continue;   // these too
     if (f.k === 'spark') { const [x, y] = P(f.x, f.y, Math.max(0, f.z)); ctx.globalAlpha = 1 - k; ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.globalAlpha = 1; continue }
     if (f.k === 'say') { if (!ZPOD.mine(f, M.ps[0], 1)) continue; const [x, y] = P(f.x, f.y, f.z); ctx.save(); ctx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; ZPOD.word(ctx, f.txt, x, y - k * 30, 14, f.c); ctx.restore(); continue }
     if (f.k === 'snow') { const [x, y] = P(f.x, f.y, Math.max(0, f.z)); ctx.fillStyle = `rgba(255,255,255,${1 - k})`; ctx.beginPath(); ctx.arc(x, y, 2 + 3 * (1 - k), 0, 7); ctx.fill() }
@@ -839,7 +840,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
   /* a hit or a landing presses the ball flat for a moment, then it wobbles back */
   function squash(p, m) { const s = p._sq = .3 * (p.sq || 0) ** 2 * Math.cos((1 - (p.sq || 0)) * 15); if (Math.abs(s) < .004) return m; for (const i of [0, 4, 8]) { m[i] *= 1 + s * .5; m[i + 1] *= 1 - s; m[i + 2] *= 1 + s * .5 } m[13] -= p.r * s; return m }
   /* the things of the event rounds as models (lib/zthings.js): bumpers, crown, stars, powers, ice, geysers, penguins, puck. The flat pictures only stand in until these are loaded */
-  const KIT = window.ZTHINGS ? ZTHINGS(gl, THINGS) : {ok: false}, C_ = {}, RGB = h => C_[h] || (C_[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)), INKB = [.02, .12, .34], GOLD_ = [1, .8, .22];
+  const KIT = window.ZTHINGS ? ZTHINGS(gl, THINGS) : {ok: false}, C_ = {}, RGB = h => C_[h] || (C_[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)), INKB = [.02, .12, .34], SNW = [.97, .99, 1], WHT = [1, 1, 1], GOLD_ = [1, .8, .22];
   /* who watches: penguins on the ledges of the painted canyon, above the clouds in the baskets of balloons. They stand on the screen, far behind everything else */
   const BALC = [[1, .36, .5], [.25, .56, 1], [1, .72, .2]];
   function onlookers(t) { const L = ledges(t), n = L.length + LOFT.length + WILD.length; if (!n) return; const K = KIT, at = K.at, S_ = Math.sin, glad = yay > 0, dim = MOODV.map((v, i) => v * [.86, .92, 1][i]), W_ = window.innerWidth, H_ = window.innerHeight, on = (x, y, s) => { const m = ZPOD.cam(x, y, s, W_, H_, .22); m[10] *= .004; m[14] = .9992; K.on(m, [0, .22, 1], [-.4, .7, .6], dim, 1) };
@@ -850,6 +851,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     for (const [x, y, h, k, i, hop] of LOFT) { on(x, y, h / 2.85); const b = at(0, 0, 0, 1, S_(t * .25 + i) * .6, 0, S_(t * .7 + i) * .04); K.draw('ballo', b, BALC[k]); bird(K.mul(b, at(0, .24 + hop * .1, 0, .25, 0, 0, S_(t * (glad ? 9 : 2) + i) * .08)), i) } }
   function things(t) { if (!M || !KIT.ok) return; const K = KIT, at = K.at, S_ = Math.sin; onlookers(t); K.on(VP, CAM, SC.SUN, MOODV);
     // everything flat on the ice first
+    for (const f of M.fx) if (f.k === 'ring') { const k = f.t / f.l, e = 1 - (1 - k) ** 2; K.halo(f.x, .09, f.y, 1 + e * 4.6, [1, .93, .74], (1 - k) * .95); K.halo(f.x, .09, f.y, .6 + e * 3, WHT, (1 - k) * .6) }
     if (M.bmp) for (const b of M.bmp) if (!b.z) { K.disc(b.x, .05, b.y, 1.55, INKB, .42); if (b.k > 0) K.halo(b.x, .07, b.y, 1.3 + (1 - b.k) * 1.4, [1, .5, .5], b.k) }
     for (const u of M.pu) { const f = Math.min(1, u.t / .7); if (u.k === 'star') { const R = u.big ? 1 : .68; K.disc(u.x, .05, u.y, R * 1.2 * f, INKB, .35 * f); if (f === 1) K.halo(u.x, .07, u.y, R * (1.3 + .1 * S_(t * 5)), u.big ? [1, .55, .16] : GOLD_, .9) } else { const c = RGB(PW[u.k][1]); K.disc(u.x, .05, u.y, .8, INKB, .32); K.halo(u.x, .07, u.y, 1.0 + .07 * S_(t * 5), c, .95) } }
     const c = M.crn; if (c && c.h) K.halo(c.h.x, .07, c.h.y, c.h.r * 1.5 + .1 * S_(t * 6), GOLD_, .95); else if (c && !(c.w > 0)) { K.disc(c.x, .05, c.y, .9, INKB, .35); K.halo(c.x, .07, c.y, 1.25 + .12 * S_(t * 5), GOLD_, .95) }
@@ -865,6 +867,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L+sp;flo
     if (M.pen) { const b = M.pen, a = Math.atan2(b.dx, b.dy); for (const p of b.L) { if (p.z < -8 || Math.abs(b.s) > RP + 8) continue; const w = t * 8 + p.ph, sq = p.f ? 1 : .95 + .1 * (p.hop || 0), m = at(p.x, p.z + (p.f ? 1 : 0), p.y, 1, a, p.f ? p.f * 7 : 0, p.f ? 0 : S_(w) * .17, sq), v = p.f ? 1.6 + S_(t * 34) * .7 : .45 + .3 * S_(w * 2); if (p.f) K.draw('peng', K.mul(m, at(0, -1, 0))); else K.draw('peng', m); for (const q of [-1, 1]) K.draw('pengW', K.mul(m, at(q * .68, 1.16 - (p.f ? 1 : 0), 0, 1, 0, 0, q * v))) } }
     if (M.puk && M.puk.st) { const k = M.puk, l = Math.hypot(k.vx, k.vy); K.draw('puck', at(k.x, k.z + .02, k.y, PKR * .94, -k.a, k.st === 3 ? k.z * -.25 : 0), k.o ? PC(k.o) : [.75, .88, 1], {add: k.f > 0 ? .4 : 0}) }
     for (const g of M.gey) { if (g.w > 0) continue; const up = Math.min(1, g.e / .14), dn = g.e > .7 ? 1 - (g.e - .7) / .45 : 1, h = 5.2 * (1 - (1 - up) ** 2) * dn * (1 + .04 * S_(t * 40)), w = 2.1 * (.8 + .2 * dn); if (h < .1) continue; const o = {a: Math.min(.9, dn * 1.6), deep: 1, rim: .5}; K.draw('geyC', at(g.x, 0, g.y, Math.cbrt(w * w * h), t * 5, 0, 0, Math.pow(h / w, 2 / 3)), undefined, o); K.draw('geyF', at(g.x, h * .93, g.y, 1.75 * (.7 + .3 * dn), -t * 3, 0, 0, 1 + .15 * S_(t * 22)), undefined, o); K.draw('geyF', at(g.x, -.1, g.y, 1.9, t * 2.2, 0, 0, .62), undefined, o) }
+    for (const f of M.fx) { const s = f.k === 'snow'; if (!s && f.k !== 'spark') continue; const k = 1 - f.t / f.l; K.bit(f.x, Math.max(.05, f.z), f.y, (s ? .06 + .11 * f.l : .07) * Math.min(1, k * 1.6), s ? SNW : GOLD_, f.vx, f.vz, f.vy, s ? .12 : .8) } K.bits();
     // clear things last
     for (const p of M.ps) { if (!p.alive || p.z < -.05) continue;
       if (p.ice > 0) { const e = Math.min(1, (2.2 - p.ice) * 6 + .4), sh = p.ice < .5 ? S_(t * 60) * .05 : 0, m = at(p.x + sh, p.z, p.y, p.r * 1.48 * e, .2, 0, 0, 1.5); K.draw('icec', m); K.draw('iceb', m, undefined, {a: .55, rim: .8, back: 1}) }
