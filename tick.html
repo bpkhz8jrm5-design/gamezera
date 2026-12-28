@@ -469,7 +469,7 @@ function boom() { let hs = M.bs.map(b => b.h).filter(Boolean); for (const h of h
 function results() { M.over = 1; $('#vig').style.opacity = 0; $('#barr').style.display = 'none'; const order = M.order; const me = M.ps[0], won = order[0] === me, place = order.indexOf(me);
   S.ls.set('n', S.ls.get('n', 0) + 1); SKIP.reset(); dropH.style.display = 'none'; const ls = S.ls, wins = ls.get('wins', 0) + (won ? 1 : 0); if (won) ls.set('wins', wins);
   Z.results({order, title: won ? 'SON KALAN SENSİN!' : order[0].name + ' kazandı!', gold: (won ? 30 : 6 + (3 - place) * 5) * S.D().g, scoreTxt: p => p.alive ? '👑' : '💥', wins, game: 'tick'}); for (const p of order) ZPOD.n(p, 'held', p.held, 1);
-  ZPOD.awards(order, () => '', [['pass', '🤾', 'En çok paslayan'], ['steal', '🏅', 'Altın avcısı'], ['held', '💣', 'Bomba taşıyıcısı', ' sn'], ['kapi', '🌀', 'Kapı gezgini'], ['pw', '⚡', 'Güç avcısı']]) }
+  ZPOD.awards(order, () => '', [['pass', '🎯', 'En çok paslayan'], ['steal', '🏅', 'Altın avcısı'], ['held', '💣', 'Bomba taşıyıcısı', ' sn'], ['kapi', '🌀', 'Kapı gezgini'], ['pw', '⚡', 'Güç avcısı']]) }
 
 const HV = new THREE.Vector3(), HL = new THREE.Vector3();
 /* the holder carries the bomb in both hands, whoever is close to it runs with their arms up */
