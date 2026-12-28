@@ -72,3 +72,8 @@ CLIMB is a 2D canvas: `climb.py` makes the floors (ten styles, three widths, eac
 and the things on them (jelly, belt, spring, chests, coin, hoverboard). `python climb.py hq 1 && python pack.py hq index CLIMB`.
 `climb_things.py` makes everything that stands, rolls or flies there (one strip of poses each) and `climb_places.py` the ten scenes behind.
 Both take the same `out quality [name]`; put all their `*.json` into one folder with those of `climb.py`, then pack once.
+
+`things.py` makes everything that comes and goes during the event rounds of Snow, Bridge and Paint: animals, prizes, powers, crowns,
+balloons, Paint's obstacles. No light is baked into them; colour, gloss and glow sit in the corners of the meshes, and
+`lib/zthings.js` lights and draws them. `python tools/blender/arena/things.py out snow bridge paint` writes `a/<hash>.bin` and the
+`const THINGS = ...` line of each game; add `view` to get a picture of all models instead.
