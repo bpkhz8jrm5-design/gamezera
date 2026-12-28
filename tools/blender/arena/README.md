@@ -44,6 +44,8 @@ All three stand things from `props.py` around (every prop is a function with its
     python bridge.py out 1 3 look  # a quick picture of mood 3; without look: bakes the model and its picture
     python pack.py out bridge SETS
 
+    python wars_things.py out 1     # barrel, chest, grenades, targets...: strips of poses for THINGS in wars.html
+
 `wars.json` is a copy of the outlines in `MAPS` of `wars.html`. If a map changes there, change it here too and render that
 map again: the game works out what is solid from its own outlines, the picture is only laid over them.
 
