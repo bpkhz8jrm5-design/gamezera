@@ -344,7 +344,7 @@ const MAPS = {
 /* two players on one phone: they take turns, nobody is played by the computer */
 let DUO = false; const human = t => NM ? !!G && !!G.cur && G.cur.team === t && G.cur.o === NM.seat : t === 0 || DUO, TN = ['TURUNCU', 'MAVİ'];
 let mapPick = LS.get('map', 'rnd'), mapId = 'kanyon', lastMap = '';
-const PIC = {}, loadMap = id => Promise.all([[IM, 'bg', (A[MAPS[id].bg] || MAPA[MAPS[id].bg]).src, MAPS[id].bg], [PIC, 'f', LAND[id + '_f'], id + '_f'], [PIC, 'b', LAND[id + '_b'], id + '_b']].map(([to, , src, k]) => new Promise(ok => { let i = to[k]; if (i && i.complete && i.naturalWidth) return ok(); if (!i || i.complete) { i = to[k] = new Image(); i.src = src } i.addEventListener('load', ok); i.addEventListener('error', ok) })));
+const PIC = {}, loadMap = id => Promise.all([[IM, 'bg', (A[MAPS[id].bg] || MAPA[MAPS[id].bg]).src, MAPS[id].bg], [PIC, 'f', LAND[id + '_f'], id + '_f'], [PIC, 'b', LAND[id + '_b'], id + '_b']].map(([to, , src, k]) => new Promise(ok => { let i = to[k]; if (i && i.complete && i.naturalWidth) return ok(); if (!i || i.complete) { i = to[k] = new Image(); i.src = src } i.addEventListener('load', () => { if (to !== PIC || !window.createImageBitmap) return ok(); fetch(i.src).then(r => r.blob()).then(createImageBitmap).then(b => { i.bm = b; ok() }, ok) }); i.addEventListener('error', ok) })));   // the land is unpacked aside, or the match would stand still for it
 /* the land is painted twice as fine as the mask on sharp screens */
 let TS = 1;
 function buildTerrain(seed) {
@@ -366,7 +366,7 @@ function buildTerrain(seed) {
     m.beginPath(); m.moveTo(FX(B0), by(B0)); for (let x = B0; x <= B1; x += 6) m.lineTo(FX(x), by(x)); for (let x = B1; x >= B0; x -= 6) m.lineTo(FX(x), by(x) + 11); m.closePath(); m.fill() }
   const id = m.getImageData(0, 0, MW, MH).data; mask = new Uint8Array(MW * MH); for (let i = 0; i < MW * MH; i++) mask[i] = id[i * 4 + 3] > 120 ? 1 : 0;
   // the pictures: explosions cut holes into the first, the second shows through them (without a picture the bare outline stays visible)
-  [tcv, tctx] = layer(); [bcv, bctx] = layer(); for (const [x, k] of [[tctx, '_f'], [bctx, '_b']]) { const im = PIC[mapId + k]; x.save(); if (flip) { x.translate(WW, 0); x.scale(-1, 1) } x.imageSmoothingQuality = 'high'; if (im && im.naturalWidth) x.drawImage(im, 0, 0, WW, WH); else if (k === '_f') { x.drawImage(mc, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = D.chip[1]; x.fillRect(0, 0, WW, WH) } x.restore() }
+  [tcv, tctx] = layer(); [bcv, bctx] = layer(); for (const [x, k] of [[tctx, '_f'], [bctx, '_b']]) { const im = PIC[mapId + k]; x.save(); if (flip) { x.translate(WW, 0); x.scale(-1, 1) } x.imageSmoothingQuality = 'high'; if (im && im.naturalWidth) { x.drawImage(im.bm || im, 0, 0, WW, WH); if (im.bm) im.bm.close() } else if (k === '_f') { x.drawImage(mc, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = D.chip[1]; x.fillRect(0, 0, WW, WH) } x.restore() }
   // the wall behind ends a little lower than the ground in front, so it never looks over the grass
   { const c = document.createElement('canvas'); c.width = bcv.width; c.height = bcv.height; c.getContext('2d').drawImage(bcv, 0, 0); bctx.globalCompositeOperation = 'destination-in'; bctx.drawImage(c, 0, 18, WW, WH); bctx.globalCompositeOperation = 'source-over' }
   // the land's thickness: its own shape and colours again, bright on top, dark on the sides; draw() stacks it behind the front
