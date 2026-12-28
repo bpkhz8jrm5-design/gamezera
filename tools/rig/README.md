@@ -16,3 +16,5 @@ npx gltfpack -i cikti_raw.glb -o cikti.glb -cc -kn
 Nasıl çalışır: her kemik Blaze'deki ile aynı yöne bakacak şekilde (yalnızca uzunluk farklı)
 yeniden kurulur, Tripo ağırlıkları yeni kemiklere taşınır (twist/parmak kemikleri ana kemiğe
 birleşir), kalça yüksekliği Blaze ile eşitlenir ki ayaklar yere bassın.
+
+`fix_run.py`: Blaze'in koşu hareketindeki ters dönen dizleri düzeltir (`python3 tools/rig/fix_run.py blaze.glb cikti.glb`). Model yeniden yapılırsa bir kez daha çalıştır.
