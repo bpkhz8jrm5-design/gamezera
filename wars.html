@@ -645,6 +645,17 @@ function heart3(x, y, r, a) { ctx.save(); ctx.globalAlpha = a; ctx.translate(x, 
 /* the dots of the aiming line are little balls that travel along the way of the shot */
 let AIMB = null;
 function aimBall(x, y, r, a) { if (!AIMB) { AIMB = document.createElement('canvas'); AIMB.width = AIMB.height = 32; const c = AIMB.getContext('2d'), g = c.createRadialGradient(12, 10, 1, 16, 16, 14); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#fff3c4'); g.addColorStop(.85, '#ffb52e'); g.addColorStop(1, '#a8540a'); c.fillStyle = g; c.strokeStyle = 'rgba(60,20,10,.75)'; c.lineWidth = 2; c.beginPath(); c.arc(16, 16, 14, 0, 7); c.fill(); c.stroke() } ctx.globalAlpha = a; ctx.drawImage(AIMB, x - r, y - r, r * 2, r * 2) }
+/* a stone falls out of the sky for whoever is out and thuds into the ground */
+function drawGrave(g) { if (g.w0 == null) g.w0 = G.wave; const t = G.wave - g.w0; if (t > 2.4 || g.u == null) return thing('rip', 0, g.x, g.y + 1, 1); const a = .45, b = .8;
+  if (t > a) { const k = Math.min(1, (t - a) / (b - a)), l = t - b, q = l > 0 && l < .6 ? Math.sin(l * 18) * Math.exp(-l * 7) * .34 : 0; if (l > 0 && !g.hit) { g.hit = 1; for (let i = 0; i < 8; i++) G.fx.push({k: 'dust', x: g.x, y: g.y, vx: (i - 3.5) * 36, t: -i % 2 * .04, sent: 1}); G.shake = Math.max(G.shake, .25); tone(120, 50, .18, .3) }
+    ctx.save(); ctx.fillStyle = `rgba(0,0,0,${.28 * k})`; ctx.beginPath(); ctx.ellipse(g.x, g.y, 17 * k, 4 * k, 0, 0, 7); ctx.fill(); ctx.translate(g.x, g.y + 1 - (1 - k * k) * 300); ctx.scale(1 + q, 1 - q); thing('rip', 0, 0, 0, 1); ctx.restore() } }
+/* and the one it is for floats up to the sky with little wings and a ring of light */
+function drawSouls() { for (const g of G.graves) { const u = G.units[g.u], t = g.w0 == null ? 9 : G.wave - g.w0; if (!u || t > 2.4) continue; const k = t / 2.4, HF = HERO(u), x = g.x + Math.sin(t * 3) * 9 * Math.min(1, t), y = g.y - 6 - 150 * k * (.4 + .6 * k) - 24 * Math.min(1, t * 2), al = Math.min(1, t * 4) * Math.min(1, (1 - k) * 3), z = .8 * (1 - k * .25), f = Math.sin(t * 13);
+  ctx.save(); ctx.translate(x, y); ctx.scale(z, z); ctx.globalCompositeOperation = 'lighter'; puff('190,230,255', 0, -42, 62, .55 * al); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al * .92;
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 9, -40); ctx.scale(d, 1); ctx.rotate(-.35 + f * .4); for (let i = 0; i < 3; i++) { const gr = ctx.createLinearGradient(0, -8, 0, 12); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#a9cdf2'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(16 - i * 3, -6 + i * 8, 17 - i * 4, 6 - i * .6, -.35 + i * .34, 0, 7); ctx.fill() } ctx.restore() }
+  if (HF) { const q = 86 / HF.body, F = HF.fr; ctx.globalAlpha = al * .85; ctx.drawImage(F.idle[4], -HF.fw * q / 2, -HF.foot * q, HF.fw * q, HF.fh * q); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * .35; ctx.drawImage(F.idle[4], -HF.fw * q / 2, -HF.foot * q, HF.fw * q, HF.fh * q); ctx.globalCompositeOperation = 'source-over' }
+  else if (u.art && u.art.naturalWidth) { const w = 86 * u.art.naturalWidth / u.art.naturalHeight; ctx.globalAlpha = al * .7; ctx.drawImage(u.art, -w / 2, -86, w, 86) }
+  ctx.globalAlpha = al; ctx.lineWidth = 5; ctx.strokeStyle = '#c98a12'; ctx.beginPath(); ctx.ellipse(0, -97 + f * 1.5, 17, 5.5, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = '#fff0a0'; ctx.beginPath(); ctx.ellipse(0, -98 + f * 1.5, 17, 5.5, 0, 0, 7); ctx.stroke(); ctx.restore() } }
 function drop(x, y, r) { if (r < .4) return; if (!DROP || DROP.k !== mapId) { DROP = document.createElement('canvas'); DROP.width = DROP.height = 24; DROP.k = mapId; const q = DROP.getContext('2d'); let g = q.createRadialGradient(9, 8, 1, 12, 12, 12); g.addColorStop(0, '#fff'); g.addColorStop(.35, wet(0, .75)); g.addColorStop(.85, wet(0, .2)); g.addColorStop(1, wet(1, 0)); q.fillStyle = g; q.beginPath(); q.arc(12, 12, 11.5, 0, 7); q.fill() } ctx.drawImage(DROP, x - r, y - r, r * 2, r * 2) }
 /* the shield is a ball of glass: thin in the middle, bright at the rim, with a window's reflection */
 function bubble() { if (BUBB) return BUBB; const c = BUBB = document.createElement('canvas'), q = c.getContext('2d'); c.width = 176; c.height = 224; q.translate(88, 112); q.scale(1, 1.29); const R = 84; let g = q.createRadialGradient(-10, -12, R * .3, 0, 0, R); g.addColorStop(0, 'rgba(120,210,255,.05)'); g.addColorStop(.7, 'rgba(70,170,255,.2)'); g.addColorStop(.92, 'rgba(110,215,255,.55)'); g.addColorStop(1, 'rgba(215,250,255,.9)'); q.fillStyle = g; q.beginPath(); q.arc(0, 0, R, 0, 7); q.fill();
@@ -946,7 +957,7 @@ function update(dt) {
   // the camera shows the whole canyon while both teams arrive, then moves in
   const arr = ZPORTAL.step(dt); $('#ui').classList.toggle('arr', arr);
   if (arr) { G.wave += dt; S = Math.min(SB, Math.max(SB * .5, W / WW)); G.cam.x = WW / 2; G.cam.y = WH - H / 2 / S; return }
-  { const p = G.proj[G.proj.length - 1], z = heroShot() ? 1.95 : p && p.kind !== 'robot' && p.kind !== 'bee' ? .84 : human(G.turnTeam) && G.state === 'aim' ? .94 : 1, to = SB * Math.max(z, W / WW / SB, H / WH / SB); S = Math.abs(to - S) < .002 ? to : S + (to - S) * Math.min(1, dt * (G.over || S < SB * .8 ? 4 : 2.2)) }
+  { const p = G.proj[G.proj.length - 1], z = heroShot() ? 1.95 : G.bye ? 1.5 : p && p.kind !== 'robot' && p.kind !== 'bee' ? .84 : human(G.turnTeam) && G.state === 'aim' ? .94 : 1, to = SB * Math.max(z, W / WW / SB, H / WH / SB); S = Math.abs(to - S) < .002 ? to : S + (to - S) * Math.min(1, dt * (G.over || S < SB * .8 ? 4 : 2.2)) }
   G.t += dt; G.wave += dt;
   for (const p of G.pops) p.t += dt; G.pops = G.pops.filter(p => p.t < .9);
   if (window.ZFLAIR) ZFLAIR.step(dt); stepChunks(dt); for (const f of G.fx) f.t += dt; G.fx = G.fx.filter(f => f.t < (f.life || (f.k === 'ray' ? .25 : .9))); if (G.waterTo && G.water > G.waterTo) G.water = Math.max(G.waterTo, G.water - 24 * dt); if (G.punch > 0) G.punch = Math.max(0, G.punch - dt * 3.2);
@@ -976,8 +987,8 @@ function update(dt) {
   } else if (G.state === 'settle') {
     const moving = G.proj.length || G.items.some(i => i.lit != null || Math.abs(i.vy || 0) > 5) || G.units.some(v => v.alive && (Math.abs(v.vy) > 5 || Math.abs(v.vx) > 5 || !solid(v.x, v.y + 3)));
     G.settle += dt; if (moving && G.settle < 5) G.t = 0; else if (G.t > .6 || G.settle >= 5) { if (G.settle >= 5) { G.proj = []; G.robot = null; for (const v of G.units) { v.vx = v.vy = 0 } } G.settle = 0;
-      let died = 0; for (const v of G.units) if (v.alive && v.hp <= 0) { v.alive = 0; died++; G.graves.push({x: v.x, y: v.y, t: 0}); G.fx.push({k: 'fx2', x: v.x, y: v.y - 30, t: 0, s: 1}); if (window.ZFLAIR && v.team && G.stats) ZFLAIR.ko(ZFLAIR.id('ko', 0), v.x, -v.y, 0, 50); SFX.boom(false); if (v.team === 0) G.stats.lost++; else G.stats.kills++ }
-      if (died) { G.t = 0; return }
+      let died = 0; for (const v of G.units) if (v.alive && v.hp <= 0) { v.alive = 0; died++; G.graves.push({x: v.x, y: v.y, t: 0, u: G.units.indexOf(v)}); G.fx.push({k: 'fx2', x: v.x, y: v.y - 30, t: 0, s: 1}); if (window.ZFLAIR && v.team && G.stats) ZFLAIR.ko(ZFLAIR.id('ko', 0), v.x, -v.y, 0, 50); SFX.boom(false); if (v.team === 0) G.stats.lost++; else G.stats.kills++ }
+      if (died) { G.t = -1.2; return }   // time to see the stone fall and the soul leave
       if (!endCheck()) { if (G.ev && G.ev.mt) { dropRocks(); G.t = 0; G.settle = 0; return } nextTurn() }
     }
   }
@@ -986,7 +997,8 @@ function update(dt) {
     if (v !== G.cur && !(v.walking > 0) && solid(v.x, v.y + 3)) { v.fid = (v.fid == null ? 2 + Math.random() * 4 : v.fid) - dt; if (v.fid <= 0) { v.fid = 2.5 + Math.random() * 5; const r = Math.random(); if (r < .35) v.hopT = .4; else if (r < .55) v.look = .9 } if (v.look > 0) v.look -= dt; else if (G.cur && Math.abs(G.cur.x - v.x) > 8) v.face = G.cur.x > v.x ? 1 : -1 } }
   // camera
   if (G.kill && (G.kill.t += dt) > 1.1) G.kill = null;
-  let fx = u ? u.x : WW / 2, fy = u ? u.y - 60 + H * .1 / S : 500; if (u && human(G.turnTeam) && G.state === 'aim' && WEAP[G.weapon].type === 'proj') fx += Math.cos(G.aim * Math.PI / 180) * W * .22 / S; if (G.proj.length) { const p = G.proj[G.proj.length - 1]; fx = p.x; fy = p.y } else if (G.kill) { fx = G.kill.u.x; fy = G.kill.u.y - 40 } else if (G.target) { fx = (fx + G.target.x) / 2 }
+  const bye = G.proj.length ? null : G.graves.find(g => g.u != null && (g.w0 == null || G.wave - g.w0 < 1.7)) || G.state !== 'aim' && G.units.find(v => v.alive && v.hp <= 0); G.bye = !!bye;
+  let fx = u ? u.x : WW / 2, fy = u ? u.y - 60 + H * .1 / S : 500; if (u && human(G.turnTeam) && G.state === 'aim' && WEAP[G.weapon].type === 'proj') fx += Math.cos(G.aim * Math.PI / 180) * W * .22 / S; if (G.proj.length) { const p = G.proj[G.proj.length - 1]; fx = p.x; fy = p.y } else if (bye) { fx = bye.x; fy = bye.y - 70 } else if (G.kill) { fx = G.kill.u.x; fy = G.kill.u.y - 40 } else if (G.target) { fx = (fx + G.target.x) / 2 }
   if (G.camHold > 0 && !G.proj.length) G.camHold -= dt; else { G.camHold = 0; G.cam.x += (fx - G.cam.x) * Math.min(1, dt * 3); G.cam.y += (fy - G.cam.y) * Math.min(1, dt * 3) }
   const hw = W / 2 / S, hh = H / 2 / S; G.cam.x = Math.max(hw, Math.min(WW - hw, G.cam.x)); // the buttons cover the lower edge: on the player's turn the picture may rise by their height, so nobody stands behind them
   G.low = (G.low || 0) + ((human(G.turnTeam) && !window.DBG_AUTO ? UIH() / S : 0) - (G.low || 0)) * Math.min(1, dt * 3); const lo = WH + G.low; G.cam.y = hh * 2 > lo ? lo - hh : Math.max(hh - 260, Math.min(lo - hh, G.cam.y));
@@ -1024,7 +1036,7 @@ function lay(D) { const O = NM.open, was = G.state, turn = G.turnN !== D.tn; G.c
   let ui = was !== G.state; if (D.am) { if (D.am.join() !== G.ammo.join()) ui = 1; G.ammo = D.am.map(a => [...a]) }
   if (turn) { G.sling = null; G.charging = 0; G.power = 0; G.target = null; G.hook = null; G.aim = D.aim; G.weapon = D.wp; for (const v of G.units) if (v !== G.cur) v.rope = null; if (my) { if (G.myW != null && G.ammo[G.turnTeam][G.myW] > 0 && !['jet', 'hook'].includes(WEAP[G.myW].type)) G.weapon = G.myW } if (!D.ev || D.ev.n !== 2) turnPop(); ui = 1 }
   if (!my) { G.aim = D.aim; G.power = D.pw; G.charging = 0; G.target = D.tg; if (G.weapon !== D.wp) { G.weapon = D.wp; ui = 1 } G.hook = D.hk ? {x: D.hk[0], y: D.hk[1], u: G.cur, far: 1} : null } else if (G.state !== 'aim') { G.charging = 0; G.sling = null; if (G.state !== 'retreat') G.hook = null }
-  G.units.forEach((u, i) => { const r = D.us[i], o = {}, me = run && u === G.cur; PF.forEach((k, n) => { o[k] = r[n] }); u.o = r[PF.length]; if (o.hp < u.hp && u.T) { u.hurtT = .55; u.dmgShow.push({v: u.hp - o.hp, t: 0}); if (u.hp > 0 && o.hp <= 0) G.kill = {u, t: 0} } if (!o.alive && u.alive && u.T && !o.drown) G.graves.push({x: o.x, y: o.y, t: 0});
+  G.units.forEach((u, i) => { const r = D.us[i], o = {}, me = run && u === G.cur; PF.forEach((k, n) => { o[k] = r[n] }); u.o = r[PF.length]; if (o.hp < u.hp && u.T) { u.hurtT = .55; u.dmgShow.push({v: u.hp - o.hp, t: 0}); if (u.hp > 0 && o.hp <= 0) G.kill = {u, t: 0} } if (!o.alive && u.alive && u.T && !o.drown) G.graves.push({x: o.x, y: o.y, t: 0, u: i});
     const jump = !u.T || Math.hypot(o.x - u.x, o.y - u.y) > 160; u.T = {x: o.x, y: o.y, vx: o.vx, vy: o.vy}; if (me) for (const k of ['x', 'y', 'vx', 'vy', 'face', 'jetOn', 'fuel', 'walking', 'hopT', 'fireT']) delete o[k]; else { u.rope = toRope(r[PF.length + 1]); if (!jump) { delete o.x; delete o.y } if (u !== G.cur) delete o.face } Object.assign(u, o) });
   G.proj = D.pr.map((p, i) => ({...p, tr: G.proj[i] ? G.proj[i].tr : 0})); G.robot = D.rb >= 0 ? G.proj[D.rb] : null; if (G.robot && G.robot.kind && G.state === 'aim' && !G.hadRobot) ui = 1; if (!!G.robot !== !!G.hadRobot) ui = 1; G.hadRobot = !!G.robot;
   G.items = D.it; G.bal = D.bal; G.fires = D.fr; G.ev = D.ev; GRAV = G.ev && G.ev.k === 'moon' ? 430 : 900; if (D.cr && G.crane) { const mine = run && G.cur.rope && G.cur.rope.crane; G.crane.alive = D.cr[2]; if (!mine) { G.crane.ang = D.cr[0]; G.crane.av = D.cr[1] } }
@@ -1189,7 +1201,7 @@ function draw() {
   { const t = performance.now(), d = t - (slab.t || t); slab.t = t; if (d < 200) slab.d = (slab.d || 16) * .98 + d * .02; if (slab.d > 21 && slab.n > 3) { slab.n--; slab.d = 16 }   // a slow phone gets fewer slices
     deep(Z, ox, oy, LOW() ? 3 : slab.n) }
   slab(tcv, 0, 0, 1);
-  for (const g of G.graves) thing('rip', 0, g.x, g.y + 1, 1);
+  for (const g of G.graves) drawGrave(g);
   drawHeat(); drawWorldExtras(); drawPorts(); drawRocks(); drawBalloon(); if (RNG && G.tg) drawTargets(); drawFires();
   // units
   for (const u of G.units) { if (!u.alive) continue; const ent = u._pz != null; if (ent) { ZPORTAL.ground(ctx, u, u.x, u.y + 3, 40, .34); if (!ZPORTAL.enter2d(ctx, u, u.x, u.y + 3, 56)) { ZPORTAL.air(ctx, u, u.x, u.y + 3, 40, .34); continue } } const isCur = u === G.cur && !G.over, bob = Math.sin(G.wave * 4 + u.bob) * 1.5;
@@ -1257,6 +1269,7 @@ function draw() {
   for (const v of G.units) if (v.alive && v.rope && !v.rope.crane) { const r = v.rope; drawRope(v.x, v.y - HAND, r.ax, r.ay); drawImg('w6', r.ax, r.ay - 6, 26, Math.atan2(r.ay - v.y + HAND, r.ax - v.x) + Math.PI / 4) }
   if (G.hook) { const h = G.hook; drawRope(h.u.x, h.u.y - HAND, h.x, h.y); drawImg('w6', h.x, h.y, 28, Math.atan2(h.vy, h.vx) + Math.PI / 4) }
   // projectiles
+  drawSouls();
   if (G.supOn && !G.over) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (G.state === 'aim' || G.state === 'banner') puff('255,205,40', G.cur.x, G.cur.y - 30, 58 + Math.sin(G.wave * 7) * 7, .3); for (const p of G.proj) puff('255,205,40', p.x, p.y, 44, .8); ctx.restore(); ctx.globalAlpha = 1 }
   for (const p of G.proj) { const pw = WEAP[p.w], k = pw.pr;
     if (p.kind === 'robot') drawImg(k, p.x, p.y - 22, 46, 0, p.face < 0);
