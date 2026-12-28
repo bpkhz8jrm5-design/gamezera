@@ -671,7 +671,7 @@ function jolt(on) { on = on && JOLT > .02 && !CALM; if (!on && !JON) return; JON
 function frame(ts) {
   requestAnimationFrame(frame); ZQ.tick(ts - last, resize); let dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
   if (!M || M.over) jolt(false); if (G3 && ZPOD.run(M && M.over, ctx, G3.gc, t, dt, W, H, DPR, l => G3.stage(l, t))) return;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); gnd.style.display = M ? 'block' : 'none'; if (G3) G3.gc.style.display = M ? 'block' : 'none'; if (!M) return ZPOD.warm(G3 && G3.gc, W, H, G3 && (l => G3.stage(l, t)), [0, .62, .46], DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); gnd.style.display = M ? 'block' : 'none'; if (G3) G3.gc.style.display = M ? 'block' : 'none'; if (!M) return caustic(), ZPOD.warm(G3 && G3.gc, W, H, G3 && (l => G3.stage(l, t)), [0, .62, .46], DPR);
   if (!paused && !M.over) { feel(dt); if (TQ > 0) { TQ -= dt; const q = M.ps[0]; if (M.state === 'play' && q.dcd <= 0 && q.spin <= 0) turbo() } if (HOLD > 0) { HOLD -= dt; if (!NM) dt *= .12 } } jolt(!paused && !M.over);
   if (!paused && !M.over) { if (NM && NM.host) { NM.rec = 1; step(dt); NM.rec = 0; tellAll(dt) } else step(dt) }
   drawGround(t); if (G3) { ZPOD.faces(M, G3.gc, W, H, DPR, l => G3.stage(l, t), [0, .62, .46]); G3.render(t) } drawEvents(t); drawHazards(t); drawKraken(t); drawRobot(t); drawTop(t); drawTargets(t); drawDucks(t); drawBrush(t); drawLava(t); drawMirror(t); drawPowers(t); drawDrones(t); for (const p of M.ps) { if (p._pz != null) { const [ax, ay] = scr(p.x, p.z * SN, 0); ZPORTAL.air(ctx, p, ax, ay, 1.05 * VIEW.S, SN) } drawLabel(p, t) } drawFX(t);
