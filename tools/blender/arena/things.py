@@ -183,10 +183,128 @@ def packed(objs, path):
         lo, hi = p.min(0), p.max(0); q = np.concatenate([np.round((p - lo) / np.maximum(hi - lo, 1e-6) * 65535), W[:, :1] * 65535, np.round(nr * 24) / 24 * 127, W[:, 1:2] * 127, np.round(c[:, :3] * 64) / 64 * 255, W[:, 2:] * 255], 1).round().astype('i'); V, inv = np.unique(q, axis=0, return_inverse=True); inv = inv.ravel(); tl = np.empty(len(me.loop_triangles) * 3, 'i'); me.loop_triangles.foreach_get('loops', tl); I = inv[tl]; _, f = np.unique(I, return_index=True); od = I[np.sort(f)]; bk = np.empty(len(V), 'i'); bk[od] = np.arange(len(od)); V = V[od]; I = bk[I]; assert len(V) < 65536
         r = np.zeros(len(V), np.dtype([('p', '<u2', 4), ('n', 'i1', 4), ('c', 'u1', 4)])); r['p'] = V[:, :4]; r['n'] = V[:, 4:8]; r['c'] = V[:, 8:]
         while len(D) % 4: D.append(0)
-        H[o.name.split('.')[0]] = [len(D), len(V), len(I), [round(float(v), 3) for v in lo], [round(float(v), 3) for v in hi]]; D += r.tobytes() + I.astype('<u2').tobytes()
+        H[o.name.split('.')[0].strip('_')] = [len(D), len(V), len(I), [round(float(v), 3) for v in lo], [round(float(v), 3) for v in hi]]; D += r.tobytes() + I.astype('<u2').tobytes()
     j = json.dumps(H, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = struct.pack('<I', len(j)) + j + bytes(D); print(path, len(d) >> 10, 'KB', {k: h[2] // 3 for k, h in H.items()}); return d
+# ------------------------------------------------------------ ROCK: metres, a player is 1.75 tall, the deck lies at y = 0, the crowd stands at z > 1 (lib/zrock.js)
+def truss(a, b, w=.22, n=8, mt='steel', r=.022):
+    a, b = Vector(a), Vector(b); d = (b - a).normalized(); u = d.cross(Vector((0, 0, 1)) if abs(d.z) < .9 else Vector((1, 0, 0))).normalized() * w / 2; v = d.cross(u).normalized() * w / 2; K = [u + v, u - v, -u - v, v - u]
+    for k in K: T([a + k, b + k], r, mt, 6)
+    for i in range(n):
+        p, q = a.lerp(b, i / n), a.lerp(b, (i + 1) / n)
+        for j in range(4): T([p + K[j], q + K[(j + 1) % 4]], r * .6, mt, 4); T([q + K[j], q + K[(j + 1) % 4]], r * .6, mt, 4)
+def cab(x, y, z, w, h, d, n=1, m='rub', ry=0):
+    """a loudspeaker box with its cones"""
+    k = M(x, y + h / 2, z, 0, ry); X(0, 0, 0, w, h, d, m, .03, at=k); X(0, 0, d / 2, w * .9, h * .92, .02, 'dark', .01, at=k); c = h * .92 / n
+    for i in range(n): q = k @ M(0, (i - (n - 1) / 2) * c, d / 2 + .012, tau / 4); R0 = min(w * .42, c * .44); ring(q, R0, .014, 'steel', 22, 5); L([(R0, .0), (R0 * .45, -.05), (0, -.05)], 'black', 22, q @ M(0, .012, 0, tau / 2), cap=False); S(0, .0, 0, R0 * .4, R0 * .16, R0 * .4, 'steel', sub=2, at=q)
+def fan(name, hair, arms, prop=None, skin='skin', h=1):
+    """one of the crowd, seen from behind: it looks toward the stage (-z)"""
+    global g; g = name; k = M(0, 0, 0, 0, tau / 2, 0, h)
+    for q in (-1, 1): T([(q * .1, .04, 0), (q * .1, .42, .02), (q * .09, .78, 0)], .085, 'jean', 7, k)
+    L([(.17, .74), (.19, .95), (.235, 1.2), (.2, 1.36), (.08, 1.42), (0, 1.43)], 'tintm', 12, k, f=lambda a, y: 1 - .22 * abs(math.cos(a)))
+    L([(.075, 1.38), (.07, 1.5)], skin, 8, k, cap=False); S(0, 1.62, 0, .165, .185, .165, skin, sub=2, at=k)
+    if hair == 'uzun': S(0, 1.66, -.025, .19, .2, .19, 'hairb', sub=2, at=k); S(0, 1.45, -.09, .17, .24, .1, 'hairb', sub=2, at=k)
+    elif hair == 'dik': S(0, 1.67, -.02, .185, .19, .185, 'hairo', sub=2, at=k); [L([(.06, 0), (0, .17)], 'hairo', 5, k @ M(math.sin(a) * .1, 1.79, math.cos(a) * .1 - .02, math.cos(a) * .7, 0, -math.sin(a) * .7)) for a in np.arange(6) / 6 * tau]
+    elif hair == 'sapka': S(0, 1.68, 0, .185, .16, .185, 'tint', sub=2, at=k); L([(.2, 0), (.2, .03), (0, .03)], 'tint', 14, k @ M(0, 1.66, -.12)); S(0, 1.58, -.05, .175, .13, .15, 'hairb', sub=2, at=k)
+    else: S(0, 1.67, -.02, .188, .18, .188, 'hairk', sub=2, at=k); [S(q * .17, 1.72, -.03, .085, .095, .085, 'hairk', sub=1, at=k) for q in (-1, 1)]
+    for q, (ex, ey, hx, hy, z) in zip((-1, 1), arms):
+        T([(q * .19, 1.3, 0), (q * ex, ey, .06)], .055, 'tintm', 7, k); T([(q * ex, ey, .06), (q * hx, hy, z)], .04, skin, 7, k, taper=None); S(q * ex, ey, .06, .046, .046, .046, skin, sub=1, at=k)
+        h = k @ M(q * hx, hy + .05, z, 0, 0, -q * .12); fist = prop in ('telefon', 'isik') and (q > 0 or prop == 'isik') or hy < 1.3
+        X(0, .01, 0, .105, .1, .05, skin, .03, at=h)
+        if not fist:
+            for i, (a, l) in enumerate(((.34, .1), (.1, .13), (-.12, .125), (-.36, .09))):
+                if prop == 'boynuz' and i in (1, 2): S((i - 1.5) * .03, .06, -.02, .022, .03, .03, skin, sub=1, at=h); continue
+                T([((i - 1.5) * -.027, .04, 0), ((i - 1.5) * -.027 - math.sin(a) * l, .04 + math.cos(a) * l, 0)], .0155, skin, 5, h)
+            T([(q * -.04, .0, 0), (q * -.105, .055, 0)], .017, skin, 5, h)
+        if prop == 'telefon' and q > 0: X(0, .12, .02, .11, .2, .02, 'black', .015, at=h); X(0, .12, .0, .095, .175, .012, 'ekran', .004, at=h)
+        if prop == 'isik': T([(0, -.03, 0), (q * .1, .42, 0)], .02, 'tintg', 6, h)
+    made(name, 760)
+def rock():
+    global g
+    for n, a, b, k in (('jean', '#33406e', '#232c50', .1), ('hairb', '#4a2a1c', '#33190f', .3), ('hairo', '#e8b45a', '#b87f30', .3), ('hairk', '#2a2340', '#1b1530', .3), ('skin2', '#a8693f', '#8a5230', .3), ('floor', '#5b4390', '#40306c', .55), ('floor2', '#4d3880', '#372860', .55), ('lacq', '#2a1c4a', '#1c1236', .7), ('tex', '#f4d9a0', '#d8b06c', .1), ('pine', '#2f7a5a', '#1c5a44', .1), ('canvas', '#ffffff', '#f0e6ff', .1)): P_(n, a, b, gl=k)
+    P_('pinkg', '#ff3fd0', e=1); P_('cyang', '#2fe6ff', e=1); P_('goldg', '#ffd76a', e=1); P_('ekran', '#cfeaff', e=1); P_('wing', '#ffdf8a', e=1); P_('hill1', '#3b2c74', '#2a1f58', gl=0); P_('hill2', '#54408f', '#3b2c74', gl=0)
+    # the deck: planks, a glowing lip, panels down to the ground, steps, the barrier of the crowd
+    g = 'deck'
+    for i in range(20):
+        for j in range(5): X(-4.41 + i * .464, -.05, .45 - j * .95, .456, .1, .94, 'floor' if (i + j) % 2 else 'floor2', .012, seg=1)
+    X(0, -.09, 1.0, 9.5, .2, .16, 'dark', .04); X(0, -.07, 1.085, 9.3, .05, .03, 'pinkg', .01); X(0, -.15, 1.085, 9.3, .03, .03, 'cyang', .01); X(0, -1.05, .93, 9.3, 1.75, .1, 'lacq', .02)
+    for i in range(10):
+        x = -4.18 + i * .93; X(x, -.62, 1.0, .82, .62, .07, 'dark', .05); X(x, -.62, 1.04, .7, .5, .03, 'rub', .04)
+        if i % 2: gem_star(M(x, -.62, 1.07), .2, .05, 'goldg')
+        else: [T([(x + math.cos(a) * r, -.62 + math.sin(a) * r, 1.07) for a in np.linspace(0, tau, 19)], .012, ('pinkg', 'cyang')[(i // 2 + j) % 2], 5) for j, r in enumerate((.1, .2))]
+        X(x, -1.35, 1.0, .82, .6, .05, 'floor2', .04)
+    for q in (-1, 1):
+        [X(q * (4.95 + j * .28), -.28 - j * .32, -.2, .3, .3, 1.5, 'lacq', .03) for j in range(5)]; T([(q * 4.8, .75, .5), (q * 4.8, .75, -1.0)], .03, 'gold', 8); [T([(q * 4.8, -.05, z), (q * 4.8, .75, z)], .025, 'gold', 7) for z in (.5, -.25, -1.0)]
+    for i in range(12): x = -5.5 + i; T([(x - .46, -1.9, 1.75), (x - .46, -.88, 1.75), (x + .46, -.88, 1.75), (x + .46, -1.9, 1.75)], .028, 'steel', 6); [T([(x + e * .18, -1.8, 1.75), (x + e * .18, -.88, 1.75)], .014, 'steel', 4) for e in (-2, -1, 0, 1, 2)]
+    made(g, 9000)
+    # the bow of the stage with its lamps, the towers of loudspeakers, cloths at the sides
+    g = 'arch'; H0 = 3.5
+    for q in (-1, 1):
+        truss((q * 3.55, 0, -2.6), (q * 3.55, H0, -2.6), .3, 9); X(q * 3.55, .06, -2.6, .62, .12, .62, 'rub', .03); X(q * 3.55, H0 + .02, -2.6, .42, .42, .42, 'steel', .04)
+        truss((q * 3.55, H0, -2.6), (q * 1.8, H0 + .62, -2.6), .28, 5); [X(q * 3.9, 1.75 - .02 * i, -2.75 - i * .1, .5 + i * .1, 3.4, .05, 'purple' if i % 2 else 'pink', .02) for i in range(1)]
+        for i in range(6): a = i * .07; cab(q * 4.5, 3.05 - i * .37, -1.55 - i * i * .012, .84, .34, .5, 1, 'rub'); X(q * 4.5, 3.05 - i * .37 + .17, -1.28 - i * i * .012, .2, .03, .03, 'goldg', .008)
+        T([(q * 4.5, 3.42, -1.6), (q * 4.5, 4.2, -1.8), (q * 3.55, H0 + .3, -2.6)], .035, 'steel', 6); cab(q * 4.45, 0, -1.35, .95, .8, .6, 1); cab(q * 4.45, .8, -1.35, .95, .42, .6, 2)
+        T([(q * 3.2, H0 - .02, -2.42), (q * 2.6, H0 - .3 + .2, -2.4), (q * 1.8, H0 + .3, -2.4)], .012, 'black', 4)
+    truss((-1.8, H0 + .62, -2.6), (1.8, H0 + .62, -2.6), .28, 9)
+    # the sign: a star with wings of bulbs
+    gem_star(M(0, H0 + .72, -2.32), .62, .16, 'gold', .5); gem_star(M(0, H0 + .72, -2.2), .42, .16, 'pinkg', .5)
+    for q in (-1, 1):
+        for i in range(3): T([(q * (.5 + i * .02), H0 + .62 + i * .16 - .1, -2.3), (q * (1.0 + i * .06), H0 + .72 + i * .2 - .1, -2.3), (q * (1.55 - i * .12), H0 + .92 + i * .2 - .1, -2.3)], .045, 'gold', 7)
+        for i in range(9): S(q * (.62 + i * .11), H0 + .36 + .012 * i, -2.34, .032, .032, .032, 'wing', sub=1)
+    made(g, 15000)
+    g = 'ledf'; [X(q * 2.9, 1.78, -3.0, .16, 3.0, .2, 'dark', .04) for q in (-1, 1)]; [X(0, 1.78 + q * 1.5, -3.0, 5.96, .16, .2, 'dark', .04) for q in (-1, 1)]; [S(-2.9 + i * .29, 1.78 + q * 1.5, -2.88, .03, .03, .03, 'goldg' if i % 2 else 'pinkg', sub=1) for i in range(21) for q in (-1, 1)]; [S(q * 2.9, .4 + i * .28, -2.88, .03, .03, .03, 'goldg' if i % 2 else 'cyang', sub=1) for i in range(11) for q in (-1, 1)]; made(g, 2600)
+    # what stands around on the deck
+    g = 'amps'
+    for q in (-1, 1):
+        cab(q * 2.7, 0, -2.35, .78, .72, .4, 1, 'rub', -q * .16); cab(q * 2.7, .74, -2.35, .78, .62, .38, 2, 'rub', -q * .16); X(q * 2.7, 1.48, -2.36, .78, .24, .34, 'orange' if q < 0 else 'purple', .03, ry=-q * .16); [S(q * 2.7 + (i - 2.5) * .1, 1.48, -2.17 - (i - 2.5) * .016 * -q, .024, .024, .024, 'goldg' if i % 3 else 'cyang', sub=1) for i in range(6)]
+        for x in (1.55, 2.75): k = M(q * x, 0, .62, 0, tau / 2 + q * .1); Pl(k @ M(0, 0, 0, 0, tau / 4), [(-.24, 0), (.24, 0), (.24, .12), (-.06, .34), (-.24, .34)], .6, 'rub', .03); X(0, .235, .1, .5, .02, .3, 'dark', .008, rx=.63, at=k)
+        X(q * 3.75, .22, -.4, .62, .44, .5, 'rub', .04, ry=q * .3); X(q * 3.75, .22, -.4, .65, .05, .53, 'steel', .015, ry=q * .3); X(q * 3.7, .55, -.42, .44, .24, .38, 'dark', .03, ry=-q * .2)
+        T([(q * 2.6, .015, -2.0), (q * 2.2, .015, -1.4), (q * 2.6, .015, -.8), (q * 2.1, .015, -.2), (q * 1.6, .015, .45)], .013, 'black', 5)
+    made(g, 5200)
+    g = 'mik'; L([(.17, 0), (.17, .02), (.03, .04), (.012, .06), (.012, 1.02), (0, 1.02)], 'steel', 16); T([(0, 1.0, 0), (0, 1.12, .1)], .011, 'steel', 6); L([(.028, 0), (.034, .1), (.05, .12), (.05, .17), (.03, .2), (0, .205)], 'dark', 12, M(0, 1.1, .09, .7)); made(g, 340)
+    g = 'riser'; L([(1.12, 0), (1.18, .03), (1.18, .2), (1.12, .23), (0, .23)], 'lacq', 40); ring(M(0, .12, 0), 1.185, .03, 'cyang', 40, 6); L([(.95, .232), (0, .236)], 'red', 36, cap=False); ring(M(0, .236, 0), .95, .02, 'gold', 40, 5); made(g, 900)
+    g = 'kafa0'; X(0, -.03, 0, .2, .07, .2, 'rub', .02); [X(q * .115, -.17, 0, .03, .26, .09, 'rub', .012) for q in (-1, 1)]; made(g, 200)        # a moving lamp: the yoke hangs from y = 0 ...
+    g = 'kafa1'; L([(.05, .13), (.085, .1), (.09, -.02), (.1, -.12), (.095, -.135)], 'dark', 14, cap=True); L([(.088, -.136), (0, -.138)], 'tintg', 14, cap=False); [ring(M(0, y, 0), .092, .008, 'steel', 14, 4) for y in (.0, -.11)]; made(g, 320)        # ... and its head turns around this origin, shining down
+    # the crowd
+    fan('fan0', 'uzun', ((.33, 1.5, .27, 1.95, -.02), (.34, 1.52, .3, 2.0, .04))); fan('fan1', 'dik', ((.3, 1.1, .26, .9, .16), (.33, 1.55, .26, 2.02, .05)), 'boynuz'); fan('fan2', 'sapka', ((.3, 1.08, .2, 1.2, .24), (.33, 1.42, .22, 1.78, .16)), 'telefon', 'skin2'); fan('fan3', 'uzun', ((.36, 1.46, .4, 1.86, .02), (.36, 1.46, .4, 1.86, .02)), 'isik'); fan('fan4', 'topuz', ((.3, 1.1, .24, .92, .16), (.31, 1.56, .22, 2.0, .1)), 'yumruk', 'skin2')
+    # the fair behind the stage
+    g = 'dolap0'
+    for z in (-.7, .7): [T([(q * 2.6, 0, z * 1.5), (0, 5.2, z)], .13, 'purple', 8) for q in (-1, 1)]; T([(-1.3, 2.6, z * 1.25), (1.3, 2.6, z * 1.25)], .07, 'gold', 6)
+    X(0, .15, 0, 6.2, .3, 3.2, 'lacq', .06); made(g, 700)
+    g = 'dolap1'
+    for z in (-.55, .55):
+        [T([(math.cos(a) * r, math.sin(a) * r, z) for a in np.linspace(0, tau, 41)], .07, 'pink' if r > 4 else 'gold', 6) for r in (4.4, 2.4)]
+        for i in range(12): a = i / 12 * tau; T([(0, 0, z), (math.cos(a) * 4.4, math.sin(a) * 4.4, z)], .045, 'white', 5)
+        for i in range(36): a = i / 36 * tau; S(math.cos(a) * 4.55, math.sin(a) * 4.55, z, .1, .1, .1, ('goldg', 'pinkg', 'cyang')[i % 3], sub=1)
+    S(0, 0, 0, .55, .55, .9, 'gold', sub=2); gem_star(M(0, 0, .75), .9, .22, 'goldg'); made(g, 5200)
+    g = 'kabin'; L([(.1, -1.15), (.5, -1.1), (.58, -.9), (.58, -.62)], 'tint', 12, cap=True); [T([(math.cos(a) * .52, -.62, math.sin(a) * .52), (math.cos(a) * .44, -.18, math.sin(a) * .44)], .03, 'white', 4) for a in (0, tau / 4, tau / 2, tau * .75)]; L([(.68, -.2), (.4, .02), (0, .14)], 'tint', 12); made(g, 220)
+    g = 'cadir'; n = 12
+    for i in range(n): a, b = i / n * tau, (i + 1) / n * tau; m = 'canvas' if i % 2 else 'tint'; Q = [(math.cos(u) * r, y, math.sin(u) * r) for u in (a, b) for r, y in ((2.0, 0), (2.1, 1.7), (.25, 3.5))]; bm = bmesh.new(); V = [bm.verts.new(v) for v in Q]; bm.faces.new((V[0], V[1], V[4], V[3])); bm.faces.new((V[1], V[2], V[5], V[4])); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); put(bm, M(), m, g, sharp=.2)
+    ring(M(0, 1.7, 0), 2.13, .07, 'gold', 24, 5); [S(math.cos(a) * 2.2, 1.6, math.sin(a) * 2.2, .07, .07, .07, 'goldg', sub=1) for a in np.arange(12) / 12 * tau]; T([(0, 3.4, 0), (0, 4.2, 0)], .04, 'gold', 5); Pl(M(.36, 3.98, 0), [(-.34, .2), (.36, 0), (-.34, -.2)], .03, 'pinkg', .005); made(g, 700)
+    g = 'agac'; L([(.14, 0), (.1, .6)], 'wood', 7); [L([(.95 - i * .24, .5 + i * .62), (.25 - i * .05, 1.35 + i * .62), (0, 1.5 + i * .62)], 'pine', 9, f=lambda a, y: 1 + .1 * math.sin(a * 4.5)) for i in range(3)]; made(g, 200)
+    g = 'tepe'
+    for j, (m, h0, z0) in enumerate((('hill1', 4.2, -34), ('hill2', 6.4, -44))):
+        n = 34; bm = bmesh.new(); A = [bm.verts.new((-46 + i * 92 / n, -4, z0)) for i in range(n + 1)]; B = [bm.verts.new((-46 + i * 92 / n, h0 * (.45 + .3 * math.sin(i * .9 + j * 2) + .22 * math.sin(i * 2.3 + j) + .12 * math.sin(i * 4.1)), z0 - 3)) for i in range(n + 1)]
+        for i in range(n): bm.faces.new((A[i], A[i + 1], B[i + 1], B[i]))
+        put(bm, M(), m, g, sharp=.3)
+    made(g, 400)
+    # the notes and the buttons they fly to
+    g = 'nota'; L([(.36, 0), (.42, .03), (.42, .1), (.35, .13), (.3, .12)], 'tint2', 28); ring(M(0, .12, 0), .37, .03, 'white', 28, 6); cut(M(0, .24, 0, 0, .39, 0, (1, .8, 1)), .37, 'tint', 'tint2', 'tintl'); made(g, 560)
+    g = 'notas'; L([(.36, 0), (.42, .03), (.42, .1), (.35, .13), (0, .13)], 'tint2', 28); ring(M(0, .12, 0), .37, .032, 'goldg', 28, 6); gem_star(M(0, .4, 0, -.62), .42, .15, 'gold', .5); gem_star(M(0, .4, 0, -.62), .27, .2, 'gold2', .5); made(g, 760)
+    g = 'dugme0'; ring(M(0, .07, 0), .44, .06, 'tint', 40, 8); ring(M(0, .03, 0), .48, .03, 'dark', 40, 6); L([(.4, .0), (.4, .02), (0, .02)], 'black', 32); made(g, 1500)
+    g = 'dugme1'; L([(.33, 0), (.335, .05), (.28, .085), (0, .1)], 'tint2', 30); ring(M(0, .07, 0), .25, .018, 'tintg', 28, 5); made(g, 700)
+    # the instruments of the band (tools/blender/band.py), in the hero's own metres
+    import subprocess, tempfile; f = os.path.join(tempfile.gettempdir(), 'band.glb'); subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'band.py'), f], check=True, stdout=subprocess.DEVNULL); bpy.ops.import_scene.gltf(filepath=f)
+    for n, t in (('davul', 5200), ('klavye', 2200), ('bas', 1500), ('gitar', 1500), ('baget', 60)):
+        O = [o for o in sc.objects if o.type == 'MESH' and o.parent and o.parent.name == n]; P = []
+        for o in O:
+            for i, m in enumerate(o.data.materials):
+                b = m.node_tree.nodes['Principled BSDF']; c = tuple(round(v, 3) for v in b.inputs['Base Color'].default_value[:3]); me = b.inputs['Metallic'].default_value; k = f'b{c}{me > .5}'
+                if k not in MATS: hx = '#' + ''.join(f'{round(255 * (v * 12.92 if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055)):02x}' for v in c); P_(k, hx, gl=1 if me > .5 else .5)
+                o.data.materials[i] = MATS[k]
+            w = o.matrix_world.copy(); o.parent = None; o.matrix_world = w
+        bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in O]; bpy.context.view_layer.objects.active = O[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.name = n + '_'; kit.thin(o, t); KEEP[n] = o
 for game in WANT:
-    sc = start(); KEEP.clear(); kit.R.seed(5); sky('#ffffff', '#ffffff'); pots(); P_('eyeg', '#6ff6ff', e=1); P_('glowc', '#38e6ff', e=1); {'snow': snow, 'bridge': bridge, 'paint': paint}[game](); O = list(KEEP.values())
+    sc = start(); KEEP.clear(); kit.R.seed(5); sky('#ffffff', '#ffffff'); pots(); P_('eyeg', '#6ff6ff', e=1); P_('glowc', '#38e6ff', e=1); {'snow': snow, 'bridge': bridge, 'paint': paint, 'rock': rock}[game](); O = list(KEEP.values())
     for o in O: kit.shade(o, 20, .7, .8)
     d = packed(O, game); pathlib.Path(f'{OUT}/{game}.bin').write_bytes(d)
     if SEE:
