@@ -130,7 +130,7 @@ function scenery(w) { W = w; const lo = Z.LO();
   // footprints: the snow is darkened by multiplying, they fill in again after a while
   { const m = new THREE.InstancedMesh(new THREE.CircleGeometry(.13, 8).rotateX(-Math.PI / 2).scale(1, 1, 1.6), new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, toneMapped: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor}), 160); m.frustumCulled = false; m.renderOrder = 0; const z0 = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < 160; i++) { m.setMatrixAt(i, z0); m.setColorAt(i, col('#fff')) } W.scene.add(m); STEPS = {m, i: 0, t: new Float32Array(160)} }
   // which way home, shown only while you carry something
-  { const s = new THREE.Shape(); s.moveTo(0, .55); s.lineTo(.5, -.15); s.lineTo(.2, -.05); s.lineTo(0, -.12); s.lineTo(-.2, -.05); s.lineTo(-.5, -.15); ARROW = flat(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({color: '#ffd23f', transparent: true, opacity: .95, depthWrite: false, fog: false, toneMapped: false}), 0, 0, .07, 4); ARROW.visible = false }
+  { const s = new THREE.Shape(); s.moveTo(0, .55); s.lineTo(.5, -.15); s.lineTo(.2, -.05); s.lineTo(0, -.12); s.lineTo(-.2, -.05); s.lineTo(-.5, -.15); ARROW = flat(new THREE.ExtrudeGeometry(s, {depth: .1, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2}), AR.shine('#ffb400', .2), 0, 0, .07, 4); ARROW.visible = false }
   snowfall(lo ? 160 : 520); if (!lo) mist();
   airship(lo); goblin(lo); penguin(lo); snowmen(lo); bigBall(lo); IT.attach(W, ['speed', 'magnet', 'freeze', 'shield']); W.upd.push(actors) }
 
@@ -182,7 +182,7 @@ function actors(dt, t) { if (!M) { for (const m of KIND) m.count = 0; if (POOLS)
   // footprints
   for (const p of M.ps) { const sp = Math.hypot(p.vx, p.vz); if (sp < 1.2) continue; p.fd = (p.fd || 0) + sp * dt; if (p.fd < .62) continue; p.fd = 0; p.ff = -(p.ff || 1); const i = STEPS.i++ % 160; D1.position.set(p.x + Math.cos(p.yaw) * .17 * p.ff, .028, p.z - Math.sin(p.yaw) * .17 * p.ff); D1.rotation.set(0, p.yaw, 0); D1.scale.setScalar(1); D1.updateMatrix(); STEPS.m.setMatrixAt(i, D1.matrix); STEPS.t[i] = 9; STEPS.m.instanceMatrix.needsUpdate = true }
   for (let i = 0; i < 160; i++) if (STEPS.t[i] > 0) { STEPS.t[i] -= dt; const k = clamp(STEPS.t[i] / 5, 0, 1); STEPS.m.setColorAt(i, C1.setRGB(1 - .42 * k, 1 - .34 * k, 1 - .2 * k)) } STEPS.m.instanceColor.needsUpdate = true;
-  const me = M.ps[0]; handBtn(!!me.carry); ARROW.visible = !!me.carry && M.state === 'play'; if (ARROW.visible) { const [hx, hz] = YARD[0].b, w = way(me.x, me.z, hx, hz), a = Math.atan2(w[0] - me.x, w[1] - me.z), r = 1.35 + Math.sin(t * 7) * .12; ARROW.position.set(me.x + Math.sin(a) * r, .07, me.z + Math.cos(a) * r); ARROW.rotation.set(-Math.PI / 2, 0, a + Math.PI) } }
+  const me = M.ps[0]; handBtn(!!me.carry); ARROW.visible = !!me.carry && M.state === 'play'; if (ARROW.visible) { const [hx, hz] = YARD[0].b, w = way(me.x, me.z, hx, hz), a = Math.atan2(w[0] - me.x, w[1] - me.z), r = 1.35 + Math.sin(t * 7) * .12; ARROW.position.set(me.x + Math.sin(a) * r, .24 + .06 * Math.sin(t * 7), me.z + Math.cos(a) * r); ARROW.rotation.set(-Math.PI / 2, 0, a + Math.PI) } }
 
 /* the whole hollow fits a wide screen; on small screens the camera comes closer and leans toward you */
 const CT = {x: 0, z: 0, d: 18};
