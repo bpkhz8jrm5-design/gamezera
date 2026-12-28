@@ -983,9 +983,9 @@ function dieBar(p, L, top) {
   return tapped(done => { e.onclick = ev => { const t = ev.target.closest('[data-v]'); if (t) done(+t.dataset.v) } }, () => { e.onclick = null; e.classList.remove('on'); PG.pk = null }, top) }
 function itemBar(p, on) { const b = $('#items'); if (!on || !p.items.length) { b.classList.remove('on'); b.innerHTML = ''; return } b.innerHTML = p.items.map((k, i) => `<button data-k="${k}"${AIMC[k] ? ' class="at"' : ''}><i>${pic(k)}</i><span>${ITEMS[k].n}</span></button>`).join(''); b.classList.add('on') }
 async function shopVisit(p) {
-  if (p.bot) { const can = IK.filter(k => ITEMS[k].p <= p.coins - 3); if (can.length && p.items.length < 3 && RND() < .8) { const k = can[rnd(can.length)]; addCoins(p, -ITEMS[k].p, 1); flyCoins(p, -ITEMS[k].p, false); giveItem(p, k); msg(`🛒 ${p.name} ${ITEMS[k].n} aldı`); await sleep(1100) } return }
+  if (p.bot) { const can = IK.filter(k => ITEMS[k].p <= p.coins - 3); if (can.length && p.items.length < 3 && RND() < .8) { const k = can[rnd(can.length)]; addCoins(p, -ITEMS[k].p, 1); flyCoins(p, -ITEMS[k].p, false); giveItem(p, k); msg(`🛒 ${p.name}: ${window.GZI18N ? GZI18N.t(ITEMS[k].n) : ITEMS[k].n}`); await sleep(1100) } return }
   if (p !== ME()) msg(`🛒 ${p.name} dükkânda`); const k = await decide(p, () => shopBar(p), () => 0);
-  if (IK.includes(k) && ITEMS[k].p <= p.coins && p.items.length < 3) { addCoins(p, -ITEMS[k].p, 1); giveItem(p, k); if (p !== ME()) msg(`🛒 ${p.name} ${ITEMS[k].n} aldı`) } }
+  if (IK.includes(k) && ITEMS[k].p <= p.coins && p.items.length < 3) { addCoins(p, -ITEMS[k].p, 1); giveItem(p, k); if (p !== ME()) msg(`🛒 ${p.name}: ${window.GZI18N ? GZI18N.t(ITEMS[k].n) : ITEMS[k].n}`) } }
 function shopBar(p) {
   return tapped(done => { const ov = $('#shop'); $('#shopc').textContent = p.coins;
     const gone = [...IK].sort(() => Math.random() - .5).slice(8);   // eight of the goods are out at each visit
