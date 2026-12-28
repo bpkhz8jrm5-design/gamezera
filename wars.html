@@ -264,8 +264,8 @@ let RNG = null; const RSH = 10, RWP = [0, 2, 1, 0, 8, 20, 18, 0, 21, 0], RMED = 
 function startRange() { const M = Object.keys(MAPS); RNG = {m: M[Math.random() * M.length | 0], a: 1, b: 0, d: 'normal', k: ['basic']}; WAVE = 0; CAMP = null; DAY = null; DUO = false; startGame() }
 const rMedal = p => RMED.findIndex(n => p >= n);
 function rangeResults() { const p = G.pts, best = LS.get('range', 0), rec = p > best, m = rMedal(p), gold = Math.min(24, 2 + p); if (rec) LS.set('range', p); try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {} $('#mvp').innerHTML = '';
-  $('#rti').src = A[m >= 0 ? 't_win' : 't_draw'].src;
-  $('#rstat').innerHTML = `<div style="justify-content:center"><span>Hedef Talimi</span></div><div style="justify-content:center;font-size:26px;color:#ffd23f"><b>${m >= 0 ? I3(8 + m) + ' ' : ''}<span>${p} puan</span></b></div>${rec && best ? '<div style="justify-content:center;color:#8dffa8"><span>YENİ REKOR!</span></div>' : ''}<div><span>Vurduğun hedef</span><b>${G.tgHit}</b></div>${m ? `<div style="justify-content:center"><span>${'🥇🥈🥉'.match(/./gu)[m < 0 ? 2 : m - 1]} için ${RMED[m < 0 ? 2 : m - 1]} puan</span></div>` : ''}<div><span>En iyi puan</span><b>${Math.max(p, best)}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`; $('#again').textContent = 'TEKRAR'; show('res') }
+  if (m >= 0) $('#rti').src = A.t_win.src; else $('#rti').style.display = 'none';   // practice has no draw: without a medal the points are the title
+  $('#rstat').innerHTML = `<div style="justify-content:center"><span>Hedef Talimi</span></div><div style="justify-content:center;font-size:${m >= 0 ? 26 : 40}px;color:#ffd23f"><b>${m >= 0 ? I3(8 + m) + ' ' : ''}<span>${p} puan</span></b></div>${rec && best ? '<div style="justify-content:center;color:#8dffa8"><span>YENİ REKOR!</span></div>' : ''}<div><span>Vurduğun hedef</span><b>${G.tgHit}</b></div><div><span>En iyi puan</span><b>${Math.max(p, best)}</b></div>${m ? `<div style="justify-content:center">${I3(8 + (m < 0 ? 2 : m - 1))}<span>${RMED[m < 0 ? 2 : m - 1]} puan</span></div>` : ''}<div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`; $('#again').textContent = 'TEKRAR'; show('res') }
 const theLevel = () => RNG || DAY || (WAVE ? waveLv(WAVE) : CAMP != null ? LEVELS[CAMP] : null);
 function startWave(n) { if (n === 1) CREW = [100, 100, 100]; WAVE = n; CAMP = null; DUO = false; diff = waveLv(n).d; startGame() }
 function waveResults(res) {
@@ -435,7 +435,14 @@ function carve(x, y, r) { DEP.ver++;
   const r2 = (r * RES) ** 2, cx = x * RES, cy = y * RES; for (let j = Math.max(0, cy - r * RES | 0); j < Math.min(MH, cy + r * RES + 1); j++) for (let i = Math.max(0, cx - r * RES | 0); i < Math.min(MW, cx + r * RES + 1); i++) if ((i - cx) ** 2 + (j - cy) ** 2 <= r2) mask[j * MW + i] = 0;
   for (const c of [tctx, dctx]) { c.save(); c.globalCompositeOperation = 'source-atop'; const g = c.createRadialGradient(x, y, r * .9, x, y, r + 10); g.addColorStop(0, 'rgba(255,150,60,.9)'); g.addColorStop(.35, 'rgba(50,20,6,.85)'); g.addColorStop(1, 'rgba(50,20,6,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r + 10, 0, 7); c.fill();
     c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore() }
-}
+  if (r > 9) rim(tctx, x, y, r) }
+/* the edge of a fresh hole: cracks run out of it, the lower lip catches the light and the upper one lies in shade */
+function rim(c, x, y, r) { const R = Math.random, n = Math.min(11, 5 + r / 9 | 0), a0 = R() * 7; c.save(); c.globalCompositeOperation = 'source-atop'; c.lineCap = c.lineJoin = 'round';
+  for (let i = 0; i < n; i++) { const a = a0 + (i + R() * .6) / n * 6.283, l = r * (.18 + R() * .3) + 5, b = a + (R() - .5) * .3, P = [[x + Math.cos(a) * (r - 1), y + Math.sin(a) * (r - 1)], [x + Math.cos(b) * (r + l * .5), y + Math.sin(b) * (r + l * .5)], [x + Math.cos(a) * (r + l), y + Math.sin(a) * (r + l)]];
+    for (const [d, w, k] of [[1.3, 1.6, 'rgba(255,240,215,.4)'], [0, 2.4, 'rgba(38,14,6,.75)']]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); P.forEach((q, j) => c[j ? 'lineTo' : 'moveTo'](q[0] + d, q[1] + d)); c.stroke() } }
+  const g = c.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, 'rgba(20,6,4,.85)'); g.addColorStop(.45, 'rgba(60,24,10,.5)'); g.addColorStop(.62, 'rgba(255,214,150,.55)'); g.addColorStop(1, 'rgba(255,238,200,.95)'); c.strokeStyle = g;
+  for (let a = 0; a < 6.283;) { const s = .16 + R() * .3; c.lineWidth = 2.5 + R() * 3.5; c.beginPath(); c.arc(x, y, r + 1, a, a + s); c.stroke(); a += s } c.restore() }
+
 function surfaceY(x, from) { for (let y = Math.max(0, from | 0); y < WH; y += 2) if (solid(x, y)) return y; return WH + 100 }
 
 /* ---------- game ---------- */
