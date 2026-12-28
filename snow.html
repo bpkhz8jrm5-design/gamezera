@@ -597,7 +597,7 @@ function crowd(t, dt) { const n = M.ps.filter(p => p.alive).length; if (n < seen
 function frame(ts) {
   requestAnimationFrame(frame); ZQ.tick(ts - last, resize); const dt = Math.min(.033, (ts - last) / 1000); last = ts; const t = ts / 1000;
   if (G3 && ZPOD.run(M && M.over, ctx, G3.gc, t, dt, W, H, DPR, l => G3.stage(l, t, W, H, DPR))) return skipUI();
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (G3) { ctx.clearRect(0, 0, W, H); if (!M) { ZPOD.warm(G3.gc, W, H, l => G3.stage(l, t, W, H, DPR)); return G3.render(t, W, H, DPR) } } else drawBG(t); if (!M) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (G3) { ctx.clearRect(0, 0, W, H); if (!M) { ZPOD.warm(G3.gc, W, H, l => G3.stage(l, t, W, H, DPR), [0, .78, .5], DPR); return G3.render(t, W, H, DPR) } } else drawBG(t); if (!M) return;
   if (!paused && !M.over) { if (NM && NM.host) { NM.rec = 1; steps(dt); NM.rec = 0; tellAll(dt) } else steps(dt) } skipUI(); mood(dt); if (G3) ZPOD.faces(M, G3.gc, W, H, DPR, l => G3.stage(l, t, W, H, DPR), [0, .78, .5]);
   const sh = (M.shake || 0) * 8; ctx.setTransform(DPR, 0, 0, DPR, DPR * (Math.random() - .5) * sh, DPR * (Math.random() - .5) * sh);
   if (G3) { drawSky(t); G3.render(t, W, H, DPR); crowd(t, dt); for (const p of M.ps) if (p.alive) drawLabel(p, t) } else {
