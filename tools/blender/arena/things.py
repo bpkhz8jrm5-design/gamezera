@@ -1,5 +1,5 @@
 """ZERA! SNOW, BRIDGE and PAINT: the things and animals of the event rounds as real models, painted into the corners of the meshes.
-    python things.py out_dir [snow bridge paint] [view]      # writes a/<hash>.bin and the THINGS line of <game>.html; view = a picture of them all instead
+    python things.py out_dir [snow bridge paint rock ortak] [view]      # writes a/<hash>.bin and the THINGS line of <game>.html (ortak = the powers and things TICK and DISCO share, written to lib/zextra.js); view = a picture of them all instead
 lib/zthings.js draws them. Every model stands with its foot at y = 0 (or turns around its origin where a comment says so) and looks toward +z."""
 import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import re, kit; from kit import *
@@ -303,8 +303,32 @@ def rock():
                 o.data.materials[i] = MATS[k]
             w = o.matrix_world.copy(); o.parent = None; o.matrix_world = w
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in O]; bpy.context.view_layer.objects.active = O[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.name = n + '_'; kit.thin(o, t); KEEP[n] = o
+# ------------------------------------------------------------ TICK and DISCO share one file (lib/zextra.js draws it)
+def ortak():
+    global g
+    for n, f in (('hiz', shoe), ('kalkan', shield), ('sok', gear)): g = n; f(); made(g, 1700)
+    # the star of the musical chairs, around its middle
+    g = 'yildiz'; ring(M(0, 0, 0, tau / 4), 1, .1, 'gold', 40, 8); ring(M(0, 0, 0, tau / 4), .86, .035, 'gold2', 40, 6); gem_star(M(0, 0, 0), .84, .3, 'gold', .5); gem_star(M(0, 0, 0), .52, .34, 'gold2', .5); [gem_star(M(x, y, .1), r, .08, 'glow', .3) for x, y, r in ((.8, .72, .24), (-.86, -.55, .19))]; made(g, 1700)
+    # the snake of the disco: its head turns around the neck and looks toward +z; dark glasses, headphones, a crown of scales
+    g = 'yilanb'; S(0, .1, .12, .74, .6, .8, 'green'); S(0, -.06, .62, .6, .36, .56, 'lime'); S(0, .34, .0, .62, .5, .62, 'lime'); S(0, -.26, .5, .56, .2, .62, 'cream')
+    [S(q * .17, .06, 1.13, .045, .035, .03, 'green2', sub=1) for q in (-1, 1)]; [Pl(M(q * .24, -.27, 1.04, .15), [(-.05, .06), (.05, .06), (0, -.15)], .05, 'white', .01) for q in (-1, 1)]; smile(0, -.16, 1.17, .4, .07, .028, 'green2', bend=.3)
+    X(0, .3, .72, 1.14, .09, .1, 'black', .03); [Pl(M(q * .33, .22, .76, -.12, q * .22), [(-.27, .13), (.27, .13), (.24, -.1), (.1, -.2), (-.1, -.2), (-.24, -.1)], .12, 'black', .04) for q in (-1, 1)]; [Pl(M(q * .33, .24, .835, -.12, q * .22), [(-.17, .06), (-.02, .06), (-.1, -.09)], .02, 'gemcl', .004) for q in (-1, 1)]; [T([(q * .56, .3, .72), (q * .74, .28, .1)], .04, 'black', 6) for q in (-1, 1)]
+    T([(math.sin(a) * .86, .18 + math.cos(a) * .82, -.04) for a in np.linspace(-tau / 4, tau / 4, 15)], .075, 'pink', 8); [(L([(.34, -.1), (.36, 0), (.3, .1), (0, .13)], 'pink', 20, M(q * .8, .12, 0, 0, 0, -q * tau / 4)), L([(.24, 0), (.22, .16), (0, .17)], 'gemp', 18, M(q * .84, .12, 0, 0, 0, -q * tau / 4)), ring(M(q * .76, .12, 0, 0, 0, tau / 4), .3, .07, 'dark', 20, 6)) for q in (-1, 1)]
+    [cut(M(x, .82 - abs(x) * .3, .34 - i * .02, .5), .13 + (i == 0) * .05, 'gemy', 'gemyd', 'gemyl') for i, x in ((0, 0), (1, .27), (1, -.27))]; made(g, 5200)
+    g = 'yiland'; T([(0, 0, 0), (0, .03, .3), (0, 0, .5)], .045, 'red', 6); [T([(0, 0, .48), (q * .1, .02, .68)], .032, 'red', 6) for q in (-1, 1)]; made(g, 160)
+    g = 'yilang'; S(0, 0, 0, 1, .92, 1, 'tint'); [gem_star(M(math.sin(a) * .62, .7, math.cos(a) * .62, a and .75 * math.cos(a), 0, -.75 * math.sin(a)), .2, .06, 'gold2') for a in (tau / 4, -tau / 4)]; S(0, .8, 0, .46, .2, .46, 'gemyl', sub=2); made(g, 760)
+    # what floats around the moon base
+    g = 'halkali'; S(0, 0, 0, 1, 1, 1, 'orange', sub=4)
+    for y, h, m in ((.62, .09, 'cream'), (.3, .13, 'gold2'), (-.05, .07, 'cream'), (-.36, .14, 'pink'), (-.7, .1, 'gold2')): r = lambda v: math.sqrt(max(0, 1 - v * v)) * 1.012; L([(r(y - h), y - h), (r(y - h / 2), y - h / 2), (r(y), y), (r(y + h / 2), y + h / 2), (r(y + h), y + h)], m, 40, cap=False)
+    [L([(a, -.012), (b, -.012), (b, .012), (a, .012), (a, -.012)], m, 56, cap=False) for a, b, m in ((1.32, 1.5, 'gold'), (1.53, 1.78, 'cream'), (1.8, 1.92, 'pink'))]; made(g, 3600)
+    g = 'mavi'; S(0, 0, 0, 1, 1, 1, 'blue', sub=4); r = kit.R
+    for la, lo, n in ((.5, .3, 9), (-.2, 1.3, 8), (.2, 2.7, 10), (-.6, 3.7, 7), (.45, 4.6, 9), (-.35, 5.5, 8)):
+        for i in range(n): a, b = la + r.uniform(-.28, .28), lo + r.uniform(-.38, .38); k = r.uniform(.14, .27); d = Vector((math.cos(a) * math.sin(b), math.sin(a), math.cos(a) * math.cos(b))); S(*(d * .97), k * 1.15, .07, k * 1.15, 'green' if i % 3 else 'lime', math.acos(d.y), math.atan2(d.x, d.z), sub=2)
+    for la, lo in ((.1, .7), (.75, 1.9), (-.45, 2.6), (.3, 3.9), (-.1, 5.1), (-.8, 4.6)): T([(math.cos(la + .05 * math.sin(i)) * math.sin(lo + i * .1) * 1.06, math.sin(la + .05 * math.sin(i)) * 1.06, math.cos(la) * math.cos(lo + i * .1) * 1.06) for i in range(7)], .05, 'white', 7)
+    [S(0, q * .95, 0, .34, .1, .34, 'snow', sub=2) for q in (-1, 1)]; made(g, 4200)
+    g = 'tas'; ball(Matrix(), 'stone', g, 3, .3); [L([(.2, 0), (.24, .05), (.17, .06), (.1, .02), (0, .01)], 'rock2' if 'rock2' in MATS else 'stone', 12, M(*(Vector(v).normalized() * .93), math.atan2(math.hypot(v[0], v[2]), v[1]), math.atan2(v[0], v[2]))) for v in ((.3, .8, .5), (-.7, .2, .6), (.6, -.4, -.5))]; made(g, 420)
 for game in WANT:
-    sc = start(); KEEP.clear(); kit.R.seed(5); sky('#ffffff', '#ffffff'); pots(); P_('eyeg', '#6ff6ff', e=1); P_('glowc', '#38e6ff', e=1); {'snow': snow, 'bridge': bridge, 'paint': paint, 'rock': rock}[game](); O = list(KEEP.values())
+    sc = start(); KEEP.clear(); kit.R.seed(5); sky('#ffffff', '#ffffff'); pots(); P_('eyeg', '#6ff6ff', e=1); P_('glowc', '#38e6ff', e=1); {'snow': snow, 'bridge': bridge, 'paint': paint, 'rock': rock, 'ortak': ortak}[game](); O = list(KEEP.values())
     for o in O: kit.shade(o, 20, .7, .8)
     d = packed(O, game); pathlib.Path(f'{OUT}/{game}.bin').write_bytes(d)
     if SEE:
@@ -313,7 +337,7 @@ for game in WANT:
         m = bpy.data.materials.new('v'); m.use_nodes = True; k = N(m); k.n.clear(); b = k.add('BsdfPrincipled', {'Base Color': k.add('Attribute', attribute_name='Color').outputs[0], 'Roughness': .45}); k.l.new(b.outputs[0], k.add('OutputMaterial').inputs[0])
         for o in O: o.data.materials.clear(); o.data.materials.append(m)
         sc.world.node_tree.nodes['Background'].inputs[1].default_value = .55; sun((-.5, .75, .6), '#fff2d8', 2.6, .1); kit.look((0, 11, 19), (0, .6, 0), 33 if rows > 3 else 27, f'{OUT}/v_{game}', 1600, 900, 1, 16); continue
-    root = pathlib.Path(__file__).resolve().parents[3]; name = f'a/{hashlib.sha1(d).hexdigest()[:12]}.bin'; p = root / f'{game}.html'; s = p.read_text(encoding='utf-8'); old = re.search(r"^const THINGS = '(.*?)';.*$", s, re.M)
-    if not old: raise SystemExit(f"put a line const THINGS = ''; in {game}.html first")
+    root = pathlib.Path(__file__).resolve().parents[3]; name = f'a/{hashlib.sha1(d).hexdigest()[:12]}.bin'; p = root / ('lib/zextra.js' if game == 'ortak' else f'{game}.html'); s = p.read_text(encoding='utf-8'); old = re.search(r"^const THINGS = '(.*?)';.*$", s, re.M)
+    if not old: raise SystemExit(f"put a line const THINGS = ''; in {p.name} first")
     if old[1] and old[1] != name: (root / old[1]).unlink(missing_ok=True)
     (root / name).write_bytes(d); p.write_text(s[:old.start()] + f"const THINGS = '{name}';   // generated, see tools/blender/arena/things.py" + s[old.end():], encoding='utf-8')
