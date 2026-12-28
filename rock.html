@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="lib/znrace.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
-#gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+<html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/ztext.js"></script><script src="lib/zportal.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="lib/znrace.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+#gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px GZE,system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}</style>
@@ -21,11 +21,11 @@ addEventListener('DOMContentLoaded',()=>{if(window.__GZ_LAND){document.documentE
 <title>ZERA! ROCK</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:#0b0618;overflow:hidden;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;color:#fff;touch-action:none}
+html,body{margin:0;height:100%;background:#0b0618;overflow:hidden;font-family:"Baloo 2","Trebuchet MS",GZE,system-ui,sans-serif;color:#fff;touch-action:none}
 #c3,#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));z-index:5;background:linear-gradient(180deg,rgba(11,6,24,.35),rgba(11,6,24,.82) 45%,rgba(11,6,24,.95))}
 .scr.on{display:flex}
-#back{align-self:flex-start;background:rgba(40,10,70,.75);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:14px;padding:5px 12px;font:800 14px system-ui}
+#back{align-self:flex-start;background:rgba(40,10,70,.75);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:14px;padding:5px 12px;font:800 14px GZE,system-ui}
 .logo{width:min(70vw,300px);margin:4px 0 2px;filter:drop-shadow(0 6px 18px #ff3fd088);animation:lg 2s ease-in-out infinite alternate}
 @keyframes lg{to{transform:scale(1.04) rotate(-1deg)}}
 .sub{opacity:.85;font-weight:800;font-size:14px;margin-bottom:8px;text-align:center}
@@ -33,21 +33,21 @@ html,body{margin:0;height:100%;background:#0b0618;overflow:hidden;font-family:"B
 .song .ic{width:54px;height:54px;border-radius:14px;background:radial-gradient(circle,var(--c),#2a0a4a 75%);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
 .song .tx{flex:1;min-width:0}.song b{display:block;font-size:18px;line-height:1.1}.song small{opacity:.8;font-size:12px;font-weight:700}
 .song .st{color:#ffd23f;font-size:14px;letter-spacing:1px}
-.go{background:linear-gradient(#ffe066,#ffb21f);color:#5a2500;border:0;border-radius:14px;padding:9px 14px;font:900 16px system-ui;box-shadow:0 4px 0 #b8620b;flex-shrink:0}
+.go{background:linear-gradient(#ffe066,#ffb21f);color:#5a2500;border:0;border-radius:14px;padding:9px 14px;font:900 16px GZE,system-ui;box-shadow:0 4px 0 #b8620b;flex-shrink:0}
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 #b8620b}
 .chips{display:flex;gap:6px;margin:6px 0 2px}
-.chip{border:2px solid rgba(255,255,255,.3);background:rgba(30,8,60,.7);color:#fff;border-radius:20px;padding:5px 14px;font:800 14px system-ui}
+.chip{border:2px solid rgba(255,255,255,.3);background:rgba(30,8,60,.7);color:#fff;border-radius:20px;padding:5px 14px;font:800 14px GZE,system-ui}
 .chip.on{background:linear-gradient(#ff6fe0,#c21ea0);border-color:#ffd23f}
 .help{font-size:12px;opacity:.75;text-align:center;max-width:340px;margin-top:8px;line-height:1.4}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3;display:none}
 #hud.on{display:block}
-#rv{position:absolute;right:10px;top:calc(5.5vh + 146px);display:none;flex-direction:column;gap:4px;font:800 13px system-ui;text-shadow:0 1px 2px #000}
+#rv{position:absolute;right:10px;top:calc(5.5vh + 146px);display:none;flex-direction:column;gap:4px;font:800 13px GZE,system-ui;text-shadow:0 1px 2px #000}
 @media(orientation:portrait){#rv{top:44.5vh}#rv div{width:112px!important;font-size:12px;padding:3px 6px!important}}
 .net #rv{display:flex}#rv div{display:flex;align-items:center;gap:6px;width:138px;padding:3px 8px;border-radius:10px;background:rgba(24,6,48,.74);border-left:4px solid var(--c)}#rv .me{background:rgba(120,40,190,.85)}#rv .off{opacity:.45}#rv span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .net #pre,.net.guest #diffs,.net.guest #list,.net.guest #again,.net #menu .help{display:none!important}.net #res .stars,.net #res .rec{display:none!important}
 #rstat .rk{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:4px 0;border-radius:12px;background:rgba(60,20,100,.8);border-left:5px solid var(--c)}#rstat .rk.me{background:rgba(130,45,205,.9)}#rstat .rk span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rstat .rk small{opacity:.8}
-#q{pointer-events:auto;position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));background:rgba(40,10,70,.7);border:2px solid rgba(255,255,255,.2);border-radius:12px;color:#fff;font:800 16px system-ui;padding:3px 10px}
-#sc{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));text-align:right;font:900 26px system-ui;text-shadow:0 2px 0 #2a0a3a,0 0 12px #ff3fd0}
+#q{pointer-events:auto;position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));background:rgba(40,10,70,.7);border:2px solid rgba(255,255,255,.2);border-radius:12px;color:#fff;font:800 16px GZE,system-ui;padding:3px 10px}
+#sc{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));text-align:right;font:900 26px GZE,system-ui;text-shadow:0 2px 0 #2a0a3a,0 0 12px #ff3fd0}
 #sc small{display:block;font-size:12px;opacity:.8;font-weight:800}
 #pw{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(8px,env(safe-area-inset-bottom)) + 2px);width:min(56vw,230px);display:none;animation:pwp .6s ease-in-out infinite alternate;cursor:pointer}
 #pw.on{display:block}@keyframes pwp{to{transform:translateX(-50%) scale(1.07);filter:brightness(1.25)}}
@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;background:#0b0618;overflow:hidden;font-family:"B
 .ov.on{display:flex}
 .card{background:linear-gradient(160deg,#3a1268,#1a0838);border:2px solid #ff3fd0;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:center;min-width:240px;box-shadow:0 0 30px #ff3fd055}
 .card h3{margin:0;font-size:22px}
-.btn2{width:100%;border:2px solid rgba(255,255,255,.3);background:rgba(60,20,100,.8);color:#fff;border-radius:14px;padding:9px;font:800 16px system-ui}
+.btn2{width:100%;border:2px solid rgba(255,255,255,.3);background:rgba(60,20,100,.8);color:#fff;border-radius:14px;padding:9px;font:800 16px GZE,system-ui}
 #res .ti{width:min(48vw,210px);margin-top:0;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
 #res .stars{width:min(38vw,170px);margin:auto 0 2px}
@@ -104,7 +104,7 @@ const LS = {get(k, d) { try { const v = localStorage.getItem('zr:' + k); return 
 const ZG = (() => { try { return window.parent !== window && window.parent.ZG || null } catch (e) { return null } })();
 const IM = {}; for (const k in A) { const i = new Image(); i.src = A[k].src; IM[k] = i }
 $('#mlogo').src = A.logo.src; $('#ldlogo').src = A.card.src; $('#pw').src = A.power.src;
-const META = {neon: {n: 'Neon Başlangıç', ic: '🌙', c: '#2fe6ff'}, riff: {n: 'Zera Riff', ic: '🎸', c: '#ff3fd0'}, blast: {n: 'Blast Off', ic: '🔥', c: '#ffb21f'}, disko: {n: 'Disko Zera', ic: '🪩', c: '#3dff5a'}, gece: {n: 'Gece Yarısı', ic: '🌌', c: '#a85cff'}, turbo: {n: 'Turbo Rock', ic: '⚡', c: '#ff5a3c'}, pop: {n: 'Pembe Pop', ic: '💖', c: '#ff7ad9'}, funk: {n: 'Funky Zera', ic: '🕺', c: '#ffd23f'}, metal: {n: 'Metal Fırtına', ic: '🤘', c: '#8a5cff'}};
+const META = {neon: {n: 'Neon Başlangıç', ic: '🌙', c: '#2fe6ff'}, riff: {n: 'Zera Riff', ic: '🎸', c: '#ff3fd0'}, blast: {n: 'Blast Off', ic: '🔥', c: '#ffb21f'}, disko: {n: 'Disko Zera', ic: '🪩', c: '#3dff5a'}, gece: {n: 'Gece Yarısı', ic: '🪐', c: '#a85cff'}, turbo: {n: 'Turbo Rock', ic: '⚡', c: '#ff5a3c'}, pop: {n: 'Pembe Pop', ic: '💖', c: '#ff7ad9'}, funk: {n: 'Funky Zera', ic: '🎤', c: '#ffd23f'}, metal: {n: 'Metal Fırtına', ic: '💀', c: '#8a5cff'}};
 const DN = {easy: 'Kolay', normal: 'Normal', hard: 'Zor'}, LOOK = {easy: 2.1, normal: 1.75, hard: 1.45}, GMUL = {easy: 1, normal: 1.4, hard: 1.8};
 const LCOL = ['#ff8a1f', '#22e3d2', '#b04dff', '#ff3b4e'];
 let diff = LS.get('diff', 'normal');
@@ -235,7 +235,7 @@ function drawMeter() {
   const bw = w * .9, bx = x + w * .05, by = y + h + 6; ctx.fillStyle = 'rgba(20,6,40,.85)'; ctx.fillRect(bx, by, bw, 9); const pv = G.pOn > 0 ? G.pOn / 14 : G.power / 100;
   const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#2fe6ff'); g.addColorStop(1, '#ff3fd0'); ctx.fillStyle = g; ctx.fillRect(bx, by, bw * Math.min(1, pv), 9);
   ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, 9);
-  const m = mult(); if (m > 1) { const k = 'x' + Math.min(4, m > 4 ? 4 : m), mi = IM[m >= 4 ? 'x4' : 'x' + m] || IM.x4, mw = Math.min(W * .17, 70); ctx.drawImage(mi, W - mw - 10, H * .055 + 52, mw, mw); if (m > 4) { ctx.font = '900 16px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('x' + m, W - mw / 2 - 10, H * .055 + 52 + mw + 16) } }
+  const m = mult(); if (m > 1) { const k = 'x' + Math.min(4, m > 4 ? 4 : m), mi = IM[m >= 4 ? 'x4' : 'x' + m] || IM.x4, mw = Math.min(W * .17, 70); ctx.drawImage(mi, W - mw - 10, H * .055 + 52, mw, mw); if (m > 4) { ctx.font = '900 16px GZE,system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('x' + m, W - mw / 2 - 10, H * .055 + 52 + mw + 16) } }
 }
 function drawPops(dt) {
   for (const p of G.pops) p.t += dt; G.pops = G.pops.filter(p => p.t < .7);
@@ -264,7 +264,7 @@ function frame(ts) {
   }
   ROCK3.frame(G, t, dt);
   drawMeter(); drawPops(dt);
-  if (t < 0 && t > -1.6) { const c = Math.ceil(-t); ctx.save(); ctx.font = `900 ${Math.min(58, W * .14)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff3fd0'; ctx.shadowBlur = 30; ctx.globalAlpha = (-t) % 1; ctx.fillText(c > 1 ? 'HAZIR' : 'ÇAL!', W / 2, LY.yH + (LY.yS - LY.yH) * .4); ctx.restore() }
+  if (t < 0 && t > -1.6) { const c = Math.ceil(-t); ctx.save(); ctx.font = `900 ${Math.min(58, W * .14)}px GZE,system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff3fd0'; ctx.shadowBlur = 30; ctx.globalAlpha = (-t) % 1; ctx.fillText(c > 1 ? 'HAZIR' : 'ÇAL!', W / 2, LY.yH + (LY.yS - LY.yH) * .4); ctx.restore() }
 }
 /* ---------- online: everybody plays the same song at the same time and sees the others' points (lib/znrace.js) ---------- */
 const LT = (tr, en, pt) => { const l = window.GZI18N && GZI18N.lang; return l === 'en' ? en : l === 'pt' ? pt : tr }, rate = () => { const n = G.hits + G.missN; return n ? Math.round(G.hits / n * 100) : 0 };
