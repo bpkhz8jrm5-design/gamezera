@@ -385,7 +385,7 @@ function buildTerrain(seed) {
   MAP = {flip, FX, crane, lamps, glow, items: [...tnt, ...chests], sideA: side(LAY.sideA), sideB: side(LAY.sideB)};
   return MAP;
 }
-function carve(x, y, r) {
+function carve(x, y, r) { DEP.ver++;
   const r2 = (r * RES) ** 2, cx = x * RES, cy = y * RES; for (let j = Math.max(0, cy - r * RES | 0); j < Math.min(MH, cy + r * RES + 1); j++) for (let i = Math.max(0, cx - r * RES | 0); i < Math.min(MW, cx + r * RES + 1); i++) if ((i - cx) ** 2 + (j - cy) ** 2 <= r2) mask[j * MW + i] = 0;
   for (const c of [tctx, dctx]) { c.save(); c.globalCompositeOperation = 'source-atop'; const g = c.createRadialGradient(x, y, r * .9, x, y, r + 10); g.addColorStop(0, 'rgba(255,150,60,.9)'); g.addColorStop(.35, 'rgba(50,20,6,.85)'); g.addColorStop(1, 'rgba(50,20,6,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r + 10, 0, 7); c.fill();
     c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore() }
@@ -1054,8 +1054,17 @@ function drawSnow(t) { if (LOW()) return; ctx.fillStyle = '#fff'; for (let i = 0
 /* one flat picture of the whole land; only the part on the screen is copied */
 const DEEP = .055;
 slab.n = 7;
-function slab(c, X, Y, k) { const z = S * .97, x0 = Math.max(0, (G.cam.x - W / 2 / z - 30 - X) / k), y0 = Math.max(0, (G.cam.y - H / 2 / z - 30 - Y) / k), x1 = Math.min(WW, (G.cam.x + W / 2 / z + 30 - X) / k), y1 = Math.min(WH, (G.cam.y + H / 2 / z + 30 - Y) / k), q = c.width / WW; if (x1 > x0 && y1 > y0) ctx.drawImage(c, x0 * q, y0 * q, (x1 - x0) * q, (y1 - y0) * q, X + x0 * k, Y + y0 * k, (x1 - x0) * k, (y1 - y0) * k);
-  if (k < 1 && y1 > y0) { if (x0 === 0) ctx.drawImage(c, 0, y0 * q, 2, (y1 - y0) * q, X - 80, Y + y0 * k, 81, (y1 - y0) * k); if (x1 === WW) ctx.drawImage(c, c.width - 2, y0 * q, 2, (y1 - y0) * q, X + WW * k - 1, Y + y0 * k, 81, (y1 - y0) * k) } }   // the land does not end at the edge of the map
+function slab(c, X, Y, k, x = ctx) { const z = S * .97, x0 = Math.max(0, (G.cam.x - W / 2 / z - 30 - X) / k), y0 = Math.max(0, (G.cam.y - H / 2 / z - 30 - Y) / k), x1 = Math.min(WW, (G.cam.x + W / 2 / z + 30 - X) / k), y1 = Math.min(WH, (G.cam.y + H / 2 / z + 30 - Y) / k), q = c.width / WW; if (x1 > x0 && y1 > y0) x.drawImage(c, x0 * q, y0 * q, (x1 - x0) * q, (y1 - y0) * q, X + x0 * k, Y + y0 * k, (x1 - x0) * k, (y1 - y0) * k);
+  if (k < 1 && y1 > y0) { if (x0 === 0) x.drawImage(c, 0, y0 * q, 2, (y1 - y0) * q, X - 80, Y + y0 * k, 81, (y1 - y0) * k); if (x1 === WW) x.drawImage(c, c.width - 2, y0 * q, 2, (y1 - y0) * q, X + WW * k - 1, Y + y0 * k, 81, (y1 - y0) * k) } }   // the land does not end at the edge of the map
+/* the slices behind the land wait in a picture of their own: made once while the view stands still, small and quick while it moves (they are hardly seen then) */
+const DEP = {c: document.createElement('canvas'), ver: 0, key: '', still: 0}; DEP.x = DEP.c.getContext('2d');
+function deep(Z, ox, oy, n) {
+  const at = [G.cam.x, G.cam.y, Z], D = DEP, same = D.at && D.ver === D.v && D.n === n && D.w === W && D.h === H && D.g === G && Math.abs(at[0] - D.at[0]) * Z < .4 && Math.abs(at[1] - D.at[1]) * Z < .4 && Math.abs(Z / D.at[2] - 1) < .0006;
+  D.still = same ? D.still + 1 : 0; const P = 14, want = D.still > 3 ? 1 : .5;
+  if (!same || D.q < want) { const q = same ? 1 : .5, k = DPR * q, w = Math.ceil((W + 2 * P) * k), h = Math.ceil((H + 2 * P) * k), x = D.x; if (D.c.width < w || D.c.height < h) { D.c.width = Math.ceil((W + 2 * P) * DPR); D.c.height = Math.ceil((H + 2 * P) * DPR) } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w + 2, h + 2);
+    const cx = W / 2 - at[0] * Z, cy = H / 2 - at[1] * Z; x.setTransform(k * Z, 0, 0, k * Z, k * (cx + P), k * (cy + P)); const vx = at[0], vy = at[1] - H * .3 / S; for (let i = n; i > 0; i--) { const m = 1 - DEEP * i / n, X = vx * (1 - m), Y = vy * (1 - m); if (i === n) slab(bcv, X, Y, m, x); slab(dcv, X, Y, m, x) }
+    Object.assign(D, {at, v: D.ver, n, w: W, h: H, g: G, q, cw: w, ch: h}) }
+  const k = DPR * D.q; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.drawImage(D.c, 0, 0, D.cw, D.ch, ox - (W / 2 - D.at[0] * Z) - P, oy - (H / 2 - D.at[1] * Z) - P, D.cw / k, D.ch / k); ctx.restore() }
 function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const bg = IM[G ? MAPS[mapId].bg : 'bg']; if (bg.naturalWidth) { const s = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * 1.12, w = bg.naturalWidth * s, h = bg.naturalHeight * s, px = G ? (G.cam.x / WW - .5) * (w - W) : 0; ctx.drawImage(bg, (W - w) / 2 - px, (H - h) / 2, w, h);
@@ -1068,7 +1077,7 @@ function draw() {
   ctx.fillStyle = `rgba(${MAPS[mapId].water[2]},.5)`; ctx.fillRect(-400, G.water - 6, WW + 800, 600);
   // the land goes back into the picture: slices of it get smaller toward a point above the middle, the wall behind it is the farthest
   { const t = performance.now(), d = t - (slab.t || t); slab.t = t; if (d < 200) slab.d = (slab.d || 16) * .98 + d * .02; if (slab.d > 21 && slab.n > 3) { slab.n--; slab.d = 16 }   // a slow phone gets fewer slices
-    const n = LOW() ? 3 : slab.n, vx = G.cam.x, vy = G.cam.y - H * .3 / S; for (let i = n; i > 0; i--) { const k = 1 - DEEP * i / n, X = vx * (1 - k), Y = vy * (1 - k); if (i === n) slab(bcv, X, Y, k); slab(dcv, X, Y, k) } }
+    deep(Z, ox, oy, LOW() ? 3 : slab.n) }
   slab(tcv, 0, 0, 1);
   for (const g of G.graves) thing('rip', 0, g.x, g.y + 1, 1);
   drawHeat(); drawWorldExtras(); drawPorts(); drawRocks(); drawBalloon(); if (RNG && G.tg) drawTargets(); drawFires();
