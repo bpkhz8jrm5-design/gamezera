@@ -561,7 +561,7 @@ function stepUnit(u, dt) {
     let nx = u.x + u.vx * dt, ny = u.y + u.vy * dt;
     if (solid(nx, ny - 30) || solid(nx, ny - 50)) { u.vx *= -.3; nx = u.x }
     if (u.vy < 0 && solid(nx, ny - 56)) { u.vy = 0; ny = u.y }
-    if (u.vy >= 0 && solid(nx, ny)) { let yy = ny; while (yy > ny - 40 && solid(nx, yy)) yy--; if (u.air && u.vy > 620) hurt(u, Math.round((u.vy - 620) / 14), null); if (u.vy > 200) { u.sq = .2; dust(nx, yy, 6) } u.vy = 0; u.vx = onG ? 0 : u.vx * .2; if (Math.abs(u.vx) < 30) u.vx = 0; u.air = 0; u.spin = 0; ny = yy }
+    if (u.vy >= 0 && solid(nx, ny)) { let yy = ny; while (yy > ny - 40 && solid(nx, yy)) yy--; if (u.air && u.vy > 620) hurt(u, Math.round((u.vy - 620) / 14), null); if (u.vy > 200) dust(nx, yy, 6); u.vy = 0; u.vx = onG ? 0 : u.vx * .2; if (Math.abs(u.vx) < 30) u.vx = 0; u.air = 0; u.spin = 0; ny = yy }
     u.x = Math.max(4, Math.min(WW - 4, nx)); u.y = ny;
   }
   if (u.y > G.water + 10 && u.alive && !GUEST) { u.alive = 0; u.hp = 0; u.drown = 1; SFX.splash(); pop('t_water', .9); if (u.team === 0) G.stats.lost++; else G.stats.kills++; G.fx.push({k: 'splash', x: u.x, y: G.water, t: 0}) }
@@ -573,7 +573,7 @@ function walk(u, dir, dt) {
   else { let k = 0; while (!solid(nx, ny + 1) && k < 14) { ny += 1; k++ } }
   if (!solid(nx, ny - 40)) { u.x = nx; u.y = ny; const p0 = (u.walkT || 0) * 13 / Math.PI | 0; u.walkT = (u.walkT || 0) + dt; u.walking = .12; if (((u.walkT * 13 / Math.PI) | 0) !== p0) dust(u.x - dir * 8, u.y, 2) }
 }
-function jump(u) { if (solid(u.x, u.y + 3)) { u.vy = -360; u.vx = u.face * 150; u.air = 2; u.sq = -.18 } }
+function jump(u) { if (solid(u.x, u.y + 3)) { u.vy = -360; u.vx = u.face * 150; u.air = 2 } }
 const LINES = {fire: ['Al bunu!', 'Dans et!', 'Bas gelsin!', 'Sürpriz!', 'Hop!', 'Yakala!'], ouch: ['Ahh!', 'Of!', 'Acıttı!', 'Hey!', 'Ayy!'], cheer: ['Yaşasın!', 'Süper!', 'Vurduk!', 'Harika!', 'Yeee!'], turn: ['Sıra bende!', 'Hazırım!', 'Şimdi görürsün!', 'Hadi bakalım!'], fear: ['Eyvah!', 'Kaçın!', 'Aman!'], miss: ['Az kaldı!', 'Iska!', 'Hah!']};
 function say(u, k, ch) { if (GUEST || !u || !u.alive || (ch != null && Math.random() > ch)) return; const L = LINES[k]; u.say = {txt: L[Math.random() * L.length | 0], t: 0}; if (NM) NM.say('y', G.units.indexOf(u), u.say.txt) }
 function dust(x, y, n) { for (let i = 0; i < (n || 3); i++) G.fx.push({k: 'dust', x: x + (Math.random() - .5) * 16, y: y - 2, vx: (Math.random() - .5) * 40, t: Math.random() * .1}) }
@@ -1063,13 +1063,16 @@ function draw() {
   drawHeat(); drawWorldExtras(); drawPorts(); drawRocks(); drawBalloon(); if (RNG && G.tg) drawTargets(); drawFires();
   // units
   for (const u of G.units) { if (!u.alive) continue; const ent = u._pz != null; if (ent) { ZPORTAL.ground(ctx, u, u.x, u.y + 3, 40, .34); if (!ZPORTAL.enter2d(ctx, u, u.x, u.y + 3, 56)) { ZPORTAL.air(ctx, u, u.x, u.y + 3, 40, .34); continue } } const isCur = u === G.cur && !G.over, bob = Math.sin(G.wave * 4 + u.bob) * 1.5;
-    { const dt = 1 / 60; if (u.walking > 0) u.walking -= dt; if (u.sq) u.sq *= .86; if (u.hurtT > 0) u.hurtT -= dt; const air = !solid(u.x, u.y + 3);
-      if (air && u.air === 1) u.spin = (u.spin || 0) + u.vx * .00028 * 6; else if (!air) u.spin = (u.spin || 0) * .8;
+    { const now = performance.now(), dt = Math.max(0, Math.min(.05, (now - (u._dt || now - 16)) / 1000)); u._dt = now; if (u.walking > 0) u.walking -= dt; if (u.hurtT > 0) u.hurtT -= dt; const air = !solid(u.x, u.y + 3);
+      if (air && u.air === 1) u.spin = (u.spin || 0) + u.vx * .1 * dt; else if (!air) u.spin = (u.spin || 0) * Math.exp(-13 * dt);
+      /* a soft body: longer while it flies up or down, flat when it lands, then it swings back */
+      { const vy = dt > 0 && u._oy != null ? Math.max(-900, Math.min(900, (u.y - u._oy) / dt)) : 0; u._oy = u.y; if (air) u._fv = vy; else if (u._fv > 90) { u._qv = (u._qv || 0) - Math.min(5.5, u._fv * .011); u._fv = 0 } else u._fv = 0;
+        const to = air && u.air !== 1 ? Math.min(.13, Math.abs(vy) * .00034) : 0, n = Math.ceil(dt / .012) || 1, q = dt / n; for (let i = 0; i < n; i++) { u._qv = (u._qv || 0) + ((to - (u._q || 0)) * 420 - (u._qv || 0) * 14) * q; u._q = Math.max(-.26, Math.min(.2, (u._q || 0) + u._qv * q)) } }
       const wk = u.walking > 0, ph = (u.walkT || 0) * 13, aiming = isCur && G.state === 'aim' && (w0().type === 'proj' || w0().type === 'shot' || w0().type === 'robot' || w0().type === 'chick'), won = G.over && G.won === u.team;
       const fireK = u.fireT > 0 ? u.fireT / .45 : 0, hop = u.hopT > 0 ? Math.sin((1 - u.hopT / .45) * Math.PI) : 0, charge = isCur && G.charging ? G.power : 0;
       if (aiming || charge) u.face = Math.cos(G.aim * Math.PI / 180) >= 0 ? 1 : -1;
-      let gy = u.y, slope = 0; if (!air) { const gl = surfaceY(u.x - 10, u.y - 24), gr = surfaceY(u.x + 10, u.y - 24); if (gl < WH && gr < WH) { gy = Math.max(u.y, Math.min(u.y + 9, (gl + gr) / 2)); slope = Math.max(-.35, Math.min(.35, Math.atan2(gr - gl, 20) * .45)) } } gy += air ? 0 : 3;
-      const HF = HERO(u), hasSp = !!SPI[u.id]; let tilt = wk ? Math.sin(ph) * (hasSp ? .03 : .09) : 0, lift = wk ? Math.abs(Math.sin(ph)) * (hasSp ? 2 : 5) : 0, sy = 1 + Math.sin(G.wave * 3.2 + u.bob) * .03 + (u.sq || 0) - hop * .06 + fireK * .05, sx = 1 - (u.sq || 0) * .6 + Math.sin(G.wave * 3.2 + u.bob + 1.6) * .012 + hop * .04;
+      let gy = u.y, slope = 0; if (!air) { const gl = surfaceY(u.x - 10, u.y - 24), gr = surfaceY(u.x + 10, u.y - 24); if (gl < WH && gr < WH) { gy = Math.max(u.y, Math.min(u.y + 9, (gl + gr) / 2)); slope = Math.max(-.35, Math.min(.35, Math.atan2(gr - gl, 20) * .45)) } } slope = u._sl = (u._sl || 0) + (slope - (u._sl || 0)) * (1 - Math.exp(-14 * dt)); gy += air ? 0 : 3;
+      const HF = HERO(u), hasSp = !!SPI[u.id]; let tilt = wk ? Math.sin(ph) * (hasSp ? .03 : .09) : 0, lift = wk ? Math.abs(Math.sin(ph)) * (hasSp ? 2 : 5) : 0, sy = 1 + Math.sin(G.wave * 3.2 + u.bob) * .03 + (u._q || 0) - hop * .06 + fireK * .05, sx = 1 - (u._q || 0) * .6 + Math.sin(G.wave * 3.2 + u.bob + 1.6) * .012 + hop * .04;
       lift += hop * 16; tilt += Math.sin(G.wave * 1.7 + u.bob) * .025 - fireK * fireK * .28 * u.face; if (charge) tilt += (Math.random() - .5) * .07 * charge - .06 * charge * u.face; if (u.cheerT > 0) { lift += Math.abs(Math.sin(u.cheerT * 9)) * 12 } if (u.fearT > 0) tilt += Math.sin(u.fearT * 50) * .05;
       if (won) { lift = Math.abs(Math.sin(G.wave * 8 + u.bob)) * 22; tilt = Math.sin(G.wave * 8 + u.bob) * .12 }
       if (aiming && !hasSp) tilt += u.face * .06; if (air && u.air === 1) tilt += u.spin; else if (air) tilt += u.face * .12; if (u.hurtT > 0) tilt += Math.sin(u.hurtT * 60) * .12;
