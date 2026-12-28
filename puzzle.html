@@ -12,7 +12,7 @@
 #pw button::before{content:"";position:absolute;inset:1.5%;border-radius:50%;opacity:0;z-index:1;background:conic-gradient(#ffe95c var(--f,0%),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 80% 90%,transparent 92%);mask:radial-gradient(closest-side,transparent 78%,#000 80% 90%,transparent 92%);transition:opacity .25s}#pw button.no::before{opacity:1}
 #game #pw button s,#pw button s{bottom:-4px;font-size:10px;z-index:2;text-shadow:0 0 3px #1d0730,0 1px 2px #1d0730,0 2px 3px #1d0730}
 .rx.rx3{width:clamp(40px,12vmin,62px);aspect-ratio:46/56;padding:0;border-radius:0;background:url(a/53b9b820dc71.webp) 0 var(--y)/800% 700% no-repeat;animation:rx 1.7s both,rx3 .8s steps(8,jump-none) infinite}@keyframes rx3{from{background-position-x:0}to{background-position-x:100%}}
-</style>
+#bud{position:absolute;z-index:3;transform-origin:50% 70%;touch-action:manipulation;cursor:pointer;clip-path:inset(17% 14% 5% 14%)}</style>
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
@@ -544,7 +544,7 @@ function layout() { const n = M.n, b = M.ps[0].b; b.forEach((v, slot) => { const
 function hop(d, dx) { if (!d || SET().gfx === 'lo') return; try { d.animate([{translate: '0 -4px', scale: 1, rotate: '0deg', zIndex: 5}, {translate: '0 -20px', scale: 1.13, rotate: Math.sign(dx) * 7 + 'deg', zIndex: 5, offset: .45}, {translate: '0 1px', scale: .97, rotate: '0deg', zIndex: 5, offset: .85}, {translate: '0 -4px', scale: 1, rotate: '0deg', zIndex: 5}], {duration: 300, easing: 'ease-out'}) } catch (e) {} }
 function swap(p, a, c) { [p.b[a], p.b[c]] = [p.b[c], p.b[a]] }
 // after a move of the player: sparkles and energy for every piece that just became right
-function moved(slots, was) { const p = M.ps[0]; layout(); buzz(10); const now = slots.filter(s => okAt(p, s) && !was.has(s)); for (const s of now) { spark(s); nudge(s); M.lastS = s } if (now.length && window.GZT) GZT.buzz(now.length>1||M.combo>1?'good':'hit');
+function moved(slots, was) { const p = M.ps[0]; layout(); buzz(10); const now = slots.filter(s => okAt(p, s) && !was.has(s)); if (now.length && M.state === 'play') budHop(1, 'win', M.combo > 1); for (const s of now) { spark(s); nudge(s); M.lastS = s } if (now.length && window.GZT) GZT.buzz(now.length>1||M.combo>1?'good':'hit');
   if (now.length) { const q = performance.now(); M.combo = q - (M.ct0 || -1e9) < 4000 ? (M.combo || 0) + 1 : 0; M.ct0 = q; SFX.ok(Math.min(6, M.combo)); if (M.combo) combo(p, now[now.length - 1], M.combo + 1) } gain(p); updInfo(); cast(p); checkWin(p) }
 /* quick right pieces in a row: the count is shown, and every third new one gives energy (or a second in the race) */
 function combo(p, s, n) {
@@ -592,6 +592,21 @@ function liveFaces() {
     const m = M.state === 'end' ? p.wn === M.round ? 'win' : M.ps.some(q => q.wn === M.round) ? 'fear' : 'idle' : p.ice > 0 || p.ink > 0 ? 'fear' : now < (p.mdT || 0) ? p.md : 'idle', A = F.fr[m], n = p.ice > 0 ? 0 : (now / (m === 'win' ? 85 : m === 'fear' ? 200 : 240) + p.i | 0) % A.length, k = m + n; if (k === p.fk) continue; p.fk = k;
     const x = c.getContext('2d'), w = c.width, r = w / 2.8, cy = w - r, z = w * 1.42 / F.body, fy = w * 1.5; x.clearRect(0, 0, w, w); x.save(); x.fillStyle = p.col; x.beginPath(); x.arc(w / 2, cy, r, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.arc(w / 2, cy - r * .2, r * .72, 0, 7); x.fill();
     x.beginPath(); x.rect(0, 0, w, cy); x.arc(w / 2, cy, r, 0, Math.PI); x.clip(); x.translate(w / 2, 0); x.scale(-1, 1); x.drawImage(F.fr[m][n], -F.fw * z / 2, fy - F.foot * z, F.fw * z, F.fh * z); x.restore() } }
+/* my own hero stands beside the board: hops when a piece finds its place, turns in the air on a combo, shivers under ice, cheers or sulks at the end, and hops when tapped */
+const BUD = {k: '', md: '', until: 0, hop: 0, n: 0, x: 0, at: 0};
+function buddy(dt) { const F = ZG && ZG.heroes && ZG.heroes[0], now = performance.now(), B = BUD; let c = B.c; if (!F || !M || !M.ps || M.ps[0].bot) return;
+  if (!c) { c = B.c = document.createElement('canvas'); c.id = 'bud'; $('#game').appendChild(c); c.addEventListener('pointerdown', e => { e.preventDefault(); ensureAC(); budHop(1); SFX.sel() }) }
+  if (now > B.at) { B.at = now + 400; const b = board.getBoundingClientRect(), t = $('#target').getBoundingClientRect(), q = $('#q').getBoundingClientRect(), W = innerWidth, H = innerHeight, land = W > H; let x, y, h;
+    if (land) { const l = Math.max(t.right, $('#rnd').getBoundingClientRect().right), gap = b.left - 10 - l; x = l + gap / 2; y = Math.min(H - 6, b.bottom + 4); h = Math.min(104, gap * 1.45) } else { const gap = Math.min(t.left, W / 2) - 4; x = 2 + gap / 2; y = b.top + 2; h = Math.min(104, y - q.bottom - 6, gap * 1.5) }
+    const on = b.width > 40 && h > 44; c.style.display = on ? '' : 'none'; B.on = on; if (on) { const d = Math.min(2, devicePixelRatio || 1), s = Math.round(h * 1.5); if (c.width !== Math.round(s * d)) { c.width = c.height = Math.round(s * d); c.style.width = c.style.height = s + 'px'; B.k = '' } c.style.left = x - s / 2 + 'px'; c.style.top = y - s * .93 + 'px'; B.h = h } }
+  if (!B.on) return; const me = M.ps[0], end = M.state === 'end';
+  if (end && B.r !== M.round + '/' + M.state) { B.r = M.round + '/' + M.state; if (M.solo || me.wn === M.round) { B.md = 'win'; B.until = now + 9e3; budHop(3) } else { B.md = 'fear'; B.until = now + 9e3 } } else if (!end && B.r) { B.r = ''; B.until = 0 }
+  if (B.hop > 0) { B.hop -= dt; if (B.hop <= 0 && --B.n > 0) budHop(B.n) }
+  const ice = me.ice > 0, m = ice ? 'fear' : B.hop > 0 ? 'jump' : now < B.until ? B.md : 'idle', A = F.fr[m] || F.fr.idle, n = m === 'jump' ? Math.min(A.length - 1, (1 - B.hop / .46) * A.length | 0) : ice ? (now / 90 | 0) % 2 : (now / (m === 'win' ? 80 : m === 'fear' ? 190 : 230) | 0) % A.length, k = m + n + ice; if (k === B.k) return; B.k = k;
+  const g = c.getContext('2d'), w = c.width, z = B.h * w / parseFloat(c.style.width) / F.body, fy = w * .93; g.clearRect(0, 0, w, w); g.fillStyle = 'rgba(20,8,0,.32)'; g.beginPath(); g.ellipse(w / 2, fy - w * .012, w * .17, w * .035, 0, 0, 7); g.fill();
+  g.drawImage(A[n], w / 2 - F.fw * z / 2 + (ice ? (n - .5) * w * .014 : 0), fy - F.foot * z, F.fw * z, F.fh * z); if (ice) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(120,205,255,.5)'; g.fillRect(0, 0, w, w); g.globalCompositeOperation = 'source-over' } }
+function budHop(n, mood, spin) { const B = BUD; if (!B.c || !B.on) return; B.n = n || 1; B.hop = .46; if (mood) { B.md = mood; B.until = performance.now() + 1300 } if (SET().gfx === 'lo') return;
+  try { B.c.animate([{transform: 'none', easing: 'ease-out'}, {transform: 'scale(1.1,.88)', offset: .14, easing: 'cubic-bezier(.2,.7,.4,1)'}, {transform: `translateY(-30%) scale(.95,1.06) rotate(${spin ? 180 : 0}deg)`, offset: .52, easing: 'cubic-bezier(.6,0,.8,.4)'}, {transform: `scale(1.12,.86) rotate(${spin ? 360 : 0}deg)`, offset: .84}, {transform: `rotate(${spin ? 360 : 0}deg)`}], {duration: 460}) } catch (e) {} }
 const FACE3 = ['🔥', '😎', '😈', '🤩', '🥳', '😭', '😵']; (new Image()).src = 'a/53b9b820dc71.webp';   // the modelled faces, one row each
 function react(p, e) { if (MOOD[e]) { p.md = MOOD[e]; p.mdT = performance.now() + 1500 } const o = p.bot && $('#op' + p.i); if (!o || performance.now() < (p.rx || 0)) return; p.rx = performance.now() + 1500; const d = document.createElement('div'); const f = FACE3.indexOf(e); d.className = f < 0 ? 'rx' : 'rx rx3'; if (f < 0) d.textContent = e; else d.style.setProperty('--y', f / 6 * 100 + '%'); o.appendChild(d); setTimeout(() => d.remove(), 1750) }
 function botMove(p) { const b = p.b, wrong = []; b.forEach((v, i) => { if (!okAt(p, i)) wrong.push(i) }); if (!wrong.length) return;
@@ -619,6 +634,7 @@ function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts 
   if (!M || M.over || paused) return;
   { const on = ZPORTAL.step(dt); drawArrival(on); if (on) return }
   if (M.duel) { duelStep(dt); return }
+  buddy(dt);
   if (M.race) { raceStep(dt); return }
   if (!M.solo) liveFaces();
   if (M.solo) { if (M.state === 'play') { M.el += dt; $('#timer span').textContent = mmss(M.el) } else if (M.state === 'end' && (M.et -= dt) <= 0) { $('#ban').classList.remove('on'); stopMusic(); M.over = 1; if (M.day) { menu(); openDay(M.dayR) } else openAlbum() } return }
