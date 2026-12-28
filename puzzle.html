@@ -6,6 +6,11 @@
 @media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}#mfoot button{white-space:nowrap} @media (max-width:760px) and (orientation:landscape){#mfoot .go{padding:10px 20px;font-size:18px} #mfoot .alb{padding:10px 12px;font-size:14px}}
 #res{text-align:center}.pod span{white-space:nowrap}@media (orientation:portrait) and (max-height:700px){#res.got #rwc{display:none!important}#res.won #rwp{width:88px!important}#res .pod span{padding:1px 7px;font-size:12px}#rg{font-size:14px}}@media (orientation:landscape) and (max-height:345px){#newp em{width:44px!important;height:44px!important}#res.scr{gap:3px}#rs,#rfs{font-size:12px!important}}
 @media (orientation:portrait){#timer,#target{flex:none}#rnd{white-space:nowrap}}@media (orientation:portrait) and (max-width:480px){#left .lbl:not(#rnd){display:none}#q{flex:none}}
+/* the powers are real push buttons: they stand up when there is energy for them, a ring round them fills until then */
+#game #pw button,#pw button,#pw button:not(.no){width:var(--pb,62px);height:var(--pb,62px);background:none;border:0;box-shadow:none}#game #pw button i,#pw button i{display:block;width:100%!important;height:100%!important;margin:0!important;background:url(a/29a82417f162.webp) 0 var(--y)/200% 300% no-repeat}
+#pw button.no{filter:none}#game #pw button.no i,#pw button.no i,#game #pw button:active i,#pw button:active i{background-position:100% var(--y)}#pw button.no i{filter:grayscale(.3) brightness(.68)}#pw button:active{transform:none}
+#pw button::before{content:"";position:absolute;inset:1.5%;border-radius:50%;opacity:0;z-index:1;background:conic-gradient(#ffe95c var(--f,0%),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 80% 90%,transparent 92%);mask:radial-gradient(closest-side,transparent 78%,#000 80% 90%,transparent 92%);transition:opacity .25s}#pw button.no::before{opacity:1}
+#game #pw button s,#pw button s{bottom:-4px;font-size:10px;z-index:2;text-shadow:0 0 3px #1d0730,0 1px 2px #1d0730,0 2px 3px #1d0730}
 </style>
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
@@ -114,7 +119,7 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 #me{background:rgba(40,16,6,.7);border-radius:12px;padding:3px 12px}#left .lbl{background:rgba(40,16,6,.7);border-radius:10px;padding:2px 8px}
 #target{cursor:zoom-in;transition:transform .18s;transform-origin:0 0}#target.big{position:relative;z-index:20;transform:scale(2.3)}
 .op{position:relative;background:rgba(40,16,6,.72)}.op::after{content:"";position:absolute;inset:0;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
-.op.ice::after{opacity:1;background:linear-gradient(135deg,rgba(190,240,255,.75),rgba(90,180,255,.45));box-shadow:inset 0 0 0 3px #d8f6ff}
+.op::before{content:"";position:absolute;inset:-6% -5% -9%;opacity:0;pointer-events:none;z-index:3;background:url(a/ebeb5100b358.webp) center/100% 100% no-repeat}.op.ice::before{opacity:1;animation:slab .34s cubic-bezier(.3,1.5,.5,1)}@keyframes slab{0%{opacity:0;scale:1.35}60%{opacity:1}}.op.crk{animation:crk .3s}@keyframes crk{25%{translate:-3px 1px}50%{translate:3px -1px}75%{translate:-2px 0}}
 .op.ink::after{opacity:1;background:var(--ki) center/92% no-repeat}
 .op.lead .inf::before{content:"👑";position:absolute;top:-13px;font-size:18px;z-index:2}
 .op .mini div{border-radius:1px}
@@ -402,8 +407,8 @@ function banner(t, s, ms) { const n = /^\d$|^BAŞLA!$/.test(t); const g = $('#ta
 function updInfo() { const me = M.ps[0], N = M.n * M.n; { const a = $('#amb'); if (a) a.style.opacity = .12 + .78 * (correct(me) / N) ** 1.4 } $('#me').innerHTML = `<span style="color:${me.col}">SEN</span> · ${correct(me)}/${N} doğru${me.wins ? ` · <span style="color:#ffd23f">${'★'.repeat(me.wins)}</span>` : ''}`; for (const p of M.ps.slice(1)) { const e = $('#br' + p.i); if (e) e.style.width = (correct(p) / N * 100) + '%'; $('#st' + p.i).textContent = '★'.repeat(p.wins) } lead(); drawPw() }
 /* energy and powers */
 const PW = [{k: 'mag', n: 'MIKNATIS', c: 3}, {k: 'ice', n: 'DONDUR', c: 4}, {k: 'ink', n: 'BOYA', c: 3}], EMAX = 6;
-$('#pw').innerHTML = `<div id="en"><span class="ic"></span>${'<u></u>'.repeat(EMAX)}</div>` + PW.map((w, i) => `<button data-p="${w.k}"><i style="background-position:${i * 20}% 0"></i><s>${w.n}</s></button>`).join('');
-function drawPw() { const e = M.ps[0].en; document.querySelectorAll('#en u').forEach((u, i) => u.classList.toggle('f', i < e)); PW.forEach((w, i) => $('#pw').children[i + 1].classList.toggle('no', e < w.c || M.state !== 'play')) }
+$('#pw').innerHTML = `<div id="en"><span class="ic"></span>${'<u></u>'.repeat(EMAX)}</div>` + PW.map((w, i) => `<button data-p="${w.k}" style="--y:${i * 50}%"><i></i><s>${w.n}</s></button>`).join('');
+function drawPw() { const e = M.ps[0].en; document.querySelectorAll('#en u').forEach((u, i) => u.classList.toggle('f', i < e)); PW.forEach((w, i) => { const b = $('#pw').children[i + 1]; b.classList.toggle('no', e < w.c || M.state !== 'play'); b.style.setProperty('--f', Math.min(1, e / w.c) * 100 + '%') }) }
 function lead() { const c = M.ps.map(correct), m = Math.max(...c); for (const p of M.ps.slice(1)) $('#op' + p.i).classList.toggle('lead', M.state === 'play' && c[M.ps.indexOf(p)] === m && c.filter(v => v === m).length === 1) }
 // energy only for a new best, so taking a right piece out and putting it back earns nothing
 function gain(p) { const c = correct(p), d = c - p.best; if (d <= 0) return 0; p.best = c; p.en = Math.min(EMAX, p.en + d); return d }
@@ -418,7 +423,9 @@ function strike(p, k, t) { const riv = M.ps.filter(q => q !== p), me = p === M.p
   if (k === 'ice') { for (const q of riv) freeze(q, !PN ? me ? 5 : 2.5 : p.ai ? 2.5 : q.ai ? 5 : 3.5); SFX.ice() }
   else { t = t || riv.filter(q => !(q.safe > 0)).sort((a, b) => correct(b) - correct(a))[0]; if (!t) return false; t.safe = 9; throwInk(p, t) }
   if (PN && PN.host) PN.send({k: 'zx', g: PN.g, n: M.round, w: k, i: p.i, t: t ? t.i : -1}); return true }
-function freeze(q, t) { q.ice = t; if (q.bot) $('#op' + q.i).classList.add('ice'), react(q, '🥶'); else { dropDrag(); board.classList.add('ice'); iceOn() } }
+function freeze(q, t) { q.ice = t; if (q.bot) $('#op' + q.i).classList.add('ice'); else { dropDrag(); board.classList.add('ice'); iceOn() } }
+/* a rival's card comes out of its block of ice: the block bursts */
+function unice(p) { const c = $('#op' + p.i), b = c.getBoundingClientRect(); c.classList.remove('ice'); c.classList.add('crk'); setTimeout(() => c.classList.remove('crk'), 320); if (b.width) FX.burst(b.left + b.width / 2, b.top + b.height / 2, ['#ffffff', '#bfeaff', '#7cc8ff'], 14, b.width * .8) }
 /* the frozen board is under a slab of ice with facets. Every tap cracks it and lets it melt sooner; at the end it falls to pieces */
 let ICE = null;
 /* the slab as a picture: tilted facets lit from the top left, thick white frost along the frame and icicles hanging from its top */
@@ -622,7 +629,7 @@ function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts 
   if (M.left <= 0) { // most correct pieces wins, tie = nobody
     const best = Math.max(...M.ps.map(p => correct(p))), top = M.ps.filter(p => correct(p) === best); endRound(top.length === 1 ? top[0] : null); return }
   { const p = M.ps[0]; hintStep(p, dt); p.safe -= dt; if (p.ice > 0 && (p.ice -= dt) <= 0) thaw(1); if (p.ink > 0 && (p.ink -= dt) <= 0) clearInk() }
-  for (const p of M.ps.slice(1)) { p.safe -= dt; if (p.ice > 0 || p.ink > 0) { if (p.ice > 0 && (p.ice -= dt) <= 0) $('#op' + p.i).classList.remove('ice'); if (p.ink > 0 && (p.ink -= dt) <= 0) $('#op' + p.i).classList.remove('ink'); continue } if (PN && !(PN.host && p.ai)) continue;
+  for (const p of M.ps.slice(1)) { p.safe -= dt; if (p.ice > 0 || p.ink > 0) { if (p.ice > 0 && (p.ice -= dt) <= 0) unice(p); if (p.ink > 0 && (p.ink -= dt) <= 0) $('#op' + p.i).classList.remove('ink'); continue } if (PN && !(PN.host && p.ai)) continue;
     p.next -= dt; if (p.next <= 0) { p.next = DIFF[diff].iv * HABIT[p.i].iv * (M.n > 4 ? 1.55 : M.rot || M.n > 3 ? 1.3 : 1) * (M.sp && M.sp !== 'mir' && M.sp !== 'gray' ? M.n > 3 ? 1.25 : 1.8 : 1) * (.6 + Math.random() * .8); botMove(p); if (M.state !== 'play') return } }
 }
 // one card per round: its picture, who won it and how long it took
