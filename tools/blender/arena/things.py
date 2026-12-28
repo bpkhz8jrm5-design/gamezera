@@ -68,6 +68,35 @@ def balloon_():
     for j in range(12):
         bm = bmesh.new(); A = np.linspace(j / 12 * tau, (j + 1) / 12 * tau, 4); P = [(.2, .7), (.46, 1.0), (.84, 1.5), (.95, 1.95), (.84, 2.36), (.55, 2.66), (.02, 2.8)]; v = [[bm.verts.new((math.sin(a) * r * (1 + .05 * math.sin(k / 3 * math.pi)), y, math.cos(a) * r * (1 + .05 * math.sin(k / 3 * math.pi)))) for r, y in P] for k, a in enumerate(A)]; [bm.faces.new((p[i], q[i], q[i + 1], p[i + 1])) for p, q in zip(v, v[1:]) for i in range(len(P) - 1)]; put(bm, Matrix(), 'white' if j % 2 else 'tint', g, sharp=2)
     ring(M(0, 1.72, 0), .95, .07, 'gold', 24, 6); L([(.22, .62), (.24, .74)], 'gold', 14); X(0, .2, 0, .42, .36, .42, 'wood', .06); ring(M(0, .38, 0, 0, tau / 8, 0), .27, .05, 'gold', 4, 6); [T([(x * .19, .38, z * .19), (x * .17, .68, z * .17)], .015, 'dark', 4) for x in (-1, 1) for z in (-1, 1)]; made(g, 1500)
+def wild_():
+    """who lives in the distance of the SNOW places: whale, its tail, seal, ice floe, yeti and its waving arm (turns around the shoulder)"""
+    global g
+    for n, a, b in (('wblue', '#3f86e8', '#2a62c8'), ('wbelly', '#e8f4ff', '#bcd8f6'), ('seal', '#97a3bb', '#74819c'), ('sealb', '#dbe2ee', '#c0cbdc'), ('skin', '#5fb8ff', '#3f94f0'), ('horn', '#ffb04a', '#d97f24'), ('blush', '#ff9ad0', None), ('mouth', '#4a1f58', None)): P_(n, a, b, gl=.4)
+    P_('fur', '#f4f8ff', '#c3d2fa', 'snow', gl=.05)
+    from scipy.interpolate import PchipInterpolator as I
+    g = 'whale'; u = np.linspace(0, 1, 34); rr = lambda t: float(np.interp(t, [0, .01, .03, .06, .1, .16, .23, .32, .42, .52, .62, .72, .82, .9, 1], [.02, .26, .46, .65, .83, .98, 1.08, 1.13, 1.1, 1.0, .84, .63, .4, .24, .12])); p = lambda t: (-2.3 + t * 4.3, .1 - .1 * math.sin(t * 3) + max(0, t - .6) ** 2 * 5.2, 0); T([p(t) for t in u], 1, 'wblue', 28, taper=rr)
+    T([(p(t)[0] - .05, p(t)[1] - .24 - .02 * math.sin(t * 9), 0) for t in np.linspace(.004, .62, 24)], 1, 'wbelly', 20, taper=lambda t: rr(t * .62) * (.93 if t < .75 else .93 - (t - .75) * 2.2)); t = p(1)
+    for q in (-1, 1): S(-1.42, .24, q * .98, .13, .15, .1, 'black', sub=2); S(-1.45, .29, q * 1.07, .045, .045, .045, 'glow', sub=1); S(-1.08, 0, q * 1.03, .17, .1, .05, 'blush', sub=2); S(-.1, -.62, q * .95, .62, .12, .32, 'wblue', q * .5, 0, -.7); S(t[0] + .28, t[1] + .26, q * .34, .62, .1, .3, 'wblue', 0, q * .7, .75)
+    made(g, 1600)
+    g = 'tail'; T([(0, y, 0) for y in np.linspace(-1.4, .78, 10)], 1, 'wblue', 18, taper=lambda t: .36 - .16 * math.sin(t * math.pi / 2)); S(0, .72, 0, .22, .24, .15, 'wblue')
+    for q in (-1, 1):
+        bm = bmesh.new(); rows = []
+        for i in range(11): t = i / 10; c = Vector((q * t * 1.62, .45 + .62 * math.sin(t * 1.9) - .1 * t, -.1 * t)); w = .5 * (1 - t) ** .55 * (1 - .15 * t) + .02; rows.append([bm.verts.new(c + Vector((q * math.cos(a) * .1 * w, math.sin(a) * w, math.cos(a) * .13 * (1 - t * .75)))) for a in np.arange(12) / 12 * tau])
+        [bm.faces.new((a[j], a[(j + 1) % 12], b[(j + 1) % 12], b[j])) for a, b in zip(rows, rows[1:]) for j in range(12)]; bm.faces.new(rows[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); put(bm, Matrix(), 'wblue', g, sharp=3)
+    made(g, 600)
+    g = 'seal'; X_ = I(range(7), np.array([(-1.75, .16), (-1.3, .24), (-.7, .42), (0, .6), (.52, .95), (.78, 1.4), (.92, 1.78)])); T([(*X_(t), 0) for t in np.linspace(0, 6, 20)], 1, 'seal', 18, taper=lambda t: float(np.interp(t, [0, .15, .45, .65, .85, 1], [.1, .24, .52, .56, .4, .36]))); T([(X_(t)[0] + .13, X_(t)[1] - .07, .06) for t in np.linspace(2.6, 5.4, 10)], 1, 'sealb', 16, taper=lambda t: .2 + .33 * math.sin(.35 + t * 2.3)); S(1.0, 1.92, 0, .44, .42, .43, 'seal'); f = M(1.0, 1.92, 0, 0, .75)
+    S(0, -.03, .47, .075, .055, .06, 'black', sub=2, at=f)
+    for q in (-1, 1): S(q * .1, -.12, .38, .15, .12, .12, 'sealb', sub=2, at=f); S(q * .2, .08, .355, .075, .09, .055, 'black', sub=2, at=f); S(q * .18 - .015, .12, .405, .024, .024, .024, 'glow', sub=1, at=f); S(-1.95, .2, q * .2, .4, .08, .18, 'seal', 0, q * .5, .2, sub=2)
+    S(.5, .24, .52, .5, .1, .24, 'seal', .3, .5, -.35); S(.7, .22, -.5, .45, .1, .22, 'seal', -.3, -.4, -.2); h = M(.95, 2.24, 0, -.1, 0, -.2); L([(.36, 0), (.33, .18), (.2, .48), (.05, .66), (0, .68)], 'red', 20, h); ring(h @ M(0, .02, 0), .36, .085, 'white', 18, 7); S(.1, .74, 0, .12, .12, .12, 'white', sub=2, at=h); made(g, 1500)
+    g = 'floe'; O = [(math.cos(a) * 2.45 * (1 + .1 * math.sin(a * 3 + 1)), math.sin(a) * 1.5 * (1 + .1 * math.cos(a * 2))) for a in np.arange(9) / 9 * tau]; Pl(M(-.1, -.2, 0, tau / 4), O, .4, 'ice', .07); Pl(M(-.1, .02, 0, tau / 4), [(x * .98, y * .98) for x, y in O], .1, 'snow', .05); made(g, 400)
+    def tufts(m, r, n, k0):
+        for i in range(n): v = 1 - 2 * (i + .5) / n; h = math.sqrt(1 - v * v); a = i * 2.39996; d = Vector((math.cos(a) * h, v, math.sin(a) * h)); q = Vector((d.x * r[0], d.y * r[1], d.z * r[2])); z = Vector((d.x, d.y - .9, d.z)).normalized(); k = k0 * kit.R.uniform(.8, 1.2); L([(k * .6, -k * .2), (k * .42, k * .55), (0, k * 1.18)], 'fur', 5, m @ Matrix.Translation(q * .97) @ z.to_track_quat('Y', 'Z').to_matrix().to_4x4(), cap=False, sharp=3)
+    g = 'yeti'; S(0, 1.5, 0, 1.0, 1.32, .85, 'fur'); tufts(M(0, 1.5, 0), (1.0, 1.32, .85), 230, .29); S(0, 1.95, .52, .62, .62, .5, 'skin'); S(0, 1.75, .97, .3, .13, .1, 'mouth', sub=2)
+    for q in (-1, 1):
+        S(q * .25, 2.1, .95, .18, .2, .12, 'white', sub=2); S(q * .23, 2.08, 1.05, .09, .1, .05, 'black', sub=2); S(q * .2, 2.13, 1.095, .032, .032, .032, 'glow', sub=1); L([(.05, 0), (0, .12)], 'white', 6, M(q * .13, 1.86, 1.06, math.pi)); S(q * .42, 1.84, .93, .1, .06, .04, 'blush', 0, q * .5, sub=2)
+        T([(q * (.5 + t * .55), 2.62 + t * .42 + t * t * .35, .05) for t in np.linspace(0, 1, 7)], .2, 'horn', 10, taper=lambda t: 1.05 - t * .97); S(q * .42, .1, .28, .4, .17, .5, 'skin', sub=2)
+    T([(math.sin(a) * 1.02, 1.17 + .05 * math.cos(a), math.cos(a) * .9 + .02) for a in np.arange(26) / 26 * tau], .16, 'pink', 8, closed=True); k = M(.5, .86, .9, -.12, .3, .15); X(0, 0, 0, .36, .66, .12, 'pink', .05, at=k); X(0, -.1, .02, .38, .12, .12, 'white', .03, at=k); m = M(-.95, 1.3, .15, 0, 0, -.22); S(0, -.35, 0, .27, .6, .27, 'fur', at=m); tufts(m @ M(0, -.33, 0), (.27, .6, .27), 40, .22); S(0, -1.0, .05, .2, .22, .2, 'skin', sub=2, at=m); made(g, 5200)
+    g = 'yetiA'; m = M(0, .6, 0); S(0, 0, 0, .27, .72, .27, 'fur', at=m); tufts(m @ M(rz=math.pi), (.26, .7, .26), 54, .2); S(0, .86, .02, .22, .24, .18, 'skin', sub=2, at=m); [S(x, 1.12 - abs(x) * .3, .02, .07, .19, .08, 'skin', 0, 0, -x * .8, sub=2, at=m) for x in (-.15, 0, .15)]; S(.24, .86, .04, .06, .14, .07, 'skin', 0, 0, -.9, sub=2, at=m); made(g, 1100)
 # ------------------------------------------------------------ the three games
 def snow():
     global g
@@ -91,7 +120,7 @@ def snow():
     for q in (-1, 1): T([(q * .2 + math.cos(a) * .1, 1.53 + math.sin(a) * .1, .6 + .02 * math.sin(a)) for a in np.linspace(.15, math.pi - .15, 7)], .034, 'black', 6); S(q * .31, .07, .5, .24, .1, .34, 'orange', ry=q * .35, sub=2); S(q * .38, 1.38, .49, .08, .055, .03, 'blush', ry=q * .5, sub=1)
     L([(.15, 0), (.13, .08), (.06, .2), (0, .25)], 'orange', 12, M(0, 1.42, .54, tau / 4 + .08)); ring(M(0, 1.17, .02, s=(1.1, 1, 1)), .58, .115, 'cloth', 24, 8); X(.34, .86, .68, .28, .6, .09, 'cloth', .04, -.22, .35, .12); made(g, 1800)
     g = 'pengW'; S(0, -.38, 0, .13, .46, .27, 'dark'); made(g, 160)          # hangs from the shoulder
-    balloon_()
+    balloon_(); wild_()
     g = 'puck'; L([(1.0, .06), (1.06, .14), (1.06, .42), (1.0, .52)], 'dark', 40, cap=False); ring(M(0, .52, 0), .94, .075, 'tint', 40, 7); L([(.9, .5), (.86, .55), (0, .55)], 'blue', 40, cap=False); ring(M(0, .56, 0), .66, .03, 'gold2', 36, 5); [ring(M(0, .28, 0), 1.06, .05, 'tint', 40, 6)]
     for i in range(6): q = M(0, .57, 0, tau / 4) @ M(rz=i / 6 * tau); T([(0, 0, 0), (0, .52, 0)], .05, 'white', 6, q); [T([(0, .3, 0), (e * .16, .44, 0)], .042, 'white', 5, q) for e in (-1, 1)]
     made(g, 1500)
