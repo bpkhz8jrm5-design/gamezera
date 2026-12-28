@@ -916,13 +916,13 @@ function closeUp(){const w=innerWidth,h=innerHeight,on=w/h>1.4&&panel.classList.
  if(v!==closeH){closeH=v;stage.style.width=v<640?`calc(100dvh*${W/v})`:'';cv.style.height=v<640?640/v*100+'%':'';if(v===640){closeY=0;cv.style.transform=''}fit()}
  if(v<640){const y=vFY+(p.y-cam-vFY)*vZ,t=Math.max(0,Math.min(640-v,y-v*.6));closeY+=(t-closeY)*(Math.abs(t-closeY)>150?1:.14);cv.style.transform=`translateY(${-closeY/640*100}%)`}}
 /* the picture gets fewer dots on a phone that cannot keep up: the frames of a run are timed, and the next step down is remembered for three days */
-let DR=2,ftP=0,ftX=0;const DRS=[2,1.6,1.25],setDR=i=>{const v=DRS[Math.max(0,Math.min(2,i))];if(v!==DR){DR=v;cv.width=Math.round(W*v);cv.height=Math.round(H*v)}};
+let DR=2,ftP=0,ftX=0,ftB=0,ftT=0;const DRS=[2,1.6,1.25],setDR=i=>{const v=DRS[Math.max(0,Math.min(2,i))];if(v!==DR){DR=v;cv.width=Math.round(W*v);cv.height=Math.round(H*v)}};
 {const o=ls.get('zc:dots');if(o&&Date.now()-o.d<2592e5){setDR(o.i|0);ftX=o.x|0}}
 let ftN=0,ftS=0,ftW=2;
 function paceF(ms){if(state!=='play'||ms>250||document.hidden){ftN=ftS=0;ftP=0;ftW=1;return}if((ftW-=ms/1000)>0)return;ftS+=ms;if(++ftN<60)return;const a=ftS/60;ftN=ftS=0;const i=DRS.indexOf(DR);
  // a step that brought nothing (a phone that saves its battery shows 30 pictures whatever they cost) is taken back
- if(ftP){if(a>ftP*.93){setDR(i-1);ftX=1;ls.set('zc:dots',{i:i-1,d:Date.now(),x:1})}ftP=0;ftW=1;return}
- if(a>21.5&&i<2&&!ftX){ftP=a;setDR(i+1);ls.set('zc:dots',{i:i+1,d:Date.now()});ftW=1}}
+ if(ftP){ftB=Math.min(ftB,a);if(ftB<ftP*.93)ftP=0;else if(++ftT>2){setDR(i-1);ftX++;ls.set('zc:dots',{i:i-1,d:Date.now(),x:ftX});ftP=0;ftW=1}return}   // three looks, because a busy moment can hide the gain
+ if(a>21.5&&i<2&&ftX<2){ftP=ftB=a;ftT=0;setDR(i+1);ls.set('zc:dots',{i:i+1,d:Date.now()});ftW=1}}
 function draw(){closeUp();if(isPt()){drawPiano();return}
  ctx.setTransform(DR,0,0,DR,0,0);if(shake>0)ctx.translate((Math.random()-.5)*shake*24,(Math.random()-.5)*shake*24);
  ctx.save();{const zt=1+Math.min(.07,cj*.005);zoomZ=(typeof zoomZ==='number'?zoomZ:1)+(zt-zoomZ)*.06;const Z=BZ*zoomZ;vCX=W/2;vZ=Z;vFY=H*.63;ctx.translate(W/2,vFY);ctx.scale(Z,Z);ctx.translate(-vCX,-vFY)}
