@@ -1,5 +1,5 @@
 """The instruments of the ROCK band: drum kit, stage keyboard, bass and electric guitar.
-Usage: python tools/blender/band.py out.glb      (then: node tools/blender/band.js out.glb)
+Usage: python tools/blender/band.py out.glb      (tools/blender/arena/things.py rock calls it)
 Coordinates are the game's: metres of the hero model (1.17 tall), feet y = 0, x = the hero's left, z = front."""
 import bpy, sys, math
 from mathutils import Matrix, Vector
