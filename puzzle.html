@@ -183,6 +183,9 @@ body{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12) 0 2px,tr
 @media (orientation:portrait) and (max-height:700px),(orientation:portrait) and (max-width:350px){#board{margin:18px 0 18px}#pw button{width:54px;height:52px}#pw button i{width:29px;height:29px}#timer{width:44px;height:44px;font-size:17px}}
 /* with friends: no menu, the room picks the game */
 .net #diffs,.net #mfoot,.net #mrow,.net.guest #again{display:none!important}#nw{display:none;font:800 17px/1.4 system-ui;text-align:center;text-shadow:0 2px 4px #0008}.net #nw{display:block}
+/* the opening picture has depth: it sways behind, the logo floats in front the other way */
+#menu.scr{isolation:isolate}#menu.scr::before{content:'';position:absolute;inset:0;z-index:-1;background:inherit;pointer-events:none}#menu.on::before{animation:mdeep 9s ease-in-out infinite alternate}#menu.on #mlogo{animation:mlogo3 4.5s ease-in-out infinite alternate!important}@media (prefers-reduced-motion:reduce){#menu.on::before,#menu.on #mlogo,#menu.on .logo{animation:none!important}}
+@keyframes mdeep{from{transform:perspective(900px) translateX(-1.6%) rotateY(-5deg) rotateX(1deg) scale(1.14)}to{transform:perspective(900px) translateX(1.6%) rotateY(5deg) rotateX(-1.4deg) scale(1.18)}}@keyframes mlogo3{from{transform:perspective(700px) rotateY(15deg) rotateX(-5deg)}to{transform:perspective(700px) rotateY(-15deg) rotateX(6deg) translateY(-7px)}}
 </style></head><body>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>
