@@ -105,7 +105,28 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 /* the opening picture has depth: it sways behind, the logo floats in front the other way */
 #menu.scr{isolation:isolate}#menu.scr::before{content:'';position:absolute;inset:0;z-index:-1;background:inherit;pointer-events:none}#menu.on::before{animation:mdeep 9s ease-in-out infinite alternate}#menu.on .logo{animation:mlogo3 4.5s ease-in-out infinite alternate!important}@media (prefers-reduced-motion:reduce){#menu.on::before,#menu.on #mlogo,#menu.on .logo{animation:none!important}}
 @keyframes mdeep{from{transform:perspective(900px) translateX(-1.6%) rotateY(-5deg) rotateX(1deg) scale(1.14)}to{transform:perspective(900px) translateX(1.6%) rotateY(5deg) rotateX(-1.4deg) scale(1.18)}}@keyframes mlogo3{from{transform:perspective(700px) rotateY(15deg) rotateX(-5deg)}to{transform:perspective(700px) rotateY(-15deg) rotateX(6deg) translateY(-7px)}}
-</style></head><body>
+</style><style>
+/* adventure map: solid pictures instead of flat emoji, stones to stand on */
+.i3{display:inline-block!important;position:static!important;transform:none;width:1.5em!important;height:1.5em!important;margin:-.3em .12em!important;vertical-align:middle;background:url(a/1b66d478c8e3.webp) 0 0/600% 300%;font-size:inherit!important;filter:drop-shadow(0 2px 1px #0007)}
+#camp .card{animation:cin .34s cubic-bezier(.3,1.5,.5,1)}@keyframes cin{from{transform:scale(.86) translateY(24px);opacity:0}}
+#camp #cgrid .lv{border:0;background:none;box-shadow:none;border-radius:0;padding:0;color:#fff;text-shadow:0 2px 0 #7a2e08,0 0 4px #7a2e08;transition:transform .12s}
+#camp #cgrid .lv::before{content:'';position:absolute;inset:-22%;z-index:0;background:url(a/1b66d478c8e3.webp) 100% 50%/600% 300%;filter:drop-shadow(0 4px 3px #0008)}
+#camp #cgrid .lv.on::before{background-position:0% 100%;filter:drop-shadow(0 0 7px #ffd23f) drop-shadow(0 4px 3px #0008)}
+#camp #cgrid .lv.no::before{background-position:20% 100%}
+#camp #cgrid .lv.on{color:#5a2400;text-shadow:0 1px 0 #fff8;animation:lvh 1.1s ease-in-out infinite}
+@keyframes lvh{0%,100%{transform:translateY(0) scale(1.04,.98)}45%{transform:translateY(-5px) scale(1,1.04)}}
+#camp #cgrid .lv:active{transform:translateY(3px) scale(.94);animation:none}
+.lv>span{position:absolute;left:0;right:0;top:41%;transform:translateY(-50%);z-index:1;line-height:1}
+.lv .i3{transform:none}.lv.no>span{font-size:.95em}
+.lv>b{position:absolute;left:62%;top:-34%;transform:translate(-50%,-50%) rotate(-8deg);z-index:2;font-size:1em;line-height:1}
+#camp .lv em{z-index:2;bottom:-7px;font-size:9.5px;line-height:1;letter-spacing:0}.lv em .i3{margin:-.3em -.14em!important}.lv em .i3:nth-child(2){transform:translateY(3px)}
+#camp .wd path{stroke:#ffe7b0;stroke-width:6;stroke-dasharray:.1 11;filter:drop-shadow(0 2.5px 0 #8a5a2c) drop-shadow(0 3px 2px #0007)}
+#camp .wd{box-shadow:0 4px 0 #1c0a04,0 7px 10px #0006,inset 0 0 14px #0005}
+#cgift button{display:flex;align-items:center;justify-content:center;gap:2px}#cgift button.can>i{animation:gfw .8s ease-in-out infinite}@keyframes gfw{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-13deg) scale(1.12)}85%{transform:rotate(12deg) scale(1.12)}}
+#cgift .i3{font-size:15px!important}@media (orientation:portrait){#cgift button{flex-wrap:wrap;gap:0}#cgift button>i:first-child:not(.x){flex:0 0 100%;text-align:center;margin:0 0 3px}#cgift button>.i3{font-size:9px!important}#cgift button>i>.i3{font-size:17px!important}}
+#rstat .rst{padding:6px 0 0}.rst .i3{margin:0 .06em!important;animation:rsp .55s calc(.35s + var(--i)*.28s) cubic-bezier(.25,1.7,.5,1) both}.rst .i3:nth-child(2){position:relative!important;top:-6px}@media (max-height:480px){#rstat .rst{padding:0;font-size:26px!important}}@keyframes rsp{from{transform:scale(0) rotate(-140deg)}}
+</style>
+</head><body>
 <canvas id="cv"></canvas>
 <div id="menu" class="scr on">
   <button id="back">‹ GAMEZERA</button>
@@ -218,19 +239,19 @@ const dayNow = () => { const d = new Date(), no = Math.floor(Date.UTC(d.getFullY
 const dayBest = () => { const r = LS.get('day', {}); return r.no === dayNow().no ? r.t : 0 }, dayMedal = t => DAYM.findIndex(([n]) => t <= n), myTurns = () => Math.ceil(G.turnN / 2);
 const trio = () => { try { return window.parent !== window && window.parent.gzTrio ? window.parent.gzTrio() : '' } catch (e) { return '' } };
 function openDay() { openCamp(); const L = dayNow(), t = dayBest(); document.querySelectorAll('#cgrid .on').forEach(e => e.classList.remove('on'));
-  $('#cinfo').innerHTML = `<b>Günün Savaşı</b> · ${MAPS[L.m].n}<br>${CRULE[L.k[0]]}<br><span class="go2">Bugün herkes aynı savaşı oynuyor</span><br><span class="go2">🥇 ${DAYM[0][0]} · 🥈 ${DAYM[1][0]} · 🥉 ${DAYM[1][0]}+ hamle</span>${t ? ` <span class="go2">(<span>En iyi: ${t} hamle</span>)</span>` : ''}<br><button class="go" id="cgo">▶ OYNA</button>`;
+  $('#cinfo').innerHTML = `<b>Günün Savaşı</b> · ${MAPS[L.m].n}<br>${CRULE[L.k[0]]}<br><span class="go2">Bugün herkes aynı savaşı oynuyor</span><br><span class="go2">${I3(8)}<span>${DAYM[0][0]}</span> ${I3(9)}<span>${DAYM[1][0]}</span> ${I3(10)}<span>${DAYM[1][0]}+ hamle</span></span>${t ? ` <span class="go2">(<span>En iyi: ${t} hamle</span>)</span>` : ''}<br><button class="go" id="cgo">▶ OYNA</button>`;
   $('#cgo').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); DUO = false; CAMP = null; WAVE = 0; DAY = L; diff = L.d; startGame() } }
 function dayResults(res) { const win = res === 'win', t = myTurns(), old = dayBest(), m = dayMedal(t), rec = win && (!old || t < old), paid = old ? DAYM[dayMedal(old)][1] : 0, gold = (win ? Math.max(0, DAYM[m][1] - paid) : 0) + 2 + G.stats.kills; if (rec) LS.set('day', {no: DAY.no, t}); const tr = trio();
   try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {} if (win) LS.set('wins', LS.get('wins', 0) + 1); try { if (ZG && ZG.mission) { if (win) ZG.mission('wwin', 1); if (G.stats.kills) ZG.mission('wko', G.stats.kills) } } catch (e) {}
   $('#rti').src = A[win ? 't_win' : res === 'lose' ? 't_lose' : 't_draw'].src;
-  $('#rstat').innerHTML = `${rec && old ? '' : '<div style="justify-content:center"><span>Günün Savaşı</span></div>'}${win ? `<div style="justify-content:center;font-size:26px;color:#ffd23f"><b>${'🥇🥈🥉'.match(/./gu)[m]} ${t} hamle</b></div>` : ''}${rec && old ? '<div style="justify-content:center;color:#8dffa8"><span>YENİ REKOR!</span></div>' : ''}${win && m ? `<div style="justify-content:center"><span>${'🥇🥈'.match(/./gu)[m - 1]} için en çok ${DAYM[m - 1][0]} hamle</span></div>` : ''}<div><span>Elediğin rakip</span><b>${G.stats.kills}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>${win && tr ? `<div style="justify-content:center;font-size:12px;text-align:center"><span>${tr}</span></div>` : ''}`; show('res') }
+  $('#rstat').innerHTML = `${rec && old ? '' : '<div style="justify-content:center"><span>Günün Savaşı</span></div>'}${win ? `<div style="justify-content:center;font-size:26px;color:#ffd23f"><b>${I3(8 + m)} <span>${t} hamle</span></b></div>` : ''}${rec && old ? '<div style="justify-content:center;color:#8dffa8"><span>YENİ REKOR!</span></div>' : ''}${win && m ? `<div style="justify-content:center"><span>${'🥇🥈'.match(/./gu)[m - 1]} için en çok ${DAYM[m - 1][0]} hamle</span></div>` : ''}<div><span>Elediğin rakip</span><b>${G.stats.kills}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>${win && tr ? `<div style="justify-content:center;font-size:12px;text-align:center"><span>${tr}</span></div>` : ''}`; show('res') }
 /* target practice: alone, ten shots, every shot with another weapon; flying and standing targets give points */
 let RNG = null; const RSH = 10, RWP = [0, 2, 1, 0, 8, 20, 18, 0, 21, 0], RMED = [22, 15, 9];
 function startRange() { const M = Object.keys(MAPS); RNG = {m: M[Math.random() * M.length | 0], a: 1, b: 0, d: 'normal', k: ['basic']}; WAVE = 0; CAMP = null; DAY = null; DUO = false; startGame() }
 const rMedal = p => RMED.findIndex(n => p >= n);
 function rangeResults() { const p = G.pts, best = LS.get('range', 0), rec = p > best, m = rMedal(p), gold = Math.min(24, 2 + p); if (rec) LS.set('range', p); try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {} $('#mvp').innerHTML = '';
   $('#rti').src = A[m >= 0 ? 't_win' : 't_draw'].src;
-  $('#rstat').innerHTML = `<div style="justify-content:center"><span>Hedef Talimi</span></div><div style="justify-content:center;font-size:26px;color:#ffd23f"><b>${m >= 0 ? '🥇🥈🥉'.match(/./gu)[m] + ' ' : ''}${p} puan</b></div>${rec && best ? '<div style="justify-content:center;color:#8dffa8"><span>YENİ REKOR!</span></div>' : ''}<div><span>Vurduğun hedef</span><b>${G.tgHit}</b></div>${m ? `<div style="justify-content:center"><span>${'🥇🥈🥉'.match(/./gu)[m < 0 ? 2 : m - 1]} için ${RMED[m < 0 ? 2 : m - 1]} puan</span></div>` : ''}<div><span>En iyi puan</span><b>${Math.max(p, best)}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`; $('#again').textContent = 'TEKRAR'; show('res') }
+  $('#rstat').innerHTML = `<div style="justify-content:center"><span>Hedef Talimi</span></div><div style="justify-content:center;font-size:26px;color:#ffd23f"><b>${m >= 0 ? I3(8 + m) + ' ' : ''}<span>${p} puan</span></b></div>${rec && best ? '<div style="justify-content:center;color:#8dffa8"><span>YENİ REKOR!</span></div>' : ''}<div><span>Vurduğun hedef</span><b>${G.tgHit}</b></div>${m ? `<div style="justify-content:center"><span>${'🥇🥈🥉'.match(/./gu)[m < 0 ? 2 : m - 1]} için ${RMED[m < 0 ? 2 : m - 1]} puan</span></div>` : ''}<div><span>En iyi puan</span><b>${Math.max(p, best)}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`; $('#again').textContent = 'TEKRAR'; show('res') }
 const theLevel = () => RNG || DAY || (WAVE ? waveLv(WAVE) : CAMP != null ? LEVELS[CAMP] : null);
 function startWave(n) { if (n === 1) CREW = [100, 100, 100]; WAVE = n; CAMP = null; DUO = false; diff = waveLv(n).d; startGame() }
 function waveResults(res) {
@@ -240,20 +261,22 @@ function waveResults(res) {
   $('#rti').src = A[win ? 't_win' : 't_lose'].src;
   $('#rstat').innerHTML = `<div style="justify-content:center;font-size:26px;color:#ffd23f"><b>${win ? `DALGA ${n} GEÇİLDİ!` : `${n}. DALGADA BİTTİ`}</b></div>${rec && best ? '<div style="justify-content:center;color:#8dffa8"><span>YENİ REKOR!</span></div>' : ''}${back ? '<div style="justify-content:center;color:#8dffa8"><span>Bir dostun geri döndü!</span></div>' : ''}${win ? `<div><span>Takımın canı (+40)</span><b>${CREW.map(h => h + '❤️').join(' ')}</b></div>` : ''}<div><span>En iyi dalga</span><b>${LS.get('wave', 0)}</b></div><div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`;
   $('#again').textContent = win ? 'SONRAKİ ▶' : 'TEKRAR'; show('res') }
-let CAMP = null, cSel = 0; const cStars = () => LS.get('camp', []), cRule = k => { const L = theLevel(); return !!L && L.k.includes(k) }, starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+let CAMP = null, cSel = 0; const cStars = () => LS.get('camp', []), cRule = k => { const L = theLevel(); return !!L && L.k.includes(k) }, starTxt = n => [0, 1, 2].map(i => I3(i < n ? 1 : 2, i)).join('');
+/* the little solid pictures of the adventure map: 0 lock, 1 star, 2 empty star, 3 gift, 4 calendar, 5 endless, 6 target, 7 crown, 8-10 medals, 11-13 stones */
+function I3(k, i) { return `<i class="i3" style="background-position:${k % 6 * 20}% ${(k / 6 | 0) * 50}%;--i:${i || 0}"></i>` }
 const GIFTS = [[10, 100], [20, 150], [30, 200], [40, 300], [54, 600]], starSum = () => cStars().reduce((a, b) => a + b, 0);   // stars needed, gold inside
 const giftReady = () => { const got = LS.get('gift', []); return GIFTS.some(([n], k) => starSum() >= n && !got.includes(k)) };
 function drawGifts() { const got = LS.get('gift', []), sum = starSum();
-  $('#cgift').innerHTML = GIFTS.map(([n, g], k) => { const has = got.includes(k), can = !has && sum >= n; return `<button data-g="${k}" class="${has ? 'got' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><i>${has ? '✅' : '🎁'}</i>${can || has ? `+${g} 🪙` : `${sum}/${n} ⭐`}</button>` }).join('') }
+  $('#cgift').innerHTML = GIFTS.map(([n, g], k) => { const has = got.includes(k), can = !has && sum >= n; return `<button data-g="${k}" class="${has ? 'got' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><i>${I3(has ? 17 : 3)}</i><span>${can || has ? `+${g} 🪙` : `${sum}/${n}`}</span>${can || has ? '' : I3(1)}</button>` }).join('') }
 $('#cgift').onclick = e => { const b = e.target.closest('[data-g]'), got = LS.get('gift', []); if (!b || b.disabled || got.includes(+b.dataset.g)) return;
   LS.set('gift', [...got, +b.dataset.g]); try { if (ZG && ZG.addGold) ZG.addGold(GIFTS[b.dataset.g][1]) } catch (e) {} ensureAC(); SFX.holy(); drawGifts() };
 function openCamp(i) { drawGifts(); const st = cStars(), open = Math.min(LEVELS.length - 1, st.length), L = LEVELS[cSel = Math.max(0, Math.min(open, i == null ? open : i))];
-  $('#cinfo').innerHTML = `<b>Bölüm ${cSel + 1}</b> · ${MAPS[L.m].n}<br>${L.k.map(k => CRULE[k]).join('<br>')}<br><span class="go2">${L.a} vs ${L.b} · Rakip: ${DIFF[L.d].n}</span><br><span class="go2">⭐ Kazan ⭐ En çok 1 kayıp ⭐ Hiç kayıp verme</span><br><button class="go" id="cgo">▶ OYNA</button>`;
-  const nd = LEVELS.map((l, k) => `<button class="lv ${k === cSel ? 'on' : ''} ${k > open ? 'no' : ''}" data-l="${k}"><span>${k > open ? '🔒' : l.k.includes('boss') ? '<i>👑</i>' + (k + 1) : k + 1}</span><em>${k < st.length ? starTxt(st[k]) : ''}</em></button>`);
+  $('#cinfo').innerHTML = `<b>Bölüm ${cSel + 1}</b> · ${MAPS[L.m].n}<br>${L.k.map(k => CRULE[k]).join('<br>')}<br><span class="go2">${L.a} vs ${L.b} · Rakip: ${DIFF[L.d].n}</span><br><span class="go2">${I3(1)}<span>Kazan</span> ${I3(1)}<span>En çok 1 kayıp</span> ${I3(1)}<span>Hiç kayıp verme</span></span><br><button class="go" id="cgo">▶ OYNA</button>`;
+  const nd = LEVELS.map((l, k) => `<button class="lv ${k === cSel ? 'on' : ''} ${k > open ? 'no' : ''}" data-l="${k}"><span>${k > open ? I3(0) : k + 1}</span>${l.k.includes('boss') ? '<b>' + I3(7) + '</b>' : ''}<em>${k < st.length ? starTxt(st[k]) : ''}</em></button>`);
   /* six places on the way, three battles in each, joined by a path */
   $('#cgrid').innerHTML = [0, 1, 2, 3, 4, 5].map(w => `<div class="wd ${w * 3 > open ? 'no' : ''}" style="--w:${w * 20}%"><b>${MAPS[LEVELS[w * 3].m].n}</b><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M17 33C30 33 36 24 50 24S70 33 83 33"/></svg>${nd.slice(w * 3, w * 3 + 3).join('')}</div>`).join('');
-  { const t = dayBest(); $('#dyb').textContent = '📅 Günün Savaşı' + (t ? ' ' + '🥇🥈🥉'.match(/./gu)[dayMedal(t)] : ''); $('#dyb').onclick = openDay } { const b = LS.get('range', 0), m = rMedal(b); $('#rgb').textContent = '🎯 Hedef Talimi' + (b ? ' ' + (m >= 0 ? '🥇🥈🥉'.match(/./gu)[m] : b) : ''); $('#rgb').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); startRange() } }
-  $('#wvb').textContent = `♾️ SONSUZ · En iyi: ${LS.get('wave', 0)}`; $('#wvb').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); startWave(1) };
+  { const t = dayBest(); $('#dyb').innerHTML = I3(4) + '<span>Günün Savaşı</span>' + (t ? I3(8 + dayMedal(t)) : ''); $('#dyb').onclick = openDay } { const b = LS.get('range', 0), m = rMedal(b); $('#rgb').innerHTML = I3(6) + '<span>Hedef Talimi</span>' + (b ? m >= 0 ? I3(8 + m) : ` <span>${b}</span>` : ''); $('#rgb').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); startRange() } }
+  $('#wvb').innerHTML = `${I3(5)}<span>SONSUZ · En iyi: ${LS.get('wave', 0)}</span>`; $('#wvb').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); startWave(1) };
   $('#cgo').onclick = () => { ensureAC(); $('#camp').classList.remove('on'); DUO = false; CAMP = cSel; diff = L.d; startGame() }; $('#camp').classList.add('on') }
 const PARTY = !!(ZG && ZG.prank), HP = PARTY ? 70 : 100;   // on the ZERA! PARTY board a match has to be short
 function show(id) { if (id === 'game') $('#ui').classList.remove('over'); for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#ui').classList.toggle('on', id === 'game') }
@@ -1091,7 +1114,7 @@ function campResults(res) {
   try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {} if (res === 'win') LS.set('wins', LS.get('wins', 0) + 1);
   try { if (ZG && ZG.mission) { if (res === 'win') ZG.mission('wwin', 1); if (G.stats.kills) ZG.mission('wko', G.stats.kills) } } catch (e) {}
   $('#rti').src = A[res === 'win' ? 't_win' : res === 'lose' ? 't_lose' : 't_draw'].src;
-  $('#rstat').innerHTML = `<div style="justify-content:center"><span>Bölüm ${CAMP + 1} / ${LEVELS.length}</span></div><div style="justify-content:center;font-size:34px;line-height:1.1;color:#ffd23f;letter-spacing:4px">${starTxt(n)}</div><div><span>Elediğin rakip</span><b>${G.stats.kills}</b></div><div><span>Kaybettiğin karakter</span><b>${G.stats.lost}</b></div><div><span>Toplam yıldız</span><b>${st.reduce((a, b) => a + b, 0)} / ${LEVELS.length * 3}</b></div>${giftReady() ? '<div style="justify-content:center;color:#8dffa8"><span>🎁 Macerada açılacak hediyen var!</span></div>' : ''}<div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`;
+  $('#rstat').innerHTML = `<div style="justify-content:center"><span>Bölüm ${CAMP + 1} / ${LEVELS.length}</span></div><div style="justify-content:center;font-size:44px;line-height:1.05" class="rst">${starTxt(n)}</div><div><span>Elediğin rakip</span><b>${G.stats.kills}</b></div><div><span>Kaybettiğin karakter</span><b>${G.stats.lost}</b></div><div><span>Toplam yıldız</span><b>${st.reduce((a, b) => a + b, 0)} / ${LEVELS.length * 3}</b></div>${giftReady() ? '<div style="justify-content:center;color:#8dffa8"><span>🎁 Macerada açılacak hediyen var!</span></div>' : ''}<div class="gold"><span>Kazandığın altın</span><b>+${gold} 🪙</b></div>`;
   $('#again').textContent = res === 'win' && !last ? 'SONRAKİ ▶' : 'TEKRAR'; show('res');
 }
 /* both teams stand beside the results: my team on the left, the others on the right; the winners dance in a spotlight, the losers shiver */
