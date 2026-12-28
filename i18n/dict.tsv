@@ -1046,7 +1046,7 @@ Rakibine çarp, boyasını kap	Ram a rival, grab their paint	Bata no rival e peg
 Boya hırsızı	Paint thief	Ladrão de tinta
 KAPTI! +#%	GRABBED! +#%	PEGOU! +#%
 KIRMIZI	RED	VERMELHO
-{} OYNUYOR	{}: YOUR TURN	VEZ DE {}
+{} OYNUYOR	{}'S TURN	VEZ DE {}
 TELEFONU ONA VER	PASS THE PHONE	PASSE O CELULAR
 Bu oyunu {} oynuyor, ötekilerin sırası sonra	{} plays this one, the others get the next	{} joga este, os outros jogam depois
 Kaç kişi?	Players?	Jogadores?
@@ -1433,3 +1433,11 @@ Seçtiğin rakip 2 kare geri	The rival you pick goes back 2 squares	O rival esco
 DÜŞÜRDÜN!	KNOCKED OFF!	DERRUBOU!
 İNTİKAM! +#	REVENGE! +#	VINGANÇA! +#
 Hızlı dokunan kazanır, 2 elmas da kapar!	Fastest tapper wins and grabs 2 gems!	Quem tocar mais rápido vence e pega 2 gemas!
+// online party
+Arkadaşların bekleniyor…	Waiting for your friends…	Aguardando seus amigos…
+Bekleniyor: {}	Waiting for: {}	Aguardando: {}
+{} hedef seçiyor	{} is picking a target	{} está escolhendo o alvo
+{} seçiyor	{} is choosing	{} está escolhendo
+{} dükkânda	{} is in the shop	{} está na loja
+Arkadaşların sensiz devam eder.	Your friends go on without you.	Seus amigos continuam sem você.
+Odaya dön	Back to the room	Voltar à sala
