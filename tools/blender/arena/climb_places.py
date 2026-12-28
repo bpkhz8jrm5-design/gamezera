@@ -1,6 +1,6 @@
 """ZERA! CLIMB: the ten places behind the floors.   python tools/blender/arena/climb_places.py out_dir [quality 0..1] [0..9]
 The game shows the middle three quarters and glides from the ground to the sky while the player climbs, so the sides are rich and the middle is calm.
-The picture is 9.2 wide and 22 high at z = 0. Two photographs (far and near) are laid over a painted sky, with haze between them."""
+The picture is 9.2 wide and 22 high at z = 0. Two photographs (far and near) and a painted sky, with haze between them: the near one stays a picture of its own."""
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 WANT = sys.argv[3] if len(sys.argv) > 3 else ''; sys.argv[3:] = ['none']
 import climb as C, party as Y; from climb import *; from scipy import ndimage as nd
@@ -268,10 +268,12 @@ def dim(im):
 def place(k):
     far.L = []; world(40 + k); S, haze, hz, (key, rimc, frm, kp, sp) = PL[k](); sky(key, rimc, sp); sun(frm, key, kp, .3); sun((5, 4, -7), rimc, 1.6, .4); px = PXW * (1 if Q >= .5 else .5); n = int(16 + 44 * Q)
     f = shoot(px, n, f'p{k}f', 'near'); a = shoot(px, n, f'p{k}n', 'far'); h, w = a.shape[:2]; o = S(h, w); hc = np.array(lin(haze), 'f'); yy = np.linspace(0, 1, h)[:, None, None]
-    m = hz * (.75 + .5 * yy); o = o * (1 - f[..., 3:4]) + f[..., :3] * (1 - m) + hc * m * f[..., 3:4]; o = nd.gaussian_filter(o, (.7 * w / 640, .7 * w / 640, 0)); o = o * (1 - a[..., 3:4]) + a[..., :3]
-    b = np.clip(o - .75, 0, 2.5); o = o + nd.gaussian_filter(b, (w / 110, w / 110, 0)) * .5 + nd.gaussian_filter(b, (w / 32, w / 32, 0)) * .45      # bright lamps bleed a little
-    im = Image.fromarray(film(o.astype('f'), 1.0, 1.1)); im.save(f'{OUT}/place_{k}.png')
-    if Q == 1: json.dump({f'p{k}': {'src': store(dim(im), q=82)}}, open(f'{OUT}/place_{k}.json', 'w'))
+    m = hz * (.75 + .5 * yy); o = o * (1 - f[..., 3:4]) + f[..., :3] * (1 - m) + hc * m * f[..., 3:4]; o = nd.gaussian_filter(o, (.7 * w / 640, .7 * w / 640, 0)); al = a[..., 3:4]
+    def bleed(o): b = np.clip(o - .75, 0, 2.5); return nd.gaussian_filter(b, (w / 110, w / 110, 0)) * .5 + nd.gaussian_filter(b, (w / 32, w / 32, 0)) * .45      # bright lamps bleed a little
+    # two pictures: the game moves the towers at the sides (n) faster than what lies behind them (p); the towers' lamps shine on both
+    g = bleed(a[..., :3]); o = film((o + bleed(o) + g).astype('f'), 1.0, 1.1); c = film((a[..., :3] / np.maximum(al, .02) + g).astype('f'), 1.0, 1.1); near = np.concatenate([c, (np.clip(al, 0, 1) * 255).round().astype('u1')], -1)
+    im = Image.fromarray(o); im.paste(Image.fromarray(near[..., :3]), (0, 0), Image.fromarray(near[..., 3])); im.save(f'{OUT}/place_{k}.png')
+    if Q == 1: near[..., :3] = dim(near[..., :3]); json.dump({f'p{k}': {'src': store(dim(o), q=82)}, f'n{k}': {'src': store(near, q=82)}}, open(f'{OUT}/place_{k}.json', 'w'))
 if __name__ == '__main__':
     for k in range(10):
         if WANT in ('', str(k)): place(k); print('done', k, flush=True)
