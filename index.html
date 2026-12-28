@@ -870,18 +870,26 @@ function sides(ph){if(innerWidth/innerHeight<=1.12||sidePh===ph)return;const im=
 /* one of those pictures: y is where the feet stand; a wide floor gets longer, not much thicker; k squeezes it onto its lower edge */
 function clI(n,x,y,w,k=1,tall=138){const o=CLIMB[n];if(!o||!okI(o))return false;const h=(tall?(w+tall)/2:w)*o.r;ctx.drawImage(o.im,x,y+h*(1-o.sf)-h*k,w,h*k);return true}
 let clLo=false,clN=0;
+/* a floor gives way a little on the side where the player stands */
+function lean(q){const d=tm-(q.at||0);if(d){q.at=tm;const cx=q.x+q.w/2,to=p.ground&&p.pl===q&&!p.dead?Math.max(-1,Math.min(1,(p.x-cx)/(q.w/2)))*Math.min(.032,4.2/q.w):0;q.an=(q.an||0)+(to-(q.an||0))*(1-Math.exp(-11*Math.max(0,Math.min(.05,d))));if(!to&&Math.abs(q.an)<.0008)q.an=0}return q.an||0}
 function floorPic(q,sy,w){const o=A.PH[phIdx(q.n)].P[q.w<110?0:q.w<200?1:2];if(!okI(o))return;const x=q.x-4,h=(w+o.w)/2*o.r,y=sy-o.sf*h;ctx.drawImage(o.im,x,y,w,h);
  // its lamps breathe with the beat, one floor after the other, and flare up under a landing
  const li=o.li;if(clLo||!li||!li.complete||!li.naturalWidth)return;const u=tm-(q.lt==null?-9:q.lt),b=Math.max(0,1-((tm*2.05+q.n*.5)%1)*2.4),a=.6*b+(u<.6&&u>=0?.55*(1-u/.6):0),d=w*o.pad;if(a<.04)return;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,a);ctx.drawImage(li,x-d,y-d,w+2*d,h+2*d);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-function coinI(x,y,s,f){const o=CLIMB.coin;if(!o||!okI(o))return false;const c=o.im.naturalHeight;ctx.drawImage(o.im,(Math.floor(f)%10)*c,0,c,c,x-s/2,y-s/2,s,s);return true}
+/* the coin has a thick edge: 24 pictures of half a turn, made once from the front of the coin */
+let COIN=null;
+function coinS(o){const c=o.im.naturalHeight,N=24,Z=72,cv=document.createElement('canvas'),rim=document.createElement('canvas');cv.width=N*Z;cv.height=Z;rim.width=rim.height=Z;const x=cv.getContext('2d'),y=rim.getContext('2d');y.drawImage(o.im,0,0,c,c,0,0,Z,Z);y.globalCompositeOperation='source-in';const g=y.createLinearGradient(0,0,0,Z);g.addColorStop(0,'#ffd75a');g.addColorStop(.5,'#d98a12');g.addColorStop(1,'#8f4e06');y.fillStyle=g;y.fillRect(0,0,Z,Z);
+ for(let i=0;i<N;i++){const a=(i+.5)/N*Math.PI,w=Math.abs(Math.cos(a))*.94*Z,t=Math.sin(a)*Z*.17*(a<Math.PI/2?1:-1),cx=(i+.5)*Z;for(let k=-8;k<=8;k++)x.drawImage(rim,cx-w/2+t*k/16-1,0,w+2,Z);x.drawImage(o.im,0,0,c,c,cx-w/2+t/2,0,w,Z);x.save();x.globalAlpha=.45*Math.max(0,1-Math.abs(a-.75)*3);x.globalCompositeOperation='source-atop';x.fillStyle='#fff';x.fillRect(cx-Z/2,0,Z,Z);x.restore()}
+ return COIN={cv,N,Z}}
+function coinI(x,y,s,f){const o=CLIMB.coin;if(!o||!okI(o))return false;const C=COIN||coinS(o);ctx.drawImage(C.cv,(Math.floor(f*1.7)%C.N+C.N)%C.N*C.Z,0,C.Z,C.Z,x-s/2,y-s/2,s,s);return true}
 function drawWorld(){if(clN++%90===0)clLo=ls.get('zc:gfx')==='lo';sides(phIdx(best));const ph=phIdx(best);{const l=Math.floor(best/PHL);if(ph!==phCur){phPrev=phCur;phCur=ph;bgT=0;phUp=l>phLap?1:0}phLap=l}if(bgT<1)bgT=Math.min(1,bgT+.02);
  ctx.fillStyle='#090317';ctx.fillRect(0,0,W,H);
  const lap=Math.floor(best/PHL);if(bgT<1&&phPrev>=0){bgPan(A.PH[phPrev].bg.im,1,phUp);bgPan(A.PH[phCur].bg.im,bgT,phK(lap))}else bgPan(A.PH[phCur].bg.im,1,phK(lap));
  {const by=((-cam*.3+tm*5)%1500+1500)%1500-160;if(by<H)thI('balloon',0,246+Math.sin(tm*.4)*22+Math.sin(cam*.0004)*60,by+56,1,1,1,Math.sin(tm*.7)*.05);const v=(tm*46)%900-80,yy=((-cam*.45+400)%1100+1100)%1100-60;if(yy<H&&v<W+40)thI('bluebird',tm*10,v+19,yy+18+Math.sin(tm*3)*9)}motes(ACC[phCur]);
- for(const q of plats){const y0=q.y-cam;if(q.inv||y0<-80||y0>H+30)continue;const sy=y0+dip(q);if(q.brk===undefined)ctx.drawImage(PSH,q.x-q.w*.16,sy+5,q.w*1.32,38);const w=q.w+8;
+ for(const q of plats){const y0=q.y-cam;if(q.inv||y0<-80||y0>H+30)continue;const sy=y0+dip(q);if(q.brk===undefined)ctx.drawImage(PSH,q.x-q.w*.16,sy+5,q.w*1.32,38);const w=q.w+8,an=lean(q);if(an){const cx=q.x+q.w/2;ctx.save();ctx.translate(cx,sy);ctx.rotate(an);ctx.translate(-cx,-sy)}
   if(q.cr){const f=q.brk!==undefined?2:q.ct>0?1:0,wob=q.ct>0?Math.sin(tm*70)*1.5:0;ctx.save();if(q.brk!==undefined){ctx.globalAlpha=Math.max(0,q.brk/.4);ctx.translate(0,(.4-q.brk)*60)}clI('cr'+f,q.x-4+wob,sy,w);ctx.restore()}else if(q.mv)clI('cloud',q.x-7,sy+Math.sin(tm*2+q.n)*.8,q.w+14);else if(q.jl)drawJelly(q,sy);else if(q.cv)drawBelt(q,sy);else if(q.ice)clI('ice',q.x-4,sy,w);else floorPic(q,sy,w);
   floorLight(q,sy,w);
   if(q.sp){const u=tm-(q.spT||-9),k=u<.5?1+Math.sin(u*26)*.4*(1-u*2):1,o=CLIMB.spring,h=27*(o?o.r:1)*k;if(o&&okI(o))ctx.drawImage(o.im,q.x+q.w/2-13.5,sy+3-h,27,h)}
+  if(an)ctx.restore();
   if(q.n%10===0&&q.n>0){ctx.textAlign='center';otxt(t('floor').toUpperCase()+' '+q.n,W/2,sy+34,16,'#fff6a8','#ff9d00')}}}
 // wide screens: a window onto the tower that follows the player, so the tower and the player are drawn larger; closeH is the window's height in canvas units (640 = everything)
 let closeH=640,closeY=0;
@@ -906,7 +914,7 @@ function draw(){closeUp();if(isPt()){drawPiano();return}
  if(DU&&DU.dy)dyGhost(DU.dy);else if(GH&&!DU)dyGhost(GH);
  {const air=!p.ground,cf=Math.floor(-p.y/GAP),spin=air&&cf-p.tk>=2;
   let si=0;if(p.landT>0&&p.ground&&Math.abs(p.vx)<=50)si=5;else if(p.ground)si=Math.abs(p.vx)>50?1:0;else si=spin?3:p.vy<0?2:4;
-  const CH=chr(),FS=fullSet(),s=FS?FS[si]:CH.spr[si],k=.33,dw=s.w*k,dh=s.h*k,sy=p.y-cam+(p.ground&&p.pl?dip(p.pl):0),si_=tint(s);
+  const CH=chr(),FS=fullSet(),s=FS?FS[si]:CH.spr[si],k=.33,dw=s.w*k,dh=s.h*k,sy=p.y-cam+(p.ground&&p.pl?dip(p.pl)+(p.pl.an||0)*(p.x-p.pl.x-p.pl.w/2):0),si_=tint(s);
   if(!p.dead){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.34+.05*Math.sin(tm*3)+Math.min(.3,cj*.02);const g=46+Math.min(26,cj*1.6);ctx.drawImage(glow(ACC[phIdx(best)]),p.x-g,sy-28-g,g*2,g*2);ctx.restore()}
   {const gy=p.ground?sy:sy+Math.min(60,Math.max(0,(p.vy||0)*.04)),gl=p.ground?1:.45;const g=dw*.42;ctx.globalAlpha=.42*gl;ctx.drawImage(soft('0,0,0'),p.x-g,gy-g*.28,g*2,g*.56);ctx.globalAlpha=1}
   ctx.save();ctx.translate(p.x,sy);if(p.face<0)ctx.scale(-1,1);if(p.dead){ctx.translate(0,-dh/2);ctx.rotate(p.rot);ctx.translate(0,dh/2)}
