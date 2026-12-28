@@ -360,7 +360,7 @@ def ortak():
     for la, lo in ((.1, .7), (.75, 1.9), (-.45, 2.6), (.3, 3.9), (-.1, 5.1), (-.8, 4.6)): T([(math.cos(la + .05 * math.sin(i)) * math.sin(lo + i * .1) * 1.06, math.sin(la + .05 * math.sin(i)) * 1.06, math.cos(la) * math.cos(lo + i * .1) * 1.06) for i in range(7)], .05, 'white', 7)
     [S(0, q * .95, 0, .34, .1, .34, 'snow', sub=2) for q in (-1, 1)]; made(g, 4200)
     g = 'tas'; ball(Matrix(), 'stone', g, 3, .3); [L([(.2, 0), (.24, .05), (.17, .06), (.1, .02), (0, .01)], 'rock2' if 'rock2' in MATS else 'stone', 12, M(*(Vector(v).normalized() * .93), math.atan2(math.hypot(v[0], v[2]), v[1]), math.atan2(v[0], v[2]))) for v in ((.3, .8, .5), (-.7, .2, .6), (.6, -.4, -.5))]; made(g, 420)
-for game in WANT:
+for game in [w for w in WANT if w != "-"]:      # "-" = only the helpers above, for icons.py
     sc = start(); KEEP.clear(); kit.R.seed(5); sky('#ffffff', '#ffffff'); pots(); P_('eyeg', '#6ff6ff', e=1); P_('glowc', '#38e6ff', e=1); {'snow': snow, 'bridge': bridge, 'paint': paint, 'rock': rock, 'ortak': ortak}[game](); O = list(KEEP.values())
     for o in O: kit.shade(o, 20, .7, .8)
     d = packed(O, game); pathlib.Path(f'{OUT}/{game}.bin').write_bytes(d)
