@@ -5,7 +5,8 @@
 @media (orientation:portrait) and (pointer:coarse){html.gzland #gzrot{display:flex}}@media (max-width:359px) and (orientation:portrait){.pl{gap:2px!important;padding:3px 2px!important}#hud .pl .av{width:17px!important;height:17px!important}.pl .v{font-size:9.5px!important;gap:2px!important;letter-spacing:-.4px}}
 #gzfx{display:none}.hd,#cards .hd{display:inline-block;width:clamp(74px,25vw,106px);aspect-ratio:46/52;background:url(a/baafa8a75b93.webp) calc(var(--h)*50%) 0/300% 100% no-repeat;vertical-align:middle}
 .sgn{display:inline-block;width:1.5em;height:1.5em;background:url(a/97aee32a3c9c.webp) calc(var(--i)*20%) calc(var(--j)*100%)/600% 200% no-repeat;vertical-align:middle}
-#gzn b i{font-style:normal}#gzn b span:empty{display:inline-block}#gzn b img{width:1.35em;height:1.35em;margin:0 0 0 3px;vertical-align:-.3em}.ic3{display:inline-block;width:1.4em;height:1.4em;background:url(a/8628857f0844.webp) calc(var(--i)*33.3334%) calc(var(--j)*100%)/400% 200% no-repeat;vertical-align:-.36em}.em{font-size:1.35em;vertical-align:-.2em}img.em{width:1.1em;height:1.1em}.rk div b .ic3{width:1.7em;height:1.7em;margin:-.3em 0}#enda b .ic3,#enda b .em{font-size:1.15em}</style>
+#gzn b i{font-style:normal}#gzn b span:empty{display:inline-block}#gzn b img{width:1.35em;height:1.35em;margin:0 0 0 3px;vertical-align:-.3em}.ic3{display:inline-block;width:1.4em;height:1.4em;background:url(a/8628857f0844.webp) calc(var(--i)*33.3334%) calc(var(--j)*100%)/400% 200% no-repeat;vertical-align:-.36em}.em{font-size:1.35em;vertical-align:-.2em}img.em{width:1.1em;height:1.1em}.rk div b .ic3{width:1.7em;height:1.7em;margin:-.3em 0}#enda b .ic3,#enda b .em{font-size:1.15em}#rcard{animation:rtilt 3.6s ease-in-out infinite alternate}@keyframes rtilt{from{transform:perspective(800px) rotateY(-13deg) rotateX(4deg)}to{transform:perspective(800px) rotateY(13deg) rotateX(-3deg)}}#rlist .r.ok{animation:rok .4s}#rlist .r.ok img{animation:rokh .55s cubic-bezier(.3,1.7,.5,1)}@keyframes rok{40%{transform:scale(1.04)}}@keyframes rokh{0%{transform:perspective(200px) rotateY(0)}100%{transform:perspective(200px) rotateY(360deg)}}
+</style>
 <script>/* softer glow: halve canvas shadow blur (art direction: less neon) */(()=>{try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v*.45)}})}catch(e){}})()</script><script>/* GAMEZERA mobile shim: pause + mute while hidden or while the rotate screen is up */(()=>{try{
 const O=window.AudioContext||window.webkitAudioContext,L=[];
 if(O){class P extends O{constructor(...a){super(...a);L.push(this)}}window.AudioContext=P;if(window.webkitAudioContext)window.webkitAudioContext=P}
@@ -133,7 +134,8 @@ canvas#gl3{position:fixed;inset:0}
 #strip{position:absolute;left:0;top:15px;display:flex;gap:14px;will-change:transform}
 #strip .gc{width:150px;height:120px;flex:none}#strip .gc i{font-size:46px}
 #mark{position:absolute;left:50%;top:-4px;width:0;height:0;border:14px solid transparent;border-top:18px solid #ffe36b;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 0 8px #ffd23f)}
-#slot .pick{animation:pick .7s cubic-bezier(.3,1.7,.5,1) forwards}@keyframes pick{to{transform:scale(1.15);box-shadow:inset 0 0 0 4px #fff,0 0 40px #ffe36b}}
+#slot .pick{animation:pick .7s cubic-bezier(.3,1.7,.5,1) forwards}
+#win{height:210px;perspective:900px;perspective-origin:50% 20%;background:radial-gradient(ellipse at 50% 100%,rgba(255,214,90,.22),rgba(10,4,30,.55) 60%)}#strip{left:50%;top:50%;width:0;height:0;gap:0;display:block;transform-style:preserve-3d}#strip .gc{position:absolute;left:-75px;top:-68px;width:150px;height:136px;backface-visibility:hidden;-webkit-backface-visibility:hidden}@keyframes pick{to{box-shadow:inset 0 0 0 4px #fff,0 0 40px #ffe36b}}
 /* ready */
 #ready{flex-direction:row;gap:28px}
 #rcard{width:min(300px,38vw);height:min(250px,62vh);gap:6px}#rcard i{font-size:76px}#rcard b{font-size:26px}#rcard p{margin:0 14px;font:700 13px system-ui;opacity:.95;z-index:1}
@@ -1248,12 +1250,13 @@ function card(g, cls = '') { const a = artOf(g); return `<div class="gc ${a ? 'p
 function artOf(g) { try { return PZG && PZG.card && PZG.card(g.id) || '' } catch (e) { return '' } }
 function wipe(on, txt = '') { $('#wipet').innerHTML = txt || '<span style="font-size:.6em;letter-spacing:6px">ZERA!</span><br>PARTY'; $('#wipe').classList.toggle('on', on); if (on) SFX.whoosh(); return sleep(600) }
 async function slotSpin(g, zt) {
-  const st = $('#strip'), list = []; for (let k = 0; k < 5; k++) list.push(...[...GAMES].sort(() => Math.random() - .5)); list.push(g, ...GAMES.slice(0, 3));
-  st.innerHTML = list.map(q => card(q)).join(''); st.style.transition = 'none'; st.style.transform = 'translateX(0)'; $('#slt').textContent = zt || 'MİNİ OYUN ZAMANI!'; $('#slot').classList.add('on'); await sleep(450);
-  const cw = 164, wW = $('#win').clientWidth, idx = list.length - 4, x = -(st.children[idx].offsetLeft + 75 - wW / 2);
-  st.style.transition = 'transform 3.4s cubic-bezier(.12,.8,.18,1)'; st.style.transform = `translateX(${x}px)`;
-  let last = 0; const t0 = performance.now(); while (performance.now() - t0 < 3400) { const m = new DOMMatrix(getComputedStyle(st).transform).m41, k = Math.floor(-m / cw); if (k !== last) { last = k; SFX.tick() } await sleep(30) }
-  st.children[idx].classList.add('pick'); SFX.go(); buzz(50); $('#slt').textContent = `${g.e} ${g.n}!`; await sleep(1300)
+  // the games stand around a drum that turns three times and stops at the chosen one
+  const st = $('#strip'), N = 12, idx = 7, A = 360 / N, list = []; while (list.length < N) list.push(...[...GAMES].filter(q => q !== g).sort(() => Math.random() - .5)); list.length = N; list[idx] = g;
+  const at = d => `translateZ(-300px) rotateY(${d}deg)`; st.innerHTML = list.map(q => card(q)).join(''); [...st.children].forEach((c, k) => { c.style.transform = `rotateY(${k * A}deg) translateZ(300px)` });
+  st.style.transition = 'none'; st.style.transform = at(0); $('#slt').textContent = zt || 'MİNİ OYUN ZAMANI!'; $('#slot').classList.add('on'); await sleep(450);
+  st.style.transition = 'transform 3.4s cubic-bezier(.12,.8,.18,1)'; st.style.transform = at(-1080 - idx * A);
+  let last = 0; const t0 = performance.now(); while (performance.now() - t0 < 3400) { const m = new DOMMatrix(getComputedStyle(st).transform), k = Math.round(Math.atan2(m.m31, m.m11) * 57.2958 / A); if (k !== last) { last = k; SFX.tick() } await sleep(30) }
+  { const c = st.children[idx], z = d => `rotateY(${idx * A}deg) translateZ(${d}px)`; c.classList.add('pick'); c.animate([{transform: z(300)}, {transform: z(430), offset: .55}, {transform: z(395)}], {duration: 520, easing: 'ease-out', fill: 'forwards'}) }  SFX.go(); buzz(50); $('#slt').textContent = `${g.e} ${g.n}!`; await sleep(1300)
 }
 let rdyOn = false;
 async function readyScreen(g, C, free) {
@@ -1270,7 +1273,7 @@ async function readyScreen(g, C, free) {
   if (free) { await press(); ok(0) } else await Promise.all(PG.ps.filter(q => !q.bot && (PN || q === ME())).map(q => decide(q, press, () => null).then(v => { if (BYI(v)) PG.bets[q.i] = v; ok(q.i) })));
   if (!C.loaded && !C.fin) b.textContent = 'Oyun yükleniyor…'; while (!C.loaded && !C.fin) await sleep(100); if (C.fin) return false;
   while (ps.some(p => !$('#rd' + p.i).classList.contains('ok'))) await sleep(100); await sleep(350);
-  const cd = $('#cd'); for (const n of ['3', '2', '1']) { cd.innerHTML = `<b>${n}</b>`; SFX.tick(); await sleep(700) } cd.innerHTML = '<b style="color:#ffe36b">BAŞLA!</b>'; SFX.go();
+  const cd = $('#cd'); for (const n of ['3', '2', '1']) { cd.innerHTML = `<b>${n}</b>`; SFX.tick(); await sleep(700) } cd.innerHTML = '<b style="color:#ffe36b;font-size:min(30vh,21vw)">BAŞLA!</b>'; SFX.go(); await sleep(420);
   await wipe(true, g.e + ' ' + g.n); cd.innerHTML = ''; $('#ready').classList.remove('on'); C.start(); await sleep(250); await wipe(false); return true
 }
 async function playGame(g, free) {
