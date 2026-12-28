@@ -348,8 +348,13 @@ let mapPick = LS.get('map', 'rnd'), mapId = 'kanyon', lastMap = '';
 const PIC = {}, loadMap = id => Promise.all([[IM, 'bg', (A[MAPS[id].bg] || MAPA[MAPS[id].bg]).src, MAPS[id].bg], [PIC, 'f', LAND[id + '_f'], id + '_f'], [PIC, 'b', LAND[id + '_b'], id + '_b']].map(([to, , src, k]) => new Promise(ok => { let i = to[k]; if (i && i.complete && i.naturalWidth) return ok(); if (!i || i.complete) { i = to[k] = new Image(); i.src = src } i.addEventListener('load', () => { if (to !== PIC || !window.createImageBitmap) return ok(); fetch(i.src).then(r => r.blob()).then(createImageBitmap).then(b => { i.bm = b; ok() }, ok) }); i.addEventListener('error', ok) })));   // the land is unpacked aside, or the match would stand still for it
 /* the land is painted twice as fine as the mask on sharp screens */
 let TS = 1;
+let SEED = 0, LAID = null; const setTS = () => { TS = Math.min(1.5, Math.max(1, matchMedia('(pointer:coarse)').matches ? 1.25 : (window.devicePixelRatio || 1) * innerWidth / 1280)) };
+/* the picture of the front ('_f') or of the wall behind ('_b'); false when there is none */
+function landPic(x, k, flip) { const im = PIC[mapId + k]; if (!(im && im.naturalWidth)) return false; x.save(); if (flip) { x.translate(WW, 0); x.scale(-1, 1) } x.imageSmoothingQuality = 'high'; x.drawImage(im.bm || im, 0, 0, WW, WH); if (im.bm) { im.bm.close(); im.bm = null } x.restore();
+  // the wall behind ends a little lower than the ground in front, so it never looks over the grass
+  if (k === '_b') { const b = x.canvas, c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(c, 0, 18, WW, WH); x.globalCompositeOperation = 'source-over' } return true }
 function buildTerrain(seed) {
-  const flip = seed % 2 === 1, FX = x => flip ? WW - x : x, D = MAPS[mapId]; TS = Math.min(1.5, Math.max(1, matchMedia('(pointer:coarse)').matches ? 1.25 : (window.devicePixelRatio || 1) * innerWidth / 1280));
+  const flip = seed % 2 === 1, FX = x => flip ? WW - x : x, D = MAPS[mapId]; setTS();
   const layer = () => { const c = document.createElement('canvas'); c.width = WW * TS; c.height = WH * TS; const x = c.getContext('2d'); x.scale(TS, TS); return [c, x] };
   // stair helper: appends the stepped outline from (x0,y0) to (x1,y1), x increasing
   const ST = [], stairs = (out, x0, y0, x1, y1) => { const n = Math.max(2, Math.ceil(Math.abs(y1 - y0) / 12)); for (let i = 0; i < n; i++) { const xa = x0 + (x1 - x0) * i / n, xb = x0 + (x1 - x0) * (i + 1) / n, ya = y0 + (y1 - y0) * i / n, yb = y0 + (y1 - y0) * (i + 1) / n; if (y1 < y0) out.push([xa, yb], [xb, yb]); else out.push([xb, ya], [xb, yb]) } ST.push({x0, y0, x1, y1, n}) };
@@ -367,9 +372,7 @@ function buildTerrain(seed) {
     m.beginPath(); m.moveTo(FX(B0), by(B0)); for (let x = B0; x <= B1; x += 6) m.lineTo(FX(x), by(x)); for (let x = B1; x >= B0; x -= 6) m.lineTo(FX(x), by(x) + 11); m.closePath(); m.fill() }
   const id = m.getImageData(0, 0, MW, MH).data; mask = new Uint8Array(MW * MH); for (let i = 0; i < MW * MH; i++) mask[i] = id[i * 4 + 3] > 120 ? 1 : 0;
   // the pictures: explosions cut holes into the first, the second shows through them (without a picture the bare outline stays visible)
-  [tcv, tctx] = layer(); [bcv, bctx] = layer(); for (const [x, k] of [[tctx, '_f'], [bctx, '_b']]) { const im = PIC[mapId + k]; x.save(); if (flip) { x.translate(WW, 0); x.scale(-1, 1) } x.imageSmoothingQuality = 'high'; if (im && im.naturalWidth) { x.drawImage(im.bm || im, 0, 0, WW, WH); if (im.bm) im.bm.close() } else if (k === '_f') { x.drawImage(mc, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = D.chip[1]; x.fillRect(0, 0, WW, WH) } x.restore() }
-  // the wall behind ends a little lower than the ground in front, so it never looks over the grass
-  { const c = document.createElement('canvas'); c.width = bcv.width; c.height = bcv.height; c.getContext('2d').drawImage(bcv, 0, 0); bctx.globalCompositeOperation = 'destination-in'; bctx.drawImage(c, 0, 18, WW, WH); bctx.globalCompositeOperation = 'source-over' }
+  { const O = LAID && LAID.id === mapId && LAID.flip === flip ? LAID : {}; LAID = null; const get = k => { if (O[k]) return O[k]; const [c, x] = layer(); if (!landPic(x, k, flip) && k === '_f') { x.drawImage(mc, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = D.chip[1]; x.fillRect(0, 0, WW, WH); x.globalCompositeOperation = 'source-over' } return [c, x] }; [tcv, tctx] = get('_f'); [bcv, bctx] = get('_b') }
   // the land's thickness: its own shape and colours again, bright on top, dark on the sides; draw() stacks it behind the front
   { const c = document.createElement('canvas'), sh = document.createElement('canvas'), q = m.createImageData(MW, MH); c.width = sh.width = MW; c.height = sh.height = MH; for (let i = 0; i < MW * MH; i++) if (mask[i]) q.data[i * 4 + 3] = 255; const y = sh.getContext('2d'); y.putImageData(q, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = 'rgba(' + (D.deep || '34,12,30') + ',.62)'; y.fillRect(0, 0, MW, MH);
     y.globalCompositeOperation = 'source-over'; const x = c.getContext('2d'); x.putImageData(q, 0, 0); x.globalCompositeOperation = 'source-in';
@@ -403,7 +406,10 @@ function charList() {
   return ids;
 }
 let starting = 0;
-async function startGame() { if (starting) return; starting = 1; const L = Object.keys(MAPS), id = window.DBG_MAP || (NM ? mapId : theLevel() ? theLevel().m : mapPick !== 'rnd' && !PARTY ? mapPick : L.filter(k => k !== lastMap)[Math.random() * (L.length - (lastMap ? 1 : 0)) | 0]); $('#start').classList.add('wait'); try { await Promise.race([Promise.all([loadMap(id), !PARTY && ZG && ZG.heroesP]), new Promise(r => setTimeout(r, 15000))]) } finally { starting = 0; $('#start').classList.remove('wait') } mapId = MAPS[id] && IM[MAPS[id].bg].naturalWidth ? id : 'kanyon'; lastMap = mapId; newGame() }
+async function startGame() { if (starting) return; starting = 1; const L = Object.keys(MAPS), id = window.DBG_MAP || (NM ? mapId : theLevel() ? theLevel().m : mapPick !== 'rnd' && !PARTY ? mapPick : L.filter(k => k !== lastMap)[Math.random() * (L.length - (lastMap ? 1 : 0)) | 0]); $('#start').classList.add('wait'); try { await Promise.race([Promise.all([loadMap(id), !PARTY && ZG && ZG.heroesP]), new Promise(r => setTimeout(r, 15000))]) } finally { starting = 0; $('#start').classList.remove('wait') } mapId = MAPS[id] && IM[MAPS[id].bg].naturalWidth ? id : 'kanyon'; lastMap = mapId;
+  /* the two big pictures of the land are laid out one after the other while the menu is still up: together with the rest they held the first frame of the match */
+  if (!DAY && !NM) { starting = 1; $('#start').classList.add('wait'); try { SEED = 1 + Math.floor(Math.random() * 2e9); LAID = null; const L = {id: mapId, flip: (window.DBG_SEED || SEED) % 2 === 1}; setTS(); for (const k of ['_f', '_b']) { await new Promise(r => setTimeout(r, 16)); const c = document.createElement('canvas'); c.width = WW * TS; c.height = WH * TS; const x = c.getContext('2d'); x.scale(TS, TS); if (landPic(x, k, L.flip)) L[k] = [c, x] } LAID = L; await new Promise(r => setTimeout(r, 16)) } catch (e) { console.warn(e) } finally { starting = 0; $('#start').classList.remove('wait') } }
+  newGame(); SEED = 0 }
 /* a guest builds the same place from the first news of the match; should the map have been another one, its pictures come first */
 async function openGame(d) { if (starting) return; if (mapId !== d.map) { starting = 1; mapId = d.map; try { await loadMap(mapId) } finally { starting = 0 } return } setGame(d) }
 /* each team gets two surprise weapons per match, chests bring more */
@@ -412,7 +418,7 @@ const SPECIAL = [5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
 function newGame() { const R = Math.random; if (DAY) Math.random = seeded(DAY.no * 7919); try { setGame() } finally { Math.random = R } }
 function setGame(D) {   // D: the first news of the host's match, for a guest
   const NT = NM && (D ? D : teams());
-  if (!HEROES()) spareHeroes(); const seed = D ? D.seed : window.DBG_SEED || 1 + Math.floor(Math.random() * 2e9), info = buildTerrain(seed);
+  if (!HEROES()) spareHeroes(); const seed = D ? D.seed : window.DBG_SEED || (!DAY && SEED) || 1 + Math.floor(Math.random() * 2e9), info = buildTerrain(seed);
   const ids = charList(), mine = (() => { try { return ZG && ZG.ch ? ZG.ch() : null } catch (e) { return null } })();
   const pool = ids.length < 3 ? Array(8).fill(ids[0] || 'blaze') : ids.filter(i => i !== mine).sort(() => Math.random() - .5);
   const units = [];
