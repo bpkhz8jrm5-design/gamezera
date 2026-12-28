@@ -527,7 +527,7 @@ let lang=ls.get('zc:lang');if(!I18[lang])lang=(navigator.language||'pt').slice(0
 Object.assign(I18.tr||{},{ms_wwin:'ZERA! WARS\'ta # maç kazan',ms_swin:'ZERA! SNOW\'da # şampiyonluk kazan',ms_gwin:'ZERA! GIFT\'te # maç kazan',ms_pwin:'ZERA! PUZZLE\'da # şampiyonluk kazan',ms_cwin:'ZERA! PAINT\'te # maç kazan',ms_lwin:'ZERA! LASER\'da # maç kazan',ms_bwin:'ZERA! BRIDGE\'de # maç kazan',ms_wko:'ZERA! WARS\'ta # rakip ele',ms_rsong:'ZERA! ROCK\'ta # şarkı bitir',ms_rstar:'ZERA! ROCK\'ta # yıldız topla',vib:'Titreşim',gfx:'Grafik kalitesi',hi:'Yüksek',lo:'Düşük',on:'Açık',off:'Kapalı'});Object.assign(I18.en||{},{ms_wwin:'Win # ZERA! WARS matches',ms_swin:'Win # ZERA! SNOW championships',ms_gwin:'Win # ZERA! GIFT matches',ms_pwin:'Win # ZERA! PUZZLE championships',ms_cwin:'Win # ZERA! PAINT matches',ms_lwin:'Win # ZERA! LASER matches',ms_bwin:'Win # ZERA! BRIDGE matches',ms_wko:'Eliminate # foes in ZERA! WARS',ms_rsong:'Finish # ZERA! ROCK songs',ms_rstar:'Collect # stars in ZERA! ROCK',vib:'Vibration',gfx:'Graphics',hi:'High',lo:'Low',on:'On',off:'Off'});Object.assign(I18.pt||{},{ms_wwin:'Vença # partidas de ZERA! WARS',ms_swin:'Vença # campeonato(s) de ZERA! SNOW',ms_gwin:'Vença # partidas de ZERA! GIFT',ms_pwin:'Vença # campeonato(s) de ZERA! PUZZLE',ms_cwin:'Vença # partidas de ZERA! PAINT',ms_lwin:'Vença # partidas de ZERA! LASER',ms_bwin:'Vença # partidas de ZERA! BRIDGE',ms_wko:'Elimine # rivais no ZERA! WARS',ms_rsong:'Termine # músicas no ZERA! ROCK',ms_rstar:'Junte # estrelas no ZERA! ROCK',vib:'Vibração',gfx:'Gráficos',hi:'Alto',lo:'Baixo',on:'Ligado',off:'Desligado'});
 const t=k=>I18[lang][k],lvName=n=>I18[lang].lv[(n-1)%10],ORD=[0,8,1,7,2,9,3,4,5,6],phaseN=k=>lvName(ORD[(k-1)%10]+1),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let rank=ls.get('zc:rank')||[],lastD=0;
-const cv=document.getElementById('c'),stage=document.getElementById('stage'),panel=document.getElementById('panel');let ctx=cv.getContext('2d');
+const cv=document.getElementById('c'),stage=document.getElementById('stage'),panel=document.getElementById('panel');let ctx=cv.getContext('2d',{alpha:false});
 /* CLIMB's pictures (about 200 files) are fetched when CLIMB is opened, not when the hub starts */
 const CLZ=[],im=s=>{const i=new Image();CLZ.push([i,s]);return i};let climbP=null;
 function climbLoad(){return climbP||(climbP=new Promise(ok=>{let k=0,n=0;const all=CLZ.length,next=()=>{if(k>=all)return;const [i,s]=CLZ[k++],end=()=>{n++;if(n===all)setTimeout(warmTurn,300);if(window.__gzProg)window.__gzProg(n/all);if(n===all){/* the hero comes in dressed: give the outfit up to 2.5 s */const t0=Date.now(),w=()=>{let r=1;try{r=!window.ZHERO||window.ZHERO()}catch(e){}if(r||Date.now()-t0>2500)ok();else setTimeout(w,60)};w()}else next()};i.onload=()=>i.decode?i.decode().then(end,end):end();i.onerror=end;i.src=s};for(let q=0;q<12;q++)next()}))}
@@ -915,8 +915,16 @@ let closeH=640,closeY=0;
 function closeUp(){const w=innerWidth,h=innerHeight,on=w/h>1.4&&panel.classList.contains('hide')&&!isPt(),v=on?Math.round(Math.min(640,Math.max(460,h/w*1000))):640;
  if(v!==closeH){closeH=v;stage.style.width=v<640?`calc(100dvh*${W/v})`:'';cv.style.height=v<640?640/v*100+'%':'';if(v===640){closeY=0;cv.style.transform=''}fit()}
  if(v<640){const y=vFY+(p.y-cam-vFY)*vZ,t=Math.max(0,Math.min(640-v,y-v*.6));closeY+=(t-closeY)*(Math.abs(t-closeY)>150?1:.14);cv.style.transform=`translateY(${-closeY/640*100}%)`}}
+/* the picture gets fewer dots on a phone that cannot keep up: the frames of a run are timed, and the next step down is remembered for three days */
+let DR=2,ftP=0,ftX=0;const DRS=[2,1.6,1.25],setDR=i=>{const v=DRS[Math.max(0,Math.min(2,i))];if(v!==DR){DR=v;cv.width=Math.round(W*v);cv.height=Math.round(H*v)}};
+{const o=ls.get('zc:dots');if(o&&Date.now()-o.d<2592e5){setDR(o.i|0);ftX=o.x|0}}
+let ftN=0,ftS=0,ftW=2;
+function paceF(ms){if(state!=='play'||ms>250||document.hidden){ftN=ftS=0;ftP=0;ftW=1;return}if((ftW-=ms/1000)>0)return;ftS+=ms;if(++ftN<60)return;const a=ftS/60;ftN=ftS=0;const i=DRS.indexOf(DR);
+ // a step that brought nothing (a phone that saves its battery shows 30 pictures whatever they cost) is taken back
+ if(ftP){if(a>ftP*.93){setDR(i-1);ftX=1;ls.set('zc:dots',{i:i-1,d:Date.now(),x:1})}ftP=0;ftW=1;return}
+ if(a>21.5&&i<2&&!ftX){ftP=a;setDR(i+1);ls.set('zc:dots',{i:i+1,d:Date.now()});ftW=1}}
 function draw(){closeUp();if(isPt()){drawPiano();return}
- ctx.setTransform(2,0,0,2,0,0);if(shake>0)ctx.translate((Math.random()-.5)*shake*24,(Math.random()-.5)*shake*24);
+ ctx.setTransform(DR,0,0,DR,0,0);if(shake>0)ctx.translate((Math.random()-.5)*shake*24,(Math.random()-.5)*shake*24);
  ctx.save();{const zt=1+Math.min(.07,cj*.005);zoomZ=(typeof zoomZ==='number'?zoomZ:1)+(zt-zoomZ)*.06;const Z=BZ*zoomZ;vCX=W/2;vZ=Z;vFY=H*.63;ctx.translate(W/2,vFY);ctx.scale(Z,Z);ctx.translate(-vCX,-vFY)}
  drawWorld();
  {beat=Math.max(0,1-((tm*2.05)%1)*3.2)}
@@ -1206,7 +1214,7 @@ function ptUpdate(dt){if(pt.over)return;pt.time+=dt;tm+=dt;for(const k of pt.til
 function ptEnd(win){if(pt.over)return;pt.over=true;state='ptr';const h=pt.perf+pt.good+pt.ok,acc=h/pt.total,st=win?(acc>=.97&&pt.miss<=1?3:acc>=.88?2:1):0,gold=win?Math.floor(pt.score/80)+st*6:Math.floor(pt.score/200),xp=win?10+st*25:5;
  daily();E.games++;mp('play');E.gold+=gold;const up=addXP(xp),rec=(()=>{const a=E.pt[pt.song.id]=E.pt[pt.song.id]||[];while(a.length<4)a.push({s:0,sc:0});return a[pt.mode]})();rec.s=Math.max(rec.s,st);rec.sc=Math.max(rec.sc,pt.score);
  E.hist.unshift({g:'piano',song:pt.song.id,m:pt.mode,st,s:pt.score,d:Date.now(),c:prof?prof.ch:'fabim',p:pt.song.ph});E.hist=E.hist.slice(0,40);saveE();pt.res={win,st,gold,xp,up,best:rec.sc};S(win?'win_fanfare':'geri_sar_reverse',.9);setTimeout(ptResP,900)}
-function drawPiano(){ctx.setTransform(2,0,0,2,0,0);if(shake>0){ctx.translate((Math.random()-.5)*shake*20,(Math.random()-.5)*shake*20);shake=Math.max(0,shake-.016)}
+function drawPiano(){ctx.setTransform(DR,0,0,DR,0,0);if(shake>0){ctx.translate((Math.random()-.5)*shake*20,(Math.random()-.5)*shake*20);shake=Math.max(0,shake-.016)}
  const ac_=ACC[pt.song.ph];cam=-pt.time*50;ctx.fillStyle='#120a2e';ctx.fillRect(0,0,W,H);bgPan(A.PH[pt.song.ph].bg.im,1,.5-.5*Math.cos(pt.time*.06),1);ctx.fillStyle='rgba(5,2,18,.6)';ctx.fillRect(0,0,W,H);
  for(let i=0;i<4;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.04)':'rgba(255,255,255,.09)';ctx.fillRect(i*90,0,90,H)}
  ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(i*90,0);ctx.lineTo(i*90,H);ctx.stroke()}
@@ -1877,7 +1885,7 @@ function duoEnd(){if(DU.dy)return dyEnd();const f=best,sc=score();state='over';i
  popup('🏆',w<0?L3('BERABERE','DRAW','EMPATE'):L3(`${duC(w)} kazandı!`,`${duC(w)} wins!`,`${duC(w)} venceu!`),[a,b].map((q,i)=>`${duC(i)}: ${q.f}. ${L3('kat','floor','andar')} · ${q.sc} ${L3('puan','points','pontos')}`).join('<br>'),`<button class="btn" data-a="duomenu">${L3('Menü','Menu','Menu')}</button><button class="btn pri" data-a="duo">${L3('Tekrar','Again','De novo')}</button>`)}
 function overF(){if(state!=='play'&&state!=='rev')return;if(DU){endChain();duoEnd();return}state='play';endChain();state='over';ghEnd();const sc=score();go={sc,best,lv:lv(),nw:sc>(rank.length?rank[0].s:0),saved:false,rvp:rvHit.slice(),mc:maxC,notes:nGot,time:runT,rec:recB,xp0:E.xp};if(sc>0&&(rank.length<10||sc>rank[rank.length-1].s)){lastD=Date.now();rank.push({n:prof?prof.name:'Zera',s:sc,f:best,l:lv(),d:lastD,c:prof?prof.ch:'fabim'});rank.sort((a,b)=>b.s-a.s);rank=rank.slice(0,10);ls.set('zc:rank',rank);go.saved=true;go.pos=rank.findIndex(r=>r.d===lastD)+1}inp.l=inp.r=inp.j=0;S('geri_sar_reverse',.9);settle();overP()}
 let last=performance.now();
-let dtS=1/60;function loop(ts){let dt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;dtS+=(dt-dtS)*(Math.abs(dt-dtS)>.012?.5:.2);dt=Math.min(.033,dtS);if(typeof fx!=='undefined'&&fx&&fx.length>170)fx.splice(0,fx.length-170);if(state==='play')update(dt);else if(state==='pt')ptUpdate(dt);else if(state==='dying')dieUpd(dt);else{tm+=dt;if(state==='menu'){cam-=20*dt;gen()}}if(state!=='ui')draw();requestAnimationFrame(loop)}
+let dtS=1/60;function loop(ts){let dt=Math.min(.05,Math.max(0,(ts-last)/1000));paceF(ts-last);last=ts;dtS+=(dt-dtS)*(Math.abs(dt-dtS)>.012?.5:.2);dt=Math.min(.033,dtS);if(typeof fx!=='undefined'&&fx&&fx.length>170)fx.splice(0,fx.length-170);if(state==='play')update(dt);else if(state==='pt')ptUpdate(dt);else if(state==='dying')dieUpd(dt);else{tm+=dt;if(state==='menu'){cam-=20*dt;gen()}}if(state!=='ui')draw();requestAnimationFrame(loop)}
 setTheme();reset();splash();requestAnimationFrame(loop);
 
 </script>
