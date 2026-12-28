@@ -405,7 +405,9 @@ function fall(t, dead) { t.st = 1; t.t = -rnd(0, .14); t.dead = dead ? 1 : t.dea
 function drop() { M.state = 'drop'; M.ct = 1.9; if (M.mode === 'yildiz') chairDrop(); Z.SFX.crack(); Z.SFX.boom(); W.shake(.45); Z.buzz(40);
   for (const t of tiles) if (!safe(t) && t.st === 0) { fall(t); if (!Z.LO() || Math.random() < .4) Z.FX.burst(W, t.x, 0, t.z, ['#3a3844', '#5a5866', PAL[t.c][1]], 4, 2.5, {tex: 'rect', s: .14, s1: .1, l: .8, g: 16, up: .6}) }
   $('#call').classList.remove('on'); pickCracks();
-  for (const p of M.ps) if (p.alive && p.ground && solid(tileAt(p.x, p.z)) && safe(tileAt(p.x, p.z))) { p.state = 'cheer'; p.cheerT = 1.2; combo(p) } else p.combo = 0 }
+  for (const p of M.ps) if (p.alive && p.ground && solid(tileAt(p.x, p.z)) && safe(tileAt(p.x, p.z))) { p.state = 'cheer'; p.cheerT = 1.2; combo(p);
+    // the player reached the pad with the floor already going: time holds its breath for a moment
+    if (!p.bot && p.arr > 0 && p.arr * M.ct0 < .5) { M.slow = Math.max(M.slow, .35); Z.pop(W, p.x, 2.7, p.z, 'Son anda!', '#7dff5a'); Z.FX.burst(W, p.x, .4, p.z, ['#7dff5a', '#ffffff'], 16, 4, {add: true}); Z.buzz([20, 20, 60]) } } else p.combo = 0 }
 /* reaching the right pad in the first half of the call builds a dance streak; three in a row pays a speed boost */
 function combo(p) { if (!(p.arr > .5)) { p.combo = 0; return } p.combo = (p.combo || 0) + 1; const c = p.combo; ZPOD.n(p, 'combo', c, 1); if (c > 1 && (!p.bot || c % 3 === 0)) Z.pop(W, p.x, 2.7, p.z, 'DANS SERİSİ x' + c, c >= 3 ? '#ffd23f' : '#ff9ad8'); if (c % 3 === 0) { p.fast = 4; Z.FX.burst(W, p.x, 1.2, p.z, ['#ffd23f', '#ff4fb8', '#1fe0e6'], 30, 5, {add: true}); if (!p.bot) { Z.SFX.coin(); Z.buzz([20, 20, 40]) } } else if (!p.bot && c > 1) Z.SFX.pick() }
 // from the 4th call on, the edge starts breaking away (never under a dancer), like the chipped corner in the key art.
