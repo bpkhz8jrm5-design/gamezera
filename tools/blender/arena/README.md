@@ -77,5 +77,5 @@ Both take the same `out quality [name]`; put all their `*.json` into one folder 
 
 `things.py` makes everything that comes and goes during the event rounds of Snow, Bridge and Paint: animals, prizes, powers, crowns,
 balloons, Paint's obstacles. No light is baked into them; colour, gloss and glow sit in the corners of the meshes, and
-`lib/zthings.js` lights and draws them; ROCK's stage, crowd, notes and instruments come from there too and are drawn by `lib/zrock.js`. `python tools/blender/arena/things.py out snow bridge paint rock` writes `a/<hash>.bin` and the
+`lib/zthings.js` lights and draws them; ROCK's stage, crowd, notes and instruments come from there too and are drawn by `lib/zrock.js`. `python tools/blender/arena/things.py out snow bridge paint rock ortak` writes `a/<hash>.bin` and the
 `const THINGS = ...` line of each game; add `view` to get a picture of all models instead.
