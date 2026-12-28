@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zmath.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zreward.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
+<!DOCTYPE html><html lang="tr"><head><script>/*gz-direct*/if(!/^about:/.test(location.href))location.replace("./");</script><script src="gz-i18n.js"></script><script src="lib/zportal.js"></script><script src="lib/zmath.js"></script><script src="lib/ztext.js"></script><script src="lib/ztouch.js"></script><script src="lib/zreward.js"></script><script src="lib/znrace.js"></script><script src="lib/zwear.js"></script><script src="lib/zchars.js"></script><script src="gz-fx.js" defer></script><style id="gzm-css">#rot,#gzrot,#gzhubrot{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-touch-callout:none;overscroll-behavior:none}
 #gzrot{display:none;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3a1670,#0b0618 75%);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #gzrot i{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gzrt 1.8s ease-in-out infinite}
 @keyframes gzrt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -167,7 +167,7 @@ canvas#gl3{position:fixed;inset:0}
 @media (orientation:landscape) and (max-width:740px){#hud{padding:0 86px 0 56px!important;gap:4px!important}.pl{gap:4px!important;padding:3px 5px 3px 3px!important}.pl .v{gap:4px!important;font-size:13px!important}#hud .pl .av{width:24px!important;height:24px!important}}
 @media (orientation:landscape) and (max-width:620px){#hud{padding:0 76px 0 54px!important}#hud .pl{min-width:0;border-radius:11px}.pl .v{font-size:11.5px!important}#hud .pl .av{width:20px!important;height:20px!important}}
 @media (max-height:420px){#hud .pl .n{display:none}.pl .av{width:28px;height:28px}#roll{width:96px;height:96px}}
-</style></head><body class="hidec">
+#nw{display:none;font:800 17px/1.4 system-ui;color:#fff}.net #nw{display:block}.net #mode,.net #hum,.net #go,.net #freeb,.net #ff{display:none!important}</style></head><body class="hidec">
 <div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">PARTY yatay oynanır</div><button class="gzrb" onclick="try{parent.ZG.close()}catch(e){}">‹ GAMEZERA</button></div>
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="round"></div><div id="goal"></div><button id="quit">✕</button>
@@ -175,7 +175,7 @@ canvas#gl3{position:fixed;inset:0}
 <div class="ov on" id="intro"><div class="col"><div class="logo" role="img" aria-label="ZERA! PARTY"><span class="a">ZERA!</span><span class="b"><i>P</i><i>A</i><i>R</i><i>T</i><i>Y</i></span></div>
 <p>Altın biriktir, haritadaki sandığa rakiplerinden önce ulaş. İçindeki kupayı al, 3 kupayla kral ol!</p>
 <div id="mode"><button data-q="1">⚡ Hızlı (zarlar 2 kat)</button><button data-q="0">🗺️ Uzun</button></div><div id="hum"><span>Kaç kişi?</span><button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
-<div class="row"><button class="btn y" id="go">▶ PARTİYİ BAŞLAT</button><button class="btn ghost" id="freeb">🎮 Mini Oyunlar</button></div></div></div>
+<b id="nw">Arkadaşların bekleniyor…</b><div class="row"><button class="btn y" id="go">▶ PARTİYİ BAŞLAT</button><button class="btn ghost" id="freeb">🎮 Mini Oyunlar</button></div></div></div>
 <div class="ov dim" id="free"><h1 style="margin:0;font:900 30px system-ui;color:#ffe36b">MİNİ OYUNLAR</h1><p style="margin:0;opacity:.8;font-weight:700">İstediğin oyunu seç, tek başına oyna</p><div id="fgrid"></div><button class="btn ghost" id="fback">‹ Geri</button></div>
 <div class="ov dim" id="slot"><h2 id="slt">MİNİ OYUN ZAMANI!</h2><div id="win"><div id="mark"></div><div id="strip"></div></div></div>
 <div class="ov dim" id="ready"><div class="gc" id="rcard"></div><div id="rlist"></div></div>
@@ -757,6 +757,12 @@ const needProp = k => propP[k] || (propP[k] = G3 ? fetch(PROPS[k]).then(r => r.o
 if (G3) G3.ready.then(() => { needProp('p_bomb'); needProp('p_crate') });
 
 // ===================== ZERA PARTY game logic =====================
+/* online: a friend at every free place, each on their own device ("online" below) */
+const NEWS = [], PN = window.ZRACE ? ZRACE({
+  pick(d) { SPD.quick = d.q ? 1 : 0; const g = PN.g; G3.ready.then(() => { if (PN.g === g) PN.ready() }); SEED = d.r },
+  go() { if (PG.mode !== 'title') return; $('#intro').classList.remove('on'); newBoard(); if (PN.host) party(); else follow() },
+  news() { const e = $('#nw'); if (e) e.textContent = PN.waiting() ? 'Bekleniyor: ' + PN.waiting() : 'Arkadaşların bekleniyor…'; if (LINE) LINE.news() }}) : null;
+if (PN && window.ZWEAR && ZWEAR.seats) ZWEAR.seats(PN.seat, PN.looks);
 const GAMES = [
   {id: 'gift', n: 'GIFT', e: '🎁', s: 'giftsrc', d: 'Hediyeleri kendi üssüne taşı!', g: 'linear-gradient(150deg,#ff5f9e,#c0185e)'},
   {id: 'laser', n: 'LASER', e: '🔴', s: 'lasersrc', d: 'Lazerlerin üstünden zıpla, ayakta kal!', g: 'linear-gradient(150deg,#ff4d4d,#7a0fd0)'},
@@ -775,7 +781,12 @@ const GAMES = [
 const NM = RACE.main, N = CELLS.length, NBR = RACE.nb, GOALC = 3, KING = {y: 2.42, z: -8.95};
 const WP = G3.WP, 
   /* bots' turns run faster while the player asks for it */
-  sleep = ms => new Promise(r => { if (!(SPD.on || SPD.quick) || !(PG.cur && PG.cur.bot)) return setTimeout(r, ms); const t0 = performance.now(); let left = ms, lt = t0; const iv = setInterval(() => { const n = performance.now(); left -= (n - lt) * (SPD.on ? 3 : SPD.quick ? 1.45 : 1); lt = n; if (left <= 0) { clearInterval(iv); r() } }, 15) }), SPD = {on: 0, quick: 1}, rnd = n => Math.floor(Math.random() * n);
+  sleep = ms => new Promise(r => { if (!PN && (!(SPD.on || SPD.quick) || !(PG.cur && PG.cur.bot))) return setTimeout(r, ms); const t0 = performance.now(); let left = ms, lt = t0; const iv = setInterval(() => { const n = performance.now(); left -= (n - lt) * pacing(3, 1.45); lt = n; if (left <= 0) { clearInterval(iv); r() } }, 15) }), SPD = {on: 0, quick: 1}, rnd = n => Math.floor(RND() * n);
+/* how much faster things go now: a computer's turn, and a device that is behind its friends */
+const pacing = (on, quick, me = 1) => NEWS.length ? 6 : PG.cur && PG.cur.bot ? SPD.on ? on : SPD.quick ? quick : 1 : me;
+/* chance that decides something: the same on every device of an online party, which all get the host's seed at each step. Things only one device works out (what its own buttons show) go through loc() */
+let SEED = null, LOC = 0; function RND() { if (SEED == null || LOC) return Math.random(); SEED = SEED + 0x6D2B79F5 | 0; let t = Math.imul(SEED ^ SEED >>> 15, 1 | SEED); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+const loc = f => { LOC++; try { return f() } finally { LOC-- } }, mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]] } return a };
 const ZONE = CELLS.map(c => c[3]);
 const ZGAMES = {front: ['gift', 'snow', 'disco'], west: ['bridge', 'puzzle', 'tick'], east: ['paint', 'wars', 'blast'], back: ['crown', 'lava', 'laser']};
 const ZNAME = {any: '🎲 SÜRPRİZ OYUN', front: '⛵ LİMAN', west: '🏡 NEHİR KÖYÜ', east: '🎡 PANAYIR', back: '🏰 KRAL TEPESİ'};
@@ -809,7 +820,7 @@ const mapDist = () => { PG.cd = PG.box ? reach(PG.box.n) : null }, cdist = p => 
 function buildTiles() {
   const T = new Array(N).fill('c'), free = []; for (let i = 0; i < N; i++) if (i >= NM) T[i] = 'bridge'; else if (RACE.T[i]) T[i] = RACE.T[i]; else free.push(i);
   // red and question squares are dealt anew for each party, never two red ones in a row
-  free.sort(() => Math.random() - .5); let r = Math.round(free.length * .17), q = Math.round(free.length * .27);
+  mix(free); let r = Math.round(free.length * .17), q = Math.round(free.length * .27);
   for (const i of free) if (r > 0 && !NBR[i].some(j => T[j] === 'r')) { T[i] = 'r'; r-- } else if (q > 0) { T[i] = 'q'; q-- }
   return T
 }
@@ -822,7 +833,7 @@ function slotPos(p) { const same = PG.ps.filter(q => q.pos === p.pos && !q.tw), 
 const HUM = {n: 1, names: ['TURUNCU', 'MOR', 'MAVİ', 'KIRMIZI']};
 function newBoard() {
   PG.av = PG.aim = null; PG.fast = 0; for (const k of ['shots', 'bits', 'dust', 'vort', 'bolts', 'coin3', 'acts']) PG[k] = []; PG.tp = []; PG.round = 1; PG.price = PRICE; PG.box = null; PG.dirs = null; PG.champ = null; PG.final = null; PG.fx = []; PG.pops = []; PG.dice = []; PG.nums = []; PG.coinsF = []; PG.conf = []; PG.hl = null; PG.objs = []; PG.rope = 0; PG.tiles = buildTiles(); PG.star = null; PG.flags = []; PG.faces = [];
-  PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: HUM.n > 1 && k < HUM.n ? HUM.names[k] : k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k >= HUM.n, pos: 0, from: null, hist: [], ch: 0, coins: 15, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, aw: {coin: 0, roll: 0, n: 0, back: 0, it: 0, six: 0, q: 0}, steps: 0, frozen: false, shield: false} });
+  PG.ps = [0, 1, 2, 3].map(k => { const [x, y, z] = WP[0]; return {i: k, name: PN ? k === PN.seat ? 'Sen' : PN.names[k] || 'Bot ' + k : HUM.n > 1 && k < HUM.n ? HUM.names[k] : k ? 'Bot ' + k : 'Sen', col: COLS[k], bot: k >= (PN ? PN.names.length : HUM.n), pos: 0, from: null, hist: [], ch: 0, coins: 15, items: [], x: x + (k - 1.5) * .5, y, z, gy: y, yaw: 0, moving: false, win: false, lose: false, hurt: 0, jump: 0, wins: 0, aw: {coin: 0, roll: 0, n: 0, back: 0, it: 0, six: 0, q: 0}, steps: 0, frozen: false, shield: false} });
   placeChest(); PG.box.t = 9; PG.box.hit = 1; buildHud()
 }
 function buildHud() { $('#hud').innerHTML = PG.ps.map(p => `<div class="pl" id="pl${p.i}" style="--c:${p.col}"><div class="rb">1</div><div class="av"><img alt="" src="${ART[p.i].src}" style="box-shadow:0 0 0 2px ${p.col};border-radius:50%"></div><div><div class="n">${p.name}</div><div class="v"><b><img class="chi" alt="" src="a/f85abd1341de.webp"><span class="st">0</span></b><i><img class="ci" alt="" src="${IMG.coin.src}"><span class="co">10</span></i></div><div class="it"></div></div></div>`).join(''); hud() }
@@ -830,7 +841,7 @@ const late = 8; // from this round on the chest is on sale, so a long party ends
 const rankList = () => [...PG.ps].sort((a, b) => b.ch - a.ch || b.coins - a.coins || cdist(a) - cdist(b));
 /* one small task for each party; people on one phone share a bigger one: [icon, text, how many, count] */
 const GOALS = [['🎮', n => n > 1 ? n + ' mini oyunda birinci ol' : 'Bir mini oyunda birinci ol', 1, p => p.wins], ['💰', n => `Toplam ${n} altın topla`, 35, p => p.aw.coin], ['🎒', n => n + ' eşya kullan', 2, p => p.aw.it], ['🎲', n => n > 1 ? `Zarda ${n} kez 6 at` : 'Zarda bir kez 6 at', 1, p => p.aw.six], ['❓', n => n + ' kez soru işaretine gel', 2, p => p.aw.q]], GOALP = 40;
-function goalStep() { const g = PG.mode === 'party' && PG.goal, e = $('#goal'), us = PG.ps.filter(p => !p.bot); if (!g || !us.length) { e.textContent = ''; return } const T = g[2] * HUM.n, n = Math.min(T, us.reduce((s, p) => s + g[3](p), 0)); e.textContent = `🎯 ${g[0]} ${n}/${T}`; e.classList.toggle('ok', n >= T);
+function goalStep() { const g = PG.mode === 'party' && PG.goal, e = $('#goal'), us = PG.ps.filter(p => PN ? p === ME() : !p.bot); if (!g || !us.length) { e.textContent = ''; return } const T = g[2] * HUM.n, n = Math.min(T, us.reduce((s, p) => s + g[3](p), 0)); e.textContent = `🎯 ${g[0]} ${n}/${T}`; e.classList.toggle('ok', n >= T);
   if (n >= T && !PG.goalOk) { PG.goalOk = true; try { PZG && PZG.addGold && PZG.addGold(GOALP) } catch (e) {} setTimeout(() => { msg(`🎯 Görev tamam! +${GOALP} 🪙`, 2600); SFX.star(); confetti(60) }, 700) } }
 function hud() { const order = rankList();
   for (const p of PG.ps) { const e = $('#pl' + p.i); if (!e) continue; e.querySelector('.st').innerHTML = p.ch + '<i>/' + GOALC + '</i>'; e.querySelector('.co').textContent = p.coins; e.querySelector('.rb').textContent = order.indexOf(p) + 1; { const h = (p.shield ? pic('shield') : '') + (p.frozen ? pic('freeze') : '') + p.items.map(pic).join(''), o = e.querySelector('.it'); if (o.dataset.h !== h) { o.dataset.h = h; o.innerHTML = h } }; e.classList.toggle('on', PG.cur === p) }
@@ -854,13 +865,14 @@ function targets(p, k) { const rk = rankList(); return PG.ps.filter(q => q !== p
 const bestOf = L => L.filter(e => !e.no).sort((a, b) => b.v - a.v)[0];
 /* gives the chosen rival, or null when nobody can be hit or the person changed their mind. Tapping a card shows that rival on the board, the big button does it */
 async function pickTarget(p, k, must) {
-  const L = targets(p, k), top = bestOf(L); if (!top) { if (!must) { msg(k === 'swap' ? 'Sandığa en yakın sensin' : k === 'trap' ? 'Buraya tuzak kurulamaz' : 'Seçecek kimse yok'); await sleep(900) } return null } if (p.bot) return top;
+  const L = targets(p, k), top = bestOf(L); if (!top) { if (!must) { msg(k === 'swap' ? 'Sandığa en yakın sensin' : k === 'trap' ? 'Buraya tuzak kurulamaz' : 'Seçecek kimse yok'); await sleep(900) } return null } if (p.bot) return top; if (p !== ME()) msg(`${ITEMS[k] ? ITEMS[k].e : '🎯'} ${p.name} hedef seçiyor`);
+  const v = await decide(p, () => aimAt(p, k, L, top, must), () => top.q.i), r = L.find(e => e.q.i === v && !e.no) || (must ? top : null); if (r) { SFX.hit(); buzz(25) } return r }
+async function aimAt(p, k, L, top, must) {
   const e = $('#aim'); let cur = null; e.style.setProperty('--a', `rgb(${AIMC[k].map(v => v * 255 | 0)})`);
   e.innerHTML = `<b>${pic(k)}<span>Kime kullanacaksın?</span></b><div class="w">${L.map(({q, no}, i) => `<button data-i="${i}" ${no ? 'disabled' : ''} style="--c:${q.col}"><img alt="" src="${ART[q.i].src}">${q.shield ? `<u>${pic('shield')}</u>` : q.frozen ? `<u>${pic('freeze')}</u>` : ''}<strong>${q.name}</strong>${no ? `<small>${no}</small>` : `<em><i><img alt="" src="a/f85abd1341de.webp">${q.ch}</i><i><img alt="" src="${IMG.coin.src}">${q.coins}</i></em>`}</button>`).join('')}</div><div class="d">${must ? '' : '<button class="x">Vazgeç</button>'}<button class="ok">${DOIT[k]}</button></div>`;
   const show = i => { cur = L[i]; const q = cur.q; e.querySelectorAll('[data-i]').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); e.classList.toggle('sh', !!q.shield); PG.aim = {q, k, n: k === 'swap' ? p.pos : cur.n, c: AIMC[k], t: 0}; const a = cur.n != null ? WP[cur.n] : null; PG.follow = null; Object.assign(PG.camT, {x: a ? (q.x + a[0]) / 2 : q.x, y: q.gy + (H > W ? -.4 : .2), z: (a ? (q.z + a[2]) / 2 : q.z) + (H > W ? .6 : 1), d: wide(a ? 11.5 : 10), el: .52, yaw: 0}) };
   show(L.indexOf(top)); e.classList.add('on'); SFX.whoosh();
-  const r = await new Promise(res => { e.onclick = ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.i) { SFX.tick(); buzz(12); show(+b.dataset.i) } else res(b.classList.contains('ok') ? cur : null) } });
-  e.onclick = null; e.classList.remove('on'); PG.aim = null; if (r) { SFX.hit(); buzz(25) } return r }
+  return tapped(done => { e.onclick = ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.i) { SFX.tick(); buzz(12); show(+b.dataset.i) } else done(b.classList.contains('ok') ? cur.q.i : -1) } }, () => { e.onclick = null; e.classList.remove('on'); PG.aim = null }, () => cur.q.i) }
 /* ---------- how using them looks ---------- */
 /* one movement that takes d seconds; f gets 0 to 1. It goes with the speed of a bot's turn, like sleep() */
 const act = (d, f) => new Promise(res => PG.acts.push({d, f, res, t: 0}));
@@ -902,32 +914,37 @@ async function useItem(p, k) {
   p.items.splice(p.items.indexOf(k), 1); p.aw.it++; hud(); await USE[k](p, T); focus(p); hud(); return true
 }
 async function botItems(p) { if (!p.items.length) return; const L = leaderOf(p), d = cdist(p), rich = p.coins >= PG.price, nr = ahead(p)[0];
-  const pick = p.items.find(k => (k === 'freeze' && !L.frozen && (L.ch || L.coins >= PG.price)) || (k === 'swap' && nr && d - cdist(nr) > 6) || (k === 'trap' && PG.ps.some(q => q !== p && cdist(q) < 12) && bestOf(targets(p, k))) || (k === 'dice2' && rich) || (k === 'mdice' && (rich || Math.random() < .4)) || (k === 'magnet' && !rich) || (k === 'rocket' && rich) || (k === 'rope' && PG.rope <= 0 && Math.random() < .3 && !PG.ps.some(q => isBridge(q.pos))) || (k === 'bar' && p.pos && p.pos !== PG.box.n && !PG.objs.some(o => o.n === p.pos) && Math.random() < .5) || (k === 'shield' && !p.shield));
+  const pick = p.items.find(k => (k === 'freeze' && !L.frozen && (L.ch || L.coins >= PG.price)) || (k === 'swap' && nr && d - cdist(nr) > 6) || (k === 'trap' && PG.ps.some(q => q !== p && cdist(q) < 12) && bestOf(targets(p, k))) || (k === 'dice2' && rich) || (k === 'mdice' && (rich || RND() < .4)) || (k === 'magnet' && !rich) || (k === 'rocket' && rich) || (k === 'rope' && PG.rope <= 0 && RND() < .3 && !PG.ps.some(q => isBridge(q.pos))) || (k === 'bar' && p.pos && p.pos !== PG.box.n && !PG.objs.some(o => o.n === p.pos) && RND() < .5) || (k === 'shield' && !p.shield));
   if (pick) await useItem(p, pick) }
 /* ---------- finding the way: every route of k squares, and what it is worth ---------- */
 const GUNN = 5, TILEI = {gun: '🎯', c: '💰', r: '💥', q: '❓', ava: '🏔️', tele: '🌀', shop: '🛒', bridge: '🌉', start: '🔥', chest: '🎁'};
 const toChest = n => exits(n).reduce((a, b) => PG.cd[b] < PG.cd[a] ? b : a);
 function plan(p, k, first) { const rich = p.coins >= PG.price, W2 = {c: 3, r: -4, q: 1.5, ava: -6, bridge: -4, start: 4, gun: rich ? 3 : 1, tele: rich ? -2 : 1, shop: p.coins > PG.price + 6 ? 2 : .5}; let best = null;
   const go = (n, from, left, f, sum) => { if (PG.box && n === PG.box.n && f != null && rich) { const v = 90 + left; if (!best || v > best.v) best = {v, n, f, hit: 1}; return }
-    if (!left) { const fl = PG.flags.find(q => q.n === n), v = sum + (fl ? (fl.p === p ? TOLL : -TOLL) : W2[PG.tiles[n]] || 0) - (PG.cd ? PG.cd[n] * (rich ? 1.4 : .3) : 0) + Math.random() * .4; if (!best || v > best.v) best = {v, n, f}; return }
+    if (!left) { const fl = PG.flags.find(q => q.n === n), v = sum + (fl ? (fl.p === p ? TOLL : -TOLL) : W2[PG.tiles[n]] || 0) - (PG.cd ? PG.cd[n] * (rich ? 1.4 : .3) : 0) + RND() * .4; if (!best || v > best.v) best = {v, n, f}; return }
     for (const m of from == null && first != null ? [first] : exits(n, from)) go(m, n, left - 1, f ?? m, sum + (PG.objs.some(o => o.n === m && o.by !== p) ? -8 : 0)) };
   go(p.pos, null, k, null, 0); return best }
 const steps = (p, v) => v * (SPD.quick ? 2 : 1) + (p.rk || 0);
 /* the magic die: every face shows the best square it leads to, on its button and on the board */
 async function pickDie(p) {
-  const L = [1, 2, 3, 4, 5, 6].map(v => { const b = plan(p, steps(p, v)), fl = PG.flags.find(f => f.n === b.n); return {n: b.n, v: b.v, i: b.hit ? '🎁' : fl && fl.p !== p ? '🚩' : TILEI[PG.tiles[b.n]] || '💰'} });
-  if (p.bot) return 1 + L.reduce((a, q, i) => q.v > L[a].v ? i : a, 0);
+  const all = () => [1, 2, 3, 4, 5, 6].map(v => { const b = plan(p, steps(p, v)), fl = PG.flags.find(f => f.n === b.n); return {n: b.n, v: b.v, i: b.hit ? '🎁' : fl && fl.p !== p ? '🚩' : TILEI[PG.tiles[b.n]] || '💰'} });
+  const top = () => { const L = all(); return 1 + L.reduce((a, q, i) => q.v > L[a].v ? i : a, 0) }; if (p.bot) return top();
+  const v = await decide(p, () => dieBar(p, loc(all), top), top); focus(p); return Math.max(1, Math.min(6, v | 0)) }
+function dieBar(p, L, top) {
   if (!p.dbl) PG.pk = L; PG.follow = null; const b = WP[L[5].n]; Object.assign(PG.camT, {x: (p.x + b[0]) / 2, y: p.gy + .5, z: (p.z + b[2]) / 2 + 1.5, d: Math.min(24, 11 + Math.hypot(b[0] - p.x, b[2] - p.z) * .75) * (W < H ? 1.7 : 1), el: .95});
   const e = $('#pick'); e.innerHTML = '<b>Kaç gelsin?</b><div>' + L.map((q, i) => `<button data-v="${i + 1}" aria-label="${i + 1}"><i style="background-position:${i * 20}% 0"></i>${p.dbl ? '' : `<span>${q.i}</span>`}</button>`).join('') + '</div>'; e.classList.add('on');
-  return new Promise(res => { e.onclick = ev => { const t = ev.target.closest('[data-v]'); if (!t) return; e.onclick = null; e.classList.remove('on'); PG.pk = null; focus(p); res(+t.dataset.v) } }) }
+  return tapped(done => { e.onclick = ev => { const t = ev.target.closest('[data-v]'); if (t) done(+t.dataset.v) } }, () => { e.onclick = null; e.classList.remove('on'); PG.pk = null }, top) }
 function itemBar(p, on) { const b = $('#items'); if (!on || !p.items.length) { b.classList.remove('on'); b.innerHTML = ''; return } b.innerHTML = p.items.map((k, i) => `<button data-k="${k}"${AIMC[k] ? ' class="at"' : ''}><i>${pic(k)}</i><span>${ITEMS[k].n}</span></button>`).join(''); b.classList.add('on') }
 async function shopVisit(p) {
-  if (p.bot) { const can = IK.filter(k => ITEMS[k].p <= p.coins - 3); if (can.length && p.items.length < 3 && Math.random() < .8) { const k = can[rnd(can.length)]; addCoins(p, -ITEMS[k].p, 1); flyCoins(p, -ITEMS[k].p, false); giveItem(p, k); msg(`🛒 ${p.name} ${ITEMS[k].n} aldı`); await sleep(1100) } return }
-  return new Promise(res => { const ov = $('#shop'); $('#shopc').textContent = p.coins;
+  if (p.bot) { const can = IK.filter(k => ITEMS[k].p <= p.coins - 3); if (can.length && p.items.length < 3 && RND() < .8) { const k = can[rnd(can.length)]; addCoins(p, -ITEMS[k].p, 1); flyCoins(p, -ITEMS[k].p, false); giveItem(p, k); msg(`🛒 ${p.name} ${ITEMS[k].n} aldı`); await sleep(1100) } return }
+  if (p !== ME()) msg(`🛒 ${p.name} dükkânda`); const k = await decide(p, () => shopBar(p), () => 0);
+  if (IK.includes(k) && ITEMS[k].p <= p.coins && p.items.length < 3) { addCoins(p, -ITEMS[k].p, 1); giveItem(p, k); if (p !== ME()) msg(`🛒 ${p.name} ${ITEMS[k].n} aldı`) } }
+function shopBar(p) {
+  return tapped(done => { const ov = $('#shop'); $('#shopc').textContent = p.coins;
     const gone = [...IK].sort(() => Math.random() - .5).slice(8);   // eight of the goods are out at each visit
     $('#shopl').innerHTML = IK.filter(k => !gone.includes(k)).map(k => `<button data-k="${k}" ${ITEMS[k].p > p.coins || p.items.length >= 3 ? 'disabled' : ''}><i>${pic(k)}</i><b>${ITEMS[k].n}</b><small>${ITEMS[k].d}</small><em>🪙 ${ITEMS[k].p}</em></button>`).join('');
-    $('#shopl').insertAdjacentHTML('beforebegin', ''); $('#shopf').textContent = p.items.length >= 3 ? '🎒 Çantan dolu (en fazla 3 eşya)' : 'Bir eşya seç'; ov.classList.add('on'); const done = () => { ov.classList.remove('on'); $('#shopl').onclick = $('#shopx').onclick = null; res() };
-    $('#shopx').onclick = done; $('#shopl').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k; addCoins(p, -ITEMS[k].p, 1); giveItem(p, k); done() } }) }
+    $('#shopl').insertAdjacentHTML('beforebegin', ''); $('#shopf').textContent = p.items.length >= 3 ? '🎒 Çantan dolu (en fazla 3 eşya)' : 'Bir eşya seç'; ov.classList.add('on');
+    $('#shopx').onclick = () => done(0); $('#shopl').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; done(b.dataset.k) } }, () => { $('#shop').classList.remove('on'); $('#shopl').onclick = $('#shopx').onclick = null }, () => 0, 25) }
 // ---------- movement ----------
 /* one square further, as part of a run: the path is a smooth curve through the squares, and only the first and the last step change speed */
 function run(p, to, prev, next, o = {}) { return new Promise(res => { const a = [p.x, p.gy ?? p.y, p.z], b = WP[to], c0 = prev != null ? WP[prev] : [2 * a[0] - b[0], a[1], 2 * a[2] - b[2]], c1 = next != null ? WP[next] : [2 * b[0] - a[0], b[1], 2 * b[2] - a[2]], d = o.d || (p.boost ? .22 : .34); p.tw = {a, b, c0, c1, run: 1, in: o.in, out: o.out, t: o.in ? 0 : Math.min(.9, (p.lo || 0) / d), d, arc: .13, res}; p.lo = 0; p.moving = true }) }
@@ -940,13 +957,13 @@ function wayAt(p, L, x, y) { const [cx, cy] = G3.proj(p.x, p.z, p.gy), B = PG.di
 /* a person taps an arrow on the board; the number is the way to the chest in squares */
 async function pickWay(p, L, left) {
   p.moving = false; const D = PG.box ? L.map(m => reach(m, p.pos)[PG.box.n] + 1) : []; const b = PG.box ? SIDE[PG.box.n] : [p.x, p.z], far = Math.hypot(b[0] - p.x, b[1] - p.z), k = Math.min(3, far * .2) / (far || 1); PG.follow = null; Object.assign(PG.camT, {x: p.x + (b[0] - p.x) * k, y: p.gy + .4, z: p.z + (b[1] - p.z) * k, d: wide(13), el: .92, yaw: 0}); PG.hl2 = L;
+  if (p !== ME()) SFX.tick(); const to = await decide(p, () => wayBar(p, L, D, left), () => plan(p, left).f); PG.dirs = PG.hl2 = null; focus(p); return L.includes(to) ? to : L[0] }
+function wayBar(p, L, D, left) {
   const e = $('#dirs'); e.innerHTML = L.map((m, i) => `<button data-m="${m}" class="${D[i] === Math.min(...D) ? 'best' : ''}" aria-label="${D[i]}"><i></i>${D[i] < 99 ? `<span><img alt="" src="a/128605efb6a2.webp">${D[i]}</span>` : ''}</button>`).join(''); e.classList.add('on'); PG.dirs = {p, L, b: [...e.children]}; SFX.tick();
-  const to = await new Promise(res => { const done = m => { clearTimeout(tm); e.onclick = null; res(m) }, tm = setTimeout(() => done(plan(p, left).f), 15000), t0 = performance.now(), pick = m => { SFX.hit(); buzz(15); done(m) };
+  return tapped(done => { const tm = setTimeout(() => done(loc(() => plan(p, left).f)), 15000), t0 = performance.now(), pick = m => { clearTimeout(tm); SFX.hit(); buzz(15); done(m) };
     /* the choice is made the moment the finger lands: the arrows still glide with the camera, so a click (press and release on the same arrow) was often lost */
     wayTap = ev => { if (!PG.dirs || ev.target.closest('button:not([data-m]),.ov,#items') || performance.now() - t0 < 200) return; const m = wayAt(p, L, ev.clientX, ev.clientY); if (m != null) { ev.preventDefault(); pick(m) } };
-    e.onclick = ev => { const t = ev.target.closest('[data-m]'); if (t) pick(+t.dataset.m) } });
-  wayTap = null;
-  e.classList.remove('on'); PG.dirs = PG.hl2 = null; focus(p); return to }
+    e.onclick = ev => { const t = ev.target.closest('[data-m]'); if (t) pick(+t.dataset.m) } }, () => { wayTap = e.onclick = null; e.classList.remove('on'); PG.dirs = null }, () => plan(p, left).f, 16) }
 /* the square where this walk ends, as soon as no fork is left on the way; it glows so that everybody sees what is coming */
 function destOf(p, from, n, left) { const stop = m => PG.box && PG.box.n === m && p.coins >= PG.price; while (left > 0 && !stop(n)) { const L = exits(n, from); if (L.length !== 1) return null; from = n; n = L[0]; left-- } const o = PG.dest; return o && o.n === n ? o : {n, t: 0, bad: 'r ava'.split(' ').includes(PG.tiles[n]), box: stop(n)} }
 async function moveSteps(p, v, opt = {}) {
@@ -960,7 +977,7 @@ async function moveSteps(p, v, opt = {}) {
       if (p.shield) { p.shield = false; msg('🛡️ Kalkan bombayı engelledi!'); await sleep(900); continue } p.hurt = 1.2; msg(`💣 ${p.name}: 3 kare geri`); await sleep(700); await moveBack(p, 3); break }
     if (ob && ob.k === 'bar') { PG.objs.splice(PG.objs.indexOf(ob), 1); p.moving = false; SFX.land(); spr(0, p.x, p.gy + .3, p.z, 2, .6, .4); p.hurt = .8; msg(`🧱 ${p.name} barikata takıldı!`); await sleep(1100); break }
     if (PG.box && PG.box.n === to && await tryChest(p)) break;
-    if (!opt.quiet && PG.tiles[to] === 'shop' && p.steps > 0) { p.moving = false; if (p.bot || p.items.length < 3 && p.coins >= Math.min(...IK.map(k => ITEMS[k].p)) && await ask('🛒 DÜKKÂN', `Uğramak ister misin? (Altının: ${p.coins})`, 'Uğra', 'Geç')) await shopVisit(p) }
+    if (!opt.quiet && PG.tiles[to] === 'shop' && p.steps > 0) { p.moving = false; if (p.bot || p.items.length < 3 && p.coins >= Math.min(...IK.map(k => ITEMS[k].p)) && await decide(p, () => ask('🛒 DÜKKÂN', `Uğramak ister misin? (Altının: ${p.coins})`, 'Uğra', 'Geç', 12), () => false)) await shopVisit(p) }
   }
   p.moving = false; p.steps = 0; PG.dest = null; hud()
 }
@@ -994,13 +1011,13 @@ const EVENTS = [
   {t: 'SİHİRLİ İKSİR', i: 'potion', s: 'Sonraki turda çift zar atarsın', f: async p => { p.dbl = true; spr(5, p.x, p.gy + 1, p.z, 2.4, .8, .5, [.8, .5, 1]); await sleep(500) }},
   {t: 'ALTIN ANAHTAR', i: 'key', s: 'Gizli kasa: +8 altın', f: async p => { addCoins(p, 8); await sleep(400) }},
   {t: 'KAYAN YILDIZ', i: 'comet', s: 'Sonuncuysan 6, değilsen 2 kare koş', f: async p => { const n = rankList()[3] === p ? 6 : 2; await sleep(300); await moveSteps(p, n, {quiet: true}); return 'again' }},
-  {t: 'UYUYAN EJDERHA', i: 'dragon', s: 'Sessizce hazinesini al...', f: async p => { await sleep(900); if (Math.random() < .55) { msg('Uyanmadı! +7 altın'); addCoins(p, 7) } else { msg('Ejderha uyandı! -4 altın'); p.hurt = 1.2; burst(p.x, p.gy, p.z, [1, .5, .15], 18); SFX.bad(); buzz(80); addCoins(p, -4) } await sleep(800) }},
+  {t: 'UYUYAN EJDERHA', i: 'dragon', s: 'Sessizce hazinesini al...', f: async p => { await sleep(900); if (RND() < .55) { msg('Uyanmadı! +7 altın'); addCoins(p, 7) } else { msg('Ejderha uyandı! -4 altın'); p.hurt = 1.2; burst(p.x, p.gy, p.z, [1, .5, .15], 18); SFX.bad(); buzz(80); addCoins(p, -4) } await sleep(800) }},
   {t: 'TUZAK KAPISI', i: 'trapd', s: '3 kare geri', f: async p => { if (p.shield) { p.shield = false; msg('🛡️ Kalkan sayesinde düşmedin!'); await sleep(900); return } p.hurt = 1.2; SFX.bad(); await moveBack(p, 3) }},
   {t: 'GÖKKUŞAĞI', i: 'rainbow', s: 'Sandığa doğru 4 kare!', f: async p => { await sleep(300); await moveSteps(p, 4, {quiet: true}); return 'again' }},
   {t: 'KAR TOPU', i: 'snowb', s: 'Seçtiğin rakip 2 kare geri', f: async p => { const T = await pickTarget(p, 'snowb', 1), o = T.q; await hurl(p, [o.x, o.gy + 1.4, o.z], {k: 'snow', gl: [.8, .95, 1, .35], gr: .9, tr: [.85, .95, 1]}); puff(o.x, o.gy + 1, o.z, [.9, .97, 1], 24, .7, 1.4); if (!await blocked(o, '🛡️ Kalkan kar topunu durdurdu!')) { o.hurt = 1; spr(3, o.x, o.gy + 1, o.z, 2.4, .8, .3); SFX.hit(); SFX.land(); buzz(50); await sleep(350); focus(o); await moveBack(o, 2) } focus(p); await sleep(400) }},
   {t: 'SÜRPRİZ BİLET', i: 'ticket', s: 'Bir eşya ve +3 altın', f: async p => { giveItem(p, IK[rnd(IK.length)]); await sleep(350); addCoins(p, 3); await sleep(400) }},
   {t: 'ÜÇ SANDIK', i: 'chest', s: 'Birini seç: ikisinde ödül var', w: 2, f: async p => {
-    const L = [['💰 +10', q => addCoins(q, 10)], ['🎁', q => giveItem(q, IK[rnd(IK.length)])], ['💥 -4', q => { q.hurt = 1; SFX.bad(); addCoins(q, -4) }]].sort(() => Math.random() - .5);
+    const L = mix([['💰 +10', q => addCoins(q, 10)], ['🎁', q => giveItem(q, IK[rnd(IK.length)])], ['💥 -4', q => { q.hurt = 1; SFX.bad(); addCoins(q, -4) }]]);
     const k = await pickCard(p, 'Bir sandık seç', L.map(() => pic('chest')), L.map(q => q[0])); L[k][1](p); if (L[k][0] !== '💥 -4') { SFX.star(); face(p, '🤩') } else face(p, '😭'); await sleep(900) }},
   {t: 'TAŞ KAĞIT MAKAS', i: 'duel', s: 'Kazanan 6 altın alır', w: 2, f: async p => {
     const o = PG.ps.filter(q => q !== p).sort((a, b) => b.coins - a.coins)[0], R = ['✊', '✋', '✌️']; msg(`⚔️ ${p.name} ve ${o.name} karşı karşıya!`, 1600); await sleep(1000);
@@ -1009,9 +1026,10 @@ const EVENTS = [
 const EVBAG = EVENTS.flatMap(e => Array(e.w || 1).fill(e));   // events where the player chooses come up more often
 /* three cards in the middle of the screen: a person taps one, a bot takes one by chance. With backs given, the cards turn over afterwards */
 async function pickCard(p, title, faces, backs) {
-  if (p.bot && !backs) return rnd(3);
+  if (p.bot && !backs) return rnd(3); const three = () => rnd(3);
+  if (!backs && p !== ME()) { msg(`${p.name} seçiyor`); return Math.max(0, Math.min(2, await decide(p, null, three) | 0)) }   // a friend's hand stays secret until both have chosen
   const e = $('#cards'); e.innerHTML = `<b>${title}</b><div>${faces.map((f, i) => `<button data-c="${i}"><i>${f}</i></button>`).join('')}</div>`; e.classList.add('on'); SFX.whoosh(); let k;
-  if (p.bot) { await sleep(900); k = rnd(3) } else k = await new Promise(res => { e.onclick = ev => { const b = ev.target.closest('[data-c]'); if (b) { e.onclick = null; res(+b.dataset.c) } } });
+  if (p.bot) { await sleep(900); k = rnd(3) } else k = Math.max(0, Math.min(2, await decide(p, () => tapped(done => { e.onclick = ev => { const b = ev.target.closest('[data-c]'); if (b) done(+b.dataset.c) } }, () => { e.onclick = null }, three), three) | 0));
   const B = [...e.querySelectorAll('button')]; if (backs || HUM.n < 2) B.forEach((b, i) => b.classList.add(i === k ? 'sel' : 'dim')); SFX.hit(); buzz(20);
   if (backs) { await sleep(300); B[k].classList.add('open'); B[k].innerHTML = `<i>${backs[k]}</i>`; await sleep(650); B.forEach((b, i) => { if (i !== k) { b.classList.add('open'); b.innerHTML = `<i>${backs[i]}</i>` } }); await sleep(1000) } else await sleep(260);
   e.classList.remove('on'); await sleep(200); return k }
@@ -1042,18 +1060,22 @@ async function land(p) {
   else if (ty === 'gun') { banner('TOP ATIŞI!', '', 'bolt'); let n = p.pos; for (let k = 0; k < GUNN && n !== PG.box.n; k++) n = toChest(n); p.yaw = Math.atan2(WP[n][0] - x, WP[n][2] - z); SFX.roll(); await sleep(900); PG.gun = {i: p.pos, t: PG.t}; SFX.boom(); buzz([40, 30, 90]); burst(x, y + .8, z, [1, .7, .2], 26); spr(0, x, y + .6, z, 3, .7, .6); p.pos = n; settle(p); await hop(p, WP[n], .95, 5.5); p.moving = false; burst(p.x, p.gy, p.z, [1, .9, .4], 18); hud(); await sleep(500); if (n === PG.box.n && await tryChest(p)) p.opened = 0 }
   else if (ty === 'tele') { banner('IŞINLANMA!', '', 'tele'); PG.tp = [{x, y, z, t: 0}]; SFX.whoosh(); await sleep(800); const D = reach(p.pos), C = WP.map((_, i) => i).filter(i => !isBridge(i) && D[i] > 5 && i !== PG.box.n && PG.tiles[i] !== 'tele'); p.pos = C[rnd(C.length)]; settle(p); const [nx, ny, nz] = WP[p.pos]; p.x = nx; p.y = p.gy = ny; p.z = nz; PG.tp.push({x: nx, y: ny, z: nz, t: 0}); focus(p); hud(); await sleep(1300) }
   else if (ty === 'bridge') { const crowd = PG.ps.filter(q => q !== p && isBridge(q.pos)).length, ch = crowd ? .5 : .33; msg('🌉 Köprü sallanıyor...', 1200); p.hurt = .4; await sleep(1100);
-    if (Math.random() < ch) { if (p.shield) { p.shield = false; msg('🛡️ Kalkan sayesinde düşmedin!'); await sleep(900) } else { banner('KÖPRÜ ÇÖKTÜ!', '', 'bar'); SFX.bad(); buzz([80, 40, 120]); p.hurt = 1.5; spr(0, x, y, z, 2.6, .9, -1); let b = p.hist.length ? p.hist.pop() : RACE.fork; while (isBridge(b)) b = p.hist.length ? p.hist.pop() : RACE.fork; const [fx2, fy, fz] = WP[b]; await hop(p, [x, y - 6, z], .5, .2); p.pos = b; settle(p); p.x = fx2; p.y = p.gy = fy; p.z = fz; p.moving = false; spr(1, fx2, fy + 1, fz, 2, .7, .5); focus(p); hud(); await sleep(1100) } }
+    if (RND() < ch) { if (p.shield) { p.shield = false; msg('🛡️ Kalkan sayesinde düşmedin!'); await sleep(900) } else { banner('KÖPRÜ ÇÖKTÜ!', '', 'bar'); SFX.bad(); buzz([80, 40, 120]); p.hurt = 1.5; spr(0, x, y, z, 2.6, .9, -1); let b = p.hist.length ? p.hist.pop() : RACE.fork; while (isBridge(b)) b = p.hist.length ? p.hist.pop() : RACE.fork; const [fx2, fy, fz] = WP[b]; await hop(p, [x, y - 6, z], .5, .2); p.pos = b; settle(p); p.x = fx2; p.y = p.gy = fy; p.z = fz; p.moving = false; spr(1, fx2, fy + 1, fz, 2, .7, .5); focus(p); hud(); await sleep(1100) } }
     else { msg('😅 Köprü dayandı!'); await sleep(700) } }
   await sleep(700)
 }
-async function hitDie(p, human) { const D = {p, s: Math.random() * 9, sc: .01}; PG.dice.push(D); const spin = human ? setInterval(SFX.roll, 160) : 0;
-  if (human) await waitRoll(); else { await sleep(900 + Math.random() * 500); if (PG.cur === p && Math.random() < .4) { addCoins(p, LUCK, true); gainTag(p, `🎯 +${LUCK}💰`) } }
-  clearInterval(spin); const v = p.pick || 1 + rnd(6); p.pick = 0; p.jump = .5; await sleep(230); PG.dice = PG.dice.filter(d => d !== D); SFX.hit(); burst(p.x, p.gy + 2.6, p.z, [1, 1, 1], 8); spr(1, p.x, p.gy + 2.3, p.z, 1.6, .5, .3); buzz(30); PG.nums.push({v, t: 0, p}); if (v === 6 && !PG.line) p.aw.six++; return v }
+/* everything chance decides is drawn before the first wait: several dice may roll at once */
+async function hitDie(p, human) { const D = {p, s: Math.random() * 9, sc: .01}, V = 1 + rnd(6), nap = 900 + RND() * 500, luck = RND() < .4; PG.dice.push(D); const spin = human ? setInterval(SFX.roll, 160) : 0;
+  if (human) for (;;) { const a = await decide(p, waitRoll, () => ({b: 0})) || {};
+    if (p.items.includes(a.k)) { PG.busy = true; itemBar(p, false); await useItem(p, a.k); PG.busy = false; focus(p); itemBar(p, p === ME()); continue }
+    if (a.b) { SFX.star(); addCoins(p, LUCK, true); gainTag(p, `🎯 +${LUCK}💰`); burst(p.x, p.gy + 1.4, p.z, [1, .85, .3], 14) } break }
+  else { await sleep(nap); if (PG.cur === p && luck) { addCoins(p, LUCK, true); gainTag(p, `🎯 +${LUCK}💰`) } }
+  clearInterval(spin); const v = p.pick || V; p.pick = 0; p.jump = .5; await sleep(230); PG.dice = PG.dice.filter(d => d !== D); SFX.hit(); burst(p.x, p.gy + 2.6, p.z, [1, 1, 1], 8); spr(1, p.x, p.gy + 2.3, p.z, 1.6, .5, .3); buzz(30); PG.nums.push({v, t: 0, p}); if (v === 6 && !PG.line) p.aw.six++; return v }
 const ONEC = 3; // coins for rolling a one
 async function turn(p) {
-  PG.cur = p; $('#ff').classList.toggle('on', p.bot); hud(); focus(p); await sleep(SPD.quick && p.bot ? 350 : 650);
+  PG.cur = p; $('#ff').classList.toggle('on', p.bot && !PN); hud(); focus(p); await sleep(SPD.quick && p.bot ? 350 : 650);
   if (p.frozen) { banner(`${p.name} DONMUŞ!`, '', 'freeze'); await sleep(1000); p.frozen = false; p._ic = 0; hud(); SFX.shatter(); buzz(50); G3.pieces('shard', p.x, p.gy + 1.5, p.z, 18, p.gy, .85, 1.2); puff(p.x, p.gy + .4, p.z, [.8, .96, 1], 20, .7, 1.6); face(p, '🥶'); await sleep(1100); PG.cur = null; hud(); return }
-  if (!p.bot) { banner(HUM.n > 1 ? p.name + ' OYNUYOR' : 'SENİN SIRAN!', PG.tip > 1 ? '' : 'Işık sarıdayken bas: +2 altın'); PG.tip = (PG.tip || 0) + 1; await sleep(500); itemBar(p, true) } else await botItems(p);
+  if (!p.bot) { if (p !== ME()) banner(p.name + ' OYNUYOR'); else { banner(HUM.n > 1 ? p.name + ' OYNUYOR' : 'SENİN SIRAN!', PG.tip > 1 ? '' : 'Işık sarıdayken bas: +2 altın'); PG.tip = (PG.tip || 0) + 1 } await sleep(500); itemBar(p, p === ME()) } else await botItems(p);
   const chosen = p.pick; let v = await hitDie(p, !p.bot); p.aw.roll += v; p.aw.n++; itemBar(p, false); await sleep(650);
   const one = chosen ? 0 : v; if (p.dbl) { p.dbl = false; const v2 = await hitDie(p, false); await sleep(650); v += v2; pop(p, '= ' + v, '#ffe36b', 1); await sleep(500) }
   else if (one === 6) {   // a six gives one more roll, a one gives a few coins
@@ -1068,7 +1090,7 @@ async function turn(p) {
   if (!p.opened) await crash(p); await land(p); PG.cur = null; hud(); if (p.ch >= GOALC) return 'win'
 }
 
-$('#items').onclick = async e => { const p = PG.cur, b = e.target.closest('[data-k]'); if (!p || p.bot || PG.busy || !b || !rollRes) return; PG.busy = true; $('#roll').classList.remove('on'); itemBar(p, false); const ok = await useItem(p, b.dataset.k); PG.busy = false; focus(p); itemBar(p, true); if (rollRes) $('#roll').classList.add('on') };
+$('#items').onclick = e => { const p = PG.cur, b = e.target.closest('[data-k]'); if (p && p === ME() && b && rollRes) doRoll({k: b.dataset.k}) };
 
 // ---------- audio (tiny synth) ----------
 let AC = null; const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume() } catch (e) {} return AC };
@@ -1097,12 +1119,14 @@ $('#hum').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) retur
 /* the choice is kept for the next party */
 try { SPD.on = localStorage.getItem('zp:ff') === '1' ? 1 : 0; $('#ff').classList.toggle('go', !!SPD.on) } catch (e) {}
 $('#ff').onclick = () => { SPD.on = SPD.on ? 0 : 1; try { localStorage.setItem('zp:ff', SPD.on) } catch (e) {} $('#ff').classList.toggle('go', !!SPD.on); SFX.tick() };
-function ask(title, txt, y = 'Evet', n = 'Hayır') { return new Promise(res => { $('#askt').textContent = title; $('#askp').textContent = txt; $('#askY').textContent = y; $('#askN').textContent = n; $('#ask').classList.add('on'); const f = v => { $('#ask').classList.remove('on'); $('#askY').onclick = $('#askN').onclick = null; res(v) }; $('#askY').onclick = () => f(true); $('#askN').onclick = () => f(false) }) }
-let rollRes = null; function waitRoll() { return new Promise(res => { rollRes = res; $('#roll').style.setProperty('--z', rnd(360) + 'deg'); $('#roll').classList.remove('hit'); $('#roll').classList.add('on'); const me = res; setTimeout(() => { if (rollRes === me && !PG.busy) doRoll() }, 8000) }) }
-const doRoll = () => { if (rollRes) { const r = rollRes; rollRes = null; $('#roll').classList.remove('on'); r() } };
+/* t: the party goes on without an answer after so many seconds (online) */
+function ask(title, txt, y = 'Evet', n = 'Hayır', t) { const shut = () => { $('#ask').classList.remove('on'); $('#askY').onclick = $('#askN').onclick = null }; return (t ? tapped : f => new Promise(r => f(v => { shut(); r(v) })))(f => { $('#askt').textContent = title; $('#askp').textContent = txt; $('#askY').textContent = y; $('#askN').textContent = n; $('#ask').classList.add('on'); $('#askY').onclick = () => f(true); $('#askN').onclick = () => f(false) }, shut, () => false, t) }
+let rollRes = null; function waitRoll() { return tapped(res => { rollRes = res; $('#roll').style.setProperty('--z', Math.floor(Math.random() * 360) + 'deg'); $('#roll').classList.remove('hit'); $('#roll').classList.add('on'); setTimeout(() => { if (rollRes === res) doRoll() }, 8000) }, () => { rollRes = null; $('#roll').classList.remove('on') }, () => ({b: 0})) }
+/* a: {b: 1} on the gold part of the light, {k} when an item is used first */
+const doRoll = (a = {b: 0}) => { if (rollRes) rollRes(a) };
 /* the light runs round the die: a tap while it is in the gold part pays a little */
 const LUCK = 2; function timed() { try { const m = new DOMMatrix(getComputedStyle($('#ring u')).transform), a = (Math.atan2(m.b, m.a) * 57.2958 + 360) % 360, z = parseFloat($('#roll').style.getPropertyValue('--z')) || 0, d = (a - z + 360) % 360; return d < 82 || d > 352 } catch (e) { return false } }
-function tapRoll() { ac(); if (!rollRes) return; const p = PG.cur || PG.ps.find(q => !q.bot); if (p && timed()) { $('#roll').classList.add('hit'); SFX.star(); if (window.GZT) GZT.buzz('good'); addCoins(p, LUCK, true); gainTag(p, `🎯 +${LUCK}💰`); burst(p.x, p.gy + 1.4, p.z, [1, .85, .3], 14) } doRoll() }
+function tapRoll() { ac(); if (!rollRes) return; const b = timed() ? 1 : 0; if (b) { $('#roll').classList.add('hit'); if (window.GZT) GZT.buzz('good') } doRoll({b}) }
 $('#roll').onclick = tapRoll;
 addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { if (rollRes) { if (!PG.busy) tapRoll() } else if (rdyOn) $('#rdy') && $('#rdy').click() } });
 // ---------- mini game frame ----------
@@ -1110,8 +1134,8 @@ function gameSource(g) { try { const el = window.parent.document.getElementById(
 function hook(src) { return src.replace('try { ZG && ZG.addGold && ZG.addGold(gold);', 'try { ZG && ZG.prank && ZG.prank(order.map((p, k) => p.i != null ? p.i : k)); ZG && ZG.addGold && ZG.addGold(gold);')
   .replace('try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {}', 'try { ZG && ZG.pres && ZG.pres(res) } catch (e) {} try { if (ZG && ZG.addGold) ZG.addGold(gold) } catch (e) {}')
   .replace('M.ps.some(p => p.wins >= 2) || M.round >= 3', 'true').replace(/ROUNDS = 7\b/, 'ROUNDS = 4').replace("if (!LS.get('tut', 0)) setTimeout(tutorial, 900);", '').replace("tsize = LS.get('size', 3)", 'tsize = 2') }
-function openGame(g) { // returns controller
-  const C = {loaded: false, done: null}; let doneRes; C.end = new Promise(r => doneRes = r);
+function openGame(g, wire) { // returns controller; wire: the online party's own line for this mini game
+  if (wire) window.GZNET = wire; const C = {loaded: false, done: null}; let doneRes; C.end = new Promise(r => doneRes = r);
   const fin = r => { if (C.fin) return; C.fin = 1; try { $('#wipet').innerHTML = '<span style="font-size:.6em;letter-spacing:6px">ZERA!</span><br>PARTY'; $('#wipe').classList.add('on'); f.style.transition = 'opacity .15s'; f.style.opacity = 0 } catch (e) {} doneRes(r) };
   const base = PZG || {gold: () => 0, owned: () => ['blaze'], save: () => {}, ch: () => 'blaze', setCh: () => {}, addGold: () => {}, por: () => '', chars: () => ['blaze'], art: () => '', chname: () => 'Zera', acc: () => null, mission: () => {}, settings: () => ({})};
   window.ZG = Object.assign({}, base, {ch: () => 'blaze', owned: () => ['blaze'], setCh: () => {}, close: () => fin({quit: 1}),
@@ -1122,11 +1146,11 @@ function openGame(g) { // returns controller
   const f = document.createElement('iframe'); f.id = 'gamef'; f.setAttribute('allow', 'fullscreen; autoplay'); C.f = f;
   gameSource(g).then(src => { f.srcdoc = hook(src); document.body.appendChild(f) }).catch(() => fin({quit: 1, err: 1}));
   f.onload = () => { const chk = () => { try { const d = f.contentDocument, b = d && (d.querySelector('#start') || d.querySelector('#play')); if (b) { C.btn = b; C.loaded = true; return } } catch (e) {} setTimeout(chk, 200) }; chk() };
-  C.start = () => { try { C.btn && C.btn.click() } catch (e) {} PG.paused = true; let seenGame = false, resT = 0;
+  C.start = () => { try { if (wire) wire.start(); else C.btn && C.btn.click() } catch (e) {} PG.paused = true; let seenGame = false, resT = 0;
     C.poll = setInterval(() => { if (C.fin) return clearInterval(C.poll); try { const d = f.contentDocument, on = id => { const e = d.getElementById(id); return e && e.classList.contains('on') };
       if (on('game')) seenGame = true; if (seenGame && on('menu')) fin({quit: 1});
       if (on('res') || on('results')) { resT += .5; if (resT > 4) fin({}) } } catch (e) {} }, 500) };
-  C.close = () => { clearInterval(C.poll); PG.paused = false; try { f.remove() } catch (e) {} window.ZG = PZG };
+  C.close = () => { clearInterval(C.poll); PG.paused = false; try { f.remove() } catch (e) {} window.ZG = PZG; if (wire) { wire.stop(); delete window.GZNET } };
   return C
 }
 function card(g, cls = '') { const a = artOf(g); return `<div class="gc ${a ? 'pic ' : ''}${cls}" style="--g:${g.g}${a ? `;--p:url(${a})` : ''}">${a ? '' : `<i>${g.e}</i>`}<b>${g.n}</b></div>` }
@@ -1146,24 +1170,27 @@ async function readyScreen(g, C, free) {
   $('#rcard').style.setProperty('--g', g.g); { const a = artOf(g); $('#rcard').classList.toggle('pic', !!a); if (a) $('#rcard').style.setProperty('--p', `url(${a})`) } $('#rcard').innerHTML = `<i>${g.e}</i><b>${g.n}</b><p>${g.d}</p>`;
   const ps = free ? [ME() || {i: 0, name: 'Sen', col: COLS[0]}] : PG.ps;
   $('#rlist').innerHTML = `<div style="font:900 20px system-ui;text-align:left;color:#ffe36b">HAZIR MISIN?</div>${free ? '' : `<div id="bet">🔮 Kim kazanır? Bil, +5 💰</div>`}` + ps.map(p => `<div class="r" id="rd${p.i}" style="--c:${p.col}"><img alt="" src="${ART[p.i].src}" style="width:30px;height:30px;border-radius:9px;background:${p.col}"><span>${p.name}</span><em>bekleniyor</em></div>`).join('') + `<button class="btn g" id="rdy">✓ HAZIRIM!</button>`;
-  PG.bets = {}; if (!free) { for (const q of PG.ps) if (q.bot) PG.bets[q.i] = Math.random() < .4 ? q.i : PG.ps[rnd(4)].i;
-    $('#rlist').onclick = e => { const d = e.target.closest('.r'), me = ME(); if (!d || !me || !rdyOn) return; PG.bets[me.i] = +d.id.slice(2); $('#rlist').querySelectorAll('.r').forEach(x => x.classList.toggle('bet', x === d)); $('#bet').classList.add('ok'); SFX.coin(); buzz(15) } }
+  PG.bets = {}; let bet = null; if (!free) { for (const q of PG.ps) if (q.bot) PG.bets[q.i] = RND() < .4 ? q.i : PG.ps[rnd(4)].i;
+    $('#rlist').onclick = e => { const d = e.target.closest('.r'), me = ME(); if (!d || !me || !rdyOn) return; bet = +d.id.slice(2); $('#rlist').querySelectorAll('.r').forEach(x => x.classList.toggle('bet', x === d)); $('#bet').classList.add('ok'); SFX.coin(); buzz(15) } }
   $('#ready').classList.add('on'); rdyOn = true;
   const ok = i => { const e = $('#rd' + i); if (e && !e.classList.contains('ok')) { e.classList.add('ok'); e.querySelector('em').textContent = 'HAZIR ✓'; SFX.tick() } };
-  if (!free) PG.ps.filter(q => q !== ME()).map(q => q.i).forEach(i => setTimeout(() => ok(i), 700 + Math.random() * 2200));
+  if (!free) PG.ps.filter(q => PN ? q.bot : q !== ME()).map(q => q.i).forEach(i => setTimeout(() => ok(i), 700 + Math.random() * 2200));
   const b = $('#rdy'); let at = 12; const tk = setInterval(() => { if (b.disabled) return; at--; b.textContent = `✓ HAZIRIM! (${at})`; if (at <= 0) b.click() }, 1000);
-  await new Promise(r => b.onclick = () => { ac(); clearInterval(tk); b.disabled = true; b.textContent = 'Diğerleri bekleniyor…'; ok(ME() ? ME().i : 0); r() }); rdyOn = false;
+  const press = () => tapped(done => { b.onclick = () => { ac(); done(bet) } }, () => { clearInterval(tk); b.onclick = null; b.disabled = true; b.textContent = 'Diğerleri bekleniyor…'; rdyOn = false }, () => null);
+  if (free) { await press(); ok(0) } else await Promise.all(PG.ps.filter(q => !q.bot && (PN || q === ME())).map(q => decide(q, press, () => null).then(v => { if (BYI(v)) PG.bets[q.i] = v; ok(q.i) })));
   if (!C.loaded && !C.fin) b.textContent = 'Oyun yükleniyor…'; while (!C.loaded && !C.fin) await sleep(100); if (C.fin) return false;
   while (ps.some(p => !$('#rd' + p.i).classList.contains('ok'))) await sleep(100); await sleep(350);
   const cd = $('#cd'); for (const n of ['3', '2', '1']) { cd.innerHTML = `<b>${n}</b>`; SFX.tick(); await sleep(700) } cd.innerHTML = '<b style="color:#ffe36b">BAŞLA!</b>'; SFX.go();
   await wipe(true, g.e + ' ' + g.n); cd.innerHTML = ''; $('#ready').classList.remove('on'); C.start(); await sleep(250); await wipe(false); return true
 }
 async function playGame(g, free) {
-  const C = openGame(g); const ok = await readyScreen(g, C, free); let r = ok ? await C.end : {quit: 1};
+  const net = PN && !free, old = net && missed(); if (old) return old;
+  const C = openGame(g, net ? wire(g.id) : null); const ok = await readyScreen(g, C, free); let r = net ? await decide(BYI(0), async () => ({order: ranksFrom(ok ? await C.end : {}).map(p => p.i)}), null, 1) : ok ? await C.end : {quit: 1};   // online the host's list counts
   await wipe(true, ''); C.close(); return r
 }
-const ME = () => PG.champ || PG.ps.find(q => !q.bot), BYI = k => PG.ps.find(q => q.i === k);
-function ranksFrom(r) { const me = ME(), bots = PG.ps.filter(q => q !== me).sort(() => Math.random() - .5);
+const ME = () => PG.champ || PG.ps.find(q => PN ? q.i === PN.seat : !q.bot), BYI = k => PG.ps.find(q => q.i === k);
+function ranksFrom(r) { if (PN) { const o = (Array.isArray(r.order) ? r.order : []).map(BYI).filter((q, i, a) => q && a.indexOf(q) === i); return [...o, ...loc(() => mix(PG.ps.filter(q => !o.includes(q))))] }
+  const me = ME(), bots = mix(PG.ps.filter(q => q !== me));
   if (r.order) { const o = []; for (const k of r.order) { const q = BYI(k === 0 ? me.i : k === me.i ? 0 : k);   // seat 0 of a mini game is whoever plays it
       if (q && !o.includes(q)) o.push(q) } for (const p of PG.ps) if (!o.includes(p)) o.push(p); return o.slice(0, 4) }
   const my = r.res === 'win' ? 0 : r.res === 'draw' ? 1 : 3; const o = [...bots]; o.splice(my, 0, me); return o }
@@ -1175,8 +1202,8 @@ function zoneGame() { const L = rankList()[0], z = ZONE[L.pos] || 'front', pair 
   // both games of this zone came lately, also counting earlier parties: take the one not seen for the longest time
   if (rec.slice(-5).includes(g.id)) { const old = GAMES.filter(q => q !== PG.lastG).sort((a, b) => rec.lastIndexOf(a.id) - rec.lastIndexOf(b.id)), n0 = rec.lastIndexOf(old[0].id), same = old.filter(q => rec.lastIndexOf(q.id) === n0); g = same[rnd(same.length)]; zt = 'any' }
   try { localStorage.setItem('zp:recent', JSON.stringify([...rec, g.id].slice(-12))) } catch (e) {} PG.played[g.id] = PG.round; PG.lastG = g; return {g, z: zt} }
-async function miniGame() {
-  PG.cur = null; hud(); overview(); await sleep(500); const {g, z} = zoneGame(); $('#slt').textContent = ''; await slotSpin(g, ZNAME[z]); $('#slot').classList.remove('on');
+async function miniGame({id, z}) {
+  const g = GAMES.find(q => q.id === id); PG.cur = null; hud(); overview(); await sleep(500); $('#slt').textContent = ''; await slotSpin(g, ZNAME[z]); $('#slot').classList.remove('on');
   if (HUM.n > 1) { const hs = PG.ps.filter(q => !q.bot); hs.sort((a, b) => (a.gm || 0) - (b.gm || 0) || a.i - b.i); const c = PG.champ = hs[0]; c.gm = (c.gm || 0) + 1; banner(c.name + ' OYNUYOR', '!TELEFONU ONA VER'); await sleep(2600) }
   const r = await playGame(g); const order = ranksFrom(r), PR = SPD.quick ? [14, 9, 5, 2] : [9, 6, 3, 1];
   const w = order[0]; focus(w, 11, .45); Object.assign(PG.cam, PG.camT); await wipe(false);
@@ -1210,14 +1237,14 @@ async function finale(winner) {
   cut(up ? {x: 0, y: 3, z: -4.6, d: 18, el: .17, yaw: 0} : {x: 2.6, y: 2.9, z: -4.6, d: 9.8, el: .13, yaw: 0}); go(up ? {d: 16} : {d: 9});
   const me = ME(), rk = HUM.n > 1 ? 2 : order.indexOf(me); try { PZG && PZG.addGold && PZG.addGold([120, 60, 30, 15][rk]) } catch (e) {} try { if (rk === 0 && PZG && PZG.mission) PZG.mission('ptwin', 1) } catch (e) {}
   await sleep(2600); hud(); $('#endt').textContent = `🏆 ${top.name === 'Sen' ? 'ŞAMPİYON SENSİN!' : top.name + ' KAZANDI!'}`; $('#endl').innerHTML = order.map((p, k) => `<div class="in" style="--c:${p.col}"><b>${['👑', '🥈', '🥉', '4.'][k]}</b><span>${p.name}</span><em>${p.ch}/${GOALC} 🏆 · ${p.coins} 💰</em></div>`).join(''); $('#enda').innerHTML = awards(); $('#end').classList.add('on');
-  await new Promise(r => $('#endb').onclick = r); $('#end').classList.remove('on'); await wipe(true); PG.final = PG.goal = null; toTitle(); await wipe(false)
+  if (PN) $('#endb').textContent = 'Odaya dön'; await new Promise(r => $('#endb').onclick = r); if (PN) return lobby(); $('#end').classList.remove('on'); await wipe(true); PG.final = PG.goal = null; toTitle(); await wipe(false)
 }
 async function turnOrder() {
   PG.line = true; const [x, y, z] = WP[0]; PG.follow = null; Object.assign(PG.camT, {x, y: y + 1.2, z, d: wide(11), el: .5, yaw: 0}); await sleep(900);
   banner('EN BÜYÜK ZAR İLK OYNAR'); await sleep(900);
-  const vals = {}, roll = q => hitDie(q, !q.bot).then(v => { vals[q.i] = v }), pr = PG.ps.filter(q => q.bot).map(roll); for (const q of PG.ps.filter(q => !q.bot)) { if (HUM.n > 1) msg(`${q.name} oynuyor`, 1500); await roll(q) }
+  const vals = {}, roll = q => hitDie(q, !q.bot).then(v => { vals[q.i] = v }), pr = PG.ps.filter(q => PN || q.bot).map(roll); for (const q of PG.ps.filter(q => !PN && !q.bot)) { if (HUM.n > 1) msg(`${q.name} oynuyor`, 1500); await roll(q) }
   await Promise.all(pr); await sleep(1300);
-  const used = new Set(); for (const q of [...PG.ps].sort(() => Math.random() - .5)) { while (used.has(vals[q.i])) vals[q.i] = vals[q.i] % 6 + 1; used.add(vals[q.i]) }
+  const used = new Set(); for (const q of mix([...PG.ps])) { while (used.has(vals[q.i])) vals[q.i] = vals[q.i] % 6 + 1; used.add(vals[q.i]) }
   PG.ps.sort((a, b) => vals[b.i] - vals[a.i]); PG.nums = [];
   for (const [k, q] of PG.ps.entries()) { pop(q, (k + 1) + '.', q.col, 1); SFX.tick(); await sleep(350) }
   $('#hud').append(...PG.ps.map(q => $('#pl' + q.i))); await sleep(900); PG.line = false
@@ -1226,25 +1253,71 @@ async function turnOrder() {
 async function flyover() { PG.follow = null; for (const [x, z, yaw] of [[-30, 2, -.35], [4, -14, .1], [31, 6, .35]]) { Object.assign(PG.camT, {x, y: 1.5, z, d: wide(26), el: .5, yaw}); await sleep(1250) } await showChest(1); overview(); await sleep(700) }
 /* the four players come out of their portals side by side on the first tile */
 async function arrive() { const [x, y, z] = WP[0]; PG.line = true; PG.follow = null; Object.assign(PG.camT, {x, y: y + 1.2, z, d: wide(10), el: .42, yaw: 0}); Object.assign(PG.cam, PG.camT); for (const p of PG.ps) [p.x, p.y, p.z] = slotPos(p); ZPORTAL.open(PG.ps, {ac: AC, vol: SET().sfx === false ? 0 : 1}); while (ZPORTAL.busy()) await sleep(60); await sleep(500); PG.line = false }
-async function party() {
-  document.body.classList.remove('hidec'); PG.mode = 'party'; PG.orbit = false; PG.tiles[PG.box.n] = PG.box.under; PG.box = PG.cd = null; await G3.ready; setTimeout(G3.hallGet, 20000); await arrive(); overview(); await sleep(500); banner('SANDIK AVI: 3 KUPA ALAN KRAL OLUR'); await sleep(1000);
-  await flyover(); await turnOrder();
-  { PG.goalOk = false; PG.goal = GOALS[rnd(GOALS.length)]; hud(); msg(`🎯 ${PG.goal[0]} ${PG.goal[1](PG.goal[2] * HUM.n)}`, 2600) }
-  for (;; PG.round++) { if (PG.rope > 0) { PG.rope--; mapDist() } hud(); overview(); await sleep(PG.round > 1 ? 1300 : 700);
+/* the steps of a party. Online the host goes from one to the next and tells the others, with how everything stands and a seed for chance */
+const DO = {
+  async open() { await arrive(); overview(); await sleep(500); banner('SANDIK AVI: 3 KUPA ALAN KRAL OLUR'); await sleep(1000);
+    await flyover(); await turnOrder(); PG.goalOk = false; PG.goal = GOALS[rnd(GOALS.length)]; hud(); msg(`🎯 ${PG.goal[0]} ${PG.goal[1](PG.goal[2] * HUM.n)}`, 2600) },
+  async round() { if (PG.rope > 0) { PG.rope--; mapDist() } hud(); overview(); await sleep(PG.round > 1 ? 1300 : 700);
     if (PG.round === late || PG.round === late + 5) { PG.price = PG.round === late ? SALE : SALE / 2; banner(`İNDİRİM! SANDIK ${PG.price} ALTIN`, '', 'chest'); SFX.star(); await sleep(1500) }
-    const last = rankList()[3]; if (PG.round > 1) { addCoins(last, 3, true); gainTag(last, '🆘 +3💰'); await sleep(400) }
-    for (const p of PG.ps) { const r = await turn(p); if (r === 'win') { $('#ff').classList.remove('on'); return finale(p) } } $('#ff').classList.remove('on');
-    if (SPD.quick && PG.round % 2 === 0) continue;   // quick party: a mini game after every other round
-    await miniGame() }
+    const last = rankList()[3]; if (PG.round > 1) { addCoins(last, 3, true); gainTag(last, '🆘 +3💰'); await sleep(400) } },
+  turn: i => turn(BYI(i)),
+  mini: miniGame,
+  end(i) { $('#ff').classList.remove('on'); return finale(BYI(i)) }};
+function enter() { document.body.classList.remove('hidec'); PG.mode = 'party'; PG.orbit = false; PG.tiles[PG.box.n] = PG.box.under; PG.box = PG.cd = null; setTimeout(G3.hallGet, 20000) }
+async function party() {
+  enter(); await G3.ready; await stage('open');
+  for (;; PG.round++) { await stage('round');
+    for (const p of [...PG.ps]) if (await stage('turn', p.i) === 'win') return stage('end', p.i);
+    $('#ff').classList.remove('on'); if (SPD.quick && PG.round % 2 === 0) continue;   // quick party: a mini game after every other round
+    const {g, z} = zoneGame(); await stage('mini', {id: g.id, z}) }
 }
+/* ---------- online: every device plays the same party side by side (the room: lib/znrace.js). Chance comes from the shared seed, so only what people choose has to travel;
+   the host passes that on, chooses for friends who are gone or silent, and at each step puts right whatever went another way on some device ---------- */
+let STEP = 0, CNT = {}, SHUT = null; const GOT = new Map(), WAIT = new Map(), PF = 'i pos from hist ch coins items wins gm aw frozen shield dbl pick rk mag opened bot'.split(' ');
+const pack = () => ({round: PG.round, price: PG.price, rope: PG.rope, tiles: PG.tiles, box: PG.box && {n: PG.box.n, under: PG.box.under}, goal: GOALS.indexOf(PG.goal), objs: PG.objs.map(o => ({k: o.k, n: o.n, by: o.by.i})), flags: PG.flags.map(f => ({n: f.n, p: f.p.i})), ps: PG.ps.map(p => Object.fromEntries(PF.map(k => [k, p[k] ?? null])))});
+/* host: the next step */
+function stage(k, a = null) { if (PN) { for (const p of PG.ps) p.bot = !PN.here(p.i); STEP++; CNT = {}; tidy(); SEED = Math.random() * 4294967296 | 0; PN.send({k: 'pg', g: PN.g, n: STEP, c: k, a, r: SEED, st: pack()}) } return DO[k](a) }
+const tidy = () => { for (const k of GOT.keys()) if (parseInt(k) < STEP) GOT.delete(k) };
+/* the others: step after step as the host's news come. Somebody who was away for long jumps to where the friends are */
+async function follow() { enter(); await G3.ready; for (;;) { while (!NEWS.length) await new Promise(r => setTimeout(r, 40)); const m = NEWS.shift(); if (NEWS.length > 1 && m.c !== 'end') continue; STEP = m.n; CNT = {}; tidy(); SEED = m.r; lay(m.st); await DO[m.c](m.a); if (m.c === 'end') return } }
+function lay(S) { PG.round = S.round; const W = pack(), no = (a, b) => JSON.stringify(a) !== JSON.stringify(b); if (!no(W, S)) return;
+  if (STEP > 1) console.warn('party: put right at step', STEP, ...Object.keys(S).filter(k => no(W[k], S[k])), ...PF.filter(k => S.ps.some((d, i) => no(W.ps[i][k], d[k]))));
+  for (const k of ['round', 'price', 'rope', 'tiles']) PG[k] = S[k]; for (const d of S.ps) { const p = BYI(d.i); if (p.pos !== d.pos) { p.tw = null; p.moving = false; [p.x, p.y, p.z] = WP[d.pos]; p.gy = p.y } for (const k of PF) p[k] = d[k] }
+  PG.ps = S.ps.map(d => BYI(d.i)); $('#hud').append(...PG.ps.map(p => $('#pl' + p.i))); PG.box = S.box && (PG.box && PG.box.n === S.box.n && !PG.box.o ? PG.box : {...S.box, t: 9, hit: 1}); PG.goal = GOALS[S.goal];
+  PG.objs = S.objs.map(o => ({...o, by: BYI(o.by)})); for (const o of PG.objs) needProp(o.k === 'trap' ? 'p_bomb' : 'p_crate'); PG.flags = S.flags.map(f => ({n: f.n, p: BYI(f.p), t: 1})); mapDist(); hud() }
+/* something the player p chooses: `ui` asks on their own device, everybody else waits for the word of the host; `auto` chooses when no answer comes */
+function decide(p, ui, auto, slow) { if (!PN) return ui(); const key = [STEP, p.i, CNT[p.i] = (CNT[p.i] || 0) + 1].join('.'), me = p.i === PN.seat;
+  return new Promise(res => { const t0 = performance.now(); let end = 0, said = 0;
+    const fin = v => { if (end) return; end = 1; clearInterval(iv); WAIT.delete(key); if (me && SHUT) SHUT(); res(v) };
+    const say = v => { if (end || said) return; said = 1; if (PN.host) answer(key, v); else PN.send({k: 'pd', g: PN.g, key, v}) };
+    const iv = setInterval(() => { const t = performance.now() - t0; if (slow && PN.host || !auto) return; if (PN.host ? t > (me ? 45000 : 38000) || t > 900 && !PN.here(p.i) : NEWS.length && t > 2500) { const v = loc(auto); if (PN.host) answer(key, v); else fin(v) } }, 300);
+    WAIT.set(key, fin); if (GOT.has(key)) fin(GOT.get(key)); else if (me && ui) Promise.resolve(ui()).then(say) }) }
+/* host: this is the answer, for everybody */
+function answer(key, v) { if (GOT.has(key)) return; if (v === undefined) v = null; GOT.set(key, v); PN.send({k: 'pd', g: PN.g, key, v}); const f = WAIT.get(key); if (f) f(v) }
+/* buttons that wait for a finger: start(done) puts them up, shut() takes them away. Online they do not wait longer than s seconds */
+function tapped(start, shut, auto, s = 15) { return new Promise(res => { let t = 0, end = 0; const done = v => { if (end) return; end = 1; clearTimeout(t); SHUT = null; shut(); res(v) }; SHUT = done; if (PN) t = setTimeout(() => done(loc(auto)), s * 1000); start(done) }) }
+/* this mini game was already over when we got here */
+const missed = () => { for (const [k, v] of GOT) if (parseInt(k) === STEP && v && v.order) return v; return null };
+/* a mini game inside an online party: it sees the same room, on a line of its own, and starts when everybody has pressed "ready" */
+let LINE = null; function wire(id) { const N = window.parent.GZNET, tag = '~' + STEP + ':', own = ['left', 'roster', 'state', 'fail'], offs = [], left = []; let out = [], seats = N.room.game.seats.map((s, i) => PN.here(i) ? s : null);
+  return LINE = {MAX: N.MAX, closed() {}, get line() { return N.line }, get room() { const r = N.room; return r && {...r, list: r.list.filter(p => seats.includes(p.id)), game: {...r.game, id, seats}} },
+    on(k, f) { if (k === 'left') left.push(f); const o = N.on(own.includes(k) ? k : tag + k, own.includes(k) ? f : (m, from) => f({...m, k}, from)); offs.push(o); return o },
+    send(m, fast, to) { m = {...m, k: tag + m.k}; if (out) out.push([m, fast, to]); else N.send(m, fast, to) }, start() { const q = out || []; out = null; for (const a of q) N.send(...a) }, stop() { offs.forEach(f => f()); out = []; LINE = null },
+    /* a friend went back to the room: for the mini game that is the same as leaving */
+    news() { seats.forEach((s, i) => { if (s && i && !PN.here(i)) { seats = seats.map(q => q === s ? null : q); for (const f of left) try { f(s) } catch (e) {} } }) }} }
+function lobby() { PN.leave(); if (PZG && PZG.close) PZG.close() }
+if (PN) { document.body.classList.add('net'); SPD.on = 0;
+  PN.on('pg', m => { if (!PN.host && m.g === PN.g && DO[m.c] && m.st) NEWS.push(m) });
+  PN.on('pd', (m, i) => { if (m.g !== PN.g || typeof m.key !== 'string') return; if (!PN.host) { GOT.set(m.key, m.v); const f = WAIT.get(m.key); if (f) f(m.v) } else if (+m.key.split('.')[1] === i && parseInt(m.key) >= STEP) answer(m.key, m.v) }) }
 function toTitle() { PG.mode = 'title'; PG.orbit = true; document.body.classList.add('hidec'); newBoard(); overview(); $('#intro').classList.add('on') }
-$('#go').onclick = async () => { ac(); $('#intro').classList.remove('on'); newBoard(); party() };
+$('#go').onclick = () => { ac(); $('#intro').classList.remove('on'); newBoard(); party() };
 $('#fgrid').innerHTML = GAMES.map((g, k) => card(g).replace('class="gc ', `data-k="${k}" class="gc `)).join('');
 $('#freeb').onclick = () => { ac(); $('#intro').classList.remove('on'); $('#free').classList.add('on') };
 $('#fback').onclick = () => { $('#free').classList.remove('on'); $('#intro').classList.add('on') };
 $('#fgrid').onclick = async e => { const c = e.target.closest('[data-k]'); if (!c) return; ac(); const g = GAMES[+c.dataset.k]; $('#free').classList.remove('on'); const r = await playGame(g, true); $('#free').classList.add('on'); await wipe(false) };
-$('#quit').onclick = async () => { if (PG.mode === 'title') { if (PZG && PZG.close) PZG.close(); else location.reload(); return } if (await ask('Partiden çık?', 'İlerlemen kaybolacak.', 'Çık', 'Devam')) { if (PZG && PZG.close) PZG.close(); else location.reload() } };
+$('#quit').onclick = async () => { if (PN) { if (PG.mode === 'title' || await ask('Partiden çık?', 'Arkadaşların sensiz devam eder.', 'Çık', 'Devam')) lobby(); return } if (PG.mode === 'title') { if (PZG && PZG.close) PZG.close(); else location.reload(); return } if (await ask('Partiden çık?', 'İlerlemen kaybolacak.', 'Çık', 'Devam')) { if (PZG && PZG.close) PZG.close(); else location.reload() } };
 newBoard(); overview();
+if (PN && PN.host) PN.pick({q: SPD.quick, r: Math.random() * 4294967296 | 0});
 
 // ---------- frame loop ----------
 let last = 0, SHARP = 1, slowT = 0, slowN = 0, slowP = 0, slowStop = 0;
@@ -1256,17 +1329,17 @@ function frame(ts) { requestAnimationFrame(frame);
   if (last && !PG.paused && !document.hidden) { const ms = ts - last * 1000; if (ms < 400) { slowT += ms; if (++slowN === 45) { pace(slowT / 45); slowT = slowN = 0 } } }
   const t = ts / 1000, dt = Math.min(.05, Math.max(0, t - (last || t))); last = t; PG.t = t; if (PG.paused || document.hidden) return; ZPORTAL.step(dt);
   for (const p of PG.ps) { if (p.hurt > 0) p.hurt -= dt; if (p.jump > 0) p.jump -= dt; if (p.sq) p.sq = Math.max(0, p.sq - dt * 1.4);
-    if (p.tw) { const w = p.tw; w.t += dt / w.d * (PG.cur && PG.cur.bot && SPD.on ? 2.6 : SPD.quick ? PG.cur && PG.cur.bot ? 1.6 : 1.25 : 1); const k = Math.min(1, w.t); if (w.run) { const u = 1 - k, e = w.in && w.out ? k * k * (3 - 2 * k) : w.in ? k * k * (2 - k) : w.out ? 1 - u * u * (2 - u) : k, e2 = e * e, e3 = e2 * e, cr = i => .5 * (2 * w.a[i] + (w.b[i] - w.c0[i]) * e + (2 * w.c0[i] - 5 * w.a[i] + 4 * w.b[i] - w.c1[i]) * e2 + (3 * w.a[i] - w.c0[i] - 3 * w.b[i] + w.c1[i]) * e3), x = cr(0), z = cr(2), mx = x - p.x, mz = z - p.z; if (Math.hypot(mx, mz) > .002) p.yaw = Math.atan2(mx, mz); p.x = x; p.z = z; p.gy = cr(1); p.y = p.gy + Math.abs(Math.sin(k * Math.PI)) * w.arc; if (w.t >= 1) { p.tw = null; p.lo = (w.t - 1) * w.d; p.y = p.gy = w.b[1]; SFX.step(p.steps); if (w.out) { p.sq = .1; spr(0, p.x, p.gy + .05, p.z, .8, .4, .2) } w.res() } continue } const e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; p.x = w.a[0] + (w.b[0] - w.a[0]) * e; p.z = w.a[2] + (w.b[2] - w.a[2]) * e; p.gy = w.a[1] + (w.b[1] - w.a[1]) * e; p.y = p.gy + Math.sin(k * Math.PI) * w.arc; if (k >= 1) { p.tw = null; p.y = p.gy = w.b[1]; p.sq = w.arc > .5 ? .22 : 0; if (w.arc > .5) { SFX.land(); spr(0, p.x, p.gy + .05, p.z, .9, .45, .2); if (0) PG.fx.push({k: 'burst', x: p.x, y: p.gy - .2, z: p.z, c: [.95, .95, 1], t: 0, d: .45, sz: .09, ps: Array.from({length: 6}, (_, j) => ({vx: Math.cos(j) * 1.4, vz: Math.sin(j) * 1.4, vy: 1.2}))}) } w.res() } }
+    if (p.tw) { const w = p.tw; w.t += dt / w.d * pacing(2.6, 1.6, SPD.quick ? 1.25 : 1); const k = Math.min(1, w.t); if (w.run) { const u = 1 - k, e = w.in && w.out ? k * k * (3 - 2 * k) : w.in ? k * k * (2 - k) : w.out ? 1 - u * u * (2 - u) : k, e2 = e * e, e3 = e2 * e, cr = i => .5 * (2 * w.a[i] + (w.b[i] - w.c0[i]) * e + (2 * w.c0[i] - 5 * w.a[i] + 4 * w.b[i] - w.c1[i]) * e2 + (3 * w.a[i] - w.c0[i] - 3 * w.b[i] + w.c1[i]) * e3), x = cr(0), z = cr(2), mx = x - p.x, mz = z - p.z; if (Math.hypot(mx, mz) > .002) p.yaw = Math.atan2(mx, mz); p.x = x; p.z = z; p.gy = cr(1); p.y = p.gy + Math.abs(Math.sin(k * Math.PI)) * w.arc; if (w.t >= 1) { p.tw = null; p.lo = (w.t - 1) * w.d; p.y = p.gy = w.b[1]; SFX.step(p.steps); if (w.out) { p.sq = .1; spr(0, p.x, p.gy + .05, p.z, .8, .4, .2) } w.res() } continue } const e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; p.x = w.a[0] + (w.b[0] - w.a[0]) * e; p.z = w.a[2] + (w.b[2] - w.a[2]) * e; p.gy = w.a[1] + (w.b[1] - w.a[1]) * e; p.y = p.gy + Math.sin(k * Math.PI) * w.arc; if (k >= 1) { p.tw = null; p.y = p.gy = w.b[1]; p.sq = w.arc > .5 ? .22 : 0; if (w.arc > .5) { SFX.land(); spr(0, p.x, p.gy + .05, p.z, .9, .45, .2); if (0) PG.fx.push({k: 'burst', x: p.x, y: p.gy - .2, z: p.z, c: [.95, .95, 1], t: 0, d: .45, sz: .09, ps: Array.from({length: 6}, (_, j) => ({vx: Math.cos(j) * 1.4, vz: Math.sin(j) * 1.4, vy: 1.2}))}) } w.res() } }
     else if (!PG.final) { const [x, y, z] = slotPos(p); p.x += (x - p.x) * Math.min(1, dt * 8); p.z += (z - p.z) * Math.min(1, dt * 8); p.gy = y; let jy = 0; if (p.jump > 0) { const k = 1 - p.jump / .5; jy = Math.sin(Math.min(1, k) * Math.PI) * 1.1 } p.y = y + jy; if (!p.moving && !p.look && Math.hypot(x - p.x, z - p.z) < .05) p.yaw = PG.cur && PG.cur !== p && Math.hypot(PG.cur.x - p.x, PG.cur.z - p.z) > .3 ? Math.atan2(PG.cur.x - p.x, PG.cur.z - p.z) : PG.cam.yaw; } }
   for (const D of PG.dice) { const p = D.p; D.sc = Math.min(1, D.sc + dt * 4); const o = D.orb == null ? 0 : 1.25, a = t * 5 + (D.orb || 0); D.x = p.x + Math.cos(a) * o; D.z = p.z + Math.sin(a) * o; D.y = p.gy + (o ? 1.7 : 2.75) }
-  if (PG.acts.length) { const q = dt * (PG.cur && PG.cur.bot ? SPD.on ? 3 : SPD.quick ? 1.45 : 1 : 1), done = []; for (const a of PG.acts) { a.t += q; a.f(Math.min(1, a.t / a.d)); if (a.t >= a.d) done.push(a) } if (done.length) { PG.acts = PG.acts.filter(a => !done.includes(a)); for (const a of done) a.res() } }
+  if (PG.acts.length) { const q = dt * pacing(3, 1.45), done = []; for (const a of PG.acts) { a.t += q; a.f(Math.min(1, a.t / a.d)); if (a.t >= a.d) done.push(a) } if (done.length) { PG.acts = PG.acts.filter(a => !done.includes(a)); for (const a of done) a.res() } }
   if (PG.follow) { const p = PG.follow; PG.camT.x = p.x; PG.camT.z = p.z; PG.camT.y = p.gy + 1.3; const r = p.moving && p.tw && p.tw.run ? 1 : 0; PG.camT.x += Math.sin(p.yaw) * 1.7 * r; PG.camT.z += Math.cos(p.yaw) * 1.1 * r; PG.camT.yaw = -Math.sin(p.yaw) * .16 * r }
   if (PG.orbit) { PG.camT.z = Math.sin(t * .12) * 7; PG.camT.x = Math.sin(t * .17) * 16; PG.camT.y = 1; PG.camT.d = H > W ? 50 : 44; PG.camT.el = .5 + Math.sin(t * .1) * .1; PG.camT.yaw = Math.sin(t * .07) * .6 }
   const C = PG.cam, T2 = PG.camT, V2 = PG.camV || (PG.camV = {}); for (const k of ['x', 'y', 'z', 'd', 'el', 'yaw']) { const w = k === 'yaw' ? 3 : PG.fast ? 10 : PG.follow && PG.follow.tw && k !== 'd' && k !== 'el' ? 8 : 5, g = (T2[k] ?? 0) - C[k]; V2[k] = (V2[k] || 0) + (g * w * w - (V2[k] || 0) * 2 * w) * dt; C[k] += V2[k] * dt }   // a spring that never overshoots
   G3.render(t, W, H, DPR * SHARP);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   if (PG.mode === 'party' && !PG.final) for (const p of PG.ps) { const isC = p === PG.cur, [sx, sy] = G3.proj(p.x, p.z, p.y + 2.75); if ((!isC && (p.bot || PG.cur && !PG.line && PG.cur.pos === p.pos)) || ZPORTAL.pose(p).s < .6) continue;
-    if (!p.steps && !(PG.dirs && isC)) { const b = Math.sin(t * 6) * 3, lbl = p.bot || HUM.n > 1 ? p.name : 'SEN'; ctx.font = '900 12px system-ui'; const w = ctx.measureText(lbl).width + 14; ctx.fillStyle = p.col; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 22 + b, w, 18, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - 5, sy - 4 + b); ctx.lineTo(sx + 5, sy - 4 + b); ctx.lineTo(sx, sy + 2 + b); ctx.fill(); ctx.fillStyle = '#1b0c40'; ctx.fillText(lbl, sx, sy - 13 + b) }
+    if (!p.steps && !(PG.dirs && isC)) { const b = Math.sin(t * 6) * 3, lbl = p.bot || HUM.n > 1 || p !== ME() ? p.name : 'SEN'; ctx.font = '900 12px system-ui'; const w = ctx.measureText(lbl).width + 14; ctx.fillStyle = p.col; ctx.beginPath(); ctx.roundRect(sx - w / 2, sy - 22 + b, w, 18, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - 5, sy - 4 + b); ctx.lineTo(sx + 5, sy - 4 + b); ctx.lineTo(sx, sy + 2 + b); ctx.fill(); ctx.fillStyle = '#1b0c40'; ctx.fillText(lbl, sx, sy - 13 + b) }
     if (p.steps > 0 && !PG.dirs) { const [qx, qy] = G3.proj(p.x, p.z, p.y + 2.3); ctx.font = gzNote.font(24); ctx.lineWidth = 5; ctx.strokeStyle = '#1b0c40'; ctx.strokeText(p.steps, qx, qy - 26); ctx.fillStyle = '#fff'; ctx.fillText(p.steps, qx, qy - 26) } }
   if (PG.mode === 'party' && !PG.final) for (const f of PG.flags) { f.t += dt; const [x, y, z] = WP[f.n], [sx, sy] = G3.proj(x, z, y + .05), [, s2] = G3.proj(x, z, y + 1.5), h = sy - s2; if (h < 5 || sx < -40 || sx > W + 40 || sy < -20 || sy > H + 60) continue; const w = h * .62, pop = Math.min(1, f.t * 4), X = sx + h * .42, Y = sy - h * .05, sw = Math.sin(t * 4 + f.n) * h * .06;
     ctx.save(); ctx.translate(X, Y); ctx.scale(pop, pop * (1 + Math.max(0, .5 - f.t) * .6)); ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#2a1050'; ctx.lineWidth = Math.max(3, h * .13); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h); ctx.stroke(); ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = Math.max(1.5, h * .06); ctx.stroke();
