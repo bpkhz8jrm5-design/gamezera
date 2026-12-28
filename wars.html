@@ -795,7 +795,15 @@ addEventListener('keyup', e => { if (!G) return; if (e.code === 'Enter' || e.cod
 
 /* ---------- loop ---------- */
 const ctx = cvs.getContext('2d'); let W, H, DPR, S;
-function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cvs.width = W * DPR; cvs.height = H * DPR; S = SB = window.DBG_S || Math.min(H / 660, W / 1120) }
+/* a phone that cannot keep up gets the same picture with fewer dots: the frames are timed while a fight runs, and a step that brings nothing is taken back */
+const PACE = {i: 0, x: 0, n: 0, s: 0, w: 2, p: 0, key: 'zc:dotsw', k: [1, .8, .64]};
+try { const o = JSON.parse(localStorage.getItem(PACE.key)); if (o && Date.now() - o.d < 2592e5) { PACE.i = Math.max(0, Math.min(2, o.i | 0)); PACE.x = o.x | 0 } } catch (e) {}
+function pace(ms) {
+  const P = PACE; if (!G || paused || G.over || ms > 250 || document.hidden) { P.n = P.s = P.p = 0; P.w = 1; return }
+  if ((P.w -= ms / 1000) > 0) return; P.s += ms; if (++P.n < 60) return; const a = P.s / 60, go = i => { P.i = i; P.w = 1; try { localStorage.setItem(P.key, JSON.stringify({i, x: P.x, d: Date.now()})) } catch (e) {} DEP.g = null; resize() }; P.n = P.s = 0;
+  if (P.p) { P.b = Math.min(P.b, a); if (P.b < P.p * .93) P.p = 0; else if (++P.t > 2) { P.x++; go(P.i - 1); P.p = 0 } return }   // three looks, because a busy moment can hide the gain
+  if (a > 21.5 && P.i < 2 && P.x < 2) { P.p = P.b = a; P.t = 0; go(P.i + 1) } }
+function resize() { DPR = Math.max(.8, Math.min(2, devicePixelRatio || 1) * PACE.k[PACE.i]); W = innerWidth; H = innerHeight; cvs.width = W * DPR; cvs.height = H * DPR; S = SB = window.DBG_S || Math.min(H / 660, W / 1120) }
 let SB = 1;
 addEventListener('resize', resize); resize();
 function toWorld(sx, sy) { return {x: sx / S + G.cam.x - W / 2 / S, y: sy / S + G.cam.y - H / 2 / S} }
@@ -1082,8 +1090,10 @@ function slab(c, X, Y, k, x = ctx) { const z = S * .97, x0 = Math.max(0, (G.cam.
 const DEP = {c: document.createElement('canvas'), ver: 0, key: '', still: 0}; DEP.x = DEP.c.getContext('2d');
 function deep(Z, ox, oy, n) {
   const at = [G.cam.x, G.cam.y, Z], D = DEP, same = D.at && D.ver === D.v && D.n === n && D.w === W && D.h === H && D.g === G && Math.abs(at[0] - D.at[0]) * Z < .4 && Math.abs(at[1] - D.at[1]) * Z < .4 && Math.abs(Z / D.at[2] - 1) < .0006;
-  D.still = same ? D.still + 1 : 0; const P = 14, want = D.still > 3 ? 1 : .5;
-  if (!same || D.q < want) { const q = same ? 1 : .5, k = DPR * q, w = Math.ceil((W + 2 * P) * k), h = Math.ceil((H + 2 * P) * k), x = D.x; if (D.c.width < w || D.c.height < h) { D.c.width = Math.ceil((W + 2 * P) * DPR); D.c.height = Math.ceil((H + 2 * P) * DPR) } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w + 2, h + 2);
+  D.still = same ? D.still + 1 : 0; const P = 14, want = D.still > 3 ? 1 : .5, l = D.l || at;
+  // on the move the last picture slides along for a few pixels: the slices drift apart by less than half a pixel in that time
+  const go = Math.max(Math.abs(at[0] - l[0]), Math.abs(at[1] - l[1])) * Z > .3, near = !same && go && D.at && D.ver === D.v && D.n === n && D.w === W && D.h === H && D.g === G && Math.abs(at[0] - D.at[0]) * Z < 9 && Math.abs(at[1] - D.at[1]) * Z < 9 && Math.abs(Z / D.at[2] - 1) < .0006; D.l = at;
+  if (!near && (!same || D.q < want)) { const q = same ? 1 : .5, k = DPR * q, w = Math.ceil((W + 2 * P) * k), h = Math.ceil((H + 2 * P) * k), x = D.x; if (D.c.width < w || D.c.height < h) { D.c.width = Math.ceil((W + 2 * P) * DPR); D.c.height = Math.ceil((H + 2 * P) * DPR) } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w + 2, h + 2);
     const cx = W / 2 - at[0] * Z, cy = H / 2 - at[1] * Z; x.setTransform(k * Z, 0, 0, k * Z, k * (cx + P), k * (cy + P)); const vx = at[0], vy = at[1] - H * .3 / S; for (let i = n; i > 0; i--) { const m = 1 - DEEP * i / n, X = vx * (1 - m), Y = vy * (1 - m); if (i === n) slab(bcv, X, Y, m, x); slab(dcv, X, Y, m, x) }
     Object.assign(D, {at, v: D.ver, n, w: W, h: H, g: G, q, cw: w, ch: h}) }
   const k = DPR * D.q; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.drawImage(D.c, 0, 0, D.cw, D.ch, ox - (W / 2 - D.at[0] * Z) - P, oy - (H / 2 - D.at[1] * Z) - P, D.cw / k, D.ch / k); ctx.restore() }
@@ -1228,7 +1238,7 @@ function draw() {
     const a = A[p.k]; if (!a) continue; const k = p.t / .9, w = 104 * (k < .12 ? .6 + k / .12 * .4 : 1), h = w * a.h / a.w; ctx.save(); ctx.globalAlpha = k > .75 ? 1 - (k - .75) / .25 : 1; { const im = IM[p.k], iw = im.naturalWidth, ih = im.naturalHeight; if (iw) ctx.drawImage(im, 4, 4, iw - 8, ih - 8, W / 2 - w / 2, wy + wh + 54 - h / 2, w, h) } ctx.restore() }
 }
 let last = performance.now();
-function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts - last) / 1000); last = ts; if (G && !paused && G.stop > 0) G.stop -= dt; else if (G && !paused) { let d = dt; if (G.slow > 0) { G.slow -= dt; d *= .35 } else if (!human(G.turnTeam) && G.bot && !G.proj.length) d = Math.min(.05, d * 1.5); /* rivals think and aim a bit faster than they fight */ d = Math.round(d / DT) * DT || DT; if (NM && NM.host) { NM.rec = 1; update(d); NM.rec = 0; if (G) tellAll(d) } else update(d) } draw() }
+function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.05, (ts - last) / 1000); pace(ts - last); last = ts; if (G && !paused && G.stop > 0) G.stop -= dt; else if (G && !paused) { let d = dt; if (G.slow > 0) { G.slow -= dt; d *= .35 } else if (!human(G.turnTeam) && G.bot && !G.proj.length) d = Math.min(.05, d * 1.5); /* rivals think and aim a bit faster than they fight */ d = Math.round(d / DT) * DT || DT; if (NM && NM.host) { NM.rec = 1; update(d); NM.rec = 0; if (G) tellAll(d) } else update(d) } draw() }
 requestAnimationFrame(frame); menu(); if (NM) NM.ready();
 document.addEventListener('visibilitychange', () => { if (!NM && document.hidden && G && !G.over) { paused = true; $('#pause').classList.add('on') } });
 </script></body></html>
