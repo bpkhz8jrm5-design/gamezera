@@ -551,7 +551,7 @@ function releaseRope(u) { const r = u.rope; if (!r) return; if (r.crane) { const
 function craneGrab(u, fromJump) { const c = G.crane; if (!c || !c.alive || u.rope) return false; if (G.units.some(v => v.rope && v.rope.crane)) return false;
   const ex = c.ax + Math.sin(c.ang) * c.len, ey = c.ay + Math.cos(c.ang) * c.len, hx = u.x, hy = u.y - HAND, dx = ex - c.ax, dy = ey - c.ay, l2 = dx * dx + dy * dy, k = Math.max(0, Math.min(1, ((hx - c.ax) * dx + (hy - c.ay) * dy) / l2)), d = Math.hypot(hx - c.ax - dx * k, hy - c.ay - dy * k);
   if (d < (fromJump ? 80 : 26) && k > .3) { const L = Math.min(c.len, Math.max(70, Math.hypot(hx - c.ax, hy - c.ay))); u.rope = {crane: 1, len: L, tlen: L, maxLen: c.len}; if (fromJump) u.vy = Math.min(u.vy, -120); u.air = 2; tone(300, 600, .1, .15, 'triangle'); updUI(); return true } return false }
-function doJump() { if (!G || !myTurn() || !G.cur) return; const u = G.cur; if (u.rope) { releaseRope(u); return } if (u.jetOn) return; if (craneGrab(u, true)) return; jump(u) }
+function doJump() { if (!G || !myTurn() || !G.cur) return; const u = G.cur; if (u.rope) { releaseRope(u); return } if (u.jetOn) return; if (craneGrab(u, true)) return; const d = (held.r ? 1 : 0) - (held.l ? 1 : 0); if (d) u.face = d; if (!jump(u)) u.jb = .16 }
 function stepUnit(u, dt) {
   if (!u.alive) return;
   if (u.jetOn && u === G.cur && !u.rope) jetStep(u, dt);
@@ -573,7 +573,9 @@ function walk(u, dir, dt) {
   else { let k = 0; while (!solid(nx, ny + 1) && k < 14) { ny += 1; k++ } }
   if (!solid(nx, ny - 40)) { u.x = nx; u.y = ny; const p0 = (u.walkT || 0) * 13 / Math.PI | 0; u.walkT = (u.walkT || 0) + dt; u.walking = .12; if (((u.walkT * 13 / Math.PI) | 0) !== p0) dust(u.x - dir * 8, u.y, 2) }
 }
-function jump(u) { if (solid(u.x, u.y + 3)) { u.vy = -360; u.vx = u.face * 150; u.air = 2 } }
+function jump(u) { if (solid(u.x, u.y + 3) || !u.air && u.gt < .1) { u.vy = -360; u.vx = u.face * 150; u.air = 2; u.gt = 9; u.jb = 0; return true } }
+/* kind to the finger: a jump pressed just before landing or just after an edge still counts, and the arrows steer a jump a little */
+function kind(u, d, dt) { const g = solid(u.x, u.y + 3); u.gt = g ? 0 : (u.gt || 0) + dt; if (u.jb > 0) { u.jb -= dt; if (g && u.vy >= 0 && !u.rope && !u.jetOn) jump(u) } if (!g && u.air === 2 && d && !u.rope && !u.jetOn) { u.face = d; u.vx = Math.max(-185, Math.min(185, u.vx + d * 620 * dt)) } }
 const LINES = {fire: ['Al bunu!', 'Dans et!', 'Bas gelsin!', 'Sürpriz!', 'Hop!', 'Yakala!'], ouch: ['Ahh!', 'Of!', 'Acıttı!', 'Hey!', 'Ayy!'], cheer: ['Yaşasın!', 'Süper!', 'Vurduk!', 'Harika!', 'Yeee!'], turn: ['Sıra bende!', 'Hazırım!', 'Şimdi görürsün!', 'Hadi bakalım!'], fear: ['Eyvah!', 'Kaçın!', 'Aman!'], miss: ['Az kaldı!', 'Iska!', 'Hah!']};
 function say(u, k, ch) { if (GUEST || !u || !u.alive || (ch != null && Math.random() > ch)) return; const L = LINES[k]; u.say = {txt: L[Math.random() * L.length | 0], t: 0}; if (NM) NM.say('y', G.units.indexOf(u), u.say.txt) }
 function dust(x, y, n) { for (let i = 0; i < (n || 3); i++) G.fx.push({k: 'dust', x: x + (Math.random() - .5) * 16, y: y - 2, vx: (Math.random() - .5) * 40, t: Math.random() * .1}) }
@@ -851,7 +853,7 @@ function frameExtras(dt) {
   $('#bfr').style.setProperty('--p', G.charging && human(G.turnTeam) ? G.power.toFixed(3) : 0);
 }
 /* the fighter whose turn it is walks, and the shot grows while the button is held */
-function steer(u, h, dt) { if (G.state === 'retreat') { if (h.l) walk(u, -1, dt); if (h.r) walk(u, 1, dt); return } if (G.robot && G.robot.kind === 'chick') { /* the arrows fly the chicken */ } else if (G.sling && G.power) { /* the arm is stretched, stand still */ } else if (h.l && !G.charging) walk(u, -1, dt); else if (h.r && !G.charging) walk(u, 1, dt); if (G.charging && human(G.turnTeam)) { { const n = Math.floor(G.power * 9.99); G.power = Math.min(1, G.power + dt * .75); if (Math.floor(G.power * 9.99) !== n) stretch(n + 1) } if (G.power >= 1) { G.charging = 0; fire(1, G.aim) } } }
+function steer(u, h, dt) { if (!(G.robot && G.robot.kind === 'chick') && !G.charging && !(G.sling && G.power)) kind(u, (h.r ? 1 : 0) - (h.l ? 1 : 0), dt); if (G.state === 'retreat') { if (h.l) walk(u, -1, dt); if (h.r) walk(u, 1, dt); return } if (G.robot && G.robot.kind === 'chick') { /* the arrows fly the chicken */ } else if (G.sling && G.power) { /* the arm is stretched, stand still */ } else if (h.l && !G.charging) walk(u, -1, dt); else if (h.r && !G.charging) walk(u, 1, dt); if (G.charging && human(G.turnTeam)) { { const n = Math.floor(G.power * 9.99); G.power = Math.min(1, G.power + dt * .75); if (Math.floor(G.power * 9.99) !== n) stretch(n + 1) } if (G.power >= 1) { G.charging = 0; fire(1, G.aim) } } }
 function update(dt) {
   // the camera shows the whole canyon while both teams arrive, then moves in
   const arr = ZPORTAL.step(dt); $('#ui').classList.toggle('arr', arr);
