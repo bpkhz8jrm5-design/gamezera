@@ -561,11 +561,14 @@ function stepUnit(u, dt) {
     let nx = u.x + u.vx * dt, ny = u.y + u.vy * dt;
     if (solid(nx, ny - 30) || solid(nx, ny - 50)) { u.vx *= -.3; nx = u.x }
     if (u.vy < 0 && solid(nx, ny - 56)) { u.vy = 0; ny = u.y }
-    if (u.vy >= 0 && solid(nx, ny)) { let yy = ny; while (yy > ny - 40 && solid(nx, yy)) yy--; if (u.air && u.vy > 620) hurt(u, Math.round((u.vy - 620) / 14), null); if (u.vy > 200) dust(nx, yy, 6); u.vy = 0; u.vx = onG ? 0 : u.vx * .2; if (Math.abs(u.vx) < 30) u.vx = 0; u.air = 0; u.spin = 0; ny = yy }
-    u.x = Math.max(4, Math.min(WW - 4, nx)); u.y = ny;
+    if (u.vy >= 0 && solid(nx, ny)) { let yy = ny; while (yy > ny - 40 && solid(nx, yy)) yy--; if (u.air && u.vy > 620) hurt(u, Math.round((u.vy - 620) / 14), null); if (u.vy > 200) dust(nx, yy, 6); if (u.air === 1 && u.vy > 260 && !u.bo && !DAY) { /* thrown hard: the body bounces off the ground once */ u.bo = 1; u.vy *= -.36; u.vx *= .6; dust(nx, yy, 8); SFX.bounce() } else { u.vy = 0; u.vx = onG ? 0 : u.vx * .2; if (Math.abs(u.vx) < 30) u.vx = 0; u.air = 0; u.spin = 0; u.bo = 0; u.bw = null } ny = yy }
+    u.x = Math.max(4, Math.min(WW - 4, nx)); u.y = ny; if (u.air === 1) bowl(u, dt);
   }
   if (u.y > G.water + 10 && u.alive && !GUEST) { u.alive = 0; u.hp = 0; u.drown = 1; SFX.splash(); pop('t_water', .9); if (u.team === 0) G.stats.lost++; else G.stats.kills++; G.fx.push({k: 'splash', x: u.x, y: G.water, t: 0}) }
 }
+/* somebody thrown through the air leaves smoke behind and knocks over whoever stands in the way */
+function bowl(u, dt) { const v0 = Math.hypot(u.vx, u.vy); if (v0 < 200) return; if (!LOW()) { u.sm = (u.sm || 0) + dt; if (u.sm > .035) { u.sm = 0; G.fx.push({k: 'dust', sent: 1, x: u.x + (Math.random() - .5) * 12, y: u.y - 22 + (Math.random() - .5) * 14, vx: -u.vx * .08, t: 0}) } }
+  if (GUEST || DAY) return; for (const v of G.units) { if (v === u || !v.alive || v.air === 1 || u.bw && u.bw.includes(v) || Math.hypot(v.x - u.x, v.y - u.y) > 34) continue; (u.bw = u.bw || []).push(v); (v.bw = v.bw || []).push(u); const s = Math.sign(u.vx) || 1; v.vx += s * Math.max(110, Math.abs(u.vx) * .65); v.vy = Math.min(v.vy, -190); v.air = 1; u.vx *= .45; hurt(v, 6, null); G.fx.push({k: 'flash', x: (u.x + v.x) / 2, y: v.y - 30, t: 0, r: 46, life: .18}); SFX.bounce(); G.stop = Math.max(G.stop || 0, .05); pop(0, .7, 'BOWLING!', '#ffd23f') } }
 const WALK = 104;
 function walk(u, dir, dt) {
   u.face = dir; if (!solid(u.x, u.y + 3)) return; const nx = u.x + dir * WALK * dt; let ny = u.y;
