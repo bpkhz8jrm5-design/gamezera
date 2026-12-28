@@ -281,7 +281,7 @@ if (NM) for (const k in SFX) { const f = SFX[k]; SFX[k] = a => { if (k !== 'clic
 const WW = 2400, WH = 1100, RES = 1, MW = WW * RES | 0, MH = WH * RES | 0;
 let mask, tcv, tctx, G = null, paused = false;
 function solid(x, y) { if (x < 0 || x >= WW || y >= WH) return false; if (y < 0) return false; return mask[((y * RES) | 0) * MW + ((x * RES) | 0)] === 1 }
-let bcv, bctx, MAP = null;
+let bcv, bctx, dcv, dctx, MAP = null;
 const HAND = 50;
 /* the battlefields. make() gives outlines in base coordinates (x may be mirrored later) */
 const mirror = a => a.map(([x, ...r]) => [WW - x, ...r]);
@@ -364,6 +364,11 @@ function buildTerrain(seed) {
   const id = m.getImageData(0, 0, MW, MH).data; mask = new Uint8Array(MW * MH); for (let i = 0; i < MW * MH; i++) mask[i] = id[i * 4 + 3] > 120 ? 1 : 0;
   // the pictures: explosions cut holes into the first, the second shows through them (without a picture the bare outline stays visible)
   [tcv, tctx] = layer(); [bcv, bctx] = layer(); for (const [x, k] of [[tctx, '_f'], [bctx, '_b']]) { const im = PIC[mapId + k]; x.save(); if (flip) { x.translate(WW, 0); x.scale(-1, 1) } x.imageSmoothingQuality = 'high'; if (im && im.naturalWidth) x.drawImage(im, 0, 0, WW, WH); else if (k === '_f') { x.drawImage(mc, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = D.chip[1]; x.fillRect(0, 0, WW, WH) } x.restore() }
+  // the wall behind ends a little lower than the ground in front, so it never looks over the grass
+  { const c = document.createElement('canvas'); c.width = bcv.width; c.height = bcv.height; c.getContext('2d').drawImage(bcv, 0, 0); bctx.globalCompositeOperation = 'destination-in'; bctx.drawImage(c, 0, 18, WW, WH); bctx.globalCompositeOperation = 'source-over' }
+  // the land's thickness: its own shape and colours again, bright on top, dark on the sides; draw() stacks it behind the front
+  { const c = document.createElement('canvas'), sh = document.createElement('canvas'), q = m.createImageData(MW, MH); c.width = sh.width = MW; c.height = sh.height = MH; for (let i = 0; i < MW * MH; i++) if (mask[i]) q.data[i * 4 + 3] = 255; const y = sh.getContext('2d'); y.putImageData(q, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = 'rgba(' + (D.deep || '34,12,30') + ',.62)'; y.fillRect(0, 0, MW, MH);
+    y.globalCompositeOperation = 'source-over'; const x = c.getContext('2d'); x.putImageData(q, 0, 0); x.globalCompositeOperation = 'source-in'; x.drawImage(tcv, 0, 0, MW, MH); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(20,8,30,.12)'; x.fillRect(0, 0, MW, MH); x.drawImage(sh, 0, 9 * RES); x.setTransform(RES, 0, 0, RES, 0, 0); dcv = c; dctx = x }
   // hanging lanterns in the mines and halls
   const lamps = []; for (const [x0, x1, top] of LAY.mines) for (let x = x0 + 75; x < x1; x += 150) lamps.push({x: FX(x), y: top + 30});
   for (const [x, y] of LAY.lamps || []) lamps.push({x: FX(x), y});
@@ -379,8 +384,8 @@ function buildTerrain(seed) {
 }
 function carve(x, y, r) {
   const r2 = (r * RES) ** 2, cx = x * RES, cy = y * RES; for (let j = Math.max(0, cy - r * RES | 0); j < Math.min(MH, cy + r * RES + 1); j++) for (let i = Math.max(0, cx - r * RES | 0); i < Math.min(MW, cx + r * RES + 1); i++) if ((i - cx) ** 2 + (j - cy) ** 2 <= r2) mask[j * MW + i] = 0;
-  tctx.save(); tctx.globalCompositeOperation = 'source-atop'; const g = tctx.createRadialGradient(x, y, r * .9, x, y, r + 10); g.addColorStop(0, 'rgba(255,150,60,.9)'); g.addColorStop(.35, 'rgba(50,20,6,.85)'); g.addColorStop(1, 'rgba(50,20,6,0)'); tctx.fillStyle = g; tctx.beginPath(); tctx.arc(x, y, r + 10, 0, 7); tctx.fill();
-  tctx.globalCompositeOperation = 'destination-out'; tctx.fillStyle = '#000'; tctx.beginPath(); tctx.arc(x, y, r, 0, 7); tctx.fill(); tctx.restore();
+  for (const c of [tctx, dctx]) { c.save(); c.globalCompositeOperation = 'source-atop'; const g = c.createRadialGradient(x, y, r * .9, x, y, r + 10); g.addColorStop(0, 'rgba(255,150,60,.9)'); g.addColorStop(.35, 'rgba(50,20,6,.85)'); g.addColorStop(1, 'rgba(50,20,6,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r + 10, 0, 7); c.fill();
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore() }
 }
 function surfaceY(x, from) { for (let y = Math.max(0, from | 0); y < WH; y += 2) if (solid(x, y)) return y; return WH + 100 }
 
@@ -1033,6 +1038,11 @@ const LVN = window.ZLIVE ? [ZLIVE.flock({n: 6, y0: .08, y1: .3, size: 8, col: 'r
 const LVS = window.ZLIVE ? [ZLIVE.balloon({x: .3, y: .18, s: 13}), ZLIVE.flock({n: 5, y0: .1, y1: .3, size: 7, col: 'rgba(255,255,255,.85)'}), ZLIVE.motes({n: 24})] : [];
 const LVJ = window.ZLIVE ? [ZLIVE.flock({n: 5, y0: .1, y1: .3, size: 7, col: 'rgba(200,60,40,.8)'}), ZLIVE.butterflies({n: 5}), ZLIVE.motes({n: 18})] : [];
 function drawSnow(t) { if (LOW()) return; ctx.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { const z = .5 + (i * 37 % 50) / 50, x = ((i * 97.3 + t * (G.wind * 160 - 18) * z + Math.sin(t + i) * 14) % (W + 20) + W + 20) % (W + 20) - 10, y = (i * 61.7 + t * 46 * z) % (H + 20) - 10; ctx.globalAlpha = .35 + z * .3; ctx.beginPath(); ctx.arc(x, y, 1.3 * z + .5, 0, 7); ctx.fill() } ctx.globalAlpha = 1 }
+/* one flat picture of the whole land; only the part on the screen is copied */
+const DEEP = .055;
+slab.n = 7;
+function slab(c, X, Y, k) { const z = S * .97, x0 = Math.max(0, (G.cam.x - W / 2 / z - 30 - X) / k), y0 = Math.max(0, (G.cam.y - H / 2 / z - 30 - Y) / k), x1 = Math.min(WW, (G.cam.x + W / 2 / z + 30 - X) / k), y1 = Math.min(WH, (G.cam.y + H / 2 / z + 30 - Y) / k), q = c.width / WW; if (x1 > x0 && y1 > y0) ctx.drawImage(c, x0 * q, y0 * q, (x1 - x0) * q, (y1 - y0) * q, X + x0 * k, Y + y0 * k, (x1 - x0) * k, (y1 - y0) * k);
+  if (k < 1 && y1 > y0) { if (x0 === 0) ctx.drawImage(c, 0, y0 * q, 2, (y1 - y0) * q, X - 80, Y + y0 * k, 81, (y1 - y0) * k); if (x1 === WW) ctx.drawImage(c, c.width - 2, y0 * q, 2, (y1 - y0) * q, X + WW * k - 1, Y + y0 * k, 81, (y1 - y0) * k) } }   // the land does not end at the edge of the map
 function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const bg = IM[G ? MAPS[mapId].bg : 'bg']; if (bg.naturalWidth) { const s = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * 1.12, w = bg.naturalWidth * s, h = bg.naturalHeight * s, px = G ? (G.cam.x / WW - .5) * (w - W) : 0; ctx.drawImage(bg, (W - w) / 2 - px, (H - h) / 2, w, h);
@@ -1043,7 +1053,10 @@ function draw() {
   ctx.setTransform(DPR * Z, 0, 0, DPR * Z, DPR * ox, DPR * oy);
   // water back
   ctx.fillStyle = `rgba(${MAPS[mapId].water[2]},.5)`; ctx.fillRect(-400, G.water - 6, WW + 800, 600);
-  ctx.drawImage(bcv, 0, 0, WW, WH); ctx.drawImage(tcv, 0, 0, WW, WH);
+  // the land goes back into the picture: slices of it get smaller toward a point above the middle, the wall behind it is the farthest
+  { const t = performance.now(), d = t - (slab.t || t); slab.t = t; if (d < 200) slab.d = (slab.d || 16) * .98 + d * .02; if (slab.d > 21 && slab.n > 3) { slab.n--; slab.d = 16 }   // a slow phone gets fewer slices
+    const n = LOW() ? 3 : slab.n, vx = G.cam.x, vy = G.cam.y - H * .3 / S; for (let i = n; i > 0; i--) { const k = 1 - DEEP * i / n, X = vx * (1 - k), Y = vy * (1 - k); if (i === n) slab(bcv, X, Y, k); slab(dcv, X, Y, k) } }
+  slab(tcv, 0, 0, 1);
   for (const g of G.graves) drawImg('u_rip', g.x, g.y - 22, 46);
   drawHeat(); drawWorldExtras(); drawPorts(); drawRocks(); drawBalloon(); if (RNG && G.tg) drawTargets(); drawFires();
   // units

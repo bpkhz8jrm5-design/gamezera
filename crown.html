@@ -28,7 +28,7 @@ body{background:#14100f}
    take it is to punch the one who wears it: it leaps straight onto the puncher's head. Containers, plank bridges and crates give
    high ground to run to, and the floodlight sweeps to a new spot now and then: the crown counts double in its light.
    The yard is modelled and lit in Blender (tools/blender/arena/crown.py) exactly on top of the solid shapes in BL. */
-import * as Z from './lib/zcore.js?v=263';
+import * as Z from './lib/zcore.js?v=264';
 import {items} from './lib/zitems.js?v=202';
 import {arenas} from './lib/zarena.js?v=4';
 const {THREE, $, rnd, clamp} = Z, IT = items(Z), AR = arenas(Z);
@@ -171,7 +171,7 @@ function actors(dt, t) { if (!M) { if (GLOVE) GLOVE.count = 0; if (crown) crown.
 /* points at the crown when it is off screen */
 function indicator(x, y, z) { const el = $('#cind'), v = new THREE.Vector3(x, y, z).project(W.cam); if ((Math.abs(v.x) < .94 && Math.abs(v.y) < .94) || M.state !== 'play' || M.holder === M.ps[0]) { el.style.display = 'none'; return } const a = Math.atan2(-v.y * W.H, v.x * W.W), k = Math.min((W.W / 2 - 34) / Math.abs(Math.cos(a) || 1e-3), (W.H / 2 - 60) / Math.abs(Math.sin(a) || 1e-3)); el.style.display = 'block'; el.style.transform = `translate(${W.W / 2 + Math.cos(a) * k}px,${W.H / 2 + Math.sin(a) * k}px)`; el.querySelector('i').style.transform = `rotate(${a}rad) translateX(24px)` }
 /* a flat team-coloured shape, drawn only where a container hides the runner */
-function xray(p) { const mat = new THREE.MeshBasicMaterial({color: col(p.col).multiplyScalar(.75), depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, fog: false}), add = []; p.av.model.traverse(o => { if (o.isSkinnedMesh) add.push(o) }); for (const o of add) { const x = o.clone(); x.material = mat; x.castShadow = false; x.renderOrder = -4; x.frustumCulled = false; o.parent.add(x) } }
+function xray(p) { const mat = new THREE.MeshBasicMaterial({color: col(p.col).multiplyScalar(.75), depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, fog: false}), add = []; p.av.model.traverse(o => { if (o.isSkinnedMesh) add.push(o) }); for (const o of add) { const u = o.userData; o.userData = {}; const x = o.clone(); o.userData = u; /* the notes hold whole pictures, copying them cost a quarter of a second */ x.material = mat; x.castShadow = false; x.renderOrder = -4; x.frustumCulled = false; o.parent.add(x) } }
 
 /* the whole yard fits a wide screen; on small screens the camera comes closer and follows you */
 const CT = {x: 0, y: 0, z: 0, d: 20};
