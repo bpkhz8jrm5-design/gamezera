@@ -9,7 +9,7 @@
 .hp{min-width:0;padding:2px 9px 2px 2px;background:rgba(40,18,8,.62);font-size:12px}
 .hp img{width:24px;height:24px}
 .hp .nm{font-size:10px}.hp .sc{font-size:13px}
-.tm{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);min-width:0;padding:0 34px;height:54px;display:flex;align-items:center;justify-content:center;font:900 34px/1 system-ui;letter-spacing:1px;color:#fff6e0;text-shadow:0 2px 0 #000;
+.tm{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);min-width:0;padding:0 34px;height:54px;display:flex;align-items:center;justify-content:center;font:900 34px/1 GZE,system-ui;letter-spacing:1px;color:#fff6e0;text-shadow:0 2px 0 #000;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23e8b54a'%3E%3Cpath d='M20 34c-7-2-12-8-12-16 0-3 1-6 2-8-1 9 3 17 10 21z'/%3E%3Cellipse cx='9' cy='14' rx='2' ry='4' transform='rotate(-25 9 14)'/%3E%3Cellipse cx='8' cy='21' rx='2' ry='4' transform='rotate(-55 8 21)'/%3E%3Cellipse cx='11' cy='27' rx='2' ry='4' transform='rotate(-75 11 27)'/%3E%3C/g%3E%3C/svg%3E") left 2px center/30px no-repeat,
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23e8b54a' transform='matrix(-1 0 0 1 40 0)'%3E%3Cpath d='M20 34c-7-2-12-8-12-16 0-3 1-6 2-8-1 9 3 17 10 21z'/%3E%3Cellipse cx='9' cy='14' rx='2' ry='4' transform='rotate(-25 9 14)'/%3E%3Cellipse cx='8' cy='21' rx='2' ry='4' transform='rotate(-55 8 21)'/%3E%3Cellipse cx='11' cy='27' rx='2' ry='4' transform='rotate(-75 11 27)'/%3E%3C/g%3E%3C/svg%3E") right 2px center/30px no-repeat,
   linear-gradient(#3a3026,#1c1610);border:3px solid #e8b54a;border-radius:14px;clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);box-shadow:inset 0 0 0 2px #6b4a16}
@@ -33,8 +33,8 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=267';
-import {mergeStatic, Pickups, skipper, thing, things, Blast} from './lib/zextra.js?v=5';
+import * as Z from './lib/zcore.js?v=268';
+import {mergeStatic, Pickups, skipper, thing, things, Blast} from './lib/zextra.js?v=6';
 import {arenas} from './lib/zarena.js?v=4';
 const AR3 = arenas(Z);
 const ARENA = {"ay_f":"a/9da74e89ecf0.webp","dip_f":"a/0b97d07f84cf.webp","kum_f":"a/f26167c394de.webp","lav_f":"a/03a096accf4b.webp","sek_f":"a/8abb65adcd1c.webp","win_f":"a/f2bb99865cf0.webp","ay_p":"a/4ecf44f8fcbb.webp","dip_p":"a/874f33eb4dc4.webp","kum_p":"a/6f8ba4996542.webp","lav_p":"a/f06644900480.webp","sek_p":"a/8ec5e7cda07c.webp","win_p":"a/4b4e8d6b414e.webp","g_actors":"a/62dddf074f3c.glb","g_ay":"a/860cc8e049ae.glb","g_dip":"a/aea2b944b55b.glb","g_kum":"a/75d34b396f44.glb","g_lav":"a/8511b442d943.glb","g_sek":"a/b110e8be2a48.glb","g_win":"a/6984631f2b34.glb"};   // generated, see tools/blender/arena
@@ -373,7 +373,7 @@ function drop(p, x, z) { if (p.alive || p.dropT > 0 || M.state !== 'play') retur
   if (x == null) { const free = al.filter(q => !q.bomb), q = (free.length ? free : al)[Math.random() * (free.length || al.length) | 0], e = Z.human(p) ? .4 : 2; x = q.x + q.vx * .65 + rnd(-e, e); z = q.z + q.vz * .65 + rnd(-e, e) }
   const l = Math.hypot(x, z); if (l > AR - .8) { x *= (AR - .8) / l; z *= (AR - .8) / l } p.dropT = Z.human(p) ? 2.2 : rnd(5, 8); Object.assign(c, {on: 1, t: 0, x, z, by: p}); cocoLook(c); if (!p.bot) { S.ls.set('drp', S.ls.get('drp', 0) + 1); Z.SFX.whoosh(); Z.buzz(15) } }
 function drops(dt) { for (const p of M.ps) if (!p.alive) { const who = Z.ctl(p); p.dropT = p.dropT == null ? (who ? .4 : rnd(2, 5)) : p.dropT - dt; if (F()) { if (who === 1) Z.took('dash') } else if (!who) { if (p.dropT <= 0) drop(p) } else if (Z.took('dash')) drop(p) } }
-const dropH = document.createElement('div'); dropH.textContent = 'Yere dokun, tepeden düşür!'; dropH.style.cssText = 'position:fixed;left:50%;top:clamp(78px,calc(100vh - 100vw),190px);transform:translateX(-50%);z-index:16;display:none;pointer-events:none;width:max-content;max-width:86vw;padding:8px 18px;border-radius:18px;border:2px solid #ffd23f;background:rgba(18,8,46,.86);color:#fff;font:800 17px system-ui;text-align:center'; document.body.appendChild(dropH);
+const dropH = document.createElement('div'); dropH.textContent = 'Yere dokun, tepeden düşür!'; dropH.style.cssText = 'position:fixed;left:50%;top:clamp(78px,calc(100vh - 100vw),190px);transform:translateX(-50%);z-index:16;display:none;pointer-events:none;width:max-content;max-width:86vw;padding:8px 18px;border-radius:18px;border:2px solid #ffd23f;background:rgba(18,8,46,.86);color:#fff;font:800 17px GZE,system-ui;text-align:center'; document.body.appendChild(dropH);
 const canDrop = () => M && !M.over && (M.state === 'play' || M.state === 'gap') && !M.ps[0].alive && !M.ps[0].bot;
 function dropHint() { const d = canDrop() && S.ls.get('drp', 0) < 3 ? '' : 'none'; if (dropH.style.display !== d) dropH.style.display = d }
 addEventListener('pointerdown', e => { if (!W || !canDrop() || (e.target.closest && e.target.closest('button,a,input,#joy,#btns,.scr,#pause'))) return; const o = W.cam.position, v = new THREE.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(W.cam).sub(o); if (v.y > -1e-4) return; const k = -o.y / v.y, x = o.x + v.x * k, z = o.z + v.z * k; if (Math.hypot(x, z) < AR + 2) { if (F()) { if (!(M.ps[0].dropT > 0)) { S.ls.set('drp', S.ls.get('drp', 0) + 1); Z.NET.count('dash') } } else drop(M.ps[0], x, z) } });
