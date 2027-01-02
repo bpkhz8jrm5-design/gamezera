@@ -17,7 +17,7 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=270';
+import * as Z from './lib/zcore.js?v=273';
 import {Pickups, skipper, thing, things, tint} from './lib/zextra.js?v=6';
 import {arenas} from './lib/zarena.js?v=4';
 const {THREE, $, rnd, clamp} = Z;
@@ -67,10 +67,12 @@ function buildBoard() {
   mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, FLU); sh.vertexShader = 'attribute float aG;\nvarying float vG;\nvarying vec4 vTp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = aG; vTp = vec4((instanceMatrix * vec4(position, 1.)).xz, position.xz / ' + TS.toFixed(2) + ');');
     sh.fragmentShader = 'varying float vG;\nvarying vec4 vTp;\nuniform vec2 uFl;\nuniform vec4 uFp[4];\nuniform vec3 uFc[4];\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec2 l = abs(vTp.zw); float ed = max(l.x, l.y), rim = smoothstep(.37, .415, ed) * smoothstep(.47, .435, ed), mid = 1. - smoothstep(.0, .5, length(vTp.zw));
-      vec3 gc = diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, .7) * 1.35;
-      totalEmissiveRadiance += gc * (vG * (.7 + .5 * mid) + rim * (.8 + vG * 1.6) + mid * mid * uFl.y * .35);
+      float lm = dot(diffuseColor.rgb, vec3(.3, .5, .2)); diffuseColor.rgb = max(mix(vec3(lm), diffuseColor.rgb, 1.3), 0.) * .8;   // deep glass, the light comes from the lamps under it
+      vec3 gc = diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, .85) * (1.6 - lm * .9); vec2 lq = fract(vTp.zw * 5.) - .5; float lamp = exp(-dot(lq, lq) * 5.) * smoothstep(.43, .38, ed);
+      totalEmissiveRadiance += (gc + lamp * .05) * lamp * (.55 + vG * .8 + uFl.y * .35);
+      totalEmissiveRadiance += gc * (vG * (.7 + .5 * mid) + rim * (1. + vG * 1.6) + mid * mid * uFl.y * .35);
       float ca = cos(uFl.x * .16), sa = sin(uFl.x * .16); vec2 w = mat2(ca, sa, -sa, ca) * vTp.xy * .62 + vec2(uFl.x * .10, 0.), c = floor(w); w = fract(w) - .5;
-      float h = fract(sin(dot(c, vec2(12.9, 78.2))) * 437.5), dt = smoothstep(.17, .07, length(w + (h - .5) * .5)) * step(.35, h);
+      float h = fract(sin(dot(c, vec2(12.9, 78.2))) * 437.5), dt = smoothstep(.15, .09, length(w + (h - .5) * .5)) * step(.35, h);
       totalEmissiveRadiance += mix(vec3(1., .75, .95), vec3(.7, .9, 1.), h) * dt * (.13 + .12 * uFl.y);
       totalEmissiveRadiance += vec3(.75, .28, 1.) * smoothstep(-2.5, -${(HALF + 1).toFixed(2)}, vTp.y) * (.16 + .12 * sin(vTp.x * 2.1 + uFl.x * 2.)) * smoothstep(7., 2., abs(vTp.x));
       for (int i = 0; i < 4; i++) { vec2 d = vTp.xy - uFp[i].xy; totalEmissiveRadiance += uFc[i] * uFp[i].z * (exp(-dot(d, d) * 1.1) * .42 + smoothstep(.10, .0, abs(length(d) - uFp[i].w)) * .5 * max(0., 1. - uFp[i].w * .45)); } }`) };
@@ -100,7 +102,7 @@ function syncTiles() { const tm = W.tm, beat = Math.pow(Math.max(0, Math.cos((M 
     if (t.crack && !gone) { const f = .5 + .5 * Math.sin(tm * 16); g = .1 + f * .5; if (!RM) { jx = rnd(-.025, .025); jz = rnd(-.025, .025) } }
     else if (t.lit > 0 && !gone) g += t.lit * .35;
     _p.set(t.x + jx, y, t.z + jz); _q.setFromEuler(_e.set(t.rx, 0, t.rz)); _s.set(k, k, k); _m.compose(_p, _q, _s); imTop.setMatrixAt(t.i, _m); imBase.setMatrixAt(t.i, _m);
-    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .5); if (t.star) { _c.set('#ff9d00').lerp(_w, .06 + .06 * Math.sin(tm * 9)); g = .16 + .1 * Math.sin(tm * 9) } else if (call && M.mode === 'yildiz') _c.lerp(_dk, .6); else if (call && (M.mode === 'lazer' || M.mode === 'yilan' || M.mode === 'plak')) { if (t.hot) { _c.set('#ff1f3a'); g = .35 + .5 * (1 - M.ct / M.ct0) } else _c.lerp(_dk, .5) } else if (call && M.mode === 'dtop') { if (t === M.db.to && t.st === 0) { _c.set('#ff1f3a'); g = .4 + .4 * M.db.u } else _c.lerp(_dk, .3) } else if (call && M.mode === 'adim') { if (t.fu) { const f = 1 - t.fu / FUT; _c.set('#ffb02e').lerp(_red, f); g = .3 + .45 * f; if (!RM && !gone) { _m.makeTranslation(t.x + rnd(-.05, .05) * f, y - f * .12, t.z + rnd(-.05, .05) * f); imTop.setMatrixAt(t.i, _m); imBase.setMatrixAt(t.i, _m) } } else if (!gone && t.st === 0) { _c.lerp(_vi, .72); g = .2 + beat * .12 } } else if (call && M.mode === 'spot') { if (safe(t)) _c.lerp(_w, .3); else _c.lerp(_dk, .72) } if (dark) _c.lerp(_dk, dark); if (M && M.ice > .01) _c.lerp(_ic, M.ice * .72); if (t.crack) _c.lerp(_red, .35 + .35 * Math.sin(tm * 16)); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
+    _c.set(PAL[t.c][1]); if (t.bump > 0) _c.lerp(_w, t.bump * .25); if (t.star) { _c.set('#ff9d00').lerp(_w, .06 + .06 * Math.sin(tm * 9)); g = .16 + .1 * Math.sin(tm * 9) } else if (call && M.mode === 'yildiz') _c.lerp(_dk, .6); else if (call && (M.mode === 'lazer' || M.mode === 'yilan' || M.mode === 'plak')) { if (t.hot) { _c.set('#ff1f3a'); g = .35 + .5 * (1 - M.ct / M.ct0) } else _c.lerp(_dk, .5) } else if (call && M.mode === 'dtop') { if (t === M.db.to && t.st === 0) { _c.set('#ff1f3a'); g = .4 + .4 * M.db.u } else _c.lerp(_dk, .3) } else if (call && M.mode === 'adim') { if (t.fu) { const f = 1 - t.fu / FUT; _c.set('#ffb02e').lerp(_red, f); g = .3 + .45 * f; if (!RM && !gone) { _m.makeTranslation(t.x + rnd(-.05, .05) * f, y - f * .12, t.z + rnd(-.05, .05) * f); imTop.setMatrixAt(t.i, _m); imBase.setMatrixAt(t.i, _m) } } else if (!gone && t.st === 0) { _c.lerp(_vi, .72); g = .2 + beat * .12 } } else if (call && M.mode === 'spot') { if (safe(t)) _c.lerp(_w, .3); else _c.lerp(_dk, .72) } if (dark) _c.lerp(_dk, dark); if (M && M.ice > .01) _c.lerp(_ic, M.ice * .72); if (t.crack) _c.lerp(_red, .35 + .35 * Math.sin(tm * 16)); imTop.setColorAt(t.i, _c); aG.array[t.i] = g }
   imTop.instanceMatrix.needsUpdate = imBase.instanceMatrix.needsUpdate = imTop.instanceColor.needsUpdate = aG.needsUpdate = true }
 
 /* ---------- riders in the key-art tracksuit ---------- */
@@ -254,7 +256,7 @@ function netAfter(m) { const o = seen, call = m.state === 'call'; seen = {calls:
 /* between two states from the host the moving things of a call go on */
 function follow(dt) { const m = M.mode; if (m === 'plak' && M.ar && !(M.ar.w > 0)) M.ar.a += M.ar.d * M.ar.v * dt; if (m === 'yilan' && M.sn && M.sn.nx && !(M.sn.w > 0)) M.sn.u = Math.min(1, M.sn.u + dt / M.sn.T);
   if (m === 'dtop' && M.db && M.db.to) { const b = M.db; b.u = Math.min(1, b.u + dt / b.T); b.x = b.fx + (b.to.x - b.fx) * b.u; b.z = b.fz + (b.to.z - b.fz) * b.u; b.y = b.n ? DBR + DBP * 4 * b.u * (1 - b.u) : DBR + 15 * (1 - b.u * b.u); b.r += dt * 5 } }
-const C = Z.runner({net: {play: ['call', 'drop', 'wait'], own: ['dt', 'tilt', 'plg'], get ref() { return tiles }, out: netOut, in: netIn, after: netAfter, pre: (m, s, ps) => { for (const p of m.ps) if (p.alive && ps[p.i] && ps[p.i].alive === false) out(p) }, hud: m => { for (const p of m.ps) if (p.alive) Z.hudSet(p, String(p.score)) }}, world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
+const C = Z.runner({props, net: {play: ['call', 'drop', 'wait'], own: ['dt', 'tilt', 'plg'], get ref() { return tiles }, out: netOut, in: netIn, after: netAfter, pre: (m, s, ps) => { for (const p of m.ps) if (p.alive && ps[p.i] && ps[p.i].alive === false) out(p) }, hud: m => { for (const p of m.ps) if (p.alive) Z.hudSet(p, String(p.score)) }}, world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
   preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
@@ -446,7 +448,10 @@ function botThink(p, dt) {
 function take(p, k) { ZPOD.n(p, 'pw'); if (!p.bot) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
   if (k === 'hiz') { p.fast = 5; Z.pop(W, p.x, 2.9, p.z, 'HIZ!', '#ffd23f') } else if (k === 'kalkan') { p.wing = 1; Z.pop(W, p.x, 2.9, p.z, 'KURTARMA!', '#7df0ff') }
   else { Z.SFX.boom(); W.shake(.4); ringFx(p.x, p.z); Z.pop(W, p.x, 2.9, p.z, 'ŞOK DALGASI!', '#ff9ad8'); for (const o of M.ps) { if (o === p || !o.alive || !o.ground) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if (d < 4.4) { o.vx = dx / d * 12; o.vz = dz / d * 12; o.stun = .4; o.av.play('hit', {force: true}) } } } }
-function ringFx(x, z) { const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), new THREE.MeshBasicMaterial({color: '#ff8ad8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false})); m.rotation.x = -Math.PI / 2; m.position.set(x, .12, z); W.scene.add(m); let a = 0; const f = dt => { a += dt; const k = a / .5; m.scale.setScalar(1 + k * 4); m.material.opacity = Math.max(0, 1 - k); if (k >= 1) { W.scene.remove(m); m.geometry.dispose(); m.material.dispose(); W.upd.splice(W.upd.indexOf(f), 1) } }; W.upd.push(f) }
+const ringM = () => new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), new THREE.MeshBasicMaterial({color: '#ff8ad8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false}));
+/* the snake, the arm, the falling ball and the rest are built while the game loads, so that no event has to wait for the graphics card */
+function props(box) { box.add(ringM()); const n = W.scene.children.length, was = M; M = {ps: [], mode: '', state: '', ct: 0, ct0: 1, t: 0, sn: {b: []}}; for (const f of [drawGroove, drawSpots, t => drawArm(t, 0), t => drawBall(t, 0), drawSnake, drawLazer, drawStars]) try { f(0) } catch (e) {} M = was; for (const o of W.scene.children.slice(n)) o.visible = false }
+function ringFx(x, z) { const m = ringM(); m.rotation.x = -Math.PI / 2; m.position.set(x, .12, z); W.scene.add(m); let a = 0; const f = dt => { a += dt; const k = a / .5; m.scale.setScalar(1 + k * 4); m.material.opacity = Math.max(0, 1 - k); if (k >= 1) { W.scene.remove(m); m.geometry.dispose(); m.material.dispose(); W.upd.splice(W.upd.indexOf(f), 1) } }; W.upd.push(f) }
 /* a rescue pickup throws a falling dancer back onto the nearest pad that holds */
 function rescue(p) { let b = null, bd = 1e9; for (const t of tiles) { if (t.st !== 0 || t.dead || t.crack || (M.state === 'call' && !safe(t))) continue; const d = Math.hypot(t.x - p.x, t.z - p.z) + (M.ps.some(o => o !== p && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 1.3) ? 4 : 0); if (d < bd) { bd = d; b = t } }
   if (!b) return false; p.wing = 0; p.save = {t: 0, x: p.x, y: p.y, z: p.z, tx: b.x, tz: b.z}; p.tilt = 0; p.vx = p.vz = 0; Z.SFX.jump(); Z.SFX.whoosh(); if (!p.bot) { Z.pop(W, p.x, 2.7, p.z, 'KURTULDUN!', '#7dff5a'); Z.buzz(40) } return true }

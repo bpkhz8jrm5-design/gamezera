@@ -826,9 +826,9 @@ const GAMES = [
 const NM = RACE.main, N = CELLS.length, NBR = RACE.nb, GOALC = 3, KING = {y: 2.42, z: -8.95};
 const WP = G3.WP, 
   /* bots' turns run faster while the player asks for it */
-  sleep = ms => new Promise(r => { if (!PN && (!(SPD.on || SPD.quick) || !(PG.cur && PG.cur.bot))) return setTimeout(r, ms); const t0 = performance.now(); let left = ms, lt = t0; const iv = setInterval(() => { const n = performance.now(); left -= (n - lt) * pacing(3, 1.45); lt = n; if (left <= 0) { clearInterval(iv); r() } }, 15) }), SPD = {on: 0, quick: 1}, rnd = n => Math.floor(RND() * n);
+  sleep = ms => new Promise(r => { if (!PN && !PG.opening && (!(SPD.on || SPD.quick) || !(PG.cur && PG.cur.bot))) return setTimeout(r, ms); const t0 = performance.now(); let left = ms, lt = t0; const iv = setInterval(() => { const n = performance.now(); left -= (n - lt) * pacing(3, 1.45); lt = n; if (left <= 0) { clearInterval(iv); r() } }, 15) }), SPD = {on: 0, quick: 1}, rnd = n => Math.floor(RND() * n);
 /* how much faster things go now: a computer's turn, and a device that is behind its friends */
-const pacing = (on, quick, me = 1) => NEWS.length ? 6 : PG.cur && PG.cur.bot ? SPD.on ? on : SPD.quick ? quick : 1 : me;
+const pacing = (on, quick, me = 1) => NEWS.length ? 6 : PG.opening && !PN ? SPD.on ? 4 : 1 : PG.cur && PG.cur.bot ? SPD.on ? on : SPD.quick ? quick : 1 : me;
 /* chance that decides something: the same on every device of an online party, which all get the host's seed at each step. Things only one device works out (what its own buttons show) go through loc() */
 let SEED = null, LOC = 0; function RND() { if (SEED == null || LOC) return Math.random(); SEED = SEED + 0x6D2B79F5 | 0; let t = Math.imul(SEED ^ SEED >>> 15, 1 | SEED); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 const loc = f => { LOC++; try { return f() } finally { LOC-- } }, mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]] } return a };
@@ -1375,14 +1375,16 @@ async function turnOrder() {
   D.L = [...PG.ps]; for (let k = 3; k >= 0; k--) { const q = D.L[k]; if (!q) continue; D.at[k] = D.t; PG.med.push({p: q, k, t: 0}); if (!k) { SFX.star(); gest(q, 'victory', 1.4); burst(q.x, D.y + 4.4, D.z, [1, .85, .3], 24) } else SFX.tick(); await sleep(k ? 330 : 600) }
   $('#hud').append(...PG.ps.map(q => $('#pl' + q.i))); await sleep(1100); await wipe(true, ''); PG.pod = null; PG.line = false; for (const p of PG.ps) { [p.x, p.gy, p.z] = slotPos(p); p.y = p.gy; p._oh = null } overview(); Object.assign(PG.cam, PG.camT); await wipe(false)
 }
+/* whoever has played before goes straight to the chest, and the opening can be hurried with the button */
+const seenIsle = () => { try { return localStorage.getItem('zp:isle') === '1' } catch (e) { return false } };
 /* a slow look over the island, then the first chest comes down */
-async function flyover() { PG.follow = null; for (const [x, z, yaw] of [[-30, 2, -.35], [4, -14, .1], [31, 6, .35]]) { Object.assign(PG.camT, {x, y: 1.5, z, d: wide(26), el: .5, yaw}); await sleep(1250) } await showChest(1); overview(); await sleep(700) }
+async function flyover() { PG.follow = null; for (const [x, z, yaw] of !PN && seenIsle() ? [] : [[-30, 2, -.35], [4, -14, .1], [31, 6, .35]]) { Object.assign(PG.camT, {x, y: 1.5, z, d: wide(26), el: .5, yaw}); await sleep(1250) } await showChest(1); overview(); await sleep(700) }
 /* the four players come out of their portals side by side on the first tile */
 async function arrive() { const [x, y, z] = WP[0]; PG.line = true; PG.follow = null; Object.assign(PG.camT, {x, y: y + 1.2, z, d: wide(10), el: .42, yaw: 0}); Object.assign(PG.cam, PG.camT); for (const p of PG.ps) [p.x, p.y, p.z] = slotPos(p); ZPORTAL.open(PG.ps, {ac: AC, vol: SET().sfx === false ? 0 : 1}); while (ZPORTAL.busy()) await sleep(60); await sleep(500); PG.line = false }
 /* the steps of a party. Online the host goes from one to the next and tells the others, with how everything stands and a seed for chance */
 const DO = {
-  async open() { await arrive(); overview(); await sleep(500); banner('SANDIK AVI: 3 KUPA ALAN KRAL OLUR'); await sleep(1000);
-    await flyover(); await turnOrder(); PG.goalOk = false; PG.goal = GOALS[rnd(GOALS.length)]; hud(); msg(`🎯 ${PG.goal[0]} ${PG.goal[1](PG.goal[2] * HUM.n)}`, 2600) },
+  async open() { if (!PN) { PG.opening = 1; $('#ff').classList.add('on') } await arrive(); overview(); await sleep(seenIsle() && !PN ? 200 : 500); banner('SANDIK AVI: 3 KUPA ALAN KRAL OLUR'); await sleep(1000);
+    await flyover(); if (!PN) { PG.opening = 0; $('#ff').classList.remove('on') } await turnOrder(); try { localStorage.setItem('zp:isle', '1') } catch (e) {} PG.goalOk = false; PG.goal = GOALS[rnd(GOALS.length)]; hud(); msg(`🎯 ${PG.goal[0]} ${PG.goal[1](PG.goal[2] * HUM.n)}`, 2600) },
   async round() { if (PG.rope > 0) { PG.rope--; mapDist() } layRoad(); hud(); overview(); await sleep(PG.round > 1 ? 1300 : 700);
     if (PG.round === late || PG.round === late + 5) { PG.price = PG.round === late ? SALE : SALE / 2; banner(`İNDİRİM! SANDIK ${PG.price} ALTIN`, '', 'chest'); SFX.star(); await sleep(1500) }
     const last = rankList()[3]; if (PG.round > 1) { addCoins(last, 3, true); gainTag(last, '🆘 +3💰'); await sleep(400) } },
