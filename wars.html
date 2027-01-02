@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 @keyframes tmp{to{transform:translateX(-50%) scale(1.08)}}
 #tm svg{width:.78em;height:.78em;flex:none;filter:drop-shadow(0 2px 0 #000)}#tmv{font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
 @media (max-width:760px){#bl,#br{width:calc(var(--s)*.92)}#br{left:calc(var(--sl) + var(--s)*.92 + 6px)}#bf{width:calc(var(--s)*1.14);height:calc(var(--s)*1.14);right:calc(var(--sr) + var(--s)*1.04 + 8px)}#wbar{left:calc(var(--sl) + var(--s)*1.84 + 12px);right:calc(var(--sr) + var(--s)*2.18 + 14px)}#wbar .bar{gap:3px;padding:4px;border-width:2px}}
- @media (orientation:portrait){:root{--s:clamp(54px,16.5vw,84px)}#wbar{left:8px;right:8px;bottom:calc(var(--sb) + var(--s)*1.22 + 10px)}#q{top:calc(var(--st) + 44px)}#tm{font-size:22px;padding:3px 14px;min-width:0}#tm::before,#tm::after{display:none}#hint{bottom:calc(var(--sb) + var(--s)*1.22 + 72px)!important;width:max-content;max-width:94vw;box-sizing:border-box;white-space:normal!important;text-align:center}}
+ @media (orientation:portrait){:root{--s:clamp(54px,16.5vw,84px)}#wbar{left:8px;right:8px;bottom:calc(var(--sb) + var(--s)*1.22 + 10px)}#q{top:calc(var(--st) + 44px)}#tm{font-size:22px;padding:3px 14px;min-width:0}#tm::before,#tm::after{display:none}#hint{bottom:calc(var(--sb) + var(--s)*1.22 + 72px + var(--row2,0px))!important;width:max-content;max-width:94vw;box-sizing:border-box;white-space:normal!important;text-align:center}}
 #hint.hsh{animation:hgo 3.4s both}@keyframes hgo{0%{opacity:0}8%,86%{opacity:.92}100%{opacity:0}}#hint{pointer-events:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--s)*1.02 + 14px);font:800 13px system-ui;background:rgba(14,29,56,.78);border:1px solid rgba(240,174,46,.5);padding:4px 12px;border-radius:12px;white-space:nowrap;opacity:.92}
 .ov{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(20,10,3,.78)}
 .ov.on{display:flex}
@@ -143,6 +143,7 @@ html,body{margin:0;height:100%;background:#1a0d05;overflow:hidden;font-family:"B
 .j3{display:inline-block!important;position:static!important;width:1.6em!important;height:1.6em!important;margin:-.45em .12em -.4em -.2em!important;vertical-align:middle;background:url(a/ac5204ead11f.webp) calc(var(--k)*100%/6) 0/700% 100% no-repeat;filter:drop-shadow(0 2px 1px #0006)}
 .j3[style="--k:0"]{filter:brightness(.7) saturate(1.2) drop-shadow(0 1.5px 0 #fff6)}
 #menu .chip{box-shadow:inset 0 1.5px 0 #fff5,inset 0 -3px 3px #0004,0 3px 0 #0007,0 6px 8px #0005;transition:transform .08s,box-shadow .08s}#menu .chip:active{transform:translateY(3px);box-shadow:inset 0 1.5px 0 #fff3,inset 0 -1px 2px #0004,0 0 0 #0007}
+#wbar .bar.two{flex-wrap:wrap;justify-content:center;gap:5px 6px}#wbar .sl::after{content:'';position:absolute;inset:-13px -3px}#wbar .bar.two .sl::after{inset:-4px -4px}
 </style>
 </head><body>
 <canvas id="cv"></canvas>
@@ -554,7 +555,9 @@ function buildBar() {
   $('#wbar').innerHTML = '<div class="bar">' + visBar().map(i => `<div class="sl" data-w="${i}"><img alt="${WEAP[i].n}" src="${A[WEAP[i].ic].src}"><i></i></div>`).join('') + '</div>';
   fitBar();
 }
-function fitBar() { const wb = $('#wbar'); if (!wb) return; const avail = wb.clientWidth - (innerWidth <= 760 ? 12 : 16), s = Math.max(30, Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')) * .9 || 66, (avail - (wb.querySelectorAll('.sl').length - 1) * (innerWidth <= 760 ? 3 : 5)) / wb.querySelectorAll('.sl').length)); for (const el of wb.querySelectorAll('.sl')) { el.style.width = el.style.height = s + 'px' } }
+/* ten weapons side by side are too small for a thumb on an upright phone: there they stand in two rows */
+function fitBar() { const wb = $('#wbar'); if (!wb) return; const L = wb.querySelectorAll('.sl'), n = L.length, gap = innerWidth <= 760 ? 3 : 5, avail = wb.clientWidth - (innerWidth <= 760 ? 12 : 16), max = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')) * .9 || 66, fit = c => Math.min(max, (avail - (c - 1) * gap) / c), two = innerHeight > innerWidth && fit(n) < 42 && n > 5, c = two ? Math.ceil(n / 2) : n, s = Math.max(30, two ? Math.min(50, fit(c)) : fit(n)), bar = wb.firstElementChild;
+  for (const el of L) el.style.width = el.style.height = s + 'px'; if (bar) { bar.classList.toggle('two', two); bar.style.maxWidth = two ? c * (s + gap + 3) + 14 + 'px' : '' } document.documentElement.style.setProperty('--row2', two ? s + gap + 'px' : '0px') }
 addEventListener('resize', fitBar);
 function selectWeapon(i) { if (!G || !myTurn() || G.state !== 'aim' || G.robot || G.charging || G.hook) return; if (G.ammo[G.turnTeam][i] <= 0) { SFX.bounce(); return } if (G.cur.jetOn && i !== G.weapon) G.cur.jetOn = 0; G.weapon = i; G.myW = i; G.target = null; SFX.click(); updUI() }
 $('#wbar').addEventListener('pointerdown', e => { e.stopPropagation(); const s = e.target.closest('.sl'); if (s) selectWeapon(+s.dataset.w) });
