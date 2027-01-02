@@ -33,7 +33,7 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=270';
+import * as Z from './lib/zcore.js?v=271';
 import {mergeStatic, Pickups, skipper, thing, things, Blast} from './lib/zextra.js?v=6';
 import {arenas} from './lib/zarena.js?v=4';
 const AR3 = arenas(Z);
@@ -213,9 +213,12 @@ let GT = null; function glowTex() { if (GT) return GT; const c = document.create
 const prints = {list: [], i: 0, init() { this.list = []; const g = new THREE.CircleGeometry(.11, 10); for (let k = 0; k < 90; k++) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: '#9a6a3a', transparent: true, opacity: 0, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.scale.set(1, 1.7, 1); m.position.y = .015; m.visible = false; W.scene.add(m); this.list.push({m, t: 0}) } },
   add(x, z, yaw) { if (!this.list.length) return; const p = this.list[this.i++ % this.list.length]; p.m.position.set(x, .015, z); p.m.rotation.set(-Math.PI / 2, 0, yaw); p.t = 3.2; p.m.visible = true },
   update(dt) { for (const p of this.list) if (p.t > 0) { p.t -= dt; p.m.material.opacity = Math.min(.38, p.t * .2); if (p.t <= 0) p.m.visible = false } }};
-function scorch(x, z) { const m = new THREE.Mesh(new THREE.CircleGeometry(1.5, 28), new THREE.MeshBasicMaterial({map: glowTex(), color: '#2a1608', transparent: true, opacity: .55, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.position.set(x, .02, z); W.scene.add(m); let a = 0;
+const scorchM = () => new THREE.Mesh(new THREE.CircleGeometry(1.5, 28), new THREE.MeshBasicMaterial({map: glowTex(), color: '#2a1608', transparent: true, opacity: .55, depthWrite: false})), shockM = () => new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), new THREE.MeshBasicMaterial({color: '#ffcf7a', transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending}));
+/* built while the game loads, so that no event has to wait for the graphics card */
+function props(box) { STM = stormMesh(); MGM = magMesh(); BUM = bubMesh(); KPM = doorMesh(); for (const o of [STM, MGM, BUM, KPM]) o.g.visible = false; box.add(scorchM(), shockM(), new THREE.Mesh(HAG, HAM), new THREE.Mesh(SHG, shieldM())); const n = W.scene.children.length, was = M; M = {ps: [], bs: [], state: '', ev: '', wave: {on: 0, t: 9, s: 0, a: 0}}; for (const f of [() => drawThrow(0), () => wave(0)]) try { f() } catch (e) {} M = was; for (const o of W.scene.children.slice(n)) o.visible = false }
+function scorch(x, z) { const m = scorchM(); m.rotation.x = -Math.PI / 2; m.position.set(x, .02, z); W.scene.add(m); let a = 0;
   const f = dt => { a += dt; m.material.opacity = .55 * Math.max(0, 1 - Math.max(0, a - 3) / 2.5); if (a > 5.5) { W.scene.remove(m); m.geometry.dispose(); m.material.dispose(); W.upd.splice(W.upd.indexOf(f), 1) } }; W.upd.push(f) }
-function shock(x, z) { const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), new THREE.MeshBasicMaterial({color: '#ffcf7a', transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending})); m.rotation.x = -Math.PI / 2; m.position.set(x, .08, z); W.scene.add(m); let a = 0;
+function shock(x, z) { const m = shockM(); m.rotation.x = -Math.PI / 2; m.position.set(x, .08, z); W.scene.add(m); let a = 0;
   const f = dt => { a += dt; const k = a / .5; m.scale.setScalar(1 + k * 5); m.material.opacity = .9 * Math.max(0, 1 - k); if (k >= 1) { W.scene.remove(m); m.geometry.dispose(); m.material.dispose(); W.upd.splice(W.upd.indexOf(f), 1) } }; W.upd.push(f) }
 
 /* ---------- runners: Zera's model in a black tracksuit, hair + stripes recoloured per player ---------- */
@@ -233,7 +236,7 @@ function dressRunner(p, gltf) { p.col = PCOL[p.i];
   p.av.root.scale.setScalar(SC); p.labH = (p.av.topY + .55) * SC; if (p.lab) p.lab.style.setProperty('--c', p.col);
   p.hand = p.av.model.getObjectByName('mixamorigRightHand') || null; p.handL = p.av.model.getObjectByName('mixamorigLeftHand') || null; p.stepD = 0; p.foot = 0 }
 
-const C = Z.runner({world: {bg: '#ffb27a', sky: '#ffe6c8', ground: '#d08a5a', sunC: '#ffd2a0', sunI: 2.9, camOff: [0, 12, 17.5], shadowSize: 15, exposure: 1.08, grad: ['#4a6fe0', '#ffb07a', '#2bb8c8', '#fff1b0']},
+const C = Z.runner({props, world: {bg: '#ffb27a', sky: '#ffe6c8', ground: '#d08a5a', sunC: '#ffd2a0', sunI: 2.9, camOff: [0, 12, 17.5], shadowSize: 15, exposure: 1.08, grad: ['#4a6fe0', '#ffb07a', '#2bb8c8', '#fff1b0']},
   preload, scenery, onStart: newMatch, step, draw, net: {play: ['play', 'gap'], own: ['dt'], pskip: ['bomb'], out: netOut, in: netIn, pre: (m, s) => { if (m.state === 'play' && s.state !== 'play') { for (const b of m.bs) if (b.h) b.h.bomb = b; if (m.ev === 'altin') golden(); else boom() } }, after: netAfter}});
 /* what the island holds outside M: which island, barrels, trampolines, falling things, crabs, pick-ups */
 const cp = (o, ks) => { const r = {}; for (const k of ks) if (typeof o[k] !== 'object' || o[k] === null || o[k].av) r[k] = o[k]; return r }, CK = ['on', 't', 'x', 'z', 'by'], RK = ['on', 't', 'x', 'z', 'dx', 'dz', 'v', 'e', 'k', 'fx', 'fz'];
@@ -275,9 +278,9 @@ function announce() { if (M.rounds === 1) Z.SFX.beep(1); const mine = !!M.ps[0].
 /* ---------- pickups: speed, shield, shock wave ---------- */
 function take(p, k) { ZPOD.n(p, 'pw'); const me = !p.bot; if (me) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
   if (k === 'hiz') { p.fast = 3.5; Z.pop(W, p.x, 2.8, p.z, 'HIZ!', '#ffd23f') }
-  else if (k === 'kalkan') { p.shield = 6; Z.pop(W, p.x, 2.8, p.z, 'KALKAN!', '#7df0ff'); if (!p.shM) { p.shM = new THREE.Mesh(SHG, new THREE.MeshBasicMaterial({color: '#5fd8ff', transparent: true, opacity: .24, depthWrite: false, blending: THREE.AdditiveBlending})); p.shM.position.y = .95; p.av.root.add(p.shM) } }
+  else if (k === 'kalkan') { p.shield = 6; Z.pop(W, p.x, 2.8, p.z, 'KALKAN!', '#7df0ff'); if (!p.shM) { p.shM = new THREE.Mesh(SHG, shieldM()); p.shM.position.y = .95; p.av.root.add(p.shM) } }
   else { Z.SFX.boom(); shock(p.x, p.z); for (const o of OBS) if (Math.hypot(o[0] - p.x, o[1] - p.z) < 4.5) smash(o); if (me) W.shake(.4); Z.pop(W, p.x, 2.8, p.z, 'ŞOK DALGASI!', '#ff9ad8'); for (const o of M.ps) { if (o === p || !o.alive) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if (d < 5) { o.vx = dx / d * 13; o.vz = dz / d * 13; o.stun = .6; o.av.play('hit', {speed: 1, force: true}) } } } }
-const SHG = new THREE.SphereGeometry(1.05, 20, 14);   // one bubble shape for everybody, so matches leave nothing behind
+const shieldM = () => new THREE.MeshBasicMaterial({color: '#5fd8ff', transparent: true, opacity: .24, depthWrite: false, blending: THREE.AdditiveBlending}), SHG = new THREE.SphereGeometry(1.05, 20, 14);   // one bubble shape for everybody, so matches leave nothing behind
 function smash(o, p) { const x = o.hx, z = o.hz; o[0] = 999; o.g.visible = false; o.back = rnd(9, 13); Z.SFX.crack(); Z.SFX.bonk(); Z.FX.puff(W, x, .4, z, 10, '#e8c79a'); for (let k = 0; k < 22; k++) Z.FX.add(W, {x: x + rnd(-.6, .6), y: rnd(.2, 1.4), z: z + rnd(-.6, .6), c: k % 3 ? '#8a5a32' : '#c9955c', vx: (p ? p.vx * .35 : 0) + rnd(-4, 4), vz: (p ? p.vz * .35 : 0) + rnd(-4, 4), vy: rnd(3, 7), g: 15, s: rnd(.16, .34), s1: .12, l: rnd(.7, 1.2), tex: 'rect', vr: rnd(-9, 9)});
   if (p && !p.bot) { W.shake(.45); Z.buzz(35) } if (!F() && Math.random() < .4) PK.drop(x, z, ['hiz', 'kalkan', 'sok'][Math.random() * 3 | 0]) }
 function stacks(dt) { for (const o of OBS) { if (o.back > 0) { o.back -= dt; if (o.back <= 0) { if (M.ps.some(p => p.alive && Math.hypot(p.x - o.hx, p.z - o.hz) < 2.2)) { o.back = .5; continue } o[0] = o.hx; o.g.visible = true; o.drop = 1 } } if (o.drop > 0) { o.drop = Math.max(0, o.drop - dt * 2.6); o.g.position.y = o.drop * o.drop * 7; if (!o.drop) { Z.SFX.bonk(); Z.FX.puff(W, o.hx, .1, o.hz, 8, '#efcf9a') } } } }
