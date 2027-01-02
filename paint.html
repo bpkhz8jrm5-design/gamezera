@@ -788,6 +788,8 @@ let FLN = null;   // shop effects, lib/zflair.js
 const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: true, stencil: true}); if (!gl) return null;
+  /* the canvas lies over the painted place with its colours already multiplied by the opacity: every blend keeps the opacity right, or edges get a dark jagged line */
+  { const bf = gl.blendFunc.bind(gl); gl.blendFunc = (a, b) => a === gl.SRC_ALPHA ? gl.blendFuncSeparate(a, b, b === gl.ONE ? gl.ZERO : gl.ONE, b) : bf(a, b) }
   document.body.insertBefore(gc, gnd.nextSibling);
   const vs = `attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec2 vU;void main(){vN=mat3(uM)*aN;vU=aU;gl_Position=uVP*(uM*vec4(aP,1.0));}`;
   const fs = `precision mediump float;uniform sampler2D uT;uniform vec4 uC;uniform vec3 uSun;uniform vec3 uEye;uniform float uE;varying vec3 vN;varying vec2 vU;
