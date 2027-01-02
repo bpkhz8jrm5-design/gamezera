@@ -181,7 +181,10 @@ canvas#gl3{position:fixed;inset:0}
 @media (orientation:landscape) and (max-width:740px){#hud{padding:0 86px 0 56px!important;gap:4px!important}.pl{gap:4px!important;padding:3px 5px 3px 3px!important}.pl .v{gap:4px!important;font-size:13px!important}#hud .pl .av{width:24px!important;height:24px!important}}
 @media (orientation:landscape) and (max-width:620px){#hud{padding:0 76px 0 54px!important}#hud .pl{min-width:0;border-radius:11px}.pl .v{font-size:11.5px!important}#hud .pl .av{width:20px!important;height:20px!important}}
 @media (max-height:420px){#hud .pl .n{display:none}.pl .av{width:28px;height:28px}#roll{width:96px;height:96px}}
-#nw{display:none;font:800 17px/1.4 system-ui;color:#fff}.net #nw{display:block}.net #mode,.net #hum,.net #go,.net #freeb,.net #ff{display:none!important}</style></head><body class="hidec">
+#nw{display:none;font:800 17px/1.4 system-ui;color:#fff}.net #nw{display:block}.net #mode,.net #hum,.net #go,.net #freeb,.net #ff{display:none!important}#intro .btn.ghost{background:rgba(22,12,62,.72);border-color:rgba(255,255,255,.45)}#intro #mode button:not(.on),#intro #hum button:not(.on){background:rgba(22,12,62,.78)}#intro #hum span{text-shadow:0 1px 3px #000,0 0 6px #000}
+@media (orientation:portrait) and (max-height:640px){#intro .logo{margin-bottom:auto!important}#intro #hum{background:rgba(22,12,62,.72);border-radius:16px;padding:5px 8px}}
+@media (orientation:landscape) and (min-height:351px) and (max-height:400px){#intro .col{gap:7px!important}#intro .logo{zoom:.86}#intro #mode{flex-wrap:nowrap}#intro #mode button{white-space:nowrap;padding:6px 9px;font-size:12.5px}#intro .btn{padding:10px 22px;font-size:16px}}
+</style></head><body class="hidec">
 <div id="rot"><div class="ph"></div><div>Telefonu yan çevir</div><div style="font-size:14px;opacity:.75">PARTY yatay oynanır</div><button class="gzrb" onclick="try{parent.ZG.close()}catch(e){}">‹ GAMEZERA</button></div>
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="round"></div><div id="goal"></div><button id="quit">✕</button>
@@ -445,7 +448,7 @@ float sp=pow(max(dot(reflect(-uSun,n),v),0.0),24.0)*0.35;vec3 col=c.rgb*L*1.18*u
   const tileY = i => TY[i];
 
   /* --- the painted world: every shape, picture and light of the island comes from tools/blender/arena/party*.py --- */
-  const ART = {party: 'a/cab78224e976.bin', actors: 'a/232e69c6790e.bin', hall: 'a/692231ae87a7.bin', landW: 'a/558ca150bb1a.webp', landE: 'a/b54165d00783.webp', props: 'a/1dc78fc6e43e.webp', hallT: 'a/7d4371c0ccfb.webp'};
+  const ART = {party: 'a/cab78224e976.bin', actors: 'a/dd108bfef343.bin', hall: 'a/692231ae87a7.bin', landW: 'a/558ca150bb1a.webp', landE: 'a/b54165d00783.webp', props: 'a/1dc78fc6e43e.webp', hallT: 'a/7d4371c0ccfb.webp'};
 
   const HP = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
