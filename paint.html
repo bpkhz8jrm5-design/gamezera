@@ -788,6 +788,8 @@ let FLN = null;   // shop effects, lib/zflair.js
 const G3 = (() => {
   const gc = document.createElement('canvas'); gc.id = 'gl3'; gc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;pointer-events:none';
   const gl = gc.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: true, stencil: true}); if (!gl) return null;
+  /* the canvas lies over the painted place with its colours already multiplied by the opacity: every blend keeps the opacity right, or edges get a dark jagged line */
+  { const bf = gl.blendFunc.bind(gl); gl.blendFunc = (a, b) => a === gl.SRC_ALPHA ? gl.blendFuncSeparate(a, b, b === gl.ONE ? gl.ZERO : gl.ONE, b) : bf(a, b) }
   document.body.insertBefore(gc, gnd.nextSibling);
   const vs = `attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec2 vU;void main(){vN=mat3(uM)*aN;vU=aU;gl_Position=uVP*(uM*vec4(aP,1.0));}`;
   const fs = `precision mediump float;uniform sampler2D uT;uniform vec4 uC;uniform vec3 uSun;uniform vec3 uEye;uniform float uE;varying vec3 vN;varying vec2 vU;
@@ -856,8 +858,8 @@ float sp=pow(max(dot(reflect(-uSun,n),uEye),0.0),28.0)*0.45;gl_FragColor=vec4(mi
     for (let k = 0; k < 18; k++) add(ot, rbox(.03, .2, .07, .02, 8, 4), chain(Ry(k / 18 * Math.PI * 2), Tm(r, .25, 0)));
     add(oc, lathe([[r * .64, .38], [r * .63, .43], [r * .56, .46], [0, .46]], 24), Tm(0, 0, 0)); for (let k = 0; k < 6; k++) add(oc, rbox(.025, .02, .025, .012, 8, 4), chain(Ry(k / 6 * Math.PI * 2), Tm(r * .45, .465, 0)));
     // speed strip: dark plate, yellow rails, three chevrons
-    const sp = G(), sr = G(), cv3 = G(); add(sp, rbox(.86, .02, .5, .02), Tm(0, .015, 0)); for (const s of [-1, 1]) add(sr, rbox(.88, .035, .05, .03), Tm(0, .03, s * .5));
-    for (const s of [-1, 1]) add(cv3, rbox(.045, .02, .24, .02), chain(Tm(.02, .045, s * .17), Ry(-s * .72))); MS.strip = up(sp); MS.stripr = up(sr); MS.chev = up(cv3);
+    const sp = G(), sr = G(), cv3 = G(); add(sp, rbox(.9, .045, .52, .045), Tm(0, .02, 0)); for (const s of [-1, 1]) { add(sr, rbox(.94, .07, .065, .06), Tm(0, .05, s * .53)); for (const e of [-1, 1]) add(sr, rbox(.1, .085, .1, .08), Tm(e * .9, .06, s * .53)) }
+    for (const s of [-1, 1]) add(cv3, rbox(.068, .045, .25, .045), chain(Tm(.02, .085, s * .165), Ry(-s * .72))); MS.strip = up(sp); MS.stripr = up(sr); MS.chev = up(cv3);
     MS.otyre = up(ot); MS.ocap = up(oc);
     // the other arenas swap the tyre for something of their own with the same footprint
     const ball = (rx, ry, y = 0, a = 0, b = 12, seg = 20) => lathe(Array.from({length: b - a + 1}, (_, k) => { const q = (a + k) / 12 * Math.PI; return [Math.sin(q) * rx, y - Math.cos(q) * ry] }), seg), mk = (n, ...L) => { const g = G(); for (const [q, m] of L) add(g, q, m || Tm(0, 0, 0)); MS[n] = up(g) }, ring = (R, w, h, y, seg = 28) => lathe(Array.from({length: 13}, (_, k) => { const q = k / 12 * Math.PI * 2; return [R - Math.cos(q) * w, y - Math.sin(q) * -h] }).reverse(), seg);
@@ -981,7 +983,7 @@ float dr=max(s(L*2.2).a,s(L*1.2).a)*(1.-c.a)*.34;gl_FragColor=vec4(k,c.a+dr);}`;
   function render(t) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); setCam(); if (PNT) wet(t);
     gl.useProgram(pr); gl.uniformMatrix4fv(L.uVP, false, VP); const sn = [-.45, .85, -.4], sl = Math.hypot(...sn); gl.uniform3fv(L.uSun, sn.map(v => v / sl)); gl.uniform3fv(L.uEye, [0, SN, CSN]);
     gl.bindTexture(gl.TEXTURE_2D, WHITE); if (ZQ.q < 2) shadows(t); gl.bindTexture(gl.TEXTURE_2D, WHITE); if (!KIT.ok) TIRES.forEach((o, i) => obstacle(o, i, t));
-    for (const s of STRIPS) { s.k = Math.max(0, s.k - .04); const m = chain(Tm(s.x, 0, s.z), Ry(-s.a)); draw(MS.strip, m, STC); draw(MS.stripr, m, YEL); for (let k = 0; k < 3; k++) { const f = Math.max(s.k, Math.max(0, Math.sin(t * 7 - k * 1.3)) ** 2); draw(MS.chev, chain(m, Tm(-.5 + k * .46, 0, 0)), [1, .5 + .42 * f, .12 + .45 * f, 1], .75) } }
+    for (const s of STRIPS) { s.k = Math.max(0, s.k - .04); const m = chain(Tm(s.x, 0, s.z), Ry(-s.a)); draw(MS.strip, m, STC); draw(MS.stripr, m, YEL); for (let k = 0; k < 3; k++) { const f = Math.max(s.k, Math.max(0, Math.sin(t * 7 - k * 1.3)) ** 2); draw(MS.chev, chain(m, Tm(-.5 + k * .46, 0, 0)), [1, .62 + .36 * f, .1 + .6 * f, 1], .85) } }
     for (const p of M.ps) if (ZPORTAL.pose(p).s > .02) kart(p, t); if (KIT.ok) { things(t); gl.useProgram(pr) } if (!FLN) FLN = window.ZFLAIR && ZFLAIR.game(gl); if (FLN) FLN(VP, pr, t, M.ps, p => p._pz == null ? [p.x - Math.cos(p.a) * .5, 0, p.z - Math.sin(p.a) * .5, .9] : null) }
   /* the winners on the podium in their karts (see lib/zpodium.js) */
   function stage(slots, t) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (gc.width !== cw || gc.height !== ch) { gc.width = cw; gc.height = ch } gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.useProgram(pr); gl.uniform3fv(L.uSun, [.3, .62, .72]); gl.uniform3fv(L.uEye, [0, .3, .95]);

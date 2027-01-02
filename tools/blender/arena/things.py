@@ -230,27 +230,32 @@ def cab(x, y, z, w, h, d, n=1, m='rub', ry=0):
     k = M(x, y + h / 2, z, 0, ry); X(0, 0, 0, w, h, d, m, .03, at=k); X(0, 0, d / 2, w * .9, h * .92, .02, 'dark', .01, at=k); c = h * .92 / n
     for i in range(n): q = k @ M(0, (i - (n - 1) / 2) * c, d / 2 + .012, tau / 4); R0 = min(w * .42, c * .44); ring(q, R0, .014, 'steel', 22, 5); L([(R0, .0), (R0 * .45, -.05), (0, -.05)], 'black', 22, q @ M(0, .012, 0, tau / 2), cap=False); S(0, .0, 0, R0 * .4, R0 * .16, R0 * .4, 'steel', sub=2, at=q)
 def fan(name, hair, arms, prop=None, skin='skin', h=1):
-    """one of the crowd, seen from behind: it looks toward the stage (-z)"""
+    """one of the crowd, seen from behind: it looks toward the stage (-z). Built like the players: a big round head, soft locks, mittens"""
     global g; g = name; k = M(0, 0, 0, 0, tau / 2, 0, h)
-    for q in (-1, 1): T([(q * .1, .04, 0), (q * .1, .42, .02), (q * .09, .78, 0)], .085, 'jean', 7, k)
-    L([(.17, .74), (.19, .95), (.235, 1.2), (.2, 1.36), (.08, 1.42), (0, 1.43)], 'tintm', 12, k, f=lambda a, y: 1 - .22 * abs(math.cos(a)))
-    L([(.075, 1.38), (.07, 1.5)], skin, 8, k, cap=False); S(0, 1.62, 0, .165, .185, .165, skin, sub=2, at=k)
-    if hair == 'uzun': S(0, 1.66, -.025, .19, .2, .19, 'hairb', sub=2, at=k); S(0, 1.45, -.09, .17, .24, .1, 'hairb', sub=2, at=k)
-    elif hair == 'dik': S(0, 1.67, -.02, .185, .19, .185, 'hairo', sub=2, at=k); [L([(.06, 0), (0, .17)], 'hairo', 5, k @ M(math.sin(a) * .1, 1.79, math.cos(a) * .1 - .02, math.cos(a) * .7, 0, -math.sin(a) * .7)) for a in np.arange(6) / 6 * tau]
-    elif hair == 'sapka': S(0, 1.68, 0, .185, .16, .185, 'tint', sub=2, at=k); L([(.2, 0), (.2, .03), (0, .03)], 'tint', 14, k @ M(0, 1.66, -.12)); S(0, 1.58, -.05, .175, .13, .15, 'hairb', sub=2, at=k)
-    else: S(0, 1.67, -.02, .188, .18, .188, 'hairk', sub=2, at=k); [S(q * .17, 1.72, -.03, .085, .095, .085, 'hairk', sub=1, at=k) for q in (-1, 1)]
+    L([(.15, .3), (.2, .8), (.225, 1.08), (.2, 1.24), (.09, 1.32), (0, 1.33)], 'tintm', 14, k, f=lambda a, y: 1 - .2 * abs(math.cos(a)))
+    hd = 'hairb' if hair == 'sapka' else 'tint'; S(0, 1.56, .03, .245, .23, .235, skin, sub=2, at=k); [S(q * .245, 1.54, .02, .05, .06, .035, skin, sub=1, at=k) for q in (-1, 1)]
+    lock = lambda x, y, z, rx, rz, r, l: L([(r, -.05), (r * 1.02, l * .1), (r * .93, l * .3), (r * .74, l * .52), (r * .48, l * .74), (r * .2, l * .92), (0, l)], hd, 11, k @ M(x, y, z, rx, 0, rz))
+    S(0, 1.6, -.03, .272, .262, .262, hd, sub=3, at=k)
+    if hair == 'uzun':
+        S(0, 1.34, -.14, .2, .26, .11, hd, sub=2, at=k); [S(q * .17, 1.36, -.08, .09, .22, .1, hd, sub=2, at=k) for q in (-1, 1)]
+    elif hair == 'dik':
+        for a in np.arange(7) / 7 * tau: lock(math.sin(a) * .15, 1.74, math.cos(a) * .15 - .03, math.cos(a) * .85, -math.sin(a) * .85, .1, .24)
+        lock(0, 1.82, -.03, -.2, 0, .11, .24)
+        for a in (-1.1, 0, 1.1): lock(math.sin(a) * .19, 1.55, -.05 - math.cos(a) * .19, -1.75, -math.sin(a) * 1.2, .1, .2)
+    elif hair == 'sapka':
+        S(0, 1.66, -.02, .287, .235, .28, 'tint', sub=3, at=k); L([(.29, -.01), (.31, .012), (.29, .035), (0, .04)], 'tint', 20, k @ M(0, 1.66, .15, -.12)); S(0, 1.9, -.02, .035, .02, .035, 'tint', sub=1, at=k); S(0, 1.44, -.1, .2, .12, .16, hd, sub=2, at=k)
+    else: [S(q * .22, 1.79, -.04, .125, .13, .12, hd, sub=2, at=k) for q in (-1, 1)]; [ring(k @ M(q * .18, 1.72, -.04, 0, 0, -q * .8), .075, .02, 'cream', 10, 4) for q in (-1, 1)]
     for q, (ex, ey, hx, hy, z) in zip((-1, 1), arms):
-        T([(q * .19, 1.3, 0), (q * ex, ey, .06)], .055, 'tintm', 7, k); T([(q * ex, ey, .06), (q * hx, hy, z)], .04, skin, 7, k, taper=None); S(q * ex, ey, .06, .046, .046, .046, skin, sub=1, at=k)
-        h = k @ M(q * hx, hy + .05, z, 0, 0, -q * .12); fist = prop in ('telefon', 'isik') and (q > 0 or prop == 'isik') or hy < 1.3
-        X(0, .01, 0, .105, .1, .05, skin, .03, at=h)
+        ex += .05; hx += .08; T([(q * .17, 1.2, 0), (q * (ex - .04), (1.2 + ey) / 2 - .03, .04), (q * ex, ey, .06)], .068, 'tintm', 8, k); S(q * ex, ey, .06, .07, .07, .07, 'tintm', sub=1, at=k); T([(q * ex, ey, .06), (q * hx, hy, z)], .05, skin, 8, k, taper=None)
+        h = k @ M(q * hx, hy + .05, z, 0, 0, -q * .12); fist = prop in ('telefon', 'isik') and (q > 0 or prop == 'isik') or hy < 1.3; S(0, .015, 0, .072, .07, .05, skin, sub=2, at=h)
         if not fist:
-            for i, (a, l) in enumerate(((.34, .1), (.1, .13), (-.12, .125), (-.36, .09))):
-                if prop == 'boynuz' and i in (1, 2): S((i - 1.5) * .03, .06, -.02, .022, .03, .03, skin, sub=1, at=h); continue
-                T([((i - 1.5) * -.027, .04, 0), ((i - 1.5) * -.027 - math.sin(a) * l, .04 + math.cos(a) * l, 0)], .0155, skin, 5, h)
-            T([(q * -.04, .0, 0), (q * -.105, .055, 0)], .017, skin, 5, h)
-        if prop == 'telefon' and q > 0: X(0, .12, .02, .11, .2, .02, 'black', .015, at=h); X(0, .12, .0, .095, .175, .012, 'ekran', .004, at=h)
-        if prop == 'isik': T([(0, -.03, 0), (q * .1, .42, 0)], .02, 'tintg', 6, h)
-    made(name, 760)
+            for i, (a, l) in enumerate(((.42, .1), (.13, .125), (-.14, .12), (-.44, .095))):
+                if prop == 'boynuz' and i in (1, 2): S((i - 1.5) * .034, .07, -.02, .027, .036, .034, skin, sub=1, at=h); continue
+                x = (i - 1.5) * -.03; T([(x, .03, 0), (x - math.sin(a) * l, .03 + math.cos(a) * l, 0)], .022, skin, 6, h); S(x - math.sin(a) * l, .03 + math.cos(a) * l, 0, .022, .022, .022, skin, sub=1, at=h)
+            T([(q * -.045, .0, 0), (q * -.11, .05, 0)], .024, skin, 6, h); S(q * -.11, .05, 0, .024, .024, .024, skin, sub=1, at=h)
+        if prop == 'telefon' and q > 0: X(0, .12, .02, .12, .21, .025, 'black', .02, at=h); X(0, .12, .0, .1, .18, .016, 'ekran', .006, at=h)
+        if prop == 'isik': T([(0, -.03, 0), (q * .1, .42, 0)], .024, 'tintg', 8, h); S(q * .1, .42, 0, .024, .024, .024, 'tintg', sub=1, at=h)
+    made(name, 2300)
 def rock():
     global g
     for n, a, b, k in (('jean', '#33406e', '#232c50', .1), ('hairb', '#4a2a1c', '#33190f', .3), ('hairo', '#e8b45a', '#b87f30', .3), ('hairk', '#2a2340', '#1b1530', .3), ('skin2', '#a8693f', '#8a5230', .3), ('floor', '#5b4390', '#40306c', .55), ('floor2', '#4d3880', '#372860', .55), ('lacq', '#2a1c4a', '#1c1236', .7), ('tex', '#f4d9a0', '#d8b06c', .1), ('pine', '#2f7a5a', '#1c5a44', .1), ('canvas', '#ffffff', '#f0e6ff', .1)): P_(n, a, b, gl=k)
@@ -298,7 +303,8 @@ def rock():
     g = 'kafa0'; X(0, -.03, 0, .2, .07, .2, 'rub', .02); [X(q * .115, -.17, 0, .03, .26, .09, 'rub', .012) for q in (-1, 1)]; made(g, 200)        # a moving lamp: the yoke hangs from y = 0 ...
     g = 'kafa1'; L([(.05, .13), (.085, .1), (.09, -.02), (.1, -.12), (.095, -.135)], 'dark', 14, cap=True); L([(.088, -.136), (0, -.138)], 'tintg', 14, cap=False); [ring(M(0, y, 0), .092, .008, 'steel', 14, 4) for y in (.0, -.11)]; made(g, 320)        # ... and its head turns around this origin, shining down
     # the crowd
-    fan('fan0', 'uzun', ((.33, 1.5, .27, 1.95, -.02), (.34, 1.52, .3, 2.0, .04))); fan('fan1', 'dik', ((.3, 1.1, .26, .9, .16), (.33, 1.55, .26, 2.02, .05)), 'boynuz'); fan('fan2', 'sapka', ((.3, 1.08, .2, 1.2, .24), (.33, 1.42, .22, 1.78, .16)), 'telefon', 'skin2'); fan('fan3', 'uzun', ((.36, 1.46, .4, 1.86, .02), (.36, 1.46, .4, 1.86, .02)), 'isik'); fan('fan4', 'topuz', ((.3, 1.1, .24, .92, .16), (.31, 1.56, .22, 2.0, .1)), 'yumruk', 'skin2')
+    FANS = [('uzun', ((.33, 1.5, .27, 1.95, -.02), (.34, 1.52, .3, 2.0, .04))), ('dik', ((.3, 1.1, .26, .9, .16), (.33, 1.55, .26, 2.02, .05)), 'boynuz'), ('sapka', ((.3, 1.08, .2, 1.2, .24), (.33, 1.42, .22, 1.78, .16)), 'telefon', 'skin2'), ('uzun', ((.36, 1.46, .4, 1.86, .02), (.36, 1.46, .4, 1.86, .02)), 'isik'), ('topuz', ((.3, 1.1, .24, .92, .16), (.31, 1.56, .22, 2.0, .1)), 'yumruk', 'skin2')]
+    for i, a in enumerate(FANS): fan(f'fan{i}', *a); fan(f'fan{i}u', *a); kit.thin(KEEP[f'fan{i}u'], 620)     # u: the same one far away
     # the fair behind the stage
     g = 'dolap0'
     for z in (-.7, .7): [T([(q * 2.6, 0, z * 1.5), (0, 5.2, z)], .13, 'purple', 8) for q in (-1, 1)]; T([(-1.3, 2.6, z * 1.25), (1.3, 2.6, z * 1.25)], .07, 'gold', 6)

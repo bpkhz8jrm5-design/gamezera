@@ -33,7 +33,7 @@
 <script type="module">
 /* ZERA! TICK: hot potato with a real bomb on a tiki island at sunset. Touch someone to pass it on, you can't take it straight back.
    When the fuse runs out, whoever holds it is blown out of the round. Last one standing wins. */
-import * as Z from './lib/zcore.js?v=272';
+import * as Z from './lib/zcore.js?v=273';
 import {mergeStatic, Pickups, skipper, thing, things, Blast} from './lib/zextra.js?v=6';
 import {arenas} from './lib/zarena.js?v=4';
 const AR3 = arenas(Z);
@@ -143,6 +143,9 @@ async function scenery(w) { W = w; seed = 11; const lo = Z.LO(), G = ACT;
   W.upd.push(dt => { if (winOn && Math.random() < dt * (Z.LO() ? 14 : 40)) { const a = rnd(0, 6.28), d = rnd(0, AR + 5); Z.FX.add(W, {x: Math.cos(a) * d, y: rnd(5, 8), z: Math.sin(a) * d, c: '#ffffff', vx: rnd(-.8, .2), vz: rnd(-.3, .3), vy: rnd(-2.2, -1.4), g: 0, s: rnd(.1, .2), s1: .1, l: rnd(3, 4)}) } });
   // torches: flickering glow + flame sparks
   const glows = flames.map(([x, y, z]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex(), color: '#ffa040', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); s.position.set(x, y + .1, z); s.scale.setScalar(1.6); W.scene.add(s); return s });
+  // at night each torch throws a warm pool of light on the sand: flat glow pictures in one draw call
+  { const n = flames.length, pg = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pool = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({map: glowTex(), color: '#ff8a34', transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending}), n), o = new THREE.Object3D(); pool.userData.live = true; pool.frustumCulled = false; pool.renderOrder = 1; W.scene.add(pool);
+    W.upd.push((dt, t) => { const k = night * (SKY.nk || 1); pool.visible = k > .02 && !(ayOn || dipOn || winOn || sekOn); if (!pool.visible) return; pool.material.opacity = .62 * k; flames.forEach(([x, , z], i) => { const s = 8.4 + .5 * Math.sin(t * 9 + i * 2) + .3 * Math.sin(t * 21 + i * 5); o.position.set(x * .86, .05, z * .86); o.scale.set(s, 1, s); o.updateMatrix(); pool.setMatrixAt(i, o.matrix) }); pool.instanceMatrix.needsUpdate = true }) }
   W.upd.push((dt, t) => { glows.forEach((s, i) => { const k = .8 + Math.sin(t * 11 + i * 2) * .1 + Math.sin(t * 23 + i) * .08; s.material.color.set(ayOn ? '#4fe8ff' : dipOn ? (i % 2 ? '#ff8ae0' : '#8fd0ff') : '#ffa040'); s.scale.setScalar(1.5 * k); s.material.opacity = (.55 + k * .3) * (winOn ? .4 : 1) });
     if (ayOn || dipOn || winOn || sekOn || Z.LO() && Math.random() < .5) return; for (const [x, y, z] of flames) if (Math.random() < dt * 14) Z.FX.add(W, {x: x + rnd(-.08, .08), y, z: z + rnd(-.08, .08), c: Math.random() < .5 ? '#ffb02e' : '#ff5a1f', vy: rnd(1, 2), g: 0, s: .3, s1: .05, l: .45, add: true}) });
   // footprints and dust need the sand height only; build the pools now
@@ -205,8 +208,8 @@ const SKIES = [{}, {isl: 'ay', hc: '#cfd2ff', sc: '#fff2dc', hi: 1.05, si: 2.3, 
 let SKY = SKIES[0], noon = null;
 function sky(i) { if (!base) return; { const n = SKIES[i].isl || ''; if (!(PLACE[n] && PLACE[n].ok)) { fetchPlace(n).catch(() => {}); i = SKIES.findIndex(q => (q.isl || '') === isl) } } noon = noon || base; SKY = SKIES[i]; island(SKY.isl || ''); { const n = SKIES[turn()].isl || ''; setTimeout(() => fetchPlace(n).catch(() => {}), 6000) } { const l = LOOK[isl]; base = {exp: 1, hc: new THREE.Color(l[2]), gc: l[3], hi: l[4], sc: new THREE.Color(l[5]), si: l[6]}; W.hemi.groundColor.set(l[3]) }
   if (seaM) { const u = seaM.uniforms; u.cs.value.set(...(SKY.cs || [.25, .9, .82])); u.cm.value.set(...(SKY.cm || [.05, .62, .74])); u.cd.value.set(...(SKY.cd || [.03, .33, .55])); u.bio.value = SKY.bio || 0; u.lv.value = lavOn ? 1 : 0; u.sp.value = ayOn ? 1 : dipOn ? 2 : 0 } }
-const DUSK = new THREE.Color('#5f6fb8'), DAY = new THREE.Color('#ffffff'), TINT = {'': new THREE.Color('#fff0d8'), ay: new THREE.Color('#dcd4f6'), dip: new THREE.Color('#e2eaec')};
-function mood(k) { if (!base) return; night = k; k *= SKY.nk || 1; if (ISLE) for (const m of [ISLE.floor, ISLE.props]) m.material.color.copy(m === ISLE.floor && TINT[isl] || DAY).lerp(DUSK, k * .9); W.r.toneMappingExposure = base.exp * (1 - .3 * k); W.hemi.color.copy(base.hc).lerp(NH, k); W.sun.color.copy(base.sc).lerp(NS, k); W.hemi.intensity = base.hi * (1 - .25 * k); W.sun.intensity = base.si * (1 - .55 * k); W.scene.backgroundIntensity = 1 - .55 * k; if (seaM) seaM.uniforms.nt.value = k }
+const DUSK = new THREE.Color('#8c84ff'), DAY = new THREE.Color('#ffffff'), TINT = {'': new THREE.Color('#fff0d8'), ay: new THREE.Color('#dcd4f6'), dip: new THREE.Color('#e2eaec')};
+function mood(k) { if (!base) return; night = k; k *= SKY.nk || 1; if (ISLE) for (const m of [ISLE.floor, ISLE.props]) m.material.color.copy(m === ISLE.floor && TINT[isl] || DAY).lerp(DUSK, k * .9); W.r.toneMappingExposure = base.exp * (1 - .08 * k); W.hemi.color.copy(base.hc).lerp(NH, k); W.sun.color.copy(base.sc).lerp(NS, k); W.hemi.intensity = base.hi * (1 - .1 * k); W.sun.intensity = base.si * (1 - .55 * k); W.scene.backgroundIntensity = 1 - .55 * k; if (seaM) seaM.uniforms.nt.value = k }
 let GT = null; function glowTex() { if (GT) return GT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); GT = new THREE.CanvasTexture(c); return GT }
 
 /* ---------- footprints in the sand + scorch marks ---------- */
