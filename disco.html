@@ -17,7 +17,7 @@
    every other tile tumbles off the rooftop. Dash into rivals to knock them off. Last dancer standing wins.
    Look follows the key art: a 6x6 neon dance grid on a night rooftop, DJ stage at the far edge,
    four riders in black tracksuits (orange Zera, purple, turquoise and red bots). */
-import * as Z from './lib/zcore.js?v=270';
+import * as Z from './lib/zcore.js?v=271';
 import {Pickups, skipper, thing, things, tint} from './lib/zextra.js?v=6';
 import {arenas} from './lib/zarena.js?v=4';
 const {THREE, $, rnd, clamp} = Z;
@@ -254,7 +254,7 @@ function netAfter(m) { const o = seen, call = m.state === 'call'; seen = {calls:
 /* between two states from the host the moving things of a call go on */
 function follow(dt) { const m = M.mode; if (m === 'plak' && M.ar && !(M.ar.w > 0)) M.ar.a += M.ar.d * M.ar.v * dt; if (m === 'yilan' && M.sn && M.sn.nx && !(M.sn.w > 0)) M.sn.u = Math.min(1, M.sn.u + dt / M.sn.T);
   if (m === 'dtop' && M.db && M.db.to) { const b = M.db; b.u = Math.min(1, b.u + dt / b.T); b.x = b.fx + (b.to.x - b.fx) * b.u; b.z = b.fz + (b.to.z - b.fz) * b.u; b.y = b.n ? DBR + DBP * 4 * b.u * (1 - b.u) : DBR + 15 * (1 - b.u * b.u); b.r += dt * 5 } }
-const C = Z.runner({net: {play: ['call', 'drop', 'wait'], own: ['dt', 'tilt', 'plg'], get ref() { return tiles }, out: netOut, in: netIn, after: netAfter, pre: (m, s, ps) => { for (const p of m.ps) if (p.alive && ps[p.i] && ps[p.i].alive === false) out(p) }, hud: m => { for (const p of m.ps) if (p.alive) Z.hudSet(p, String(p.score)) }}, world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
+const C = Z.runner({props, net: {play: ['call', 'drop', 'wait'], own: ['dt', 'tilt', 'plg'], get ref() { return tiles }, out: netOut, in: netIn, after: netAfter, pre: (m, s, ps) => { for (const p of m.ps) if (p.alive && ps[p.i] && ps[p.i].alive === false) out(p) }, hud: m => { for (const p of m.ps) if (p.alive) Z.hudSet(p, String(p.score)) }}, world: {bg: '#0b1a3c', sky: '#a9b8ff', ground: '#2a1850', hemiI: 1.05, sunI: 2.1, sunPos: [6, 24, 14], shadowSize: 10, exposure: 1.05},
   preload, scenery, onStart: newMatch, step, draw});
 function newMatch(c) {
   W = c.W; suitUp(c.GL); const ps = Z.makePlayers(W, c.GL);
@@ -446,7 +446,10 @@ function botThink(p, dt) {
 function take(p, k) { ZPOD.n(p, 'pw'); if (!p.bot) { Z.SFX.coin(); Z.buzz(25) } else Z.SFX.pick();
   if (k === 'hiz') { p.fast = 5; Z.pop(W, p.x, 2.9, p.z, 'HIZ!', '#ffd23f') } else if (k === 'kalkan') { p.wing = 1; Z.pop(W, p.x, 2.9, p.z, 'KURTARMA!', '#7df0ff') }
   else { Z.SFX.boom(); W.shake(.4); ringFx(p.x, p.z); Z.pop(W, p.x, 2.9, p.z, 'ŞOK DALGASI!', '#ff9ad8'); for (const o of M.ps) { if (o === p || !o.alive || !o.ground) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if (d < 4.4) { o.vx = dx / d * 12; o.vz = dz / d * 12; o.stun = .4; o.av.play('hit', {force: true}) } } } }
-function ringFx(x, z) { const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), new THREE.MeshBasicMaterial({color: '#ff8ad8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false})); m.rotation.x = -Math.PI / 2; m.position.set(x, .12, z); W.scene.add(m); let a = 0; const f = dt => { a += dt; const k = a / .5; m.scale.setScalar(1 + k * 4); m.material.opacity = Math.max(0, 1 - k); if (k >= 1) { W.scene.remove(m); m.geometry.dispose(); m.material.dispose(); W.upd.splice(W.upd.indexOf(f), 1) } }; W.upd.push(f) }
+const ringM = () => new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), new THREE.MeshBasicMaterial({color: '#ff8ad8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false}));
+/* the snake, the arm, the falling ball and the rest are built while the game loads, so that no event has to wait for the graphics card */
+function props(box) { box.add(ringM()); const n = W.scene.children.length, was = M; M = {ps: [], mode: '', state: '', ct: 0, ct0: 1, t: 0, sn: {b: []}}; for (const f of [drawGroove, drawSpots, t => drawArm(t, 0), t => drawBall(t, 0), drawSnake, drawLazer, drawStars]) try { f(0) } catch (e) {} M = was; for (const o of W.scene.children.slice(n)) o.visible = false }
+function ringFx(x, z) { const m = ringM(); m.rotation.x = -Math.PI / 2; m.position.set(x, .12, z); W.scene.add(m); let a = 0; const f = dt => { a += dt; const k = a / .5; m.scale.setScalar(1 + k * 4); m.material.opacity = Math.max(0, 1 - k); if (k >= 1) { W.scene.remove(m); m.geometry.dispose(); m.material.dispose(); W.upd.splice(W.upd.indexOf(f), 1) } }; W.upd.push(f) }
 /* a rescue pickup throws a falling dancer back onto the nearest pad that holds */
 function rescue(p) { let b = null, bd = 1e9; for (const t of tiles) { if (t.st !== 0 || t.dead || t.crack || (M.state === 'call' && !safe(t))) continue; const d = Math.hypot(t.x - p.x, t.z - p.z) + (M.ps.some(o => o !== p && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 1.3) ? 4 : 0); if (d < bd) { bd = d; b = t } }
   if (!b) return false; p.wing = 0; p.save = {t: 0, x: p.x, y: p.y, z: p.z, tx: b.x, tz: b.z}; p.tilt = 0; p.vx = p.vz = 0; Z.SFX.jump(); Z.SFX.whoosh(); if (!p.bot) { Z.pop(W, p.x, 2.7, p.z, 'KURTULDUN!', '#7dff5a'); Z.buzz(40) } return true }
