@@ -530,7 +530,8 @@ function nextTurn(first) {
   G.ui[G.turnTeam] = (G.ui[G.turnTeam] + (first ? 0 : 1)) % al.length; G.cur = al[G.ui[G.turnTeam] % al.length];
   if (al.some(v => v.iced)) { if (G.cur.iced) { const k = al.findIndex((v, i) => !al[(G.ui[G.turnTeam] + i) % al.length].iced); if (k > 0) { G.ui[G.turnTeam] = (G.ui[G.turnTeam] + k) % al.length; G.cur = al[G.ui[G.turnTeam]] } } G.thaw = al.filter(v => v.iced && v !== G.cur); G.cur.iced = 0 } else G.thaw = null;
   { const R = DAY ? seeded(DAY.no * 31 + G.turnN) : Math.random; G.wind = Math.round((R() * 2 - 1) * 10) / 10; if (cRule('wind')) G.wind = (R() < .5 ? -1 : 1) * (.7 + Math.round(R() * 3) / 10) } G.timer = PARTY ? 20 : 30; G.lead = [0, 1].map(t => alive(t).reduce((k, v) => k + v.hp, 0)); G.state = 'banner'; G.t = 0; G.shots = 0; G.target = null; G.robot = null; G.power = 0; G.charging = 0;
-  if (first || !G.sup) G.sup = [0, 0]; G.supOn = !DAY && G.sup[G.turnTeam] >= SUPN ? 1 : 0;
+  if (first || !G.sup) G.sup = [0, 0]; { const k = G.units.reduce((q, v) => q + (v.alive ? v.hp : 0), 0); G.dry = first || k < G.hpL ? 0 : (G.dry || 0) + 1; G.hpL = k }   // turns in a row in which nobody lost health
+  G.supOn = !DAY && (G.sup[G.turnTeam] >= SUPN || !RNG && G.dry >= 3) ? 1 : 0; if (G.supOn) G.dry = 0;
   G.aim = G.cur.face > 0 ? -40 : -140; G.turnN++;
   if (RNG) { newTargets(); G.ammo[0] = WEAP.map(() => 0); G.ammo[0][RWP[G.turnN - 1]] = 1; G.timer = 40; G.wind = G.turnN < 4 ? 0 : Math.round(G.wind * 5) / 10 }
   const w1 = PARTY || cRule('flood') ? 3 : 8; if (G.turnN > w1 && !RNG) { G.waterTo = Math.max(G.turnN > (PARTY ? 9 : 20) ? 120 : PARTY ? 440 : 560, (G.waterTo || G.water) - (PARTY ? 60 : 34)); if (G.turnN === w1 + 1) pop('t_water', 1) }
